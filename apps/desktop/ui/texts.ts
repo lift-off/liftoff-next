@@ -60,7 +60,9 @@ const de = {
   capHeights: "Dicke der Kieferngurte in mm, alle 100 mm ab Mitte",
   cut: (mm: string) => `Schnitt bei ${mm} mm`,
   sparNote: (lift: string) =>
-    `Gerechnet mit ${lift} N Auftrieb, gleichmässig über die Spannweite verteilt, und 1,6 mm Beplankung. Noch von keinem Modellbauer geprüft.`,
+    `Gerechnet mit ${lift} N Auftrieb, gleichmässig über die Spannweite verteilt, und 1,6 mm Beplankung.`,
+  strengthWarning:
+    "Noch hat kein erfahrener Modellbauer diese Rechnung geprüft. Baue nicht allein nach diesen Werten, sondern vergleiche sie mit einem bewährten Modell ähnlicher Grösse. Ein Bruch im Flug kann Menschen gefährden.",
   joinerPosition: "Lage der Steckung ab Mitte",
   joinerShapes: { round: "Rund", rectangular: "Rechteckig" },
   joinerMaterials: { carbon: "CFK", glass: "GFK", steel: "Stahl" },
@@ -459,7 +461,9 @@ const en: Texts = {
   capHeights: "Height of the pine caps in mm, every 100 mm from the center",
   cut: (mm) => `Cut at ${mm} mm`,
   sparNote: (lift) =>
-    `Calculated with ${lift} N of lift, spread evenly over the wingspan, and 1.6 mm of skin. Not checked by a model builder yet.`,
+    `Calculated with ${lift} N of lift, spread evenly over the wingspan, and 1.6 mm of skin.`,
+  strengthWarning:
+    "No experienced model builder has checked this calculation yet. Do not build by these values alone, compare them with a proven model of similar size. A break in flight can endanger people.",
   joinerPosition: "Position of the joiner from the center",
   joinerShapes: { round: "Round", rectangular: "Rectangular" },
   joinerMaterials: { carbon: "Carbon", glass: "Glass", steel: "Steel" },

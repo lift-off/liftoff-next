@@ -211,6 +211,7 @@ export class Panel {
       [[this.#term("coreShearCapacity")], `${format(station.coreShearCapacityN, 0)} N`],
     ]);
     return [
+      this.#strengthWarning(),
       element("div", {}, title, element("div", { className: "bars" }, ...bars), element("p", { className: "note", textContent: t.sparNote(format(maxLiftN, 0)) })),
       element("div", {}, element("h3", { textContent: t.cut(format(station.positionMm, 0)) }), element("div", { className: "cut-row" }, cut, facts)),
     ];
@@ -225,7 +226,7 @@ export class Panel {
     });
     this.#slider = slider;
     const title = element("h3", {}, t.joinerPosition, this.#info("joiner"), element("b"));
-    const content = [element("label", {}, title, slider), this.#rods(stations)];
+    const content = [this.#strengthWarning(), element("label", {}, title, slider), this.#rods(stations)];
     this.#updateSlider(stations);
     return content;
   }
@@ -256,6 +257,10 @@ export class Panel {
       return element("div", {}, cut, element("div", {}, t.joinerMaterials[material], element("b", { textContent: text }), verdict));
     });
     return element("div", { className: "rods" }, ...cards);
+  }
+
+  #strengthWarning(): HTMLElement {
+    return element("p", { className: "warning", textContent: this.#state!.t.strengthWarning });
   }
 
   #term(term: Term): HTMLElement {

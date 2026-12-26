@@ -2,7 +2,7 @@
 
 The spar carries the bending of the wing. Every 100 mm, Liftoff calculates how many rovings or how much pine you need.
 
-> A spar that breaks destroys the model and can endanger people. No experienced model builder has checked this calculation yet. Compare the result with a proven model of similar size.
+> No experienced model builder has checked this calculation yet. Do not build by these values alone, compare them with a proven model of similar size. A break in flight can endanger people.
 
 <a id="load"></a>
 ## Load

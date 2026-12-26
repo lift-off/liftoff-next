@@ -2,6 +2,8 @@
 
 The joiner is the rod that connects the parts of the wing. Liftoff calculates how thick it has to be at the chosen place.
 
+> No experienced model builder has checked this calculation yet. Do not build by these values alone, compare them with a proven model of similar size. A break in flight can endanger people.
+
 ## What to do
 
 1. Set the load. It is the same as for the [spar](spar.md#load).
