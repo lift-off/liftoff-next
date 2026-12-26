@@ -1,0 +1,2 @@
+neuralfoil==0.4.3
+numpy>=2
