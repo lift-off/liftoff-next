@@ -2,8 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "specs/**"]
   pull_request:
+    paths-ignore: ["**/*.md", "docs/**", "specs/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  rust:
+  linux:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,3 +29,17 @@ jobs:
       - run: cargo test --workspace --locked
       - name: The core has no dependencies
         run: test "$(cargo tree -p liftoff-core -e normal,build --locked | wc -l)" -eq 1
+
+  # Minutes on macOS and Windows count several times against the quota, so these run only by hand.
+  other-systems:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --workspace --locked
