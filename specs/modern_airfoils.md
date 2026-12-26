@@ -1,0 +1,62 @@
+# Modern airfoils
+
+> **Kurzfassung (Deutsch):** Die alte Datenbank kennt kaum neuere Profile. Zum Start liefern wir die JX-Familie mit vorgerechneten Polaren mit, weil sie frei lizenziert ist. Für alle anderen gefragten Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, soll der Nutzer selbst importieren können.
+
+Status: 26 December 2026.
+
+## Decided
+
+- The JX family ships with the first release, with polars already computed.
+- Polars are computed with [NeuralFoil](https://pypi.org/project/NeuralFoil/) (MIT). XFOIL is GPL and is not integrated.
+- Code is Apache 2.0. Airfoil data keeps its own license.
+
+## Proposed, not decided
+
+- HQ and MH airfoils from the old database do not go into the new library without permission.
+- Users import airfoils we cannot ship, and the app computes the polars.
+
+## Starting point
+
+The old Liftoff database has 2242 airfoils, with polars at up to 20 Reynolds numbers from 30,000 to 500,000. That is too low for large, fast gliders. Many classics are included (HQ, HQ/W, HN, MH, RG, SD, AG03 to AG27), but few newer ones.
+
+## What is in demand
+
+There are no statistics. This ranking comes from about ten sources, mostly German-language and about gliders: forum threads from 2016 to 2026, kit descriptions and a wind tunnel study. Ranks 1 and 2 are well supported, from rank 4 on it is an estimate. Powered models were not looked at.
+
+| Rank | Airfoils | Used for | In the old database | Can we ship it? |
+|---|---|---|---|---|
+| 1 | AG35 to AG38 (Mark Drela) | RES/F3L, wooden wings | no | No license stated, ask |
+| 2 | SA7036 i, m, a (Benjamin Rodax) | Scale and large gliders | only the base SA7036 | No license found, ask |
+| 3 | HQ/W, with HQ/ACRO at the tip (Helmut Quabeck) | Scale and large gliders | HQ/W yes, HQ/ACRO no | No permission yet, ask |
+| 4 | MHSD (Philip Kolb) | Slope and aerobatic gliders | no | Coordinates not found, ask |
+| 5 | JX (Jochen Guenzel) | Slope, F3F/F3B, large gliders | no | Yes, CC BY-SA 4.0. Included |
+| 6 | PW75, PW2019, HS130 | Flying planks | no | Not checked. JX-RS covers this use |
+
+Also missing, without a rank: HQ/DS, HQ/Winglet, AG31 to AG34, AG44ct and TP29 (F5J).
+
+Main sources:
+
+- [Wind tunnel study for the RES class](http://www.sanderbuitendijk.nl/Modelvliegen/SaBuRES-V1/Images/Windkanal_RES.pdf): calls AG35 the standard airfoil of the class
+- Kits with AG35 to AG38: [RESilience](https://www.heinemann-flugmodellbau.de/p/resilience-f3l-res-segelflugmodell-bausatz), [Purito](https://holzmodellbau-schweiger.de/Purito/Purito-Segler/)
+- RC-Network threads: [ASG 29 (2026)](https://www.rc-network.de/threads/asg-29-1-4-eigenbau.12081262/), [Which airfoil? (2025)](https://www.rc-network.de/threads/welches-profil.12087362/), [Tip airfoil for HQ/W (2024)](https://www.rc-network.de/threads/suche-empfehlung-f%C3%BCr-ein-au%C3%9Fenprofil-zu-hq-w-2-5-10.12035752/), [Flying planks (2024)](https://www.rc-network.de/threads/wie-flugverhalten-von-brettnurfl%C3%BCgler-stabilisieren.12028769/), [HQ laminar airfoils (2022)](https://www.rc-network.de/threads/frage-zu-hq-laminar-profilen.11904307/)
+- Rights: [JX library](https://github.com/jxjo/Airfoils), [MH terms](https://www.mh-aerotools.de/airfoils/global_index.htm) ("personal use")
+
+## What ships today
+
+62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. The files use the draft airfoil format, which is not final. [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
+
+The data is CC BY-SA 4.0. The app must show the author and the license.
+
+## Adding an airfoil
+
+1. Check the license or get permission, and note it here.
+2. Take the coordinates from the author's own source and leave them unchanged.
+3. Compute the polars the same way as for JX.
+4. Store it in its own folder with a README that names author, source and license.
+
+## Open
+
+- Clear the rights for the rest of the old database. Only HQ, MH and AG were looked at.
+- No freely licensed modern airfoil was found for F5J.
+- Look at powered models.
+- Confirm the airfoil file format.
