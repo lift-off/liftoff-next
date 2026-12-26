@@ -6,6 +6,7 @@ import { ModelDocument, VariantHistory, replaceAirfoil } from "../ui/document.ts
 import { planScale, scalePlan } from "../ui/figures.ts";
 import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanelBreak } from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
+import { FROM_ABOVE, FROM_THE_SIDE, drawModel, solidOf } from "../ui/solid.ts";
 import { parseNumber, texts } from "../ui/texts.ts";
 import { fit, hitTest, insertButtonAt, insertButtons, toPx } from "../ui/viewport.ts";
 
@@ -201,4 +202,27 @@ test("the plan takes the largest usual scale that fits and keeps it", () => {
   const plan = scalePlan(variant, 10, 186, texts.de, String);
   assert.match(plan, /width="186mm" .*viewBox="0 0 186 /);
   assert.match(plan, /M11 14L176 14L176 34L11 34Z/);
+});
+
+const pathPoints = (svg: string) =>
+  [...svg.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)] as const);
+
+test("the shaded model lies exactly under the plan", () => {
+  const points = pathPoints(drawModel(solidOf(variant), FROM_ABOVE, { x: 100, y: 50, pxPerMm: 0.5 }));
+  const right = points.filter(([x]) => x === 100 + 1650 / 2).map(([, y]) => y);
+  assert.deepEqual([Math.min(...right), Math.max(...right)], [50 + 90 / 2, 50 + (90 + 160) / 2]);
+  assert.equal(Math.min(...points.map(([x]) => x)), 100 - 1650 / 2);
+});
+
+test("the turned model always fits into its frame", () => {
+  const { horizontalTail, ...withoutTail } = variant;
+  for (const solid of [solidOf(variant), solidOf(withoutTail)]) {
+    for (let turn = 0; turn < 6; turn += 0.7) {
+      for (const tilt of [-0.3, 0.5, Math.PI / 2]) {
+        for (const [x, y] of pathPoints(drawModel(solid, { ...FROM_THE_SIDE, turn, tilt }, { width: 720, height: 186, margin: 4 }))) {
+          assert.ok(x >= 3.9 && x <= 716.1 && y >= 3.9 && y <= 182.1, `${x} ${y}`);
+        }
+      }
+    }
+  }
 });

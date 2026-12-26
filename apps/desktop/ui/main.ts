@@ -33,6 +33,7 @@ import {
   withoutPanelBreak,
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
+import { ModelView, lookButtons, newLook } from "./modelview.ts";
 import { Panel } from "./panel.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
@@ -61,6 +62,8 @@ let resultCells: { value: HTMLElement; note: HTMLElement }[] = [];
 
 const events = { select, change };
 const drawing = new Drawing(byId<SVGSVGElement>("drawing"), { ...events, insertBreak });
+const look = newLook(false);
+const modelView = new ModelView(byId<SVGSVGElement>("model-3d"), look, 40);
 const inspector = new Inspector(byId("inspector"), {
   ...events,
   selectLevel(selected) {
@@ -88,6 +91,7 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
 });
 let missingToReplace: string | undefined;
 
+const reportLook = newLook(true);
 const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
 
 /** Another page covers the drawing. */
@@ -113,6 +117,7 @@ async function openReports(): Promise<void> {
     variants,
     result: variants.find((other) => other.variant === variant)!.result,
     rootOutline,
+    look: reportLook,
     date: new Date().toLocaleDateString(navigator.language.startsWith(language) ? navigator.language : language, { dateStyle: "medium" }),
     t,
     format,
@@ -228,7 +233,8 @@ function render(): void {
   }
   panel.update({ ...state, rootOutline: rootOutline() });
   // Last, because the texts above decide how much room is left for the drawing.
-  drawing.update(state);
+  if (look.is3d) modelView.update(variant);
+  else drawing.update(state);
 }
 
 /** Shows what is left to do after an import. */
@@ -506,6 +512,13 @@ function showView(selected: View): void {
   closeAirfoils();
 }
 
+function showLook(is3d: boolean): void {
+  finishInput();
+  look.is3d = is3d;
+  renderFrame();
+  render();
+}
+
 /** Commands for the drawing do nothing while another page covers it. */
 function inDrawing(action: () => void): () => void {
   return () => {
@@ -588,6 +601,14 @@ function renderFrame(): void {
       return button;
     }),
   );
+
+  byId("drawing").toggleAttribute("hidden", look.is3d);
+  byId("model-3d").toggleAttribute("hidden", !look.is3d);
+  byId("model-3d").ariaLabel = t.model3d;
+  byId("model-hint").hidden = !look.is3d;
+  byId("model-hint").textContent = `${t.turnHint}\n${t.assumedParts}`;
+  byId("looks").ariaLabel = t.look;
+  byId("looks").replaceChildren(...lookButtons(t, look.is3d, showLook));
 
   resultCells = [];
   byId("results").replaceChildren(

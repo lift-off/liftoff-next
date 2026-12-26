@@ -37,7 +37,12 @@
       <div class="workspace">
         <main>
           <div id="notice" class="notice" role="status"></div>
-          <svg id="drawing" role="application" tabindex="0"></svg>
+          <div class="stage">
+            <svg id="drawing" role="application" tabindex="0"></svg>
+            <svg id="model-3d" role="application" tabindex="0" hidden></svg>
+            <p id="model-hint" hidden></p>
+            <div id="looks" class="segments" role="group"></div>
+          </div>
           <section id="panel" class="panel"></section>
           <div id="results" class="results"></div>
         </main>

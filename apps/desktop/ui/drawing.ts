@@ -1,6 +1,7 @@
 import type { DesignResult } from "./backend.ts";
 import { dragged, isStrengthView, sectionFieldRange, sectionsOf, surfacesOf, valueAt } from "./model.ts";
 import type { DragTarget, Section, Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
+import { FROM_ABOVE, drawModel, solidOf } from "./solid.ts";
 import type { Texts } from "./texts.ts";
 import { fit, hasHandle, hitTest, insertButtonAt, insertButtons, surfaceOffsetMm, toPx } from "./viewport.ts";
 import type { InsertButton, Point, Viewport } from "./viewport.ts";
@@ -182,6 +183,7 @@ export class Drawing {
     const { grid, stepMm } = drawGrid(this.#view);
     this.#svg.innerHTML =
       grid +
+      drawModel(solidOf(state.variant), FROM_ABOVE, { ...this.#view.origin, pxPerMm: this.#view.pxPerMm }) +
       `<path class="center" d="M${this.#view.origin.x} 12V${height}"/>` +
       (this.#drag ? this.#surfaces(this.#drag.start, "ghost") : "") +
       this.#surfaces(state.variant, "surface") +
@@ -190,8 +192,9 @@ export class Drawing {
       (isStrengthView(state.view) ? "" : this.#points(state)) +
       this.#handles(state) +
       (this.#drag || state.view !== "form" ? "" : this.#insertButtons(state.variant)) +
-      `<text class="note" x="${width - 12}" y="${height - 12}" text-anchor="end">${state.t.grid(stepMm)}</text>` +
-      `<text class="note" x="12" y="${height - 12}">${state.t.hint}</text>`;
+      `<text class="note" x="${width - 12}" y="${height - 52}" text-anchor="end">${state.t.grid(stepMm)}</text>` +
+      `<text class="note" x="12" y="${height - 28}">${state.t.hint}</text>` +
+      `<text class="note" x="12" y="${height - 12}">${state.t.assumedParts}</text>`;
   }
 
   /** Only the form view has these buttons. */
