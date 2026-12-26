@@ -6,7 +6,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use liftoff_adapters::legacy::{import_airfoil, import_model};
+use liftoff_adapters::airfoil_library::AirfoilLibrary;
+use liftoff_adapters::legacy::import_model;
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use liftoff_core::design::{Design, design_model};
 use liftoff_core::model::{CalculationMode, Model, Variant};
@@ -16,8 +17,7 @@ use liftoff_core::units::Degrees;
 
 type Values = BTreeMap<String, f64>;
 
-/// The old airfoils are not in this repository because of their rights. These are the zero-lift
-/// angle and moment that the old Liftoff calculates from their coordinates.
+/// The zero-lift angle and moment that the old Liftoff calculates from the coordinates.
 const AIRFOILS: [(&str, f64, f64); 13] = include!("old_liftoff_airfoils.in");
 
 fn test_folder() -> PathBuf {
@@ -35,12 +35,11 @@ fn old_results() -> BTreeMap<String, Values> {
 }
 
 /// `case` is the file name, a slash and the name of the variant.
-fn load(case: &str, airfoil_folder: Option<&Path>) -> (Model, Variant) {
+fn load(case: &str, library: &AirfoilLibrary) -> (Model, Variant) {
     let (file, variant) = case.split_once(".mdl/").unwrap();
     let path = test_folder().join(format!("legacy_models/{file}.mdl"));
     let model = import_model(&std::fs::read(path).unwrap(), file, |name| {
-        let content = std::fs::read(airfoil_folder?.join(format!("{name}.airfoil"))).ok()?;
-        Some(import_airfoil(&content).unwrap().airfoil)
+        library.load(name).ok()
     });
     let model = model.unwrap().file.to_domain();
     let variant = model.variants.iter().find(|v| v.name == variant).unwrap();
@@ -199,7 +198,7 @@ fn classic_mode_gives_the_old_dimensions() {
 
     let mut count = 0;
     for (case, old) in &old_results() {
-        let (_, variant) = load(case, None);
+        let (_, variant) = load(case, &AirfoilLibrary::default());
         let design = design_model(&variant, &airfoils, mode).unwrap();
         count += compare(case, old, owned(design_values(&design)));
 
@@ -220,14 +219,14 @@ fn classic_mode_gives_the_old_dimensions() {
 }
 
 #[test]
-#[ignore = "needs the airfoils of the old Liftoff in LIFTOFF_LEGACY_AIRFOILS"]
 fn classic_mode_gives_the_old_performance() {
-    let folder = PathBuf::from(std::env::var("LIFTOFF_LEGACY_AIRFOILS").unwrap());
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/airfoils/old-liftoff");
+    let library = AirfoilLibrary::open(&[&folder]).unwrap();
     let mode = CalculationMode::Classic;
 
     let mut count = 0;
     for (case, old) in &old_results() {
-        let (model, variant) = load(case, Some(&folder));
+        let (model, variant) = load(case, &library);
         let airfoils: AirfoilCharacteristicsByName = model
             .airfoils
             .iter()

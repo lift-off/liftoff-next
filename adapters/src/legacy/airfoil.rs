@@ -58,6 +58,7 @@ pub fn import_airfoil(content: &[u8]) -> Result<ImportedAirfoil, ImportError> {
     let airfoil = Airfoil {
         description: non_empty(root.attribute("description")),
         source: None,
+        outline_unclear: order == CoordinateOrder::Unclear,
         coordinates: outline.iter().map(|p| p.map(percent_to_fraction)).collect(),
         polars,
         unknown: UnknownFields::new(),

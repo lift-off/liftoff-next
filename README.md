@@ -43,4 +43,4 @@ Each spec starts with a short summary in German.
 
 ## License
 
-[Apache 2.0](LICENSE). Credits are in [NOTICE](NOTICE). The airfoils in `data/airfoils/jx` are licensed under CC BY-SA 4.0.
+[Apache 2.0](LICENSE). Credits are in [NOTICE](NOTICE). The airfoils are not under this license: those in `data/airfoils/jx` are licensed under CC BY-SA 4.0, and the rights to those in [`data/airfoils/old-liftoff`](data/airfoils/old-liftoff/README.md) belong to their authors.

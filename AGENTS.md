@@ -25,7 +25,7 @@ The specs mark each point as decided, proposed or open. Do not treat a proposal 
 - Derive formulas from the literature and name the source. Do not translate the old Delphi code line by line.
 - Explain every difference from the old results that is above the tolerance.
 - Every new dependency needs a reason. Prefer none.
-- Do not add an airfoil without a clear license or a written permission.
+- Do not add an airfoil without a clear license or a written permission. The only exception is the database of the old Liftoff, see `specs/modern_airfoils.md`.
 
 ## Comments
 
