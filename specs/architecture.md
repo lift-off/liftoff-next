@@ -12,7 +12,8 @@ Status: 26 December 2026. Nothing is implemented yet.
 | iOS, iPadOS | SwiftUI | Decided |
 | Android | Jetpack Compose | Decided |
 | Windows, macOS, Linux | One web UI for all three | Decided |
-| Desktop shell | Tauri. Test the wing editor on Linux first | Proposed |
+| Desktop shell | Tauri. Try the wing editor on macOS first. Check early that it runs smoothly on Linux too | Proposed |
+| Manual tests by Marc | On macOS | Decided |
 | Electron | Not used. It ships its own Chromium, which needs regular security releases | Decided |
 | Polar calculation | NeuralFoil, ported into the core | Decided |
 | File format | New, clean, English names, documented. Formats are adapters outside the core | Decided |
@@ -115,6 +116,8 @@ Only the general goal of few dependencies and few security releases is decided. 
 - Comment rules are in [AGENTS.md](../AGENTS.md).
 
 ## Testing
+
+Decided: Marc works on macOS. Whatever he tests by hand, such as the wing editor, must run there. Do not ask him to test on another system. Checks on Windows, Linux and Android need another way, such as automated tests or testers.
 
 Proposed:
 
