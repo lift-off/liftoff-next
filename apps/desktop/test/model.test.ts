@@ -8,6 +8,7 @@ import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanel
 import type { Variant } from "../ui/model.ts";
 import { FROM_ABOVE, FROM_THE_SIDE, drawModel, solidOf } from "../ui/solid.ts";
 import { parseNumber, texts } from "../ui/texts.ts";
+import { NO_ZOOM, panned, zoomedAt } from "../ui/zoom.ts";
 import { fit, hitTest, insertButtonAt, insertButtons, toPx } from "../ui/viewport.ts";
 
 const section = (positionMm: number, chordMm: number, sweepOffsetMm: number) => ({ positionMm, chordMm, sweepOffsetMm });
@@ -225,4 +226,13 @@ test("the turned model always fits into its frame", () => {
       }
     }
   }
+});
+
+test("zooming keeps the point under the pointer and never shows an empty border", () => {
+  const size = { width: 800, height: 400 };
+  const at = { x: 600, y: 100 };
+  const zoomed = zoomedAt(NO_ZOOM, 2, at, size);
+  assert.deepEqual(zoomed, { scale: 2, x: -600, y: -100 });
+  assert.deepEqual(panned(zoomed, 5000, -5000, size), { scale: 2, x: 0, y: -400 });
+  assert.deepEqual(zoomedAt(zoomed, 0.1, { x: 0, y: 0 }, size), NO_ZOOM);
 });

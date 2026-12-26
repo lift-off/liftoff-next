@@ -20,6 +20,7 @@
       <div class="models"><button id="show-airfoils" type="button"></button></div>
       <p id="about-samples"></p>
     </nav>
+    <aside id="help" class="help" hidden></aside>
     <div id="model" class="content">
       <header class="toolbar" data-tauri-drag-region>
         <h1 id="title" data-tauri-drag-region></h1>
@@ -33,6 +34,7 @@
         <button id="redo" type="button" class="icon">
           <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 5L19 10L14 15M19 10H9A5 5 0 0 0 9 20H13" /></svg>
         </button>
+        <span id="help-place"></span>
       </header>
       <div class="workspace">
         <main>
@@ -41,7 +43,14 @@
             <svg id="drawing" role="application" tabindex="0"></svg>
             <svg id="model-3d" role="application" tabindex="0" hidden></svg>
             <p id="model-hint" hidden></p>
-            <div id="looks" class="segments" role="group"></div>
+            <div class="stage-tools">
+              <div class="segments">
+                <button id="zoom-out" type="button">−</button>
+                <button id="zoom-reset" type="button"></button>
+                <button id="zoom-in" type="button">+</button>
+              </div>
+              <div id="looks" class="segments" role="group"></div>
+            </div>
           </div>
           <section id="panel" class="panel"></section>
           <div id="results" class="results"></div>

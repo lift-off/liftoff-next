@@ -5,6 +5,8 @@ import { FROM_ABOVE, drawModel, solidOf } from "./solid.ts";
 import type { Texts } from "./texts.ts";
 import { fit, hasHandle, hitTest, insertButtonAt, insertButtons, surfaceOffsetMm, toPx } from "./viewport.ts";
 import type { InsertButton, Point, Viewport } from "./viewport.ts";
+import { NO_ZOOM, onZoom, panned, zoomedAt } from "./zoom.ts";
+import type { Zoom } from "./zoom.ts";
 
 export interface DrawingState {
   view: View;
@@ -48,6 +50,9 @@ export class Drawing {
   #state: DrawingState | undefined;
   #view: Viewport = { pxPerMm: 1, origin: { x: 0, y: 0 } };
   #drag: Drag | undefined;
+  #zoom = NO_ZOOM;
+  /** The last pointer position while the user moves the zoomed drawing. */
+  #panFrom: Point | undefined;
   #sessions = 0;
 
   constructor(svg: SVGSVGElement, events: DrawingEvents) {
@@ -62,11 +67,30 @@ export class Drawing {
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") this.cancelDrag();
     });
+    onZoom(svg, (factor, at) => this.zoom(factor, at));
     new ResizeObserver(() => this.#render()).observe(svg);
   }
 
   get isDragging(): boolean {
     return this.#drag !== undefined;
+  }
+
+  /** Without a point, the middle stays where it is. */
+  zoom(factor: number, at = { x: this.#svg.clientWidth / 2, y: this.#svg.clientHeight / 2 }): void {
+    if (!this.#drag) this.#setZoom(zoomedAt(this.#zoom, factor, at, this.#size));
+  }
+
+  resetZoom(): void {
+    if (!this.#drag) this.#setZoom(NO_ZOOM);
+  }
+
+  #setZoom(zoom: Zoom): void {
+    this.#zoom = zoom;
+    this.#render();
+  }
+
+  get #size() {
+    return { width: this.#svg.clientWidth, height: this.#svg.clientHeight };
   }
 
   update(state: DrawingState): void {
@@ -83,8 +107,11 @@ export class Drawing {
       return;
     }
     const target = hitTest(this.#state.variant, this.#view, from);
-    if (!target) return;
     this.#svg.setPointerCapture(e.pointerId);
+    if (!target) {
+      this.#panFrom = from;
+      return;
+    }
     this.#drag = {
       target,
       from,
@@ -100,6 +127,11 @@ export class Drawing {
   #pointerMove(e: PointerEvent): void {
     if (!this.#state) return;
     const point = this.#point(e);
+    if (this.#panFrom) {
+      this.#setZoom(panned(this.#zoom, point.x - this.#panFrom.x, point.y - this.#panFrom.y, this.#size));
+      this.#panFrom = point;
+      return;
+    }
     if (!this.#drag) {
       if (this.#insertButtonAt(point)) this.#svg.dataset["cursor"] = "button";
       else this.#showCursor(hitTest(this.#state.variant, this.#view, point));
@@ -116,6 +148,7 @@ export class Drawing {
   }
 
   #endDrag(): void {
+    this.#panFrom = undefined;
     if (!this.#drag) return;
     this.#drag = undefined;
     this.#showCursor(undefined);
@@ -124,6 +157,7 @@ export class Drawing {
 
   /** Puts everything back to where the drag began. */
   cancelDrag(): void {
+    this.#panFrom = undefined;
     if (!this.#drag) return;
     const { start, session, pointerId } = this.#drag;
     if (this.#svg.hasPointerCapture(pointerId)) this.#svg.releasePointerCapture(pointerId);
@@ -163,7 +197,7 @@ export class Drawing {
   }
 
   #showCursor(target: DragTarget | undefined): void {
-    this.#svg.dataset["cursor"] = !target ? "" : this.#drag ? "dragging" : this.#axis(target);
+    this.#svg.dataset["cursor"] = !target ? (this.#zoom.scale > 1 ? "both" : "") : this.#drag ? "dragging" : this.#axis(target);
   }
 
   #axis(target: DragTarget): string {
@@ -175,11 +209,10 @@ export class Drawing {
 
   #render(): void {
     const state = this.#state;
-    const width = this.#svg.clientWidth;
-    const height = this.#svg.clientHeight;
+    const { width, height } = this.#size;
     if (!state || !width || !height) return;
     // A fixed scale during a drag keeps the point under the pointer.
-    this.#view = this.#drag?.view ?? fit(state.variant, { width, height });
+    this.#view = this.#drag?.view ?? zoomed(fit(state.variant, { width, height }), this.#zoom);
     const { grid, stepMm } = drawGrid(this.#view);
     this.#svg.innerHTML =
       grid +
@@ -324,6 +357,10 @@ export class Drawing {
     const { x, y } = toPx(this.#view, spanwiseMm, chordwiseMm);
     return `${round(x)} ${round(y)}`;
   }
+}
+
+function zoomed({ pxPerMm, origin }: Viewport, { scale, x, y }: Zoom): Viewport {
+  return { pxPerMm: pxPerMm * scale, origin: { x: x + origin.x * scale, y: y + origin.y * scale } };
 }
 
 function drawGrid({ pxPerMm, origin }: Viewport): { grid: string; stepMm: number } {

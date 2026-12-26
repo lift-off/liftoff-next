@@ -51,7 +51,7 @@ An arrow means "depends on". All arrows point to the core.
 
 ## Repository layout
 
-Proposed. One repository for everything. `apps/ios`, `apps/android` and `help` do not exist yet.
+Proposed. One repository for everything. `apps/ios` and `apps/android` do not exist yet.
 
 | Folder | Content |
 |---|---|
@@ -128,6 +128,17 @@ Proposed. The code is in `apps/desktop/ui/solid.ts`.
 - The airfoils of the solid are generic. Only the thickness of the wing is the real one.
 - The drawing is SVG without a 3D library. Parts are drawn from back to front. A model has few parts, so this is enough.
 - The design report prints the model as it is turned in the preview.
+
+### Help
+
+Decided: the help is part of the app, can be opened from everywhere and is written new. A website comes later. Proposed is how it works:
+
+- Each page is a Markdown file in `help/de` and `help/en`, so the website can use the same files. Both languages have the same pages, anchors and structure. A test checks this and every link.
+- An anchor such as `<a id="sweep"></a>` stands above its heading, because the headings differ between the languages.
+- The short text behind an i-button is in `apps/desktop/ui/texts.ts`. `TERM_HELP` in `help.ts` leads from each term to its place in the help. The compiler reports a term without help.
+- The app reads only the part of Markdown that the pages use. This needs no library.
+- The help opens next to the sidebar. In narrow windows it lies over the drawing, never over the inputs.
+- Statements that a model builder still has to check are in [docs/help-review.md](../docs/help-review.md).
 
 ### Airfoil library
 
