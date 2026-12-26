@@ -1,0 +1,19 @@
+Liftoff
+Copyright 2026 Marc Dürst
+
+Liftoff is a new implementation of Lift-Off, the aerodynamics software for
+model gliders by Marc Dürst and Hans Dürst (https://github.com/lift-off/liftoff).
+
+Credits from the original Lift-Off:
+
+- Marc Dürst: developer and project lead
+- Hans Dürst: domain expert and consultant, testing, airfoil database
+- H.-W. Bender: early work with AEROCALC, which was the origin
+- Ludwig Wiechers: work with AERODESIGN, whose algorithms were the starting
+  point for Lift-Off
+- Christian Baron: proof of concept of the spar calculations
+
+This repository also contains data under a different license:
+
+- data/airfoils/jx: JX airfoils by Jochen Guenzel, licensed under CC BY-SA 4.0
+  (https://github.com/jxjo/Airfoils). See data/airfoils/jx/README.md.

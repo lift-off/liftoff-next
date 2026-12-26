@@ -1,0 +1,126 @@
+# Architecture
+
+> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Noch nicht entschieden ist die Hülle für den Desktop, empfohlen ist Tauri.
+
+Status: 26 December 2026. Nothing is implemented yet.
+
+## Decisions
+
+| Topic | Decision | Status |
+|---|---|---|
+| Core | Rust, shared by all platforms | Decided |
+| iOS, iPadOS | SwiftUI | Decided |
+| Android | Jetpack Compose | Decided |
+| Windows, macOS, Linux | One web UI for all three | Decided |
+| Desktop shell | Tauri. Test the wing editor on Linux first | Proposed |
+| Electron | Not used. It ships its own Chromium, which needs regular security releases | Decided |
+| Polar calculation | NeuralFoil, ported into the core | Decided |
+| File format | New, clean, English names, documented. Formats are adapters outside the core | Decided |
+| File format details | JSON, `.liftoff`, airfoils embedded | Proposed |
+| Command line | Yes, for tests, agents and own workflows | Decided |
+| MCP | Optional, on top of the command line | Open |
+| Bindings | UniFFI for Swift and Kotlin | Proposed |
+
+## Overview
+
+```mermaid
+flowchart TD
+    Desktop[Desktop: web UI] --> UseCases
+    iOS[iOS: SwiftUI] --> UseCases
+    Android[Android: Compose] --> UseCases
+    CLI[Command line] --> UseCases
+    subgraph Core [Rust core]
+        UseCases[Use cases] --> Domain[Domain model and calculation]
+    end
+    Formats[Format adapters] --> Core
+    Storage[Storage adapters] --> Core
+    Drawing[Drawings and reports] --> Core
+    Airfoils[Airfoil library] --> Core
+```
+
+An arrow means "depends on". All arrows point to the core.
+
+## Rules
+
+- The core has no UI, no file access, no network and no clock. The build must enforce this.
+- Structure by use case, not by technical layer: design, neutral point, spar, wing joiner, airfoils, comparison.
+- Calls into the core are few and coarse: model in, result out.
+- Calculating never changes the input. The old code did that.
+- Logic, drawings and texts live in shared code, so that the UIs do not drift apart.
+
+## Repository layout
+
+Proposed. One repository for everything. Only `assets`, `data`, `docs`, `specs` and `tools` exist today.
+
+| Folder | Content |
+|---|---|
+| `core` | Domain model, calculation, use cases |
+| `adapters` | File formats, storage, export |
+| `cli` | Command line |
+| `apps/desktop`, `apps/ios`, `apps/android` | User interfaces |
+| `help` | Help texts in German and English |
+| `data/airfoils` | Airfoil library, each source in its own folder with its license |
+
+## Files
+
+Proposed. The [draft](https://claude.ai/artifact/FUDTPXhCT2kPvkHUV2WZhd) has the full field list and the mapping from the old files.
+
+- One JSON file per model with the extension `.liftoff`. It holds all variants and all airfoils it uses.
+- Inputs only, no results. A missing field means "not entered".
+- The unit is part of the field name. Lengths are in millimeters.
+- The wing shape is stored in one place. The old files store it twice, sometimes with different values.
+- Unknown fields are kept on save. A file with a newer format version opens read-only.
+- Models and variants have a fixed `id` that stays when the file is renamed or shared.
+
+As a test, the 22 old model files were converted to the draft format and back. The old calculation gave the same results for all 28 variants that contain data.
+
+| Format | Direction | When |
+|---|---|---|
+| `.mdl`, `.airfoil` (old Liftoff) | Import | First release |
+| KOO, PEF, PLR, Wing Designer | As in the old Liftoff | First release |
+| `.dat` (Selig, Lednicer), XFOIL polars | Import, export | First release |
+| XFLR5 and flow5, DXF, SVG, CSV, JSON | Export | First release |
+| STEP, 3MF | Export | Later |
+
+## Storage and sync
+
+Decided: no Liftoff server. Users sync over storage of their choice, such as iCloud, Google Drive, OneDrive or Dropbox. iCloud is the default on Apple devices.
+
+Proposed:
+
+- Each device keeps a complete local copy and syncs with a folder, one file per model.
+- If two devices changed the same model, both versions stay and the user decides. Conflicts are found by content, not by clock.
+- On Android, Google Drive may need its own adapter. Check this on a real device.
+
+## Polar calculation
+
+NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. It is written in Python, so we port it to Rust and ship its license notice. XFOIL is not integrated because it is GPL. XFOIL polars can be imported.
+
+Before we ship it: compare it with XFOIL and wind tunnel data at low Reynolds numbers. The app warns when the confidence is low.
+
+## Security and dependencies
+
+- What needs frequent security fixes should come from the operating system, such as the web view.
+- The core uses only the Rust standard library. Adapters may use a few checked packages.
+- The UI loads only its own content. Links open in the normal browser.
+- Files from others are the main attack surface. Validate them and fuzz the parsers.
+- The network is used only for update notices and new airfoil data. Both can be turned off.
+
+Only the general goal of few dependencies and few security releases is decided. The points above are proposed.
+
+## Code
+
+- Names follow [ubiquitous_language.md](ubiquitous_language.md). Units are types in the core.
+- Every formula names its source.
+- Comment rules are in [AGENTS.md](../AGENTS.md).
+
+## Testing
+
+Proposed:
+
+- **Reference tests** compare with the old Liftoff, see [calculation.md](calculation.md).
+- **Literature tests** check formulas against published examples.
+- **Property tests** check basic rules: twice the size gives four times the area, and a break on a straight line changes nothing.
+- **End-to-end tests** run the same scenarios on every UI.
+- A bug gets a test before it gets a fix.
+- Test behavior through the public interface. Coverage is not a goal.
