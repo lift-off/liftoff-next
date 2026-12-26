@@ -13,11 +13,42 @@ export interface DesignResult {
       isUncertain: boolean;
     };
   };
+  details?: Details;
   stability?: Stability;
   performance?: Performance;
   problem?: Problem;
   spar?: Spar;
   sparProblem?: Problem;
+}
+
+/** Only the reports show these. All positions and tail sizes assume a straight quarter-chord line. */
+export interface Details {
+  rootAirfoil: AirfoilResult;
+  tipAirfoil: AirfoilResult;
+  meanChordMm: number;
+  areaBisectingChordMm: number;
+  areaBisectingPositionMm: number;
+  effectiveTaperRatio: number;
+  zeroLiftMomentCoefficient: number;
+  faiWingLoadingGPerDm2: number;
+  neutralPointMm: number;
+  centerOfGravityMm: number;
+  staticMarginMm: number;
+  recommendedStaticMarginPercent: number;
+  tailArmMm: number;
+  tailAreaDm2: number;
+  tailAreaPercentOfWing: number;
+  tailWingspanMm: number;
+  tailMeanChordMm: number;
+  verticalTailAreaDm2: number;
+  horizontalTailVolumeCoefficient: number;
+  thiesYawStabilityFactor: number;
+}
+
+export interface AirfoilResult {
+  name: string;
+  zeroLiftAngleDegrees: number;
+  zeroLiftMomentCoefficient: number;
 }
 
 /** Positions are behind the leading edge of the wing root. */
@@ -31,6 +62,12 @@ export interface Stability {
   schenkMm: number;
   meanAerodynamicChordMm: number;
   tailArmMm: number;
+  wingAerodynamicCenterMm: number;
+  /** Behind the leading edge of the tail root. */
+  tailAerodynamicCenterMm: number;
+  tailAreaDm2: number;
+  tailAspectRatio: number;
+  tailMeanAerodynamicChordMm: number;
   /** For the entered range of lift coefficients. */
   range: {
     liftCoefficient: number;
@@ -51,11 +88,20 @@ export interface Performance {
 export interface PerformancePoint {
   liftCoefficient: number;
   speedMPerS: number;
+  /** At the chord that halves the area. */
   reynolds: number;
+  reynoldsAtRoot: number;
+  reynoldsAtTip: number;
+  profileDragCoefficient: number;
+  inducedDragCoefficient: number;
+  /** Fuselage, interference and horizontal tail. */
+  otherDragCoefficient: number;
   dragCoefficient: number;
   glideRatio: number;
   sinkRateMPerS: number;
   decalageDegrees: number;
+  /** Assumes a straight quarter-chord line. */
+  centerOfGravityMm: number;
   /** The airfoil polars do not cover this point. */
   isUncertain: boolean;
 }
@@ -68,6 +114,9 @@ export interface Spar {
 export interface SparStation {
   positionMm: number;
   sparWidthMm: number;
+  airfoilThicknessMm: number;
+  sectionModulusMm3: number;
+  shearAreaMm2: number;
   sparCapHeightMm: number;
   shearWebHeightMm: number;
   shearWebThicknessMm: number;

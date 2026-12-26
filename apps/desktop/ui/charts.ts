@@ -3,7 +3,7 @@ export interface LineChart {
   points: { x: number; y: number; isUncertain: boolean }[];
   xRange: readonly [number, number];
   /** The point with the marker. */
-  selected: number;
+  selected: number | undefined;
   label: string;
   format(value: number): string;
 }
@@ -30,7 +30,7 @@ export function lineChart({ points, xRange, selected, label, format }: LineChart
     if (from.isUncertain || to.isUncertain) uncertain += line;
     else certain += line;
   });
-  const marker = points[selected];
+  const marker = selected === undefined ? undefined : points[selected];
   const isRight = marker && x(marker.x) > SIZE.width * 0.6;
   return `<svg viewBox="0 0 ${SIZE.width} ${SIZE.height}">
     <path class="chart-grid" d="${grid}"/>${yLabels.join("")}${xLabels.join("")}

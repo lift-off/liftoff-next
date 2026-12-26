@@ -8,7 +8,7 @@ use crate::units::{
     Degrees, Grams, GramsPerSquareDecimeter, Millimeters, Percent, SquareDecimeters,
 };
 
-const MM2_PER_DM2: f64 = 10_000.0;
+pub(crate) const MM2_PER_DM2: f64 = 10_000.0;
 
 /// "Perseke" stands for volume 3 of his books and "Thies" for volume 1, both as cited in the old
 /// Liftoff.

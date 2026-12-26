@@ -1,8 +1,10 @@
 use liftoff_adapters::liftoff_file::{HorizontalTail, Section, UnknownFields, Variant};
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristicsByName;
-use liftoff_core::design;
+use liftoff_core::design::{self, Design};
 use liftoff_core::error::{CalculationError, Input};
-use liftoff_core::model::{CalculationMode, NeutralPointInputs, WingJoinerShape};
+use liftoff_core::model::{
+    CalculationMode, NeutralPointInputs, Variant as DomainVariant, WingJoinerShape,
+};
 use liftoff_core::neutral_point::{CenterOfGravityAtLift, NeutralPoint, neutral_point};
 use liftoff_core::performance::{Performance, PerformancePoint};
 use liftoff_core::spar::{JoinerSizes, SparStation, spar};
@@ -17,6 +19,8 @@ pub const MODE: CalculationMode = CalculationMode::Modern;
 pub struct DesignResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     overview: Option<Overview>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    details: Option<Details>,
     #[serde(skip_serializing_if = "Option::is_none")]
     stability: Option<Stability>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -40,6 +44,40 @@ struct Overview {
     best_glide_ratio: Option<BestGlideRatio>,
 }
 
+/// Only the reports show these. All positions and tail sizes assume a straight quarter-chord line.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Details {
+    root_airfoil: AirfoilResult,
+    tip_airfoil: AirfoilResult,
+    mean_chord_mm: f64,
+    area_bisecting_chord_mm: f64,
+    area_bisecting_position_mm: f64,
+    effective_taper_ratio: f64,
+    zero_lift_moment_coefficient: f64,
+    fai_wing_loading_g_per_dm2: f64,
+    neutral_point_mm: f64,
+    center_of_gravity_mm: f64,
+    static_margin_mm: f64,
+    recommended_static_margin_percent: f64,
+    tail_arm_mm: f64,
+    tail_area_dm2: f64,
+    tail_area_percent_of_wing: f64,
+    tail_wingspan_mm: f64,
+    tail_mean_chord_mm: f64,
+    vertical_tail_area_dm2: f64,
+    horizontal_tail_volume_coefficient: f64,
+    thies_yaw_stability_factor: f64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AirfoilResult {
+    name: String,
+    zero_lift_angle_degrees: f64,
+    zero_lift_moment_coefficient: f64,
+}
+
 /// Positions are behind the leading edge of the wing root.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,6 +90,12 @@ struct Stability {
     schenk_mm: f64,
     mean_aerodynamic_chord_mm: f64,
     tail_arm_mm: f64,
+    wing_aerodynamic_center_mm: f64,
+    /// Behind the leading edge of the tail root.
+    tail_aerodynamic_center_mm: f64,
+    tail_area_dm2: f64,
+    tail_aspect_ratio: f64,
+    tail_mean_aerodynamic_chord_mm: f64,
     /// For the entered range of lift coefficients.
     range: Vec<StabilityAtLift>,
 }
@@ -100,10 +144,18 @@ struct PointResult {
     speed_m_per_s: f64,
     /// At the chord that halves the area.
     reynolds: f64,
+    reynolds_at_root: f64,
+    reynolds_at_tip: f64,
+    profile_drag_coefficient: f64,
+    induced_drag_coefficient: f64,
+    /// Fuselage, interference and horizontal tail.
+    other_drag_coefficient: f64,
     drag_coefficient: f64,
     glide_ratio: f64,
     sink_rate_m_per_s: f64,
     decalage_degrees: f64,
+    /// Assumes a straight quarter-chord line.
+    center_of_gravity_mm: f64,
     is_uncertain: bool,
 }
 
@@ -119,6 +171,9 @@ struct SparResult {
 struct StationResult {
     position_mm: f64,
     spar_width_mm: f64,
+    airfoil_thickness_mm: f64,
+    section_modulus_mm3: f64,
+    shear_area_mm2: f64,
     spar_cap_height_mm: f64,
     shear_web_height_mm: f64,
     shear_web_thickness_mm: f64,
@@ -234,6 +289,7 @@ pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) 
             aspect_ratio: design.wing.aspect_ratio,
             best_glide_ratio: best_glide_ratio(&design.performance.points),
         }),
+        details: details(&variant, airfoils, &design),
         performance: Some(performance_result(&design.performance)),
         ..result
     };
@@ -255,6 +311,51 @@ pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) 
             ..result
         },
     }
+}
+
+fn details(
+    variant: &DomainVariant,
+    airfoils: &AirfoilCharacteristicsByName,
+    design: &Design,
+) -> Option<Details> {
+    let airfoil = |name: Option<&String>| {
+        let characteristics = airfoils.get(name?)?;
+        Some(AirfoilResult {
+            name: name?.clone(),
+            zero_lift_angle_degrees: characteristics.zero_lift_angle_degrees.0,
+            zero_lift_moment_coefficient: characteristics.zero_lift_moment_coefficient,
+        })
+    };
+    let names = || {
+        variant
+            .wing
+            .sections
+            .iter()
+            .filter_map(|s| s.airfoil.as_ref())
+    };
+    let tail = &design.horizontal_tail;
+    Some(Details {
+        root_airfoil: airfoil(names().next())?,
+        tip_airfoil: airfoil(names().next_back())?,
+        mean_chord_mm: design.wing.mean_chord_mm.0,
+        area_bisecting_chord_mm: design.wing.area_bisecting_chord_mm.0,
+        area_bisecting_position_mm: design.wing.area_bisecting_position_mm.0,
+        effective_taper_ratio: design.wing.effective_taper_ratio,
+        zero_lift_moment_coefficient: design.zero_lift_moment_coefficient,
+        fai_wing_loading_g_per_dm2: tail.fai_wing_loading_g_per_dm2.0,
+        neutral_point_mm: design.neutral_point_mm.0,
+        center_of_gravity_mm: design.center_of_gravity_mm.0,
+        static_margin_mm: design.static_margin_mm.0,
+        recommended_static_margin_percent: design.recommended_static_margin_percent.0,
+        tail_arm_mm: tail.tail_arm_mm.0,
+        tail_area_dm2: tail.area_dm2.0,
+        tail_area_percent_of_wing: tail.area_percent_of_wing.0,
+        tail_wingspan_mm: tail.wingspan_mm.0,
+        tail_mean_chord_mm: tail.mean_chord_mm.0,
+        vertical_tail_area_dm2: design.vertical_tail_area_dm2.0,
+        horizontal_tail_volume_coefficient: tail.horizontal_tail_volume_coefficient,
+        thies_yaw_stability_factor: design.thies_yaw_stability_factor,
+    })
 }
 
 fn stability(
@@ -280,6 +381,11 @@ fn stability(
         schenk_mm: entered.schenk_mm.0,
         mean_aerodynamic_chord_mm: entered.mean_aerodynamic_chord_mm.0,
         tail_arm_mm: entered.tail_arm_mm.0,
+        wing_aerodynamic_center_mm: entered.wing_aerodynamic_center_mm.0,
+        tail_aerodynamic_center_mm: entered.tail_aerodynamic_center_mm.0,
+        tail_area_dm2: entered.tail_area_dm2.0,
+        tail_aspect_ratio: entered.tail_aspect_ratio,
+        tail_mean_aerodynamic_chord_mm: entered.tail_mean_aerodynamic_chord_mm.0,
         range: range.centers_of_gravity.iter().map(at_lift).collect(),
     })
 }
@@ -289,10 +395,16 @@ fn performance_result(performance: &Performance) -> PerformanceResult {
         lift_coefficient: p.lift_coefficient,
         speed_m_per_s: p.speed_m_per_s.0,
         reynolds: p.reynolds_at_area_bisector,
+        reynolds_at_root: p.reynolds_at_root,
+        reynolds_at_tip: p.reynolds_at_tip,
+        profile_drag_coefficient: p.profile_drag_coefficient,
+        induced_drag_coefficient: p.induced_drag_coefficient,
+        other_drag_coefficient: p.fuselage_drag_coefficient + p.horizontal_tail_drag_coefficient,
         drag_coefficient: p.drag_coefficient,
         glide_ratio: p.glide_ratio,
         sink_rate_m_per_s: p.sink_rate_m_per_s.0,
         decalage_degrees: p.decalage_degrees.0,
+        center_of_gravity_mm: p.center_of_gravity_mm.0,
         is_uncertain: p.is_outside_polars,
     };
     PerformanceResult {
@@ -307,6 +419,9 @@ fn station_result(station: &SparStation) -> Option<StationResult> {
     Some(StationResult {
         position_mm: station.position_mm.0,
         spar_width_mm: station.spar_width_mm.0,
+        airfoil_thickness_mm: station.airfoil_thickness_mm.0,
+        section_modulus_mm3: station.section_modulus_mm3.0,
+        shear_area_mm2: station.shear_area_mm2.0,
         spar_cap_height_mm: station.spar_cap_height_mm.0,
         shear_web_height_mm: station.shear_web_height_mm.0,
         shear_web_thickness_mm: station.shear_web_thickness_mm.0,

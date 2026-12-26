@@ -36,7 +36,7 @@ pub fn import_dat(content: &[u8]) -> Result<DatAirfoil, ImportError> {
         }
     }
 
-    let mut points = scale_to_chord(&in_selig_order(points))?;
+    let mut points = scale_to_chord(&in_selig_order(without_parameters(points)))?;
     points.dedup();
     let outline_unclear = !goes_around(&points);
     if signed_area(&points) < 0.0 {
@@ -81,6 +81,18 @@ fn numbers(line: &str) -> Option<Point> {
         text.parse::<f64>().ok().filter(|value| value.is_finite())
     };
     Some([number(parts.first()?)?, number(parts.get(1)?)?])
+}
+
+/// Files of MSES have a line with the limits of the calculation grid before the points, for example
+/// `-2.0 3.0 -2.5 3.5`.
+fn without_parameters(mut points: Vec<Point>) -> Vec<Point> {
+    if let Some((first, rest)) = points.split_first()
+        && first[0] < -0.5
+        && rest.iter().all(|p| p[0] > -0.5)
+    {
+        points.remove(0);
+    }
+    points
 }
 
 /// Lednicer files begin with the number of points of each side. Both sides start at the nose.

@@ -96,3 +96,12 @@ fn other_files_are_refused() {
         assert!(import_dat(file.as_bytes()).is_err());
     }
 }
+
+#[test]
+fn a_line_with_parameters_is_no_point_of_the_outline() {
+    let parameters = "Test\n -2.000  3.000  -2.646  3.454\n";
+    let file = format!("{parameters}{}", lines(&outline(), 1.0, " "));
+    let airfoil = import_dat(file.as_bytes()).unwrap().airfoil;
+    assert_eq!(airfoil.coordinates, outline());
+    assert!(!airfoil.outline_unclear);
+}

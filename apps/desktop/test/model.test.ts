@@ -3,9 +3,10 @@ import { test } from "node:test";
 import type { OpenModel } from "../ui/backend.ts";
 import { polarChart } from "../ui/charts.ts";
 import { ModelDocument, VariantHistory, replaceAirfoil } from "../ui/document.ts";
+import { planScale, scalePlan } from "../ui/figures.ts";
 import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanelBreak } from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
-import { parseNumber } from "../ui/texts.ts";
+import { parseNumber, texts } from "../ui/texts.ts";
 import { fit, hitTest, insertButtonAt, insertButtons, toPx } from "../ui/viewport.ts";
 
 const section = (positionMm: number, chordMm: number, sweepOffsetMm: number) => ({ positionMm, chordMm, sweepOffsetMm });
@@ -191,4 +192,13 @@ test("the drag axis grows for an airfoil with much drag", () => {
   assert.match(chart(0.02), />0\.05</);
   assert.doesNotMatch(chart(0.02), />0\.10</);
   assert.match(chart(0.06), />0\.10</);
+});
+
+test("the plan takes the largest usual scale that fits and keeps it", () => {
+  const section = (positionMm: number) => ({ positionMm, chordMm: 200, sweepOffsetMm: 0 });
+  const variant: Variant = { id: "a", name: "", wing: { sections: [section(0), section(1650)] }, design: {} };
+  assert.equal(planScale(variant, 186, 150), 10);
+  const plan = scalePlan(variant, 10, 186, texts.de, String);
+  assert.match(plan, /width="186mm" .*viewBox="0 0 186 /);
+  assert.match(plan, /M11 14L176 14L176 34L11 34Z/);
 });

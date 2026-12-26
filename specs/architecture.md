@@ -109,6 +109,17 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
 
+### Reports
+
+Proposed. The code is in `apps/desktop/ui/sheets.ts`.
+
+- There are the six reports of the old Liftoff and a plan to scale. They show the open variant, also with unsaved changes. The comparison shows all variants.
+- The preview is the printed page: A4 sheets in HTML, always in the light colors. The print dialog of the system prints them or saves a PDF, so no library for PDF is needed.
+- The core has no reports. Values that only the reports show are in `details` of the result.
+- The plan uses the largest usual scale that fits on the sheet. It has a line of 100 mm to check the print. On Linux the print dialog adds margins and shrinks the page to about 94 %.
+- The spar report names the materials and the load it assumes.
+- Shear area in the spar report is what the shear force needs, as in the old report.
+
 ### Airfoil library
 
 Proposed. The code is in `adapters/src/airfoil_library.rs`.
@@ -159,7 +170,7 @@ The port uses the largest network (`xlarge`), the same as the JX polars. It leav
 
 NeuralFoil also says how sure it is, from 0 to 1. A polar stores the median of its points as `confidence`. Below 0.8 the app marks the polar as uncertain. This limit is proposed. The JX airfoils are at 0.96 or more at all Reynolds numbers. Of 742 old airfoils, 4 % are below 0.8 at Re 100,000. A polar is the longest range of angles where lift rises and the confidence is at least 0.5. It does not always contain zero lift, because the network is not sure there if the camber is large. A Reynolds number with fewer than 5 useful points gets no polar.
 
-The app shows `NOTICE` and the license of NeuralFoil under `Licenses` in the app menu. The licenses of the Rust crates are still missing there.
+The app shows `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates under `Licenses` in the app menu. After a change of the crates, `tools/licenses/build_third_party.py` writes the list again. A test fails if a version no longer fits.
 
 Checked on 26 December 2026:
 
