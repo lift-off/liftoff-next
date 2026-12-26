@@ -53,7 +53,7 @@ impl AirfoilCharacteristics {
             return Err(CalculationError::UnusableAirfoil);
         }
         let (outline, upper, lower_start) = match mode {
-            CalculationMode::Modern => (airfoil.coordinates.clone(), 0..nose, nose),
+            CalculationMode::Modern => (airfoil.coordinates_on_chord_line(), 0..nose, nose),
             CalculationMode::Classic => (
                 classic_outline(&airfoil.coordinates, nose),
                 0..nose - 1,

@@ -5,18 +5,21 @@ import {
   closeWindow,
   designModel,
   findAirfoils,
+  importAirfoils,
   insertPanelBreak,
+  notices,
   onCloseRequested,
   onMenu,
   openFiles,
   openSamples,
+  reloadModels,
   saveModel,
   setMenu,
   suggestedTail,
 } from "./backend.ts";
-import type { DesignResult, FileProblem } from "./backend.ts";
+import type { AirfoilImport, DesignResult, FileProblem } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
-import { ask, byId, element, infoButton } from "./dom.ts";
+import { ask, byId, element, infoButton, showTexts } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { Inspector } from "./inspector.ts";
 import {
@@ -33,6 +36,8 @@ import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.
 import { Panel } from "./panel.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
+
+const MAX_LISTED_NAMES = 8;
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
   { term: "centerOfGravityMm", unit: "mm", decimals: 0, value: (r) => r.stability?.centersOfGravityMm[level] },
@@ -77,6 +82,8 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
     closeAirfoils();
   },
   close: () => closeAirfoils(),
+  importAirfoils: (fromFolder) => void exclusively(() => importOwnAirfoils(fromFolder)),
+  polarsAdded: update,
 });
 let missingToReplace: string | undefined;
 
@@ -345,6 +352,44 @@ async function chooseAirfoilFolder(): Promise<void> {
   });
 }
 
+/** Imports airfoils into the library. The airfoil analysis then computes missing polars. */
+async function importOwnAirfoils(fromFolder: boolean): Promise<void> {
+  const t = texts[language];
+  let report: AirfoilImport | null;
+  try {
+    report = await importAirfoils(fromFolder);
+  } catch (error) {
+    await tell(t.fileProblems[error as FileProblem] ?? String(error));
+    return;
+  }
+  if (!report) return;
+  for (const model of await reloadModels(documents.map(({ id }) => id))) {
+    documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
+  }
+  const { imported, alreadyThere, nameTaken, outlineUnclear, failed } = report;
+  const shown = imported[0] ?? alreadyThere[0];
+  if (shown !== undefined) airfoilPage.showImported(shown);
+  airfoilPage.computePolars(imported);
+  const lines = [
+    t.imported(imported.length),
+    alreadyThere.length > 0 ? t.alreadyThere(alreadyThere.length) : "",
+    nameTaken.length > 0 ? t.nameTaken(shortList(nameTaken)) : "",
+    outlineUnclear.length > 0 ? t.checkOutlines(shortList(outlineUnclear)) : "",
+    failed.length > 0 ? t.notImported(shortList(failed)) : "",
+  ];
+  await tell(lines.filter(Boolean).join("\n"));
+}
+
+function shortList(names: string[]): string {
+  const rest = names.length - MAX_LISTED_NAMES;
+  return names.slice(0, MAX_LISTED_NAMES).join(", ") + (rest > 0 ? ` ${texts[language].more(rest)}` : "");
+}
+
+async function showLicenses(): Promise<void> {
+  const t = texts[language];
+  showTexts(t.licenses, await notices(), t.ok);
+}
+
 /** Gives false if the model is still not saved. */
 async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
   const t = texts[language];
@@ -540,6 +585,7 @@ const menuActions: Record<string, () => void> = {
   ...Object.fromEntries(VIEWS.map((name) => [name, () => showView(name)])),
   undo: () => travel("undo"),
   redo: () => travel("redo"),
+  licenses: () => void exclusively(showLicenses),
   theme: toggleTheme,
   language: toggleLanguage,
   airfoils: () => {

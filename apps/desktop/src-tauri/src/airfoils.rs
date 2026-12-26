@@ -1,18 +1,42 @@
 //! What the airfoil page shows.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary, name_matches};
 use liftoff_adapters::liftoff_file::Airfoil;
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::performance::speed_at_reynolds;
 use liftoff_core::units::Millimeters;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::calculation::MODE;
 
+/// Below this median, the airfoil analysis is not reliable. Of the JX airfoils, none is below 0.96.
+/// Of 370 other airfoils, one in eight is below this at Re 100,000, mostly old thin and strongly
+/// curved ones.
+pub const LOW_CONFIDENCE: f64 = 0.8;
 /// More would be slow to load and nobody reads them.
 const MAX_HITS: usize = 50;
+
+/// Of the whole airfoil, in percent of the chord.
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ThicknessRange {
+    min_percent: Option<f64>,
+    max_percent: Option<f64>,
+}
+
+impl ThicknessRange {
+    /// Compares what the user sees, which is rounded to one decimal.
+    fn contains(self, thickness_percent: Option<f64>) -> bool {
+        let Some(thickness) = thickness_percent.map(|t| (t * 10.0).round() / 10.0) else {
+            return self.min_percent.is_none() && self.max_percent.is_none();
+        };
+        self.min_percent.is_none_or(|min| thickness >= min)
+            && self.max_percent.is_none_or(|max| thickness <= max)
+    }
+}
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,6 +53,8 @@ pub struct AirfoilSearch {
 struct AirfoilHit {
     name: String,
     is_in_model: bool,
+    /// Imported by the user.
+    is_own: bool,
     #[serde(flatten)]
     shape: Shape,
 }
@@ -66,6 +92,10 @@ struct PolarCurve {
     reynolds: f64,
     /// At the chord that the UI asked for.
     speed_m_per_s: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    method: Option<String>,
+    /// The airfoil analysis had a low confidence.
+    is_unreliable: bool,
     /// `[lift coefficient, drag coefficient]`
     points: Vec<[f64; 2]>,
 }
@@ -80,13 +110,16 @@ impl Shape {
     }
 }
 
-/// Shows the airfoils of the model first and then the ones of the library.
+/// Shows the airfoils of the model first, then the ones of the user and then the other ones of the
+/// library.
 pub fn search(
     in_model: &BTreeMap<String, Airfoil>,
     library: &AirfoilLibrary,
+    own_folder: &Path,
     text: &str,
+    thickness: ThicknessRange,
 ) -> AirfoilSearch {
-    let in_model: Vec<_> = in_model
+    let mut in_model: Vec<_> = in_model
         .iter()
         .filter(|(name, _)| name_matches(name, text))
         .collect();
@@ -99,17 +132,27 @@ pub fn search(
     if is_similar {
         found = library.similar(text);
     }
+    in_model.retain(|(_, a)| thickness.contains(Shape::new(a).thickness_percent));
+    found.retain(|entry| thickness.contains(entry.thickness_percent));
+    if text.trim().is_empty() {
+        found.sort_by_key(|entry| !entry.is_in(own_folder));
+    }
 
     let total = in_model.len() + found.len();
-    let hit = |name: &str, airfoil: &Airfoil, is_in_model| AirfoilHit {
-        name: name.to_owned(),
-        is_in_model,
+    let model_hits = in_model.iter().map(|(name, airfoil)| AirfoilHit {
+        name: (*name).clone(),
+        is_in_model: true,
+        is_own: false,
         shape: Shape::new(airfoil),
-    };
-    let model_hits = in_model.iter().map(|(name, a)| hit(name, a, true));
-    let library_hits = found
-        .iter()
-        .filter_map(|entry| Some(hit(&entry.name, &library.load(&entry.name).ok()?, false)));
+    });
+    let library_hits = found.iter().filter_map(|entry| {
+        Some(AirfoilHit {
+            name: entry.name.clone(),
+            is_in_model: false,
+            is_own: entry.is_in(own_folder),
+            shape: Shape::new(&library.load(&entry.name).ok()?),
+        })
+    });
     AirfoilSearch {
         total,
         is_similar,
@@ -124,6 +167,8 @@ pub fn details(name: &str, airfoil: &Airfoil, chord: Millimeters) -> AirfoilDeta
         .map(|polar| PolarCurve {
             reynolds: polar.reynolds,
             speed_m_per_s: speed_at_reynolds(polar.reynolds, chord).0,
+            method: polar.method.clone(),
+            is_unreliable: polar.confidence.is_some_and(|c| c < LOW_CONFIDENCE),
             points: polar.points.clone(),
         })
         .collect();
@@ -149,10 +194,11 @@ mod tests {
     fn the_airfoils_of_the_model_come_first() {
         let mut documents = test_documents();
         let model = documents.open_sample(samples::files().swap_remove(0));
-        let search = |text| {
-            let found = documents.search_airfoils(model.id, &model.variants, text);
+        let search_range = |text, thickness| {
+            let found = documents.search_airfoils(model.id, &model.variants, text, thickness);
             found.unwrap()
         };
+        let search = |text| search_range(text, ThicknessRange::default());
         let all = search("");
         assert_eq!(all.hits[0].name, "JX-GT3-100");
         assert!(all.hits[0].is_in_model);
@@ -163,6 +209,18 @@ mod tests {
         assert_eq!(found.hits[0].name, "S4083 (8%)");
         assert!(!found.hits[0].is_in_model && !found.is_similar);
         assert!(search("s 4089").is_similar);
+
+        let thin = ThicknessRange {
+            min_percent: Some(8.0),
+            max_percent: Some(8.0),
+        };
+        let found = search_range("s4", thin);
+        assert!(found.total > 0 && found.total < search("s4").total);
+        let thickness = found
+            .hits
+            .iter()
+            .map(|h| h.shape.thickness_percent.unwrap());
+        assert!(thickness.into_iter().all(|t| (t - 8.0).abs() <= 0.05));
     }
 
     #[test]

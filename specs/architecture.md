@@ -117,7 +117,10 @@ Proposed. The code is in `adapters/src/airfoil_library.rs`.
 - Opening reads only names and descriptions. An airfoil is loaded when it is needed.
 - The page `Profile` shows the outline, the polars and the speed that belongs to each Reynolds number. While the user chooses an airfoil, the present one is drawn in red.
 - The search ignores spaces, punctuation, upper and lower case. `hq w 2.5 12` finds `HQ-W-2.5-12`. Without a match it shows the names with the longest common beginning.
-- A user can import the whole airfoil folder of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced.
+- A user can import `.dat` files (Selig or Lednicer order), `.airfoil` files or a whole folder of them, for example of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced. They go to the folder `airfoils` in the data folder of the app.
+- The name of a `.dat` airfoil is its first line. If that name is taken by a different outline, the file name is used.
+- After an import the app computes missing polars in the background, for 24 Reynolds numbers. The user can stop this and compute them later on the page of the airfoil.
+- The search can be limited to a range of thickness.
 - The shipped airfoils take 31 MB, or about 6 to 8 MB compressed. An app should ship them as files next to the program, not inside it.
 - On the command line: `liftoff airfoils import` and `liftoff airfoils search`.
 
@@ -153,6 +156,10 @@ Proposed:
 NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. The original is written in Python. `airfoil-analysis` is our port of version 0.4.3 to Rust. It has its own crate because the network adds 5 MB, and the core does not depend on it. Every app that contains it must show the license notice in `airfoil-analysis/LICENSE-NeuralFoil.txt`. XFOIL is not integrated because it is GPL. XFOIL polars can be imported.
 
 The port uses the largest network (`xlarge`), the same as the JX polars. It leaves out what Liftoff does not need: Mach numbers above 0 and the boundary layer outputs. Flaps are not covered.
+
+NeuralFoil also says how sure it is, from 0 to 1. A polar stores the median of its points as `confidence`. Below 0.8 the app marks the polar as uncertain. This limit is proposed. The JX airfoils are at 0.96 or more at all Reynolds numbers. Of 742 old airfoils, 4 % are below 0.8 at Re 100,000. A polar is the longest range of angles where lift rises and the confidence is at least 0.5. It does not always contain zero lift, because the network is not sure there if the camber is large. A Reynolds number with fewer than 5 useful points gets no polar.
+
+The app shows `NOTICE` and the license of NeuralFoil under `Licenses` in the app menu. The licenses of the Rust crates are still missing there.
 
 Checked on 26 December 2026:
 

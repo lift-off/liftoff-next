@@ -39,7 +39,7 @@ impl Error for ImportError {}
 
 /// Files that are not valid UTF-8 are read as Windows-1252, the encoding of old German Windows
 /// programs.
-pub(super) fn decode(content: &[u8]) -> Cow<'_, str> {
+pub(crate) fn decode(content: &[u8]) -> Cow<'_, str> {
     let content = content.strip_prefix(UTF8_BOM).unwrap_or(content);
     match std::str::from_utf8(content) {
         Ok(text) => Cow::Borrowed(text),

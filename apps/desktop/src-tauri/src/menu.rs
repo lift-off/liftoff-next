@@ -6,6 +6,7 @@ use tauri::{AppHandle, Wry};
 #[serde(rename_all = "camelCase")]
 pub struct Labels {
     about: String,
+    licenses: String,
     hide: String,
     hide_others: String,
     show_all: String,
@@ -52,6 +53,7 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
 
     let application = SubmenuBuilder::new(app, "Liftoff")
         .about_with_text(&labels.about, Some(AboutMetadata::default()))
+        .item(&item("licenses", &labels.licenses, None)?)
         .separator()
         .hide_with_text(&labels.hide)
         .hide_others_with_text(&labels.hide_others)

@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::dat::import_dat;
 use crate::legacy::{
     AirfoilNameMatch, ImportError, find_airfoil_name, import_airfoil, letters_and_digits,
 };
@@ -27,12 +28,13 @@ pub struct AirfoilLibrary {
     unreadable: Vec<PathBuf>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct AirfoilEntry {
     pub name: String,
     pub description: Option<String>,
     /// The outline is probably damaged. Show a warning.
     pub outline_unclear: bool,
+    pub thickness_percent: Option<f64>,
     path: PathBuf,
 }
 
@@ -45,6 +47,23 @@ struct IndexFields {
     description: Option<String>,
     #[serde(default)]
     outline_unclear: bool,
+    coordinates: Vec<[f64; 2]>,
+}
+
+impl AirfoilEntry {
+    pub fn is_in(&self, folder: &Path) -> bool {
+        self.path.starts_with(folder)
+    }
+
+    fn new(name: String, airfoil: &Airfoil, path: PathBuf) -> Self {
+        Self {
+            name,
+            description: airfoil.description.clone(),
+            outline_unclear: airfoil.outline_unclear,
+            thickness_percent: airfoil.to_domain().thickness_percent().map(|t| t.0),
+            path,
+        }
+    }
 }
 
 impl AirfoilLibrary {
@@ -130,6 +149,41 @@ impl AirfoilLibrary {
         let entry = self.entries.iter().find(|e| e.name == name);
         read_airfoil(&entry.ok_or(LoadError::NotFound)?.path)
     }
+
+    /// Writes an airfoil to `folder`, the one of the user. Replaces the airfoil with this name in
+    /// that folder. An airfoil in another folder stays, but this one wins.
+    pub fn save(
+        &mut self,
+        folder: &Path,
+        name: &str,
+        airfoil: Airfoil,
+    ) -> Result<(), ImportFailure> {
+        let index = self.entries.iter().position(|e| e.name == name);
+        let present = index.map(|i| &self.entries[i]).filter(|e| e.is_in(folder));
+        let new = AirfoilEntry::new(name.to_owned(), &airfoil, PathBuf::new());
+        let path = if let Some(present) = present {
+            let path = present.path.clone();
+            let temporary = path.with_extension("tmp");
+            fs::write(&temporary, file_text(name, airfoil)?).map_err(ImportFailure::Io)?;
+            fs::rename(&temporary, &path).map_err(ImportFailure::Io)?;
+            path
+        } else {
+            fs::create_dir_all(folder).map_err(ImportFailure::Io)?;
+            add_airfoil(folder, name, airfoil)?
+        };
+        let entry = AirfoilEntry { path, ..new };
+        match index {
+            Some(index) => self.entries[index] = entry,
+            None => {
+                let key = name.to_lowercase();
+                let place = self
+                    .entries
+                    .partition_point(|e| e.name.to_lowercase() < key);
+                self.entries.insert(place, entry);
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Whether the name contains every word of the text, compared like in a [search](AirfoilLibrary::search).
@@ -180,7 +234,7 @@ impl fmt::Display for LoadError {
 
 impl Error for LoadError {}
 
-/// Names from the import of an old airfoil database.
+/// Names from an import of airfoils.
 #[derive(Debug, Default)]
 pub struct ImportReport {
     pub imported: Vec<String>,
@@ -210,86 +264,120 @@ impl fmt::Display for ImportFailure {
     }
 }
 
-/// Imports all `.airfoil` files of an old Liftoff into `target`, a folder of the user.
-///
-/// Airfoils that `library` already has are left out. Open the library again afterwards. The old
-/// files are not changed. Fails only if a folder cannot be read or created.
-pub fn import_legacy_folder(
+/// Imports all `.airfoil` and `.dat` files of a folder and its subfolders, see [`import_files`].
+pub fn import_folder(
     source: &Path,
     library: &AirfoilLibrary,
     target: &Path,
 ) -> io::Result<ImportReport> {
     // Unlike a library folder, a missing source is a mistake.
     fs::read_dir(source)?;
+    let mut paths = files_with_extension(source, "airfoil")?;
+    paths.append(&mut files_with_extension(source, "dat")?);
+    import_files(&paths, library, target)
+}
+
+/// Imports `.airfoil` files of the old Liftoff and `.dat` files into `target`, a folder of the
+/// user.
+///
+/// Airfoils that `library` already has are left out. Open the library again afterwards. The
+/// imported files are not changed. Fails only if `target` cannot be created.
+pub fn import_files(
+    paths: &[PathBuf],
+    library: &AirfoilLibrary,
+    target: &Path,
+) -> io::Result<ImportReport> {
     fs::create_dir_all(target)?;
     let mut report = ImportReport::default();
-    for path in files_with_extension(source, "airfoil")? {
-        let stem = path.file_stem().and_then(OsStr::to_str).unwrap_or_default();
-        let name = stem.trim().to_owned();
-        let airfoil = match read_legacy_airfoil(&path) {
-            Ok(airfoil) => airfoil,
+    for path in paths {
+        let (names, airfoil) = match read_foreign_airfoil(path) {
+            Ok(read) => read,
             Err(failure) => {
-                report.failed.push((path, failure));
+                report.failed.push((path.clone(), failure));
                 continue;
             }
         };
-        match library.load(&name) {
-            Ok(existing) if has_same_data(&existing, &airfoil) => {
-                report.already_there.push(name);
-                continue;
-            }
-            Err(LoadError::NotFound) => {}
-            _ => {
-                report.name_taken.push(name);
-                continue;
-            }
+        let is_present = |name: &String| match library.load(name) {
+            Ok(existing) => has_same_data(&existing, &airfoil),
+            Err(_) => false,
+        };
+        if let Some(name) = names.iter().find(|name| is_present(name)) {
+            report.already_there.push(name.clone());
+            continue;
         }
+        let is_free = |name: &&String| {
+            let is_unknown = matches!(library.load(name), Err(LoadError::NotFound));
+            is_unknown && !own_path(target, name).exists()
+        };
+        let Some(name) = names.iter().find(is_free).cloned() else {
+            report.name_taken.push(names[0].clone());
+            continue;
+        };
         let outline_unclear = airfoil.outline_unclear;
         match add_airfoil(target, &name, airfoil) {
-            Ok(()) => {
+            Ok(_) => {
                 if outline_unclear {
                     report.outline_unclear.push(name.clone());
                 }
                 report.imported.push(name);
             }
-            Err(ImportFailure::Io(e)) if e.kind() == ErrorKind::AlreadyExists => {
-                report.name_taken.push(name);
-            }
-            Err(failure) => report.failed.push((path, failure)),
+            Err(failure) => report.failed.push((path.clone(), failure)),
         }
     }
     Ok(report)
 }
 
-fn read_legacy_airfoil(path: &Path) -> Result<Airfoil, ImportFailure> {
+/// The names begin with the best one. There is always one.
+fn read_foreign_airfoil(path: &Path) -> Result<(Vec<String>, Airfoil), ImportFailure> {
     let content = fs::read(path).map_err(ImportFailure::Io)?;
-    let imported = import_airfoil(&content).map_err(ImportFailure::Import)?;
-    Ok(imported.airfoil)
+    let stem = path.file_stem().and_then(OsStr::to_str).unwrap_or_default();
+    let stem = stem.trim().to_owned();
+    if path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("airfoil"))
+    {
+        let imported = import_airfoil(&content).map_err(ImportFailure::Import)?;
+        return Ok((vec![stem], imported.airfoil));
+    }
+    let imported = import_dat(&content).map_err(ImportFailure::Import)?;
+    let names = imported.name.into_iter().chain([stem]);
+    Ok((names.collect(), imported.airfoil))
 }
 
-fn has_same_data(a: &Airfoil, b: &Airfoil) -> bool {
+/// Polars that only the library has were computed after an earlier import.
+fn has_same_data(library: &Airfoil, imported: &Airfoil) -> bool {
     let curves = |airfoil: &Airfoil| -> Vec<_> {
         let polars = airfoil.polars.iter();
         polars.map(|p| (p.reynolds, p.points.clone())).collect()
     };
-    a.coordinates == b.coordinates && curves(a) == curves(b)
+    library.coordinates == imported.coordinates
+        && (imported.polars.is_empty() || curves(library) == curves(imported))
 }
 
-fn add_airfoil(folder: &Path, name: &str, airfoil: Airfoil) -> Result<(), ImportFailure> {
+fn file_text(name: &str, airfoil: Airfoil) -> Result<String, ImportFailure> {
     let file = AirfoilFile {
         format: AirfoilFormat::LiftoffAirfoil,
         format_version: FORMAT_VERSION,
         name: name.to_owned(),
         airfoil,
     };
-    let text = liftoff_file::write_airfoil(&file).map_err(ImportFailure::Write)?;
-    let path = folder.join(format!("{}.liftoff", file_name(name)));
+    liftoff_file::write_airfoil(&file).map_err(ImportFailure::Write)
+}
+
+fn add_airfoil(folder: &Path, name: &str, airfoil: Airfoil) -> Result<PathBuf, ImportFailure> {
+    let text = file_text(name, airfoil)?;
+    let path = own_path(folder, name);
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(path)
+        .open(&path)
         .map_err(ImportFailure::Io)?;
-    file.write_all(text.as_bytes()).map_err(ImportFailure::Io)
+    file.write_all(text.as_bytes()).map_err(ImportFailure::Io)?;
+    Ok(path)
+}
+
+fn own_path(folder: &Path, name: &str) -> PathBuf {
+    folder.join(format!("{}.liftoff", file_name(name)))
 }
 
 /// Replaces characters that Windows does not allow in file names.
@@ -300,12 +388,13 @@ fn file_name(name: &str) -> String {
 fn read_entry(path: &Path) -> Option<AirfoilEntry> {
     let content = fs::read(path).ok()?;
     let fields: IndexFields = serde_json::from_slice(&content).ok()?;
-    Some(AirfoilEntry {
-        name: fields.name,
+    let airfoil = Airfoil {
         description: fields.description,
         outline_unclear: fields.outline_unclear,
-        path: path.to_owned(),
-    })
+        coordinates: fields.coordinates,
+        ..Airfoil::default()
+    };
+    Some(AirfoilEntry::new(fields.name, &airfoil, path.to_owned()))
 }
 
 fn read_airfoil(path: &Path) -> Result<Airfoil, LoadError> {

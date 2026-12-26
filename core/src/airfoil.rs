@@ -19,10 +19,34 @@ impl Airfoil {
     /// if the outline has no two sides.
     pub fn camber_percent(&self) -> Option<Percent> {
         let camber = |(upper, lower): (f64, f64)| (upper + lower) / 2.0;
-        let heights = self.heights()?.into_iter().map(camber);
+        let airfoil = Airfoil {
+            coordinates: self.coordinates_on_chord_line(),
+            polars: Vec::new(),
+        };
+        let heights = airfoil.heights()?.into_iter().map(camber);
         heights
             .max_by(|a, b| a.abs().total_cmp(&b.abs()))
             .map(|h| Percent(100.0 * h))
+    }
+
+    /// The heights measured from the line between the leading and the trailing edge. Some airfoils
+    /// are stored at an angle, for example with a flat lower side on the x axis.
+    pub(crate) fn coordinates_on_chord_line(&self) -> Vec<Coordinate> {
+        let points = &self.coordinates;
+        let nose = points.iter().min_by(|a, b| a.x.total_cmp(&b.x));
+        let (Some(nose), Some(first), Some(last)) = (nose, points.first(), points.last()) else {
+            return Vec::new();
+        };
+        let (tail_x, tail_y) = ((first.x + last.x) / 2.0, (first.y + last.y) / 2.0);
+        if tail_x <= nose.x {
+            return points.clone();
+        }
+        let slope = (tail_y - nose.y) / (tail_x - nose.x);
+        let on_chord_line = |p: &Coordinate| Coordinate {
+            x: p.x,
+            y: p.y - nose.y - slope * (p.x - nose.x),
+        };
+        points.iter().map(on_chord_line).collect()
     }
 
     /// Upper and lower side at every point of the outline, with straight lines between the points.

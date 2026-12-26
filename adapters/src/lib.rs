@@ -1,6 +1,7 @@
 //! File formats, storage and export. Everything here depends on the core, never the other way round.
 
 pub mod airfoil_library;
+pub mod dat;
 pub mod legacy;
 pub mod liftoff_file;
 

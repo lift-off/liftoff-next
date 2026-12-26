@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use liftoff_adapters::airfoil_library::{AirfoilLibrary, LoadError, import_legacy_folder};
+use liftoff_adapters::airfoil_library::{AirfoilLibrary, LoadError, import_folder};
 use liftoff_adapters::legacy::{AirfoilNameMatch, ImportNote, import_model};
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::model::CalculationMode;
@@ -128,7 +128,7 @@ fn own_airfoils_are_imported_next_to_the_shipped_ones() {
     fs::write(source.join("Broken.airfoil"), "no xml").unwrap();
     fs::write(source.join("notes.txt"), "").unwrap();
 
-    let report = import_legacy_folder(&source, &shipped(), &own).unwrap();
+    let report = import_folder(&source, &shipped(), &own).unwrap();
     assert_eq!(report.imported, ["Own"]);
     assert_eq!(report.name_taken, ["MH 32"]);
     assert_eq!(report.failed.len(), 1);
@@ -140,7 +140,7 @@ fn own_airfoils_are_imported_next_to_the_shipped_ones() {
         Some("Own")
     );
 
-    let again = import_legacy_folder(&source, &library, &own).unwrap();
+    let again = import_folder(&source, &library, &own).unwrap();
     assert!(again.imported.is_empty());
     assert_eq!(again.already_there, ["Own"]);
 }
@@ -150,7 +150,7 @@ fn the_airfoil_of_the_user_wins() {
     let own = empty_folder("own_wins");
     let source = empty_folder("own_wins_source");
     fs::write(source.join("MH 32.airfoil"), old_airfoil(8.0)).unwrap();
-    import_legacy_folder(&source, &AirfoilLibrary::default(), &own).unwrap();
+    import_folder(&source, &AirfoilLibrary::default(), &own).unwrap();
     let library = AirfoilLibrary::open(&[&shipped_folder(), &own]).unwrap();
     assert_eq!(
         library.load("MH 32").unwrap().description.as_deref(),
@@ -168,10 +168,48 @@ fn missing_folders_and_other_files_do_no_harm() {
             .entries()
             .is_empty()
     );
-    assert!(import_legacy_folder(&folder.join("missing"), &shipped(), &folder).is_err());
+    assert!(import_folder(&folder.join("missing"), &shipped(), &folder).is_err());
 
     fs::write(folder.join("damaged.liftoff"), "{").unwrap();
     let library = AirfoilLibrary::open(&[&folder]).unwrap();
     assert_eq!(library.unreadable(), [folder.join("damaged.liftoff")]);
     assert!(matches!(library.load("damaged"), Err(LoadError::NotFound)));
+}
+
+#[test]
+fn dat_files_are_imported_and_get_polars_later() {
+    let source = empty_folder("dat_source");
+    let own = empty_folder("dat_library");
+    let dat = "My airfoil\n1 0\n.75 .04\n.5 .07\n.25 .08\n.05 .04\n0 0\n.05 -.02\n.25 -.03\n.5 -.02\n.75 -.01\n1 0\n";
+    fs::write(source.join("mine.dat"), dat).unwrap();
+    let report = import_folder(&source, &shipped(), &own).unwrap();
+    assert_eq!(report.imported, ["My airfoil"]);
+
+    let mut library = AirfoilLibrary::open(&[&shipped_folder(), &own]).unwrap();
+    let mut airfoil = library.load("My airfoil").unwrap();
+    airfoil.polars = shipped().load("MH 32").unwrap().polars;
+    library.save(&own, "My airfoil", airfoil.clone()).unwrap();
+    assert_eq!(library.load("My airfoil").unwrap(), airfoil);
+    assert_eq!(fs::read_dir(&own).unwrap().count(), 1);
+
+    // Another airfoil with the same first line gets the name of its file.
+    fs::write(source.join("other.dat"), dat.replace(".08", ".09")).unwrap();
+    let again = import_folder(&source, &library, &own).unwrap();
+    assert_eq!(again.already_there, ["My airfoil"]);
+    assert_eq!(again.imported, ["other"]);
+}
+
+#[test]
+fn a_changed_shipped_airfoil_becomes_an_own_one() {
+    let own = empty_folder("changed_library");
+    let mut library = AirfoilLibrary::open(&[&shipped_folder(), &own]).unwrap();
+    let count = library.entries().len();
+    let mut airfoil = library.load("MH 32").unwrap();
+    airfoil.description = Some("Changed".to_owned());
+    library.save(&own, "MH 32", airfoil).unwrap();
+    assert_eq!(library.entries().len(), count);
+    let entry = library.search("MH 32")[0];
+    assert!(entry.is_in(&own));
+    assert!((entry.thickness_percent.unwrap() - 8.7).abs() < 0.05);
+    assert_eq!(shipped().load("MH 32").unwrap().description, None);
 }

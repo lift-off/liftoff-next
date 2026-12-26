@@ -36,6 +36,17 @@ export function ask(message: string, answers: string[]): Promise<number | undefi
   });
 }
 
+/** Shows long texts such as licenses, one below the other. */
+export function showTexts(title: string, texts: string[], close: string): void {
+  const button = element("button", { type: "button", textContent: close });
+  const pages = element("div", { className: "texts", tabIndex: 0 }, ...texts.map((textContent) => element("pre", { textContent })));
+  const dialog = element("dialog", { className: "wide" }, element("h2", { textContent: title }), pages, element("div", { className: "buttons" }, button));
+  button.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 /** A small button that opens a short explanation next to it. */
 export function infoButton(title: string, text: string, label: string): HTMLButtonElement {
   const button = element("button", { type: "button", className: "info", textContent: "i", ariaLabel: label });

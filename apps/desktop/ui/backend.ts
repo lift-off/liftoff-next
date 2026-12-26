@@ -139,6 +139,21 @@ export interface OpenedFiles {
   failed: { fileName: string; problem: FileProblem }[];
 }
 
+export interface AirfoilImport {
+  imported: string[];
+  alreadyThere: string[];
+  /** The library has another airfoil with this name. */
+  nameTaken: string[];
+  outlineUnclear: string[];
+  /** File names. */
+  failed: string[];
+}
+
+export interface ThicknessRange {
+  minPercent: number | undefined;
+  maxPercent: number | undefined;
+}
+
 export interface AirfoilSearch {
   /** Including the ones that are not in `hits`. */
   total: number;
@@ -158,6 +173,8 @@ interface AirfoilShape {
 
 export interface AirfoilHit extends AirfoilShape {
   isInModel: boolean;
+  /** Imported by the user. */
+  isOwn: boolean;
 }
 
 export interface AirfoilDetails extends AirfoilShape {
@@ -174,6 +191,9 @@ export interface PolarCurve {
   reynolds: number;
   /** At the chord that was asked for. */
   speedMPerS: number;
+  method?: string;
+  /** The airfoil analysis had a low confidence. */
+  isUnreliable: boolean;
   points: [liftCoefficient: number, dragCoefficient: number][];
 }
 
@@ -203,8 +223,19 @@ const appWindow = window.__TAURI__.window.getCurrentWindow();
 export const openSamples = (name?: string) => invoke<OpenModel[]>("open_samples", { name });
 
 /** An empty text finds all airfoils. */
-export const searchAirfoils = (id: number, variants: Variant[], text: string) =>
-  invoke<AirfoilSearch | null>("search_airfoils", { id, variants, text });
+export const searchAirfoils = (id: number, variants: Variant[], text: string, thickness: ThicknessRange) =>
+  invoke<AirfoilSearch | null>("search_airfoils", { id, variants, text, thickness });
+
+/** Lets the user choose files or a folder. `null` means canceled. Rejects with a `FileProblem`. */
+export const importAirfoils = (fromFolder: boolean) => invoke<AirfoilImport | null>("import_airfoils", { fromFolder });
+
+/** For an airfoil without polars. Gives false without a useful result. Rejects with a `FileProblem`. */
+export const computePolars = (id: number, name: string) => invoke<boolean>("compute_polars", { id, name });
+
+/** The models after a change of the airfoil library. */
+export const reloadModels = (ids: number[]) => invoke<OpenModel[]>("reload_models", { ids });
+
+export const notices = () => invoke<string[]>("notices");
 
 /** The chord is for the speeds of the polars. `null` if nobody has the airfoil. */
 export const airfoilDetails = (id: number, name: string, chordMm: number) =>

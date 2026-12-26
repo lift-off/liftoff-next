@@ -22,7 +22,7 @@ pub struct PolarPoint {
 impl AirfoilAnalysis {
     /// Computes one polar for each Reynolds number, from -10 to 15 degrees.
     ///
-    /// A polar ends where lift stops rising or where the confidence drops below 0.5. The last
+    /// A polar holds the longest part where lift rises and the confidence is at least 0.5. The last
     /// point is therefore not always the maximum lift.
     ///
     /// # Panics
@@ -58,19 +58,16 @@ impl AirfoilAnalysis {
     }
 }
 
-/// The part around zero lift where lift rises with the angle and the network is confident.
+/// The longest part where lift rises with the angle and the network is confident. With much camber
+/// the network is not confident around zero lift, so the part does not have to contain it.
 fn usable_part(points: &[PolarPoint]) -> &[PolarPoint] {
-    let lift = |i: usize| points[i].coefficients.lift_coefficient;
-    let is_confident = |i: usize| points[i].coefficients.confidence >= SMALLEST_CONFIDENCE;
-    let mut first = (0..points.len())
-        .min_by(|&a, &b| lift(a).abs().total_cmp(&lift(b).abs()))
-        .unwrap_or(0);
-    let mut last = first;
-    while first > 0 && lift(first - 1) < lift(first) && is_confident(first - 1) {
-        first -= 1;
-    }
-    while last + 1 < points.len() && lift(last + 1) > lift(last) && is_confident(last + 1) {
-        last += 1;
-    }
-    &points[first..=last]
+    let is_confident = |p: &PolarPoint| p.coefficients.confidence >= SMALLEST_CONFIDENCE;
+    let belong_together = |a: &PolarPoint, b: &PolarPoint| {
+        let rises = a.coefficients.lift_coefficient < b.coefficients.lift_coefficient;
+        rises && is_confident(a) && is_confident(b)
+    };
+    points
+        .chunk_by(belong_together)
+        .max_by_key(|part| part.len())
+        .unwrap_or_default()
 }

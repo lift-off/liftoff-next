@@ -66,6 +66,12 @@
             "type": "string",
             "description": "Program and version that computed the polar."
           },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How reliable the airfoil analysis is. The median over the points."
+          },
           "points": {
             "type": "array",
             "description": "[lift coefficient, drag coefficient]",

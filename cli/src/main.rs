@@ -2,11 +2,11 @@ use std::error::Error;
 use std::path::Path;
 use std::process::ExitCode;
 
-use liftoff_adapters::airfoil_library::{AirfoilLibrary, import_legacy_folder};
+use liftoff_adapters::airfoil_library::{AirfoilLibrary, import_folder};
 
 const USAGE: &str = "\
 Usage:
-  liftoff airfoils import <old airfoil folder> <library folder>
+  liftoff airfoils import <folder with .airfoil or .dat files> <library folder>
   liftoff airfoils search <text> <library folder>...
   liftoff --version";
 
@@ -40,7 +40,7 @@ fn main() -> ExitCode {
 
 fn import_airfoils(source: &Path, target: &Path) -> Result<(), Box<dyn Error>> {
     let library = AirfoilLibrary::open(&[target])?;
-    let report = import_legacy_folder(source, &library, target)?;
+    let report = import_folder(source, &library, target)?;
     println!("{} imported", report.imported.len());
     println!("{} already in the library", report.already_there.len());
     for name in &report.name_taken {

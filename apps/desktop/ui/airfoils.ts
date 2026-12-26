@@ -1,8 +1,9 @@
-import { airfoilDetails, searchAirfoils } from "./backend.ts";
+import { airfoilDetails, computePolars, searchAirfoils } from "./backend.ts";
 import type { AirfoilDetails, AirfoilHit, AirfoilSearch, PolarCurve } from "./backend.ts";
 import { nearestPolarPoint, polarChart } from "./charts.ts";
 import { element, infoButton } from "./dom.ts";
 import type { Variant } from "./model.ts";
+import { parseNumber } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 
 export interface AirfoilPageState {
@@ -30,7 +31,12 @@ export interface AirfoilPageEvents {
   /** `undefined` means blended between the neighbors. */
   choose(airfoil: string | undefined): void;
   close(): void;
+  importAirfoils(fromFolder: boolean): void;
+  polarsAdded(): void;
 }
+
+/** Leaves half of the processor for the rest. */
+const PARALLEL_ANALYSES = Math.min(4, Math.max(1, Math.floor(navigator.hardwareConcurrency / 2)));
 
 /** Reynolds numbers with a typical use, see `Texts.reynoldsUses`. */
 const REYNOLDS_USES = [60_000, 100_000, 200_000, 400_000];
@@ -44,6 +50,18 @@ export class AirfoilPage {
   readonly #count = element("p", { className: "note" });
   readonly #toolbar = element("header", { className: "toolbar" });
   readonly #detail = element("div", { className: "airfoil-detail" });
+  readonly #minThickness = element("input", { type: "text", inputMode: "decimal", autocomplete: "off" });
+  readonly #maxThickness = element("input", { type: "text", inputMode: "decimal", autocomplete: "off" });
+  readonly #thickness = element("div", { className: "thickness" });
+  readonly #imports = element("div", { className: "buttons" });
+  readonly #progress = element("div", { className: "progress", role: "status", hidden: true });
+  /** Airfoils that wait for their polars. */
+  #waiting: string[] = [];
+  #running = 0;
+  #computed = 0;
+  #total = 0;
+  /** The analysis gave no useful result. */
+  readonly #failed = new Set<string>();
   #state: AirfoilPageState | undefined;
   #found: AirfoilSearch | undefined;
   #selected: string | undefined;
@@ -58,9 +76,11 @@ export class AirfoilPage {
     this.#root = root;
     this.#events = events;
     this.#toolbar.dataset["tauriDragRegion"] = "";
-    const side = element("div", { className: "airfoil-search" }, this.#input, this.#count, this.#list);
+    const side = element("div", { className: "airfoil-search" }, this.#input, this.#thickness, this.#count, this.#list, this.#progress, this.#imports);
     root.append(this.#toolbar, element("div", { className: "workspace" }, side, this.#detail));
-    this.#input.addEventListener("input", () => void this.#search(false));
+    for (const input of [this.#input, this.#minThickness, this.#maxThickness]) {
+      input.addEventListener("input", () => void this.#search(false));
+    }
     root.addEventListener("keydown", (e) => this.#onKey(e));
   }
 
@@ -87,6 +107,49 @@ export class AirfoilPage {
     this.#root.hidden = true;
   }
 
+  /** Shows an imported airfoil. */
+  showImported(name: string): void {
+    for (const input of [this.#input, this.#minThickness, this.#maxThickness]) input.value = "";
+    this.#selected = undefined;
+    this.#select(name);
+    void this.#search(true);
+  }
+
+  /** Computes missing polars in the background, some at a time. */
+  computePolars(names: string[]): void {
+    if (this.#running === 0) this.#computed = 0;
+    this.#waiting.push(...names.filter((name) => !this.#waiting.includes(name)));
+    this.#total = this.#computed + this.#running + this.#waiting.length;
+    while (this.#running < PARALLEL_ANALYSES && this.#waiting.length > 0) void this.#computeNext();
+    this.#renderProgress();
+  }
+
+  async #computeNext(): Promise<void> {
+    this.#running++;
+    for (let name = this.#waiting.shift(); name !== undefined; name = this.#waiting.shift()) {
+      const isUseful = await computePolars(this.#state!.documentId, name).catch(() => false);
+      this.#computed++;
+      if (!isUseful) this.#failed.add(name);
+      this.#renderProgress();
+      if (name === this.#selected) void this.#load();
+      if (isUseful) this.#events.polarsAdded();
+    }
+    this.#running--;
+    this.#renderProgress();
+  }
+
+  #renderProgress(): void {
+    const { t } = this.#state!;
+    this.#progress.hidden = this.#running === 0;
+    const stop = element("button", { type: "button", textContent: t.stop });
+    stop.addEventListener("click", () => {
+      this.#waiting = [];
+      this.#total = this.#computed + this.#running;
+      this.#renderProgress();
+    });
+    this.#progress.replaceChildren(element("span", { textContent: t.analyzing(Math.min(this.#computed + 1, this.#total), this.#total) }), stop);
+  }
+
   /** Shows the same page in another language. */
   translate(t: Texts, section: string): void {
     if (!this.#state || !this.isOpen) return;
@@ -98,14 +161,32 @@ export class AirfoilPage {
     this.#input.placeholder = this.#state!.t.searchAirfoils;
     this.#input.ariaLabel = this.#state!.t.searchAirfoils;
     this.#renderToolbar();
+    this.#renderSearch();
+    this.#renderProgress();
     this.#renderList();
     this.#renderDetail();
+  }
+
+  #renderSearch(): void {
+    const { t } = this.#state!;
+    this.#minThickness.ariaLabel = t.minThickness;
+    this.#maxThickness.ariaLabel = t.maxThickness;
+    this.#thickness.replaceChildren(t.thicknessFrom, this.#minThickness, t.thicknessTo, this.#maxThickness, "%");
+    const button = (textContent: string, title: string, fromFolder: boolean) => {
+      const node = element("button", { type: "button", textContent, title });
+      node.addEventListener("click", () => this.#events.importAirfoils(fromFolder));
+      return node;
+    };
+    this.#imports.replaceChildren(button(t.importFiles, t.importFilesHint, false), button(t.importFolder, t.importFolderHint, true));
   }
 
   async #search(keepsSelection: boolean): Promise<void> {
     const { documentId, variants } = this.#state!;
     const search = ++this.#searches;
-    const found = await searchAirfoils(documentId, variants, this.#input.value);
+    const found = await searchAirfoils(documentId, variants, this.#input.value, {
+      minPercent: parseNumber(this.#minThickness.value),
+      maxPercent: parseNumber(this.#maxThickness.value),
+    });
     if (search !== this.#searches || !found) return;
     this.#found = found;
     this.#list.scrollTop = 0;
@@ -203,6 +284,7 @@ export class AirfoilPage {
         const notes = [
           hit.thicknessPercent === undefined ? "" : t.thickness(format(hit.thicknessPercent, 1, 1)),
           hit.isInModel ? t.inModel : "",
+          hit.isOwn ? t.ownAirfoil : "",
         ].filter(Boolean);
         const text = element("span", {}, element("b", { textContent: hit.name }), element("small", { textContent: notes.join(", ") }));
         if (hit.outlineUnclear) text.append(element("small", { className: "problem", textContent: t.checkOutline }));
@@ -243,19 +325,30 @@ export class AirfoilPage {
     const problems = [
       details.outlineUnclear ? t.outlineUnclear : "",
       details.isUnusable ? t.unusableAirfoil : "",
-      details.polars.length === 0 ? t.noPolarsOfAirfoil : "",
+      details.polars.length === 0 ? (this.#failed.has(details.name) ? t.analysisFailed : t.noPolarsOfAirfoil) : "",
     ].filter(Boolean);
     const warnings = problems.map((textContent) => element("p", { className: "problem", textContent }));
-    const origin = [details.description, details.source].filter((text) => text !== undefined);
+    const methods = [...new Set(details.polars.map(({ method }) => method))].filter((method) => method !== undefined);
+    const origin = [details.description, details.source, ...methods.map((method) => t.computedWith(method))].filter((text) => text !== undefined);
     const notes = origin.map((textContent) => element("p", { className: "note", textContent }));
 
     this.#detail.replaceChildren(
       title,
       ...warnings,
       drawing,
-      ...(details.polars.length > 0 ? [this.#polars(details, compared)] : []),
+      ...(details.polars.length > 0 ? [this.#polars(details, compared)] : this.#analysisButton(details)),
       ...notes,
     );
+  }
+
+  #analysisButton({ name }: AirfoilDetails): HTMLElement[] {
+    if (this.#failed.has(name)) return [];
+    const button = element("button", { type: "button", textContent: this.#state!.t.computePolars });
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      this.computePolars([name]);
+    });
+    return [button];
   }
 
   #polars(details: AirfoilDetails, compared: AirfoilDetails | undefined): HTMLElement {
@@ -297,7 +390,7 @@ export class AirfoilPage {
           "button",
           { type: "button", ariaPressed: String(polar === selected) },
           element("b", { textContent: thousands(polar.reynolds) }),
-          element("span", { textContent: use }),
+          element("span", {}, use, ...(polar.isUnreliable ? [element("small", { className: "problem", textContent: t.unreliable })] : [])),
           element("span", { textContent: `${format(polar.speedMPerS, 1, 1)} m/s` }),
         );
         button.addEventListener("click", () => {
@@ -310,7 +403,7 @@ export class AirfoilPage {
     return element(
       "div",
       { className: "polars" },
-      element("div", {}, element("h3", { textContent: t.polarAt(thousands(selected.reynolds)) }), legend, chart),
+      element("div", {}, element("h3", { textContent: t.polarAt(thousands(selected.reynolds)) }), legend, ...(selected.isUnreliable ? [element("p", { className: "problem", textContent: t.unreliablePolar })] : []), chart),
       element("div", {}, element("h3", { textContent: t.whichReynolds }), table, element("p", { className: "note", textContent: t.reynoldsNote(place.section) })),
     );
   }

@@ -181,6 +181,7 @@ impl Airfoil {
                 .map(|polar| Polar {
                     reynolds: polar.reynolds,
                     method: None,
+                    confidence: None,
                     points: polar
                         .points
                         .iter()

@@ -45,6 +45,7 @@ Line numbers refer to `src` in [lift-off/liftoff](https://github.com/lift-off/li
 | Polars end too early and the last value is used on | Airfoil data | Glide ratio jumps up at high lift | Proven |
 | Drag of 0.1 and more is cut off | Polars | No sample model affected | Proven |
 | The airfoil curve starts at the second point. Behind it, the height of the second point is used | `profile.pas`, `CalcAlpha0Cm0` | Zero-lift moment too large if the second point is before 98.3 % of the chord, as in the HQ airfoils. Center of gravity up to 4.4 mm (ASK 13) | Proven |
+| The line between leading and trailing edge is taken as horizontal. Many airfoils are stored at an angle | `profile.pas`, `CalcAlpha0Cm0` | Zero-lift moment and angle wrong for 325 of 2142 airfoils, whose ends differ by more than 0.3 % of the chord, for example BA 18 (-1.14 instead of -0.10) | Proven |
 | Positions of the panel breaks are added up, although each is measured from the center line | `varianten.pas`, `GetInterpolierteDatenAt` | Airfoil thickness for the spar wrong from the second break on, in Nimbus4_neu 15.7 mm instead of 8.2 mm. The spar can come out too weak | Proven |
 | Profile drag is the mean over the span, not over the area | `varianten.pas`, `CalcS1` | Drag of tapered wings | Proven |
 | Equal drag values raise the polar by 0.001 for all following lift coefficients | `profile.pas`, `GetCWcalcByCA` | Glide ratio | Proven |
@@ -66,6 +67,7 @@ Classic mode repeats the errors above, except those that depend on memory conten
 Proposed, and implemented this way in modern mode:
 
 - It uses all sections of the wing. The old design calculation knows only one panel break.
+- The zero-lift angle and moment are measured from the chord line, so a tilted outline gives the same values. Checked against NeuralFoil on the tilted airfoils of the old library and of UIUC where its confidence is above 0.9: the median difference of the zero-lift moment falls from 0.047 to 0.005.
 - Profile drag is integrated over the area of the wing.
 - Where the polars end, the nearest value is used and the point is marked as outside the polars. Classic mode ends the table if a polar is missing.
 - The spar table ends at the wing tip. The old one goes on for up to 100 mm.

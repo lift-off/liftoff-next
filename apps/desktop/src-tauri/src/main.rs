@@ -8,24 +8,34 @@ mod menu;
 mod panel_break;
 mod samples;
 mod sweep;
+mod wind_tunnel;
 
-use liftoff_adapters::airfoil_library::AirfoilLibrary;
 use tauri::path::BaseDirectory;
 use tauri::{Emitter, Manager};
+
+use documents::{AirfoilFolders, Documents};
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let airfoils = app.path().resolve("airfoils", BaseDirectory::Resource)?;
-            let library = AirfoilLibrary::open(&[&airfoils])?;
-            app.manage(commands::AppState::new(library));
+            let own = app.path().app_data_dir()?.join("airfoils");
+            let documents = Documents::new(AirfoilFolders {
+                shipped: airfoils,
+                own,
+            })?;
+            app.manage(commands::AppState::new(documents));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::open_samples,
             commands::search_airfoils,
             commands::airfoil_details,
+            commands::import_airfoils,
+            commands::compute_polars,
+            commands::reload_models,
+            commands::notices,
             commands::open_files,
             commands::find_airfoils,
             commands::save_model,
