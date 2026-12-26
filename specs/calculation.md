@@ -9,6 +9,9 @@ Status: 26 December 2026.
 - There are two calculation modes. **Modern** is the default. **Classic** gives the results of the old Liftoff, including its errors. The user can change the mode in the settings.
 - A deviation below 0.2 mm in the final result counts as equal.
 - Modern results may differ more where the old ones were wrong.
+- There are two steps, in both modes:
+  - The **design calculation** is a first estimate. It always assumes a straight, unswept quarter-chord line, so that the user gets a rough result without entering the whole wing geometry.
+  - The calculation of **neutral point and centers of pressure** uses the complete geometry with the sweep offsets.
 
 ## Proposed
 
@@ -84,7 +87,6 @@ Formulas are derived new from the literature, not copied from the old code. This
 Questions for an experienced model builder:
 
 - Does the static margin refer to the area-bisecting chord (old Liftoff) or to the mean aerodynamic chord (common today)? For the Quasar E the difference is about 1.8 mm. Proposed: mean aerodynamic chord in modern mode, area-bisecting chord in classic mode.
-- The design calculation assumes an unswept, straight quarter-chord line, even if sweep offsets are entered. Only the neutral point uses them. Should the center of gravity of the design move with the sweep? Both modes do as the old Liftoff for now.
 - Do we still need three levels for the center of gravity (safe, glide, speed)?
 
 Other:
