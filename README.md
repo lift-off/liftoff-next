@@ -1,0 +1,35 @@
+![Liftoff app icon](assets/app-icon/liftoff-128.png)
+
+# Liftoff
+
+Design software for model gliders. Enter the wing and tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner.
+
+This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for iOS, macOS, Windows, Android and Linux. It works offline, needs no account and is free.
+
+**Status:** planning. There is no app to download yet. The [old version](https://github.com/lift-off/liftoff) still works on Windows.
+
+## What is here
+
+| Folder | Content |
+|---|---|
+| [`specs`](specs) | What we build and why |
+| [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
+| [`tools`](tools) | Scripts that build the data |
+| [`assets`](assets) | App icon |
+
+## Specs
+
+| Spec | Content |
+|---|---|
+| [Business concept](specs/business_concept.md) | Goals, users, scope of the first release |
+| [Architecture](specs/architecture.md) | Core, user interfaces, file format, coding and testing |
+| [Calculation](specs/calculation.md) | Calculation modes, tolerances, known errors in the old version |
+| [Infrastructure](specs/infrastructure.md) | Build, release, website, costs |
+| [Ubiquitous language](specs/ubiquitous_language.md) | Domain terms in German and English |
+| [Modern airfoils](specs/modern_airfoils.md) | Which airfoils ship and what is missing |
+
+Each spec starts with a short summary in German.
+
+## License
+
+[Apache 2.0](LICENSE). Credits are in [NOTICE](NOTICE). The airfoils in `data/airfoils/jx` are licensed under CC BY-SA 4.0.
