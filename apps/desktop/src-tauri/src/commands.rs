@@ -4,19 +4,18 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
+use liftoff_adapters::airfoil_library::AirfoilLibrary;
 use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
-use crate::airfoil_library::AIRFOIL_LIBRARY;
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
     DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION, OpenModel,
 };
 use crate::{menu, panel_break, samples};
 
-#[derive(Default)]
 pub struct AppState {
     documents: Mutex<Documents>,
     /// Chosen by the user since the start.
@@ -24,6 +23,13 @@ pub struct AppState {
 }
 
 impl AppState {
+    pub fn new(library: AirfoilLibrary) -> Self {
+        Self {
+            documents: Mutex::new(Documents::new(library)),
+            airfoil_folders: Mutex::default(),
+        }
+    }
+
     fn documents(&self) -> MutexGuard<'_, Documents> {
         lock(&self.documents)
     }
@@ -56,8 +62,8 @@ pub fn open_samples(state: State<AppState>, name: Option<String>) -> Vec<OpenMod
 }
 
 #[tauri::command]
-pub fn airfoil_library() -> Vec<&'static str> {
-    AIRFOIL_LIBRARY.keys().map(String::as_str).collect()
+pub fn airfoil_library(state: State<AppState>) -> Vec<String> {
+    state.documents().library_names()
 }
 
 /// Lets the user choose models. Empty if the user cancels.

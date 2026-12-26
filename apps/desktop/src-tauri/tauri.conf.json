@@ -21,5 +21,9 @@
       }
     ]
   },
-  "bundle": { "active": false, "icon": ["icons/icon.png", "icons/icon.ico"] }
+  "bundle": {
+    "active": false,
+    "resources": { "../../../data/airfoils": "airfoils" },
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
 }

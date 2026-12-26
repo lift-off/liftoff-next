@@ -1,6 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod airfoil_library;
 mod calculation;
 mod commands;
 mod documents;
@@ -9,12 +8,19 @@ mod panel_break;
 mod samples;
 mod sweep;
 
-use tauri::Emitter;
+use liftoff_adapters::airfoil_library::AirfoilLibrary;
+use tauri::path::BaseDirectory;
+use tauri::{Emitter, Manager};
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .manage(commands::AppState::default())
+        .setup(|app| {
+            let airfoils = app.path().resolve("airfoils", BaseDirectory::Resource)?;
+            let library = AirfoilLibrary::open(&[&airfoils])?;
+            app.manage(commands::AppState::new(library));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::open_samples,
             commands::airfoil_library,

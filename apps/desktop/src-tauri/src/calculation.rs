@@ -173,12 +173,13 @@ fn best_glide_ratio(points: &[PerformancePoint]) -> Option<BestGlideRatio> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::documents::{Documents, OpenModel};
+    use crate::documents::OpenModel;
+    use crate::documents::tests::test_documents;
     use crate::samples;
 
     /// The samples with their airfoils.
     fn sample_variants() -> Vec<(Variant, AirfoilCharacteristicsByName)> {
-        let mut documents = Documents::default();
+        let mut documents = test_documents();
         samples::files()
             .into_iter()
             .map(|file| {
