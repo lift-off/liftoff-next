@@ -2,7 +2,7 @@
 
 Der Holm trägt die Biegung des Flügels. Liftoff rechnet alle 100 mm, wie viele Rovings oder wie viel Kiefer du brauchst.
 
-> Ein Holm, der bricht, zerstört das Modell und kann Menschen gefährden. Noch hat kein erfahrener Modellbauer diese Rechnung geprüft. Vergleiche das Ergebnis mit einem bewährten Modell ähnlicher Grösse.
+> Noch hat kein erfahrener Modellbauer diese Rechnung geprüft. Baue nicht allein nach diesen Werten, sondern vergleiche sie mit einem bewährten Modell ähnlicher Grösse. Ein Bruch im Flug kann Menschen gefährden.
 
 <a id="load"></a>
 ## Belastung

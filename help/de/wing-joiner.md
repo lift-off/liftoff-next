@@ -2,6 +2,8 @@
 
 Die Steckung ist der Stab, der die Flügelteile verbindet. Liftoff rechnet, wie dick er an der gewählten Stelle sein muss.
 
+> Noch hat kein erfahrener Modellbauer diese Rechnung geprüft. Baue nicht allein nach diesen Werten, sondern vergleiche sie mit einem bewährten Modell ähnlicher Grösse. Ein Bruch im Flug kann Menschen gefährden.
+
 ## So gehst du vor
 
 1. Stelle die Belastung ein. Sie ist dieselbe wie beim [Holm](spar.md#load).

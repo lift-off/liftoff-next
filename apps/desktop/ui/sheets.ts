@@ -34,7 +34,7 @@ type Child = Node | string;
 const CONTENT_WIDTH_MM = 186;
 const PLAN_HEIGHT_MM = 150;
 const MODEL_FRAME = { width: 720, height: 172 };
-const SPAR_ROWS = { first: 24, next: 36 };
+const SPAR_ROWS = { first: 24, next: 32 };
 const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
 /** Lift coefficients that suit the levels, as in the old Liftoff. */
 const LEVEL_LIFTS: Record<StabilityLevel, [number, number]> = { safe: [0.6, 0.7], glide: [0.5, 0.6], speed: [0.4, 0.5] };
@@ -318,7 +318,7 @@ function sparPages(input: ReportInput, { stations, maxLiftN }: Spar): Child[][] 
       ...(isCarbon ? [""] : []),
     ],
   }));
-  return paged(intro, heads, rows, isCarbon ? "tally" : "");
+  return strengthPages(input, intro, heads, rows, isCarbon ? "tally" : "");
 }
 
 function joinerPages(input: ReportInput, { stations }: Spar): Child[][] {
@@ -356,7 +356,7 @@ function joinerPages(input: ReportInput, { stations }: Spar): Child[][] {
       format(Math.max(0, wingJoiner.maxHeightMm), 1, 1),
     ],
   }));
-  return paged(intro, heads, rows, "");
+  return strengthPages(input, intro, heads, rows, "");
 }
 
 function comparisonPage({ variants, t, format }: ReportInput): Child[] {
@@ -427,15 +427,16 @@ function sectionsTable({ variant, t, format }: ReportInput, surface: "wing" | "h
   return node;
 }
 
-/** A long table over several sheets. The introduction stands on the first one. */
-function paged(intro: Child[], heads: Head[], rows: Row[], className: string): Child[][] {
+/** A long table over several sheets, each with the warning. The introduction stands on the first one. */
+function strengthPages({ t }: ReportInput, intro: Child[], heads: Head[], rows: Row[], className: string): Child[][] {
   const pages: Child[][] = [];
   let at = 0;
   do {
     const count = at === 0 ? SPAR_ROWS.first : SPAR_ROWS.next;
     const part = table(heads, rows.slice(at, at + count));
     if (className) part.classList.add(className);
-    pages.push(at === 0 ? [...intro, part] : [part]);
+    const warning = element("p", { className: "warning", textContent: t.strengthWarning });
+    pages.push([warning, ...(at === 0 ? intro : []), part]);
     at += count;
   } while (at < rows.length);
   return pages;

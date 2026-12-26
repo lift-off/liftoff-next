@@ -526,6 +526,15 @@ dialog p {
   color: var(--error);
 }
 
+.warning {
+  flex: 1 1 100%;
+  padding: 6px 10px;
+  border-left: 3px solid var(--error);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+  font-size: 12px;
+}
+
 .note {
   margin-top: 6px;
   font-size: 11px;
@@ -1550,6 +1559,13 @@ dialog.wide {
   margin: 3.5mm 0 1mm;
   font-size: 10pt;
   font-weight: 600;
+}
+
+.sheet .warning {
+  flex: none;
+  margin-bottom: 3mm;
+  padding: 1.5mm 3mm;
+  font-size: 8.5pt;
 }
 
 .sheet .note {
