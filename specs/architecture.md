@@ -20,7 +20,7 @@ Status: 26 December 2026. Nothing is implemented yet.
 | File format details | JSON, `.liftoff`, airfoils embedded | Proposed |
 | Command line | Yes, for tests, agents and own workflows | Decided |
 | MCP | Optional, on top of the command line | Open |
-| Bindings | UniFFI for Swift and Kotlin | Proposed |
+| Bindings | UniFFI for Swift and Kotlin | Decided |
 
 ## Overview
 
