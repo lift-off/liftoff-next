@@ -13,9 +13,20 @@ This is the new version of [Lift-Off for Windows](https://github.com/lift-off/li
 | Folder | Content |
 |---|---|
 | [`specs`](specs) | What we build and why |
+| [`apps/desktop`](apps/desktop) | Desktop app, first wing editor |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
 | [`tools`](tools) | Scripts that build the data |
 | [`assets`](assets) | App icon |
+
+## Start the desktop app
+
+A first wing editor, for trying out only. It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer.
+
+```sh
+npm start --prefix apps/desktop
+```
+
+The center of gravity and neutral point it shows are rough placeholders. Do not build from them.
 
 ## Specs
 

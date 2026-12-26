@@ -1,0 +1,298 @@
+import type { DesignResult } from "./backend.ts";
+import { dragged, sectionFieldRange } from "./model.ts";
+import type { DragTarget, Section, Selection, Surface, Variant } from "./model.ts";
+import type { Texts } from "./texts.ts";
+import { fit, hasHandle, hitTest, surfaceOffsetMm, toPx } from "./viewport.ts";
+import type { Point, Viewport } from "./viewport.ts";
+
+export interface DrawingState {
+  variant: Variant;
+  selection: Selection;
+  result: DesignResult | undefined;
+  t: Texts;
+  format(value: number, decimals?: number): string;
+}
+
+export interface DrawingEvents {
+  select(selection: Selection): void;
+  /** Called for each step of a drag or key press. Steps with the same `session` belong to one undo step. */
+  change(variant: Variant, session: string): void;
+  insertBreak(surface: Surface, positionMm: number): void;
+}
+
+interface Drag {
+  target: DragTarget;
+  start: Variant;
+  from: Point;
+  view: Viewport;
+  session: string;
+  pointerId: number;
+}
+
+const GRID_STEPS_MM = [5, 10, 20, 50, 100, 200, 500];
+const MIN_GRID_PX = 9;
+const MIN_LABEL_GAP_PX = 52;
+
+/** Draws the plan and turns pointer and keyboard input into changes of the variant. */
+export class Drawing {
+  readonly #svg: SVGSVGElement;
+  readonly #events: DrawingEvents;
+  #state: DrawingState | undefined;
+  #view: Viewport = { pxPerMm: 1, origin: { x: 0, y: 0 } };
+  #drag: Drag | undefined;
+  #sessions = 0;
+
+  constructor(svg: SVGSVGElement, events: DrawingEvents) {
+    this.#svg = svg;
+    this.#events = events;
+    svg.addEventListener("pointerdown", (e) => this.#pointerDown(e));
+    svg.addEventListener("pointermove", (e) => this.#pointerMove(e));
+    svg.addEventListener("pointerup", () => this.#endDrag());
+    svg.addEventListener("pointercancel", () => this.#cancelDrag());
+    svg.addEventListener("dblclick", (e) => this.#doubleClick(e));
+    svg.addEventListener("keydown", (e) => this.#keyDown(e));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") this.#cancelDrag();
+    });
+    new ResizeObserver(() => this.#render()).observe(svg);
+  }
+
+  get isDragging(): boolean {
+    return this.#drag !== undefined;
+  }
+
+  update(state: DrawingState): void {
+    this.#state = state;
+    this.#render();
+  }
+
+  #pointerDown(e: PointerEvent): void {
+    if (e.button !== 0 || this.#drag || !this.#state) return;
+    const from = this.#point(e);
+    const target = hitTest(this.#state.variant, this.#view, from);
+    if (!target) return;
+    this.#svg.setPointerCapture(e.pointerId);
+    this.#drag = {
+      target,
+      from,
+      start: this.#state.variant,
+      view: this.#view,
+      session: this.#nextSession(),
+      pointerId: e.pointerId,
+    };
+    this.#events.select({ surface: target.surface, index: target.index });
+    this.#showCursor(target);
+  }
+
+  #pointerMove(e: PointerEvent): void {
+    if (!this.#state) return;
+    const point = this.#point(e);
+    if (!this.#drag) {
+      this.#showCursor(hitTest(this.#state.variant, this.#view, point));
+      return;
+    }
+    const { target, start, from, view, session } = this.#drag;
+    let dx = point.x - from.x;
+    let dy = point.y - from.y;
+    if (e.shiftKey) {
+      if (Math.abs(dx) > Math.abs(dy)) dy = 0;
+      else dx = 0;
+    }
+    this.#events.change(dragged(start, target, dx / view.pxPerMm, dy / view.pxPerMm), session);
+  }
+
+  #endDrag(): void {
+    if (!this.#drag) return;
+    this.#drag = undefined;
+    this.#showCursor(undefined);
+    this.#render();
+  }
+
+  #cancelDrag(): void {
+    if (!this.#drag) return;
+    const { start, session, pointerId } = this.#drag;
+    if (this.#svg.hasPointerCapture(pointerId)) this.#svg.releasePointerCapture(pointerId);
+    this.#events.change(start, session);
+    this.#endDrag();
+  }
+
+  #doubleClick(e: MouseEvent): void {
+    if (!this.#state) return;
+    const point = this.#point(e);
+    const target = hitTest(this.#state.variant, this.#view, point);
+    if (target?.part !== "panel") return;
+    this.#events.insertBreak(target.surface, Math.round((point.x - this.#view.origin.x) / this.#view.pxPerMm));
+  }
+
+  #keyDown(e: KeyboardEvent): void {
+    if (!this.#state || this.#drag || e.metaKey || e.ctrlKey || e.altKey) return;
+    const step = e.shiftKey ? 10 : 1;
+    const direction = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (!direction) return;
+    e.preventDefault();
+    if (!e.repeat) this.#sessions++;
+    const { variant, selection } = this.#state;
+    // The wing root has no leading edge handle, so the keys change its chord.
+    const part = hasHandle(selection.surface, selection.index, "leadingEdge") ? "leadingEdge" : "trailingEdge";
+    const [dx, dy] = direction as [number, number];
+    this.#events.change(dragged(variant, { part, ...selection }, dx, dy), `drawing-${this.#sessions}`);
+  }
+
+  #nextSession(): string {
+    return `drawing-${++this.#sessions}`;
+  }
+
+  #point(e: MouseEvent): Point {
+    const box = this.#svg.getBoundingClientRect();
+    return { x: e.clientX - box.left, y: e.clientY - box.top };
+  }
+
+  #showCursor(target: DragTarget | undefined): void {
+    this.#svg.dataset["cursor"] = !target ? "" : this.#drag ? "dragging" : this.#axis(target);
+  }
+
+  #axis(target: DragTarget): string {
+    const { sections } = this.#state!.variant[target.surface];
+    const [min, max] = sectionFieldRange(sections, target.index, "positionMm");
+    const tailMoves = target.surface === "horizontalTail" && target.part === "panel";
+    return min === max || tailMoves ? "vertical" : "both";
+  }
+
+  #render(): void {
+    const state = this.#state;
+    const width = this.#svg.clientWidth;
+    const height = this.#svg.clientHeight;
+    if (!state || !width || !height) return;
+    // A fixed scale during a drag keeps the point under the pointer.
+    this.#view = this.#drag?.view ?? fit(state.variant, { width, height });
+    const { grid, stepMm } = drawGrid(this.#view);
+    this.#svg.innerHTML =
+      grid +
+      `<path class="center" d="M${this.#view.origin.x} 12V${height}"/>` +
+      (this.#drag ? this.#surfaces(this.#drag.start, "ghost") : "") +
+      this.#surfaces(state.variant, "surface") +
+      this.#dimensions(state) +
+      this.#points(state) +
+      this.#handles(state) +
+      `<text class="note" x="${width - 12}" y="${height - 12}" text-anchor="end">${state.t.grid(stepMm)}</text>` +
+      `<text class="note" x="12" y="${height - 12}">${state.t.hint}</text>`;
+  }
+
+  #surfaces(variant: Variant, className: string): string {
+    return (["wing", "horizontalTail"] as const)
+      .map((surface) => {
+        const { sections } = variant[surface];
+        const at = (s: Section, chordShare: number) =>
+          this.#xy(s.positionMm, surfaceOffsetMm(variant, surface) + s.sweepOffsetMm + s.chordMm * chordShare);
+        const line = (list: Section[], share: number) => list.map((s) => at(s, share)).join("L");
+        const outline = `<path class="${className}" d="M${line(sections, 0)}L${line([...sections].reverse(), 1)}Z"/>`;
+        if (className === "ghost") return outline;
+        const breaks = sections.slice(1, -1).map((s) => `M${at(s, 0)}L${at(s, 1)}`).join("");
+        return `${outline}<path class="break" d="${breaks}"/><path class="quarter" d="M${line(sections, 0.25)}"/>`;
+      })
+      .join("");
+  }
+
+  #dimensions({ variant, selection, format }: DrawingState): string {
+    const { sections } = variant.wing;
+    const view = this.#view;
+    let lines = "";
+    let labels = "";
+    const label = (x: number, y: number, anchor: string, text: string, more = "") =>
+      `<text x="${round(x)}" y="${round(y)}" text-anchor="${anchor}"${more}>${text}</text>`;
+
+    sections.forEach((s, i) => {
+      const { x, y } = toPx(view, s.positionMm, s.sweepOffsetMm);
+      lines += `M${round(x)} ${round(y - 8)}V22M${round(x - 4)} 32l8 -8`;
+      const inner = sections[i - 1];
+      if (!inner) return;
+      const innerX = toPx(view, inner.positionMm, 0).x;
+      lines += `M${round(innerX)} 28H${round(x)}`;
+      if (x - innerX > 32) labels += label((x + innerX) / 2, 22, "middle", format(s.positionMm - inner.positionMm));
+    });
+
+    for (const surface of ["wing", "horizontalTail"] as const) {
+      const all = variant[surface].sections;
+      for (const i of labeledSections(all, view, selection.surface === surface ? selection.index : -1)) {
+        const s = all[i]!;
+        const isTip = i === all.length - 1;
+        const side = isTip ? 14 : -10;
+        const anchor = isTip ? "start" : "end";
+        const top = toPx(view, s.positionMm, surfaceOffsetMm(variant, surface) + s.sweepOffsetMm);
+        labels += label(top.x + side, top.y + (s.chordMm * view.pxPerMm) / 2 + 5, anchor, format(s.chordMm));
+        if (i > 0 && s.sweepOffsetMm !== 0) {
+          const sign = s.sweepOffsetMm > 0 ? "+" : "";
+          labels += label(top.x + (isTip ? 14 : 12), top.y - 7, "start", sign + format(s.sweepOffsetMm), ' class="soft"');
+        }
+      }
+    }
+
+    const x = view.origin.x - 52;
+    const wing = view.origin.y;
+    const tail = toPx(view, 0, variant.horizontalTail.distanceFromWingMm).y;
+    lines += `M${x} ${round(wing)}V${round(tail)}`;
+    for (const y of [wing, tail]) lines += `M${x - 5} ${round(y)}H${round(view.origin.x - 14)}M${x - 4} ${round(y + 4)}l8 -8`;
+    const middle = (wing + tail) / 2;
+    labels += label(x - 6, middle, "middle", format(variant.horizontalTail.distanceFromWingMm), ` transform="rotate(-90 ${x - 6} ${round(middle)})"`);
+    return `<path class="dimension" d="${lines}"/>${labels}`;
+  }
+
+  #points({ result, t, format }: DrawingState): string {
+    if (!result) return "";
+    const cg = toPx(this.#view, 0, result.centerOfGravityMm);
+    const np = toPx(this.#view, 0, result.neutralPointMm);
+    const labelGap = Math.max(0, 17 - (np.y - cg.y)) / 2;
+    return (
+      `<g transform="translate(${round(cg.x)} ${round(cg.y)})"><circle class="cg" r="8"/><path class="cg-fill" d="M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1 -8 0Z"/><text class="strong" x="16" y="${round(5 - labelGap)}">${t.centerOfGravityShort} ${format(result.centerOfGravityMm, 0)}</text></g>` +
+      `<g transform="translate(${round(np.x)} ${round(np.y)})"><path class="np" d="M-7 0H7M0 -7V7"/><text x="16" y="${round(5 + labelGap)}">${t.neutralPointShort} ${format(result.neutralPointMm, 0)}</text></g>`
+    );
+  }
+
+  #handles({ variant, selection }: DrawingState): string {
+    let circles = "";
+    for (const surface of ["wing", "horizontalTail"] as const) {
+      variant[surface].sections.forEach((s, index) => {
+        const selected = selection.surface === surface && selection.index === index;
+        for (const part of ["leadingEdge", "trailingEdge"] as const) {
+          if (!hasHandle(surface, index, part)) continue;
+          const depth = s.sweepOffsetMm + (part === "leadingEdge" ? 0 : s.chordMm);
+          const { x, y } = toPx(this.#view, s.positionMm, surfaceOffsetMm(variant, surface) + depth);
+          circles += `<circle class="handle${selected ? " selected" : ""}" cx="${round(x)}" cy="${round(y)}" r="${selected ? 7.5 : 5.5}"/>`;
+        }
+      });
+    }
+    return circles;
+  }
+
+  #xy(spanwiseMm: number, chordwiseMm: number): string {
+    const { x, y } = toPx(this.#view, spanwiseMm, chordwiseMm);
+    return `${round(x)} ${round(y)}`;
+  }
+}
+
+function drawGrid({ pxPerMm, origin }: Viewport): { grid: string; stepMm: number } {
+  const stepMm = GRID_STEPS_MM.find((mm) => mm * pxPerMm >= MIN_GRID_PX) ?? 1000;
+  const minor = stepMm * pxPerMm;
+  const pattern = (id: string, size: number) =>
+    `<pattern id="${id}" x="${origin.x}" y="${origin.y}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><path d="M${size} 0H0V${size}"/></pattern>`;
+  return {
+    stepMm,
+    grid: `<defs>${pattern("minor", minor)}${pattern("major", minor * 5)}</defs><rect class="grid" fill="url(#minor)"/><rect class="grid" fill="url(#major)"/>`,
+  };
+}
+
+/** Picks the sections whose labels do not collide. The selected one always gets a label. */
+function labeledSections(sections: Section[], view: Viewport, selected: number): number[] {
+  const order = [selected, 0, sections.length - 1, ...sections.keys()].filter((i) => i >= 0);
+  const chosen: number[] = [];
+  for (const i of order) {
+    const position = sections[i]!.positionMm;
+    const free = chosen.every((c) => Math.abs(sections[c]!.positionMm - position) * view.pxPerMm >= MIN_LABEL_GAP_PX);
+    if (free) chosen.push(i);
+  }
+  return chosen;
+}
+
+function round(value: number): number {
+  return Math.round(value * 10) / 10;
+}

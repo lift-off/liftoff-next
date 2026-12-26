@@ -1,0 +1,80 @@
+use serde::Deserialize;
+use tauri::menu::{AboutMetadata, Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+use tauri::{AppHandle, Wry};
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Labels {
+    about: String,
+    hide: String,
+    hide_others: String,
+    show_all: String,
+    quit: String,
+    edit: String,
+    undo: String,
+    redo: String,
+    cut: String,
+    copy: String,
+    paste: String,
+    select_all: String,
+    view: String,
+    theme: String,
+    language: String,
+    model: String,
+    insert_break: String,
+    delete_break: String,
+    window: String,
+    minimize: String,
+    fullscreen: String,
+}
+
+/// Builds the native menu. Own entries reach the UI as a `menu` event with their id.
+pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
+    let item = |id: &str, label: &str, accelerator: Option<&str>| {
+        let builder = MenuItemBuilder::with_id(id, label);
+        match accelerator {
+            Some(keys) => builder.accelerator(keys).build(app),
+            None => builder.build(app),
+        }
+    };
+
+    let application = SubmenuBuilder::new(app, "Liftoff")
+        .about_with_text(&labels.about, Some(AboutMetadata::default()))
+        .separator()
+        .hide_with_text(&labels.hide)
+        .hide_others_with_text(&labels.hide_others)
+        .show_all_with_text(&labels.show_all)
+        .separator()
+        .quit_with_text(&labels.quit)
+        .build()?;
+    let edit = SubmenuBuilder::new(app, &labels.edit)
+        .item(&item("undo", &labels.undo, Some("CmdOrCtrl+Z"))?)
+        .item(&item("redo", &labels.redo, Some("CmdOrCtrl+Shift+Z"))?)
+        .separator()
+        .cut_with_text(&labels.cut)
+        .copy_with_text(&labels.copy)
+        .paste_with_text(&labels.paste)
+        .select_all_with_text(&labels.select_all)
+        .build()?;
+    let view = SubmenuBuilder::new(app, &labels.view)
+        .item(&item("theme", &labels.theme, None)?)
+        .item(&item("language", &labels.language, None)?)
+        .separator()
+        .fullscreen_with_text(&labels.fullscreen)
+        .build()?;
+    let model = SubmenuBuilder::new(app, &labels.model)
+        .item(&item(
+            "insertBreak",
+            &labels.insert_break,
+            Some("CmdOrCtrl+K"),
+        )?)
+        .item(&item("deleteBreak", &labels.delete_break, None)?)
+        .build()?;
+    let window = SubmenuBuilder::new(app, &labels.window)
+        .minimize_with_text(&labels.minimize)
+        .build()?;
+
+    MenuBuilder::new(app)
+        .items(&[&application, &edit, &view, &model, &window])
+        .build()
+}

@@ -1,0 +1,69 @@
+{
+  "format": "liftoff-model",
+  "formatVersion": 1,
+  "id": "760dec96-f69b-5491-85e2-5aa58e967fe1",
+  "name": "ASW 15B",
+  "variants": [
+    {
+      "id": "8b466e66-412e-5b89-89c9-1058f98564f3",
+      "name": "RG 15A 2.5/13",
+      "wing": {
+        "sections": [
+          {
+            "positionMm": 0,
+            "chordMm": 260,
+            "airfoil": "RG 15A 2.5-13.0",
+            "thicknessPercent": 14,
+            "sparWidthMm": 20
+          },
+          {
+            "positionMm": 1242,
+            "chordMm": 220,
+            "sweepOffsetMm": 10,
+            "thicknessPercent": 13
+          },
+          {
+            "positionMm": 2143,
+            "chordMm": 120,
+            "sweepOffsetMm": 35,
+            "airfoil": "RG 15A 2.5-13.0",
+            "thicknessPercent": 15,
+            "sparWidthMm": 10
+          }
+        ]
+      },
+      "horizontalTail": {
+        "distanceFromWingMm": 1040,
+        "sections": [
+          {
+            "positionMm": 0,
+            "chordMm": 160
+          },
+          {
+            "positionMm": 407.5,
+            "chordMm": 115,
+            "sweepOffsetMm": 11
+          }
+        ]
+      },
+      "design": {
+        "wingLoadingGPerDm2": 65,
+        "staticMarginPercent": 16.3,
+        "liftCoefficient": 0.6,
+        "tailArmMm": 1015
+      },
+      "neutralPoint": {
+        "minLiftCoefficient": 0.1,
+        "maxLiftCoefficient": 1.1
+      },
+      "spar": {
+        "construction": "carbon",
+        "maxLiftCoefficient": 0.8,
+        "maxSpeedMPerS": 40
+      },
+      "wingJoiner": {
+        "shape": "round"
+      }
+    }
+  ]
+}

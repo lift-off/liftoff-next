@@ -1,0 +1,50 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod design;
+mod menu;
+mod placeholder;
+
+use design::{DesignError, DesignResult, SampleModel, Section, Variant};
+use tauri::{AppHandle, Emitter};
+
+#[tauri::command]
+fn sample_models() -> Vec<SampleModel> {
+    design::sample_models()
+}
+
+#[tauri::command]
+fn design_model(variant: Variant) -> Result<DesignResult, DesignError> {
+    placeholder::design_model(&variant)
+}
+
+#[tauri::command]
+fn insert_panel_break(
+    sections: Vec<Section>,
+    position_mm: f64,
+) -> Result<Vec<Section>, DesignError> {
+    placeholder::insert_panel_break(sections, position_mm)
+}
+
+#[tauri::command]
+fn set_menu(app: AppHandle, labels: menu::Labels) -> Result<(), String> {
+    menu::build(&app, &labels)
+        .and_then(|menu| app.set_menu(menu))
+        .map(|_| ())
+        .map_err(|error| error.to_string())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            sample_models,
+            design_model,
+            insert_panel_break,
+            set_menu
+        ])
+        .on_menu_event(|app, event| {
+            // Fails only while the window closes.
+            let _ = app.emit("menu", event.id().as_ref());
+        })
+        .run(tauri::generate_context!())
+        .expect("the main window can be created");
+}
