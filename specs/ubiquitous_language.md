@@ -72,6 +72,8 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Neutralpunkt | neutral point | `neutralPointMm` | Hier ändert sich das Moment nicht mit dem Anstellwinkel | NP, XNPerseke, XNAlth, XNSchenk |
 | Neutralpunkt des Flügels | wing aerodynamic center | `wingAerodynamicCenterMm` | Nur der Flügel, ohne Leitwerk | XN |
 | Stabilitätsmass | static margin | `staticMarginPercent` | Abstand Schwerpunkt zu Neutralpunkt, in Prozent der Tiefe | Stabilitaetsmass |
+| Empfohlenes Stabilitätsmass | recommended static margin | `recommendedStaticMarginPercent` | Aus dem Nullmomentbeiwert gerechnet, nach Perseke | NPNeu |
+| Stufen des Schwerpunkts | center of gravity levels | `safeMm`, `glideMm`, `speedMm` | Sicher, Gleitflug, Schnellflug | Stab1, Stab2, Stab3 |
 | Neutralpunktrücklage | static margin distance | `staticMarginMm` | Derselbe Abstand in mm | NE |
 | Einstellwinkeldifferenz (EWD) | decalage | `decalageDegrees` | Winkel zwischen Flügel und Höhenleitwerk | EWD |
 | Nullauftriebswinkel | zero-lift angle | `zeroLiftAngleDegrees` | Anstellwinkel ohne Auftrieb | Alpha0 |
@@ -92,6 +94,7 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Flächenbelastung nach FAI | FAI wing loading | `faiWingLoadingGPerDm2` | Masse pro Flügel- und HLW-Fläche | FAI |
 | Gleitzahl | glide ratio | `glideRatio` | Strecke durch Höhenverlust | E |
 | Sinkgeschwindigkeit | sink rate | `sinkRateMPerS` | Höhenverlust pro Sekunde | Vs |
+| Leistungskennzahl | performance index | `performanceIndex` | Vergleicht Modelle verschiedener Grösse. Für Allround, Thermik und Strecke | LKZ, LKZTH, LKZSTR |
 | Gleitpolare, Sinkpolare | glide polar, sink polar | `glidePolar`, `sinkPolar` | Kurven über der Fluggeschwindigkeit | Leistungsdaten |
 
 ### Airfoil

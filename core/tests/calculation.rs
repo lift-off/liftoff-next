@@ -1,0 +1,258 @@
+use std::collections::BTreeMap;
+
+use liftoff_core::airfoil::{Airfoil, Coordinate, Polar, PolarPoint};
+use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
+use liftoff_core::design::{Design, design_model};
+use liftoff_core::error::{CalculationError, Input};
+use liftoff_core::model::{
+    CalculationMode, DesignInputs, HorizontalTail, NeutralPointInputs, Section, SparInputs,
+    Variant, Wing, WingJoinerShape,
+};
+use liftoff_core::neutral_point::neutral_point;
+use liftoff_core::spar::spar;
+use liftoff_core::units::{Degrees, GramsPerSquareDecimeter, Millimeters, Percent};
+
+const MODERN: CalculationMode = CalculationMode::Modern;
+
+fn section(position: f64, chord: f64, sweep_offset: f64) -> Section {
+    Section {
+        position_mm: Millimeters(position),
+        chord_mm: Millimeters(chord),
+        sweep_offset_mm: Some(Millimeters(sweep_offset)),
+        airfoil: Some("A".to_owned()),
+        thickness_percent: Some(Percent(10.0)),
+        spar_width_mm: Some(Millimeters(15.0)),
+    }
+}
+
+fn variant(sections: Vec<Section>) -> Variant {
+    Variant {
+        name: "Test".to_owned(),
+        wing: Wing { sections },
+        horizontal_tail: Some(HorizontalTail {
+            distance_from_wing_mm: Millimeters(900.0),
+            sections: vec![section(0.0, 120.0, 0.0), section(250.0, 90.0, 10.0)],
+        }),
+        design: DesignInputs {
+            wing_loading_g_per_dm2: Some(GramsPerSquareDecimeter(40.0)),
+            static_margin_percent: Some(Percent(15.0)),
+            lift_coefficient: Some(0.5),
+            tail_arm_mm: Some(Millimeters(900.0)),
+        },
+        neutral_point: NeutralPointInputs::default(),
+        spar: SparInputs::default(),
+        wing_joiner: Some(WingJoinerShape::Round),
+        legacy_panel_break: None,
+    }
+}
+
+fn tapered_wing() -> Vec<Section> {
+    vec![section(0.0, 200.0, 0.0), section(1500.0, 100.0, 25.0)]
+}
+
+/// The same drag at every Reynolds number, for lift coefficients from 0 to 0.8.
+fn airfoils(drag: f64) -> AirfoilCharacteristicsByName {
+    let polar = |reynolds| Polar {
+        reynolds,
+        points: [0.0, 0.8]
+            .map(|lift_coefficient| PolarPoint {
+                lift_coefficient,
+                drag_coefficient: drag,
+            })
+            .to_vec(),
+    };
+    let airfoil = AirfoilCharacteristics {
+        zero_lift_angle_degrees: Degrees(-2.0),
+        zero_lift_moment_coefficient: -0.05,
+        polars: vec![polar(10_000.0), polar(5_000_000.0)],
+    };
+    BTreeMap::from([("A".to_owned(), airfoil)])
+}
+
+fn design(sections: Vec<Section>) -> Design {
+    design_model(&variant(sections), &airfoils(0.01), MODERN).unwrap()
+}
+
+fn assert_close(actual: f64, expected: f64, tolerance: f64) {
+    assert!(
+        (actual - expected).abs() <= tolerance,
+        "{actual} instead of {expected}"
+    );
+}
+
+fn naca_2412() -> Airfoil {
+    let (camber, position, thickness) = (0.02, 0.4, 0.12);
+    let camber_line = |x: f64| {
+        if x < position {
+            camber / f64::powi(position, 2) * (2.0 * position * x - x * x)
+        } else {
+            camber / f64::powi(1.0 - position, 2)
+                * (1.0 - 2.0 * position + 2.0 * position * x - x * x)
+        }
+    };
+    let half_thickness = |x: f64| {
+        5.0 * thickness
+            * (0.2969 * x.sqrt() - 0.126 * x - 0.3516 * x.powi(2) + 0.2843 * x.powi(3)
+                - 0.1036 * x.powi(4))
+    };
+    // Thickness is added vertically, so that the camber line is exact.
+    let point = |step: i32| {
+        let x = (1.0 - (std::f64::consts::PI * f64::from(step.abs()) / 40.0).cos()) / 2.0;
+        let y = camber_line(x) + f64::from(step.signum()) * half_thickness(x);
+        Coordinate { x, y }
+    };
+    Airfoil {
+        coordinates: (-40..=40).rev().map(point).collect(),
+        polars: Vec::new(),
+    }
+}
+
+/// Thin airfoil theory gives -2.077 degrees and -0.0531 for the NACA 24xx camber line, see
+/// Abbott and von Doenhoff, Theory of Wing Sections, chapter 4.
+#[test]
+fn zero_lift_values_agree_with_thin_airfoil_theory() {
+    let airfoil = AirfoilCharacteristics::new(&naca_2412(), MODERN).unwrap();
+    assert_close(airfoil.zero_lift_angle_degrees.0, -2.077, 0.01);
+    assert_close(airfoil.zero_lift_moment_coefficient, -0.0531, 0.0003);
+}
+
+#[test]
+fn an_airfoil_without_two_sides_is_an_error() {
+    let mut airfoil = naca_2412();
+    airfoil.coordinates.truncate(3);
+    for mode in [MODERN, CalculationMode::Classic] {
+        let result = AirfoilCharacteristics::new(&airfoil, mode);
+        assert_eq!(result, Err(CalculationError::UnusableAirfoil));
+    }
+}
+
+#[test]
+fn a_tapered_wing_has_the_textbook_dimensions() {
+    let wing = design(tapered_wing()).wing;
+    assert_close(wing.area_dm2.0, 45.0, 1e-9);
+    assert_close(wing.aspect_ratio, 20.0, 1e-9);
+    assert_close(wing.effective_taper_ratio, 0.5, 1e-9);
+    // c² is the mean of the squares of both ends where the area is halved.
+    assert_close(wing.area_bisecting_chord_mm.0, 25_000.0_f64.sqrt(), 1e-9);
+
+    let wing = variant(tapered_wing());
+    let result = neutral_point(&wing, &airfoils(0.01), Percent(10.0), MODERN).unwrap();
+    // 2/3 * root * (1 + t + t²) / (1 + t)
+    let chord = 2.0 / 3.0 * 200.0 * 1.75 / 1.5;
+    assert_close(result.mean_aerodynamic_chord_mm.0, chord, 1e-9);
+    // The quarter-chord line is straight.
+    assert_close(result.wing_aerodynamic_center_mm.0, 50.0, 1e-9);
+}
+
+#[test]
+fn a_rectangular_wing_needs_no_special_case() {
+    let design = design(vec![section(0.0, 200.0, 0.0), section(1500.0, 200.0, 0.0)]);
+    assert_close(design.wing.area_bisecting_chord_mm.0, 200.0, 1e-9);
+    assert_close(design.wing.area_bisecting_position_mm.0, 750.0, 1e-9);
+    // 200 * (0.25 + 0.05 / 0.5)
+    assert_close(design.center_of_pressure_mm.0, 70.0, 1e-9);
+    assert_close(design.neutral_point_mm.0, 100.0, 1e-9);
+}
+
+#[test]
+fn twice_the_size_gives_four_times_the_area() {
+    let small = design(tapered_wing()).wing;
+    let doubled = tapered_wing()
+        .iter()
+        .map(|s| section(s.position_mm.0 * 2.0, s.chord_mm.0 * 2.0, 50.0))
+        .collect::<Vec<_>>();
+    let large = design(doubled).wing;
+    assert_close(large.area_dm2.0, 4.0 * small.area_dm2.0, 1e-9);
+    assert_close(large.aspect_ratio, small.aspect_ratio, 1e-9);
+}
+
+#[test]
+fn a_break_on_a_straight_line_changes_nothing() {
+    let mut with_break = tapered_wing();
+    with_break.insert(1, section(600.0, 160.0, 10.0));
+    let (a, b) = (design(tapered_wing()), design(with_break.clone()));
+    assert_close(a.center_of_gravity_mm.0, b.center_of_gravity_mm.0, 1e-9);
+    assert_close(a.wing.area_dm2.0, b.wing.area_dm2.0, 1e-9);
+    for (a, b) in a.performance.points.iter().zip(&b.performance.points) {
+        assert_close(a.glide_ratio, b.glide_ratio, 1e-6);
+    }
+
+    let (a, b) = (variant(tapered_wing()), variant(with_break));
+    let np = |v| neutral_point(v, &airfoils(0.01), Percent(10.0), MODERN).unwrap();
+    assert_close(np(&a).neutral_point_mm.0, np(&b).neutral_point_mm.0, 1e-9);
+    let (a, b) = (spar(&a, MODERN).unwrap(), spar(&b, MODERN).unwrap());
+    for (a, b) in a.stations.iter().zip(&b.stations) {
+        assert_close(a.spar_cap_height_mm.0, b.spar_cap_height_mm.0, 1e-9);
+    }
+}
+
+#[test]
+fn profile_drag_is_the_mean_of_the_airfoil_drag() {
+    let points = design(tapered_wing()).performance.points;
+    assert_eq!(points.len(), 11);
+    for point in &points {
+        assert_close(point.profile_drag_coefficient, 0.01, 1e-12);
+        let glide_ratio = point.lift_coefficient / point.drag_coefficient;
+        assert_close(point.glide_ratio, glide_ratio, 1e-9);
+        // The polars end at 0.8.
+        assert_eq!(point.is_outside_polars, point.lift_coefficient > 0.85);
+    }
+}
+
+#[test]
+fn the_spar_carries_the_bending_moment() {
+    let spar = spar(&variant(tapered_wing()), MODERN).unwrap();
+    // 0.6 * 1.0 * 40² * 0.45 m²
+    assert_close(spar.max_lift_n.0, 432.0, 1e-9);
+    // Half the lift at a quarter of the wingspan.
+    assert_close(spar.max_bending_moment_nmm.0, 216.0 * 750.0, 1e-6);
+
+    let root = &spar.stations[0];
+    let (width, web) = (root.spar_width_mm.0, root.shear_web_height_mm.0);
+    let height = web + 2.0 * root.spar_cap_height_mm.0;
+    let modulus = width * (height.powi(3) - web.powi(3)) / (6.0 * height);
+    assert_close(root.bending_moment_nmm.0 / modulus, 800.0, 1e-6);
+
+    let tip = spar.stations.last().unwrap();
+    assert_eq!(tip.position_mm, Millimeters(1500.0));
+    assert_eq!(tip.bending_moment_nmm.0, 0.0);
+}
+
+#[test]
+fn a_spar_that_is_too_weak_is_an_error() {
+    let mut variant = variant(tapered_wing());
+    variant.spar.max_lift_coefficient = Some(20.0);
+    let position_mm = Millimeters(0.0);
+    let expected = Err(CalculationError::SparTooWeak { position_mm });
+    assert_eq!(spar(&variant, MODERN), expected);
+}
+
+#[test]
+fn missing_inputs_are_errors() {
+    let mut variant = variant(tapered_wing());
+    variant.horizontal_tail = None;
+    let result = neutral_point(&variant, &airfoils(0.01), Percent(10.0), MODERN);
+    let missing = |input| Err(CalculationError::MissingInput(input));
+    assert_eq!(result, missing(Input::HorizontalTail));
+
+    variant.design.lift_coefficient = None;
+    let result = design_model(&variant, &airfoils(0.01), MODERN).map(|_| ());
+    assert_eq!(
+        result,
+        Err(CalculationError::MissingInput(Input::LiftCoefficient))
+    );
+}
+
+/// Old files contain such wings.
+#[test]
+fn a_break_outside_the_tip_does_not_panic() {
+    let mut sections = tapered_wing();
+    sections.insert(1, section(1501.0, 101.0, 25.0));
+    let variant = variant(sections);
+    for mode in [MODERN, CalculationMode::Classic] {
+        let design = design_model(&variant, &airfoils(0.01), mode).unwrap();
+        assert!(design.center_of_gravity_mm.0.is_finite());
+        neutral_point(&variant, &airfoils(0.01), Percent(10.0), mode).unwrap();
+        spar(&variant, mode).unwrap();
+    }
+}

@@ -41,11 +41,33 @@ Line numbers refer to `src` in [lift-off/liftoff](https://github.com/lift-off/li
 | `CalcCWI` instead of `CalcCWP` in the inner panel | `varianten.pas:974` | Glide ratio, sometimes 20 % and more | Likely |
 | Polars end too early and the last value is used on | Airfoil data | Glide ratio jumps up at high lift | Proven |
 | Drag of 0.1 and more is cut off | Polars | No sample model affected | Proven |
+| The airfoil curve starts at the second point. Behind it, the height of the second point is used | `profile.pas`, `CalcAlpha0Cm0` | Zero-lift moment too large if the second point is before 98.3 % of the chord, as in the HQ airfoils. Center of gravity up to 4.4 mm (ASK 13) | Proven |
+| Positions of the panel breaks are added up, although each is measured from the center line | `varianten.pas`, `GetInterpolierteDatenAt` | Airfoil thickness for the spar wrong from the second break on, in Nimbus4_neu 15.7 mm instead of 8.2 mm. The spar can come out too weak | Proven |
+| Profile drag is the mean over the span, not over the area | `varianten.pas`, `CalcS1` | Drag of tapered wings | Proven |
+| Equal drag values raise the polar by 0.001 for all following lift coefficients | `profile.pas`, `GetCWcalcByCA` | Glide ratio | Proven |
 | Spar width uses variables without a start value | `varianten.pas:1541` | Result can depend on memory content | Proven |
 | Calculating changes the input: root chord +0.1 mm, polar +0.001 | Several places | The order of clicks can change the result | Proven |
 | Inch times 6.452 instead of 25.4 | `WingDesignerInterface.pas:96` | Imported dimensions about four times too small | Proven |
 
 Classic mode cannot copy the errors that depend on memory content or on the order of clicks.
+
+## What is implemented
+
+The calculation is in `core`. Classic mode was compared with the old code in `adapters/tests/old_liftoff.rs`:
+
+- All dimensions are within 0.2 mm. Exceptions are the mean aerodynamic chord, the neutral point and the center of gravity per lift coefficient. They differ by up to 0.45 mm, because the old code rounds the slopes of the panels to four decimals.
+- Drag, glide ratio and sink rate are within 1.5 %. This check needs the old airfoils. They are not in this repository because of their rights, so it only runs locally: `LIFTOFF_LEGACY_AIRFOILS=<folder> cargo test -p liftoff-adapters --test old_liftoff -- --include-ignored`
+
+Classic mode repeats the errors above, except those that depend on memory content or on the order of clicks.
+
+Proposed, and implemented this way in modern mode:
+
+- It uses all sections of the wing. The old design calculation knows only one panel break.
+- Profile drag is integrated over the area of the wing.
+- Where the polars end, the nearest value is used and the point is marked as outside the polars. Classic mode ends the table if a polar is missing.
+- The spar table ends at the wing tip. The old one goes on for up to 100 mm.
+
+The static margin refers to the area-bisecting chord in both modes until the question below is decided.
 
 ## How we check the modern mode
 
@@ -62,6 +84,7 @@ Formulas are derived new from the literature, not copied from the old code. This
 Questions for an experienced model builder:
 
 - Does the static margin refer to the area-bisecting chord (old Liftoff) or to the mean aerodynamic chord (common today)? For the Quasar E the difference is about 1.8 mm. Proposed: mean aerodynamic chord in modern mode, area-bisecting chord in classic mode.
+- The design calculation assumes an unswept, straight quarter-chord line, even if sweep offsets are entered. Only the neutral point uses them. Should the center of gravity of the design move with the sweep? Both modes do as the old Liftoff for now.
 - Do we still need three levels for the center of gravity (safe, glide, speed)?
 
 Other:
