@@ -29,6 +29,7 @@ pub struct Labels {
     performance: String,
     spar: String,
     wing_joiner: String,
+    airfoils: String,
     theme: String,
     language: String,
     model: String,
@@ -95,6 +96,8 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
             &labels.wing_joiner,
             Some("CmdOrCtrl+5"),
         )?)
+        .separator()
+        .item(&item("airfoils", &labels.airfoils, Some("CmdOrCtrl+6"))?)
         .separator()
         .item(&item("theme", &labels.theme, None)?)
         .item(&item("language", &labels.language, None)?)

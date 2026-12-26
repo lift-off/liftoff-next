@@ -17,6 +17,9 @@ use crate::liftoff_file::{
     self, Airfoil, AirfoilFile, AirfoilFormat, FORMAT_VERSION, LiftoffFile, ReadError, WriteError,
 };
 
+/// A single letter in common says nothing.
+const MIN_SHARED_CHARACTERS: usize = 2;
+
 /// The index of an airfoil library. The airfoils themselves stay on disk until they are needed.
 #[derive(Debug, Clone, Default)]
 pub struct AirfoilLibrary {
@@ -94,6 +97,25 @@ impl AirfoilLibrary {
         found.into_iter().map(|(_, entry)| entry).collect()
     }
 
+    /// For a text without a match: the airfoils whose names have the longest beginning in common
+    /// with it. "S 4089" finds "S4083 (8%)".
+    pub fn similar(&self, text: &str) -> Vec<&AirfoilEntry> {
+        let wanted: Vec<char> = letters_and_digits(text).chars().collect();
+        let shared = |entry: &AirfoilEntry| {
+            let name = letters_and_digits(&entry.name);
+            name.chars()
+                .zip(&wanted)
+                .take_while(|(a, b)| a == *b)
+                .count()
+        };
+        let longest = self.entries.iter().map(shared).max().unwrap_or(0);
+        if longest < MIN_SHARED_CHARACTERS {
+            return Vec::new();
+        }
+        let entries = self.entries.iter();
+        entries.filter(|e| shared(e) == longest).collect()
+    }
+
     /// Looks up a name from an old model file.
     pub fn find(&self, name: &str) -> AirfoilNameMatch<'_> {
         let names: Vec<_> = self.entries.iter().map(|e| e.name.as_str()).collect();
@@ -108,6 +130,13 @@ impl AirfoilLibrary {
         let entry = self.entries.iter().find(|e| e.name == name);
         read_airfoil(&entry.ok_or(LoadError::NotFound)?.path)
     }
+}
+
+/// Whether the name contains every word of the text, compared like in a [search](AirfoilLibrary::search).
+pub fn name_matches(name: &str, text: &str) -> bool {
+    let name = letters_and_digits(name);
+    let mut words = text.split_whitespace();
+    words.all(|word| name.contains(&letters_and_digits(word)))
 }
 
 /// The best match has the lowest rank. `None` if the entry does not match.

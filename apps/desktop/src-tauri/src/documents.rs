@@ -8,8 +8,7 @@ use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::AirfoilLibrary;
 use liftoff_adapters::legacy::{
-    AirfoilNameMatch, CoordinateOrder, ImportError, ImportNote, find_airfoil_name, import_airfoil,
-    import_model,
+    AirfoilNameMatch, ImportError, ImportNote, find_airfoil_name, import_airfoil, import_model,
 };
 use liftoff_adapters::liftoff_file::{
     self, Airfoil, LiftoffFile, ModelFile, ReadError, Variant, WriteError,
@@ -17,6 +16,7 @@ use liftoff_adapters::liftoff_file::{
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use serde::Serialize;
 
+use crate::airfoils::{self, AirfoilSearch};
 use crate::calculation::MODE;
 use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
 
@@ -54,8 +54,6 @@ pub struct OpenModel {
     pub id: DocumentId,
     pub name: String,
     pub variants: Vec<Variant>,
-    /// Names of the airfoils in the file.
-    pub airfoils: Vec<String>,
     /// Airfoils that a section names, but that nobody has.
     pub missing_airfoils: Vec<String>,
     pub is_saved: bool,
@@ -124,11 +122,6 @@ impl Documents {
         }
     }
 
-    pub fn library_names(&self) -> Vec<String> {
-        let entries = self.library.entries().iter();
-        entries.map(|entry| entry.name.clone()).collect()
-    }
-
     pub fn open_sample(&mut self, file: ModelFile) -> OpenModel {
         self.add(file, None, None, Vec::new())
     }
@@ -150,7 +143,7 @@ impl Documents {
         let folder = path.parent().map(Path::to_owned);
         if has_extension(&path, OLD_MODEL_EXTENSION) {
             let folders = [usual_airfoil_folders(&path), airfoil_folders.to_vec()].concat();
-            let mut airfoils = OldAirfoils::new(&folders);
+            let airfoils = OldAirfoils::new(&folders);
             let imported = import_model(&content, &stem(&path), |name| {
                 airfoils.find(name).or_else(|| self.library.load(name).ok())
             })
@@ -159,7 +152,7 @@ impl Documents {
                 _ => FileProblem::Unreadable,
             })?;
             let mut notes: Vec<Note> = imported.notes.iter().filter_map(note).collect();
-            notes.append(&mut airfoils.notes);
+            notes.extend(imported.file.airfoils.iter().filter_map(unclear_outline));
             return Ok(self.add(imported.file, None, folder, notes));
         }
         match liftoff_file::read(&content) {
@@ -241,22 +234,38 @@ impl Documents {
 
     /// Adds the missing airfoils that are in `folder` as old `.airfoil` files.
     pub fn add_airfoils_from(&mut self, id: DocumentId, folder: &Path) -> Option<OpenModel> {
-        let mut old_airfoils = OldAirfoils::new(&[folder.to_owned()]);
+        let old_airfoils = OldAirfoils::new(&[folder.to_owned()]);
+        let mut notes = Vec::new();
         let document = self.open.get_mut(&id)?;
         for name in missing_airfoils(&document.file, &self.library) {
             if let Some(airfoil) = old_airfoils.find(&name) {
+                notes.extend(unclear_outline((&name, &airfoil)));
                 document.file.airfoils.insert(name, airfoil);
             }
         }
-        let notes = old_airfoils.notes;
         self.view(id).map(|view| OpenModel { notes, ..view })
     }
 
-    pub fn airfoil_outline(&self, id: DocumentId, name: &str) -> Option<Vec<[f64; 2]>> {
-        match self.open.get(&id)?.file.airfoils.get(name) {
-            Some(airfoil) => Some(airfoil.coordinates.clone()),
-            None => Some(self.library.load(name).ok()?.coordinates),
+    /// `variants` are the ones on the screen. They can use other airfoils than the file.
+    pub fn search_airfoils(
+        &self,
+        id: DocumentId,
+        variants: &[Variant],
+        text: &str,
+    ) -> Option<AirfoilSearch> {
+        let mut in_model = self.open.get(&id)?.file.airfoils.clone();
+        for name in airfoil_names(variants) {
+            if let Some(airfoil) = self.airfoil(id, &name) {
+                in_model.insert(name, airfoil);
+            }
         }
+        Some(airfoils::search(&in_model, &self.library, text))
+    }
+
+    /// From the model or, if the model does not have it, from the library.
+    pub fn airfoil(&self, id: DocumentId, name: &str) -> Option<Airfoil> {
+        let in_model = self.open.get(&id)?.file.airfoils.get(name);
+        in_model.cloned().or_else(|| self.library.load(name).ok())
     }
 
     /// The prepared airfoils of a variant. Unknown or damaged ones are left out.
@@ -324,7 +333,6 @@ fn view(id: DocumentId, document: &Document, library: &AirfoilLibrary) -> OpenMo
         id,
         name: document.file.name.clone(),
         variants,
-        airfoils: document.file.airfoils.keys().cloned().collect(),
         missing_airfoils: missing_airfoils(&document.file, library),
         is_saved: document.stored.is_some(),
         notes: Vec::new(),
@@ -354,6 +362,12 @@ fn note(note: &ImportNote) -> Option<Note> {
         },
         // `OpenModel::missing_airfoils` has them.
         ImportNote::AirfoilMissing { .. } => return None,
+    })
+}
+
+fn unclear_outline((name, airfoil): (&String, &Airfoil)) -> Option<Note> {
+    airfoil.outline_unclear.then(|| Note::AirfoilUnclear {
+        airfoil: name.clone(),
     })
 }
 
@@ -394,7 +408,6 @@ fn usual_airfoil_folders(model: &Path) -> Vec<PathBuf> {
 /// `.airfoil` files of the old Liftoff. The file name is the name of the airfoil.
 struct OldAirfoils {
     files: BTreeMap<String, PathBuf>,
-    notes: Vec<Note>,
 }
 
 impl OldAirfoils {
@@ -409,25 +422,16 @@ impl OldAirfoils {
                 }
             }
         }
-        Self {
-            files,
-            notes: Vec::new(),
-        }
+        Self { files }
     }
 
-    fn find(&mut self, name: &str) -> Option<Airfoil> {
+    fn find(&self, name: &str) -> Option<Airfoil> {
         let available: Vec<&str> = self.files.keys().map(String::as_str).collect();
         let AirfoilNameMatch::Found(found) = find_airfoil_name(name, &available) else {
             return None;
         };
         let content = fs::read(&self.files[found]).ok()?;
-        let imported = import_airfoil(&content).ok()?;
-        if imported.order == CoordinateOrder::Unclear {
-            self.notes.push(Note::AirfoilUnclear {
-                airfoil: found.to_owned(),
-            });
-        }
-        Some(imported.airfoil)
+        Some(import_airfoil(&content).ok()?.airfoil)
     }
 }
 
@@ -519,7 +523,8 @@ pub mod tests {
 
         let opened = test_documents().open(&path, &[]).unwrap();
         assert_eq!(opened.variants[0].wing.sections[1].chord_mm, 222.0);
-        assert_eq!(opened.airfoils, ["JX-GT3-100"]);
+        let airfoils = &documents.open[&model.id].file.airfoils;
+        assert!(airfoils.keys().eq(["JX-GT3-100"]));
         assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 1);
     }
 
@@ -575,7 +580,6 @@ pub mod tests {
             .into_iter()
             .find(|p| p.ends_with("Quasar E.mdl"));
         let model = test_documents().open(&old.unwrap(), &[]).unwrap();
-        assert_eq!(model.airfoils, ["MH 32"]);
         assert!(model.missing_airfoils.is_empty());
     }
 
@@ -597,10 +601,9 @@ pub mod tests {
         </coordinates></airfoil>"#;
         fs::write(folder.file("mh 32.airfoil"), outline).unwrap();
         let model = documents.add_airfoils_from(model.id, &folder.0).unwrap();
-        assert_eq!(model.airfoils, ["MH 32"]);
         assert!(model.missing_airfoils.is_empty());
         let note = Note::AirfoilUnclear {
-            airfoil: "mh 32".to_owned(),
+            airfoil: "MH 32".to_owned(),
         };
         assert_eq!(model.notes, [note]);
     }

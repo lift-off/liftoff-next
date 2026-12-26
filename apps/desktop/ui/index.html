@@ -16,9 +16,11 @@
       </div>
       <h2 id="samples-title"></h2>
       <div id="samples" class="models"></div>
+      <h2 id="library-title"></h2>
+      <div class="models"><button id="show-airfoils" type="button"></button></div>
       <p id="about-samples"></p>
     </nav>
-    <div class="content">
+    <div id="model" class="content">
       <header class="toolbar" data-tauri-drag-region>
         <h1 id="title" data-tauri-drag-region></h1>
         <select id="variants"></select>
@@ -41,6 +43,7 @@
         <aside id="inspector" class="inspector"></aside>
       </div>
     </div>
+    <section id="airfoils" class="content" hidden></section>
     <div id="explanation" popover></div>
   </body>
 </html>

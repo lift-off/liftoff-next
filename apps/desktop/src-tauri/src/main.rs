@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod airfoils;
 mod calculation;
 mod commands;
 mod documents;
@@ -23,7 +24,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::open_samples,
-            commands::airfoil_library,
+            commands::search_airfoils,
+            commands::airfoil_details,
             commands::open_files,
             commands::find_airfoils,
             commands::save_model,

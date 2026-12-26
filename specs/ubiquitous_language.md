@@ -106,6 +106,7 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Unklare Kontur | unclear outline | `outlineUnclear` | Die Kontur ist wahrscheinlich beschädigt, jemand muss sie prüfen | fehlt |
 | Profilbibliothek | airfoil library | `AirfoilLibrary` | Alle Profile, die der Nutzer wählen kann: mitgelieferte und eigene | Profildatenbank |
 | Profildicke | airfoil thickness | `thicknessPercent` | Grösste Dicke in Prozent der Tiefe | Profildicke, PH |
+| Wölbung | camber | `camberPercent` | Grösste Höhe der Mittellinie über der Sehne, in Prozent der Tiefe | fehlt |
 | Profilpolare | airfoil polar | `Polar` | Ca und Cw bei einer Re-Zahl | TRESet |
 | Re-Zahl | Reynolds number | `reynolds` | Kennzahl aus Tempo und Tiefe | Rei, Rem, Rea |
 | Windkanal | airfoil analysis | `AirfoilAnalysis` | Rechnet Polaren aus Koordinaten | extern (Profili, XFOIL) |

@@ -96,7 +96,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - The app writes to a temporary file first and then replaces the old one. A crash never leaves half a model.
 - If another program changed the file since Liftoff read it, Liftoff asks before it overwrites the file.
 - A missing sweep offset stays missing in the file until the user changes the shape of the wing.
-- An import looks for the airfoils next to the model, in a folder `airfoils` next to it and then in the library. If one is still missing, the user can choose a folder or another airfoil.
+- An import looks for the airfoils next to the model, in a folder `airfoils` next to it and then in the library. If one is still missing, the user can choose a folder or replace it. The search then starts with the missing name.
 - The airfoil library is a Tauri resource, so its files lie next to the program.
 - Center of gravity and neutral point come from the complete geometry with the sweep offsets.
 
@@ -115,7 +115,8 @@ Proposed. The code is in `adapters/src/airfoil_library.rs`.
 
 - A library is one or more folders with one `.liftoff` file per airfoil: the shipped ones in `data/airfoils` and a folder of the user. If a name is in both, the airfoil of the user wins.
 - Opening reads only names and descriptions. An airfoil is loaded when it is needed.
-- The search ignores spaces, punctuation, upper and lower case. `hq w 2.5 12` finds `HQ-W-2.5-12`.
+- The page `Profile` shows the outline, the polars and the speed that belongs to each Reynolds number. While the user chooses an airfoil, the present one is drawn in red.
+- The search ignores spaces, punctuation, upper and lower case. `hq w 2.5 12` finds `HQ-W-2.5-12`. Without a match it shows the names with the longest common beginning.
 - A user can import the whole airfoil folder of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced.
 - The shipped airfoils take 31 MB, or about 6 to 8 MB compressed. An app should ship them as files next to the program, not inside it.
 - On the command line: `liftoff airfoils import` and `liftoff airfoils search`.

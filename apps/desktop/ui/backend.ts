@@ -106,8 +106,6 @@ export interface OpenModel {
   id: number;
   name: string;
   variants: Variant[];
-  /** Names of the airfoils in the file. */
-  airfoils: string[];
   missingAirfoils: string[];
   isSaved: boolean;
   notes: Note[];
@@ -141,6 +139,44 @@ export interface OpenedFiles {
   failed: { fileName: string; problem: FileProblem }[];
 }
 
+export interface AirfoilSearch {
+  /** Including the ones that are not in `hits`. */
+  total: number;
+  /** Nothing matches the text. The hits only begin alike. */
+  isSimilar: boolean;
+  hits: AirfoilHit[];
+}
+
+interface AirfoilShape {
+  name: string;
+  /** With the chord 1, from the trailing edge over the upper side. */
+  outline: [number, number][];
+  thicknessPercent?: number;
+  /** The outline is probably damaged. */
+  outlineUnclear: boolean;
+}
+
+export interface AirfoilHit extends AirfoilShape {
+  isInModel: boolean;
+}
+
+export interface AirfoilDetails extends AirfoilShape {
+  description?: string;
+  source?: string;
+  camberPercent?: number;
+  /** Liftoff cannot calculate a model with this outline. */
+  isUnusable: boolean;
+  /** Sorted by Reynolds number. */
+  polars: PolarCurve[];
+}
+
+export interface PolarCurve {
+  reynolds: number;
+  /** At the chord that was asked for. */
+  speedMPerS: number;
+  points: [liftCoefficient: number, dragCoefficient: number][];
+}
+
 interface CloseRequest {
   preventDefault(): void;
 }
@@ -166,7 +202,13 @@ const appWindow = window.__TAURI__.window.getCurrentWindow();
 /** All samples, or only the one with the name. */
 export const openSamples = (name?: string) => invoke<OpenModel[]>("open_samples", { name });
 
-export const airfoilLibrary = () => invoke<string[]>("airfoil_library");
+/** An empty text finds all airfoils. */
+export const searchAirfoils = (id: number, variants: Variant[], text: string) =>
+  invoke<AirfoilSearch | null>("search_airfoils", { id, variants, text });
+
+/** The chord is for the speeds of the polars. `null` if nobody has the airfoil. */
+export const airfoilDetails = (id: number, name: string, chordMm: number) =>
+  invoke<AirfoilDetails | null>("airfoil_details", { id, name, chordMm });
 
 /** Lets the user choose files. */
 export const openFiles = (onlyOld: boolean) => invoke<OpenedFiles>("open_files", { onlyOld });

@@ -6,10 +6,12 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use liftoff_adapters::airfoil_library::AirfoilLibrary;
 use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
+use liftoff_core::units::Millimeters;
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
+use crate::airfoils::{self, AirfoilDetails, AirfoilSearch};
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
     DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION, OpenModel,
@@ -61,9 +63,28 @@ pub fn open_samples(state: State<AppState>, name: Option<String>) -> Vec<OpenMod
     wanted.map(|file| documents.open_sample(file)).collect()
 }
 
-#[tauri::command]
-pub fn airfoil_library(state: State<AppState>) -> Vec<String> {
-    state.documents().library_names()
+/// Finds airfoils of the model and of the library. An empty text finds all.
+#[tauri::command(async)]
+pub fn search_airfoils(
+    state: State<AppState>,
+    id: DocumentId,
+    variants: Vec<Variant>,
+    text: String,
+) -> Option<AirfoilSearch> {
+    let documents = state.documents();
+    documents.search_airfoils(id, &variants, &text)
+}
+
+/// `chord_mm` is for the speeds that belong to the Reynolds numbers.
+#[tauri::command(async)]
+pub fn airfoil_details(
+    state: State<AppState>,
+    id: DocumentId,
+    name: String,
+    chord_mm: f64,
+) -> Option<AirfoilDetails> {
+    let airfoil = state.documents().airfoil(id, &name)?;
+    Some(airfoils::details(&name, &airfoil, Millimeters(chord_mm)))
 }
 
 /// Lets the user choose models. Empty if the user cancels.
@@ -181,7 +202,8 @@ pub fn airfoil_outline(
     id: DocumentId,
     name: String,
 ) -> Option<Vec<[f64; 2]>> {
-    state.documents().airfoil_outline(id, &name)
+    let airfoil = state.documents().airfoil(id, &name)?;
+    Some(airfoil.coordinates)
 }
 
 #[tauri::command]

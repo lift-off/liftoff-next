@@ -7,6 +7,11 @@ use crate::units::{Degrees, MetersPerSecond, Millimeters};
 /// Reynolds number per m/s and mm of chord, for air near the ground.
 const REYNOLDS_FACTOR: f64 = 70.0;
 
+/// How fast a wing with this chord flies at the Reynolds number.
+pub fn speed_at_reynolds(reynolds: f64, chord: Millimeters) -> MetersPerSecond {
+    MetersPerSecond(reynolds / (REYNOLDS_FACTOR * chord.0))
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Performance {
     /// For the lift coefficients 0.1 to 1.1. Empty without polars. The classic mode stops where

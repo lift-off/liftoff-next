@@ -1,5 +1,5 @@
 import type { Note, OpenModel } from "./backend.ts";
-import { sectionsOf } from "./model.ts";
+import { sectionsOf, withReplacedAirfoil } from "./model.ts";
 import type { Selection, Variant } from "./model.ts";
 
 const MAX_UNDO_STEPS = 200;
@@ -38,11 +38,6 @@ export class ModelDocument {
     return this.#origin;
   }
 
-  /** Names of the airfoils in the file. */
-  get airfoils(): string[] {
-    return this.#model.airfoils;
-  }
-
   get variants(): Variant[] {
     return this.histories.map(({ variant }) => variant);
   }
@@ -73,6 +68,11 @@ export class ModelDocument {
     this.#model = model;
     this.notes = [...this.notes, ...model.notes];
   }
+}
+
+/** Uses another airfoil in all variants. Each variant can undo it. */
+export function replaceAirfoil(doc: ModelDocument, from: string, to: string): void {
+  for (const history of doc.histories) history.change(withReplacedAirfoil(history.variant, from, to));
 }
 
 export class VariantHistory {

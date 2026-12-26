@@ -110,6 +110,16 @@ fn search_ignores_spaces_and_punctuation() {
 }
 
 #[test]
+fn similar_names_replace_a_search_without_a_match() {
+    let library = shipped();
+    assert!(library.search("S 4089").is_empty());
+    let similar = library.similar("S 4089");
+    assert!(similar.iter().any(|e| e.name == "S4083 (8%)"));
+    assert!(similar.iter().all(|e| e.name.starts_with("S408")));
+    assert!(library.similar("???").is_empty());
+}
+
+#[test]
 fn own_airfoils_are_imported_next_to_the_shipped_ones() {
     let source = empty_folder("own_source");
     let own = empty_folder("own_library").join("airfoils");

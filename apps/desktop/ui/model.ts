@@ -228,6 +228,11 @@ export function withAirfoil(variant: Variant, index: number, airfoil: string | u
   return withSectionList(variant, "wing", sections);
 }
 
+export function withReplacedAirfoil(variant: Variant, from: string, to: string): Variant {
+  const sections = variant.wing.sections.map((section) => (section.airfoil === from ? { ...section, airfoil: to } : section));
+  return withSectionList(variant, "wing", sections);
+}
+
 export function isPanelBreak(sections: Section[], index: number): boolean {
   return index > 0 && index < sections.length - 1;
 }
