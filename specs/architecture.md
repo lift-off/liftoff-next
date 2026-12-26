@@ -96,7 +96,8 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - The app writes to a temporary file first and then replaces the old one. A crash never leaves half a model.
 - If another program changed the file since Liftoff read it, Liftoff asks before it overwrites the file.
 - A missing sweep offset stays missing in the file until the user changes the shape of the wing.
-- The app looks for old airfoils next to the model and in a folder `airfoils` next to it. The user can also choose the folder.
+- An import looks for the airfoils next to the model, in a folder `airfoils` next to it and then in the library. If one is still missing, the user can choose a folder or another airfoil.
+- The airfoil library is a Tauri resource, so its files lie next to the program.
 - Center of gravity and neutral point come from the complete geometry with the sweep offsets.
 
 | Package | Reason |
