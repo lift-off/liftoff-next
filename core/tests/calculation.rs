@@ -50,6 +50,28 @@ fn tapered_wing() -> Vec<Section> {
     vec![section(0.0, 200.0, 0.0), section(1500.0, 100.0, 25.0)]
 }
 
+#[test]
+fn thickness_and_camber_come_from_the_outline() {
+    let points = [
+        (1.0, 0.0),
+        (0.4, 0.08),
+        (0.0, 0.0),
+        (0.3, -0.03),
+        (1.0, 0.0),
+    ];
+    let airfoil = Airfoil {
+        coordinates: points.map(|(x, y)| Coordinate { x, y }).to_vec(),
+        polars: Vec::new(),
+    };
+    // At 40 % of the chord the lower side is 0.03 * 6 / 7 below.
+    let lower = 0.03 * 6.0 / 7.0;
+    let thickness = airfoil.thickness_percent().unwrap().0;
+    assert!((thickness - 100.0 * (0.08 + lower)).abs() < 1e-9);
+    let camber = airfoil.camber_percent().unwrap().0;
+    assert!((camber - 50.0 * (0.08 - lower)).abs() < 1e-9);
+    assert_eq!(Airfoil::default().thickness_percent(), None);
+}
+
 /// The same drag at every Reynolds number, for lift coefficients from 0 to 0.8.
 fn airfoils(drag: f64) -> AirfoilCharacteristicsByName {
     let polar = |reynolds| Polar {

@@ -1,5 +1,5 @@
+import { AirfoilPage } from "./airfoils.ts";
 import {
-  airfoilLibrary,
   airfoilOutline,
   closeModel,
   closeWindow,
@@ -15,7 +15,7 @@ import {
   suggestedTail,
 } from "./backend.ts";
 import type { DesignResult, FileProblem } from "./backend.ts";
-import { ModelDocument } from "./document.ts";
+import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { ask, byId, element, infoButton } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { Inspector } from "./inspector.ts";
@@ -25,12 +25,13 @@ import {
   isPanelBreak,
   isStrengthView,
   sectionsOf,
+  withAirfoil,
   withSections,
   withoutPanelBreak,
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
 import { Panel } from "./panel.ts";
-import { problemText, texts } from "./texts.ts";
+import { problemText, sectionName, texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
@@ -42,7 +43,6 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
   { term: "bestGlideRatio", unit: "", decimals: 1, value: (r) => r.overview?.bestGlideRatio?.value },
 ];
 
-const library = await airfoilLibrary();
 /** In the order of the sidebar. The samples come first here and are never removed. */
 let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
 let current = documents[0]!;
@@ -64,7 +64,63 @@ const inspector = new Inspector(byId("inspector"), {
   insertBreak: () => insertBreakInWidestPanel(),
   deleteBreak: () => deleteBreak(),
   addTail: () => void addTail(),
+  chooseAirfoil: () => {
+    const airfoil = current.history.variant.wing.sections[wingSection()]!.airfoil;
+    openAirfoils(current.missingAirfoils.find((name) => name === airfoil));
+  },
 });
+
+const airfoilPage = new AirfoilPage(byId("airfoils"), {
+  choose(airfoil) {
+    if (missingToReplace !== undefined && airfoil !== undefined) replaceAirfoil(current, missingToReplace, airfoil);
+    else current.history.change(withAirfoil(current.history.variant, wingSection(), airfoil));
+    closeAirfoils();
+  },
+  close: () => closeAirfoils(),
+});
+let missingToReplace: string | undefined;
+
+/** The horizontal tail has no airfoil, so the page then shows the one of the wing root. */
+function wingSection(): number {
+  const { surface, index } = current.history.selection;
+  return surface === "wing" ? index : 0;
+}
+
+function wingSectionName(): string {
+  return sectionName(texts[language], current.history.variant.wing.sections.length, wingSection());
+}
+
+/** With a `missing` airfoil, the choice replaces it in the whole model. */
+function openAirfoils(missing?: string): void {
+  finishInput();
+  missingToReplace = missing;
+  const { sections } = current.history.variant.wing;
+  const { chordMm, airfoil } = sections[wingSection()]!;
+  byId("model").hidden = true;
+  airfoilPage.open({
+    documentId: current.id,
+    documentName: current.name,
+    variants: current.variants,
+    place: {
+      section: wingSectionName(),
+      chordMm,
+      current: airfoil !== undefined && current.missingAirfoils.includes(airfoil) ? undefined : airfoil,
+      missing,
+      canBlend: airfoil !== undefined && isPanelBreak(sections, wingSection()),
+    },
+    t: texts[language],
+    format,
+  });
+  renderFrame();
+  render();
+}
+
+function closeAirfoils(): void {
+  airfoilPage.close();
+  byId("model").hidden = false;
+  renderFrame();
+  update();
+}
 
 const panel = new Panel(byId("panel"), {
   selectStation(positionMm) {
@@ -103,17 +159,19 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 }
 
 function render(): void {
+  for (const [doc, button] of modelButtons) button.classList.toggle("unsaved", doc.isUnsaved);
+  // The drawing has no size while the airfoils cover it.
+  if (airfoilPage.isOpen) return;
   const { variant, canUndo, canRedo } = current.history;
   let { selection } = current.history;
   // The horizontal tail has no spar.
   if (isStrengthView(view) && selection.surface !== "wing") selection = { surface: "wing", index: 0 };
   const state = { view, variant, selection, result, level, stationMm, t: texts[language], format };
   const { missingAirfoils } = current;
-  inspector.update({ ...state, airfoils: current.airfoils, missingAirfoils, library });
+  inspector.update({ ...state, missingAirfoils });
   byId<HTMLButtonElement>("undo").disabled = !canUndo;
   byId<HTMLButtonElement>("redo").disabled = !canRedo;
   byId<HTMLButtonElement>("save").disabled = !current.isUnsaved;
-  for (const [doc, button] of modelButtons) button.classList.toggle("unsaved", doc.isUnsaved);
   renderNotice(missingAirfoils);
   for (const [i, { term, unit, decimals, value }] of RESULTS.entries()) {
     const number = result && value(result);
@@ -144,6 +202,7 @@ function renderNotice(missingAirfoils: string[]): void {
     button.addEventListener("click", action);
     buttons.push(button);
   };
+  for (const name of missingAirfoils) addButton(t.replaceAirfoil(name), () => openAirfoils(name));
   if (missingAirfoils.length > 0) addButton(t.chooseFolder, () => void chooseAirfoilFolder());
   if (notes.length > 0) {
     addButton(t.dismiss, () => {
@@ -232,6 +291,8 @@ function finishInput(): void {
 
 function show(doc: ModelDocument, history = doc.history): void {
   finishInput();
+  airfoilPage.close();
+  byId("model").hidden = false;
   current = doc;
   current.history = history;
   result = undefined;
@@ -341,7 +402,7 @@ async function quit(): Promise<void> {
 }
 
 function travel(direction: "undo" | "redo"): void {
-  if (drawing.isDragging) return;
+  if (drawing.isDragging || airfoilPage.isOpen) return;
   current.history[direction]();
   update();
   inspector.endInput();
@@ -350,8 +411,14 @@ function travel(direction: "undo" | "redo"): void {
 function showView(selected: View): void {
   finishInput();
   view = selected;
-  renderFrame();
-  update();
+  closeAirfoils();
+}
+
+/** Commands for the drawing do nothing while the airfoils cover it. */
+function inDrawing(action: () => void): () => void {
+  return () => {
+    if (!airfoilPage.isOpen) action();
+  };
 }
 
 function toggleTheme(): void {
@@ -366,6 +433,7 @@ function setTheme(theme: string): void {
 function toggleLanguage(): void {
   language = language === "de" ? "en" : "de";
   localStorage.setItem("language", language);
+  airfoilPage.translate(texts[language], wingSectionName());
   renderFrame();
   render();
 }
@@ -379,6 +447,9 @@ function renderFrame(): void {
   byId("models-title").textContent = t.models;
   byId("samples-title").textContent = t.samples;
   byId("about-samples").textContent = t.aboutSamples;
+  byId("library-title").textContent = t.libraryAirfoils;
+  byId("show-airfoils").textContent = t.airfoils;
+  byId("show-airfoils").ariaPressed = String(airfoilPage.isOpen);
   byId("open").textContent = t.open;
   byId("import").textContent = t.import;
   byId("save").textContent = t.save;
@@ -394,7 +465,7 @@ function renderFrame(): void {
   modelButtons = new Map(
     documents.map((doc) => {
       const { name } = doc;
-      const button = element("button", { type: "button", textContent: name, ariaPressed: String(doc === current) });
+      const button = element("button", { type: "button", textContent: name, ariaPressed: String(doc === current && !airfoilPage.isOpen) });
       button.addEventListener("click", () => show(doc));
       return [doc, button];
     }),
@@ -446,6 +517,7 @@ prefersDark.addEventListener("change", () => {
 });
 if (navigator.platform.startsWith("Mac")) document.documentElement.dataset["os"] = "mac";
 
+byId("show-airfoils").addEventListener("click", () => menuActions["airfoils"]!());
 byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
@@ -470,8 +542,11 @@ const menuActions: Record<string, () => void> = {
   redo: () => travel("redo"),
   theme: toggleTheme,
   language: toggleLanguage,
-  insertBreak: insertBreakInWidestPanel,
-  deleteBreak,
+  airfoils: () => {
+    if (!airfoilPage.isOpen) openAirfoils();
+  },
+  insertBreak: inDrawing(insertBreakInWidestPanel),
+  deleteBreak: inDrawing(deleteBreak),
 };
 void onCloseRequested(() => void exclusively(quit));
 void onMenu((id) => menuActions[id]?.());

@@ -11,7 +11,6 @@ import {
   sectionsOf,
   sparConstruction,
   surfacesOf,
-  withAirfoil,
   withGeneralField,
   withJoinerShape,
   withSectionField,
@@ -23,10 +22,7 @@ import type { Term, Texts } from "./texts.ts";
 
 export interface InspectorState {
   view: View;
-  /** Airfoils of the model, without the ones of the library. */
-  airfoils: string[];
   missingAirfoils: string[];
-  library: string[];
   variant: Variant;
   selection: Selection;
   result: DesignResult | undefined;
@@ -43,6 +39,8 @@ export interface InspectorEvents {
   insertBreak(): void;
   deleteBreak(): void;
   addTail(): void;
+  /** For the selected wing section. */
+  chooseAirfoil(): void;
 }
 
 interface Field {
@@ -110,9 +108,8 @@ export class Inspector {
     this.#state = state;
     const { variant, selection, t } = state;
     const counts = surfacesOf(variant).map((surface) => sectionsOf(variant, surface).length);
-    const airfoils = [state.airfoils, state.missingAirfoils].map((names) => names.join());
     const construction = isStrengthView(state.view) ? sparConstruction(variant) : "";
-    const layout = [t.section, state.view, construction, selection.surface, ...counts, ...airfoils].join("|");
+    const layout = [t.section, state.view, construction, selection.surface, ...counts].join("|");
     if (layout !== this.#layout) {
       this.#layout = layout;
       this.#build(state);
@@ -247,32 +244,22 @@ export class Inspector {
   }
 
   #airfoilRow(): HTMLElement {
-    const { airfoils, missingAirfoils, library, t } = this.#state!;
+    const { t } = this.#state!;
     const [name, explanation] = t.terms.airfoil as [string, string];
-    const select = element("select", { ariaLabel: name });
-    const option = (value: string, textContent = value) => element("option", { value, textContent });
-    const group = (label: string, names: string[]) =>
-      names.length > 0 ? [element("optgroup", { label }, ...names.map((n) => option(n)))] : [];
-    const none = option("");
-    select.append(
-      none,
-      ...missingAirfoils.map((n) => option(n, t.missingAirfoil(n))),
-      ...group(t.modelAirfoils, airfoils),
-      ...group(t.libraryAirfoils, library),
-    );
-    select.addEventListener("change", () => {
-      const { variant, selection } = this.#state!;
-      this.#events.change(withAirfoil(variant, selection.index, select.value || undefined));
-    });
+    const button = element("button", { type: "button", className: "choose" });
+    button.addEventListener("click", () => this.#events.chooseAirfoil());
     this.#refreshers.push(() => {
-      const { variant, selection } = this.#state!;
-      const canBlend = isPanelBreak(variant.wing.sections, selection.index);
-      none.textContent = canBlend ? t.blendedAirfoil : t.chooseAirfoil;
-      none.disabled = !canBlend;
-      select.value = variant.wing.sections[selection.index]?.airfoil ?? "";
+      const { variant, selection, missingAirfoils } = this.#state!;
+      const airfoil = variant.wing.sections[selection.index]?.airfoil;
+      const isMissing = airfoil !== undefined && missingAirfoils.includes(airfoil);
+      const none = isPanelBreak(variant.wing.sections, selection.index) ? t.blendedAirfoil : t.chooseAirfoil;
+      button.textContent = isMissing ? t.missingAirfoil(airfoil) : (airfoil ?? none);
+      button.title = button.textContent;
+      button.ariaLabel = `${name}: ${button.textContent}`;
+      button.classList.toggle("problem", isMissing);
     });
     const caption = element("span", {}, name, infoButton(name, explanation, t.explain(name)));
-    return element("div", { className: "row" }, caption, select);
+    return element("div", { className: "row" }, caption, button);
   }
 
   #group(fields: Field[]): HTMLElement {

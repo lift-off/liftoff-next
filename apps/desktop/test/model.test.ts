@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { OpenModel } from "../ui/backend.ts";
-import { ModelDocument, VariantHistory } from "../ui/document.ts";
+import { ModelDocument, VariantHistory, replaceAirfoil } from "../ui/document.ts";
 import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanelBreak } from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
 import { parseNumber } from "../ui/texts.ts";
@@ -21,7 +21,6 @@ const openModel = (...variants: Variant[]): OpenModel => ({
   id: 1,
   name: "Test",
   variants,
-  airfoils: [],
   missingAirfoils: ["MH 32"],
   isSaved: true,
   notes: [],
@@ -166,6 +165,16 @@ test("an imported model is unsaved from the start", () => {
   assert.equal(doc.isUnsaved, true);
   doc.markSaved(openModel(variant), doc.variants);
   assert.equal(doc.isUnsaved, false);
+});
+
+test("a missing airfoil is replaced in all variants, and each can undo it", () => {
+  const missing = withAirfoil(variant, 0, "MH 32");
+  const doc = new ModelDocument(openModel(missing, { ...missing, name: "Other" }), "file");
+  replaceAirfoil(doc, "MH 32", "MH32 (8.71%)");
+  assert.deepEqual(doc.variants.map(({ wing }) => wing.sections[0]!.airfoil), ["MH32 (8.71%)", "MH32 (8.71%)"]);
+  assert.deepEqual(doc.missingAirfoils, []);
+  doc.histories[1]!.undo();
+  assert.deepEqual(doc.missingAirfoils, ["MH 32"]);
 });
 
 test("a missing airfoil counts only while a section uses it", () => {
