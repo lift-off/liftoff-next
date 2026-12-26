@@ -12,7 +12,7 @@
           {
             "positionMm": 0,
             "chordMm": 200,
-            "airfoil": "HQ 3.0-13",
+            "airfoil": "JX-ST-150",
             "thicknessPercent": 13,
             "sparWidthMm": 25
           },
@@ -50,7 +50,7 @@
             "positionMm": 3000,
             "chordMm": 59,
             "sweepOffsetMm": 157,
-            "airfoil": "HQ 3.0-14",
+            "airfoil": "JX-ST-150",
             "thicknessPercent": 14,
             "sparWidthMm": 13
           }

@@ -12,7 +12,7 @@ Status: 26 December 2026. Implementation has started.
 | iOS, iPadOS | SwiftUI | Decided |
 | Android | Jetpack Compose | Decided |
 | Windows, macOS, Linux | One web UI for all three | Decided |
-| Desktop shell | Tauri. A first wing editor is in `apps/desktop`. Marc tries it on macOS, then we decide. Check early that it runs smoothly on Linux too | Proposed |
+| Desktop shell | Tauri. Marc tried the wing editor in `apps/desktop` on macOS, and dragging is very smooth. Check early that it runs smoothly on Linux too | Proposed |
 | Manual tests by Marc | On macOS | Decided |
 | Electron | Not used. It ships its own Chromium, which needs regular security releases | Decided |
 | Polar calculation | NeuralFoil, ported to Rust in its own crate `airfoil-analysis` | Decided |

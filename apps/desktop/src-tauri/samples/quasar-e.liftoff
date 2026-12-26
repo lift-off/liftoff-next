@@ -12,7 +12,7 @@
           {
             "positionMm": 0,
             "chordMm": 250,
-            "airfoil": "MH 32",
+            "airfoil": "JX-GT3-100",
             "thicknessPercent": 8.71,
             "sparWidthMm": 16
           },
@@ -26,7 +26,7 @@
             "positionMm": 1650,
             "chordMm": 160,
             "sweepOffsetMm": 90,
-            "airfoil": "MH 32",
+            "airfoil": "JX-GT3-100",
             "thicknessPercent": 8,
             "sparWidthMm": 6
           }

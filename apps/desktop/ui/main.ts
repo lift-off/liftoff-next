@@ -1,33 +1,39 @@
 import { designModel, insertPanelBreak, onMenu, sampleModels, setMenu } from "./backend.ts";
-import type { DesignResult } from "./backend.ts";
+import type { DesignResult, Problem } from "./backend.ts";
 import { ModelDocument } from "./document.ts";
 import { byId, element, infoButton } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { Inspector } from "./inspector.ts";
 import { centerOfWidestPanelMm, isPanelBreak, withSections, withoutPanelBreak } from "./model.ts";
-import type { Selection, Surface, Variant } from "./model.ts";
+import type { Selection, StabilityLevel, Surface, Variant } from "./model.ts";
 import { texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
 
-const RESULTS: [term: Term & keyof DesignResult, unit: string, decimals: number, provisional: boolean][] = [
-  ["centerOfGravityMm", "mm", 0, true],
-  ["neutralPointMm", "mm", 0, true],
-  ["massG", "g", 0, false],
-  ["areaDm2", "dm²", 1, false],
-  ["aspectRatio", "", 1, false],
-  ["meanAerodynamicChordMm", "mm", 0, false],
+const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
+  { term: "centerOfGravityMm", unit: "mm", decimals: 0, value: (r) => r.centersOfGravityMm[level] },
+  { term: "neutralPointMm", unit: "mm", decimals: 0, value: (r) => r.neutralPointMm },
+  { term: "massG", unit: "g", decimals: 0, value: (r) => r.massG },
+  { term: "areaDm2", unit: "dm²", decimals: 1, value: (r) => r.areaDm2 },
+  { term: "aspectRatio", unit: "", decimals: 1, value: (r) => r.aspectRatio },
+  { term: "bestGlideRatio", unit: "", decimals: 1, value: (r) => r.bestGlideRatio?.value },
 ];
 
 const documents = (await sampleModels()).map(({ name, variant }) => new ModelDocument(name, variant));
 let current = documents[0]!;
 let result: DesignResult | undefined;
+let problem: Problem | undefined;
+let level: StabilityLevel = "safe";
 let language = (localStorage.getItem("language") ?? (navigator.language.startsWith("de") ? "de" : "en")) as Language;
-let resultCells: HTMLElement[] = [];
+let resultCells: { value: HTMLElement; note: HTMLElement }[] = [];
 
 const events = { select, change };
 const drawing = new Drawing(byId<SVGSVGElement>("drawing"), { ...events, insertBreak });
 const inspector = new Inspector(byId("inspector"), {
   ...events,
+  selectLevel(selected) {
+    level = selected;
+    render();
+  },
   insertBreak: () => insertBreakInWidestPanel(),
   deleteBreak: () => deleteBreak(),
 });
@@ -43,15 +49,26 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 
 function render(): void {
   const { variant, selection } = current;
-  const state = { variant, selection, result, t: texts[language], format };
+  const state = { variant, selection, result, level, t: texts[language], format };
   drawing.update(state);
   inspector.update(state);
   byId("title").textContent = current.name;
   byId<HTMLButtonElement>("undo").disabled = !current.canUndo;
   byId<HTMLButtonElement>("redo").disabled = !current.canRedo;
-  for (const [i, [term, unit, decimals]] of RESULTS.entries()) {
-    resultCells[i]!.textContent = result ? `${format(result[term], decimals, decimals)} ${unit}` : "–";
+  for (const [i, { term, unit, decimals, value }] of RESULTS.entries()) {
+    const number = result && value(result);
+    const cell = resultCells[i]!;
+    cell.value.textContent = number === undefined ? "–" : `${format(number, decimals, decimals)} ${unit}`;
+    cell.note.textContent = warning(term) ?? "";
   }
+}
+
+function warning(term: Term): string | undefined {
+  const { warnings } = texts[language];
+  if (term === "bestGlideRatio" && result?.bestGlideRatio?.isUncertain) return warnings.outsidePolars;
+  if (term !== "centerOfGravityMm") return undefined;
+  if (problem) return warnings[problem];
+  return result && result.centersOfGravityMm[level] >= result.neutralPointMm ? warnings.unstable : undefined;
 }
 
 let calculating = false;
@@ -64,10 +81,13 @@ async function calculate(): Promise<void> {
   calculating = true;
   while (stale) {
     stale = false;
-    result = await designModel(current.variant).catch((error: unknown) => {
-      console.error("designModel failed", error);
-      return undefined;
-    });
+    try {
+      result = await designModel(current.variant);
+      problem = undefined;
+    } catch (error) {
+      result = undefined;
+      problem = error as Problem;
+    }
   }
   calculating = false;
   render();
@@ -91,7 +111,7 @@ function change(variant: Variant, session?: string): void {
 async function insertBreak(surface: Surface, positionMm: number): Promise<void> {
   const target = current;
   const before = target.variant;
-  const sections = await insertPanelBreak(before[surface].sections, positionMm).catch(() => undefined);
+  const sections = await insertPanelBreak(before[surface].sections, positionMm);
   if (!sections || target !== current || target.variant !== before) return;
   current.selection = { surface, index: sections.findIndex((s) => s.positionMm === positionMm) };
   change(withSections(before, surface, sections));
@@ -153,6 +173,7 @@ function renderFrame(): void {
         inspector.endInput();
         current = doc;
         result = undefined;
+        problem = undefined;
         renderFrame();
         update();
       });
@@ -167,14 +188,13 @@ function renderFrame(): void {
 
   resultCells = [];
   byId("results").replaceChildren(
-    ...RESULTS.map(([term, , , provisional]) => {
+    ...RESULTS.map(({ term }) => {
       const [name, explanation] = t.terms[term] as [string, string];
       const value = element("b");
-      resultCells.push(value);
+      const note = element("small");
+      resultCells.push({ value, note });
       const caption = element("span", {}, name, infoButton(name, explanation, t.explain(name)));
-      const cell = element("div", {}, caption, value);
-      if (provisional) cell.append(element("small", { textContent: t.provisional }));
-      return cell;
+      return element("div", {}, caption, value, note);
     }),
   );
   void setMenu(t.menu).catch((error: unknown) => console.error("setMenu failed", error));

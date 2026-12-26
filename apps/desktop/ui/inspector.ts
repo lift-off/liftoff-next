@@ -1,3 +1,4 @@
+import type { DesignResult } from "./backend.ts";
 import { element, infoButton } from "./dom.ts";
 import {
   generalField,
@@ -7,13 +8,15 @@ import {
   withGeneralField,
   withSectionField,
 } from "./model.ts";
-import type { GeneralField, Range, SectionField, Selection, Variant } from "./model.ts";
+import type { GeneralField, Range, SectionField, Selection, StabilityLevel, Variant } from "./model.ts";
 import { parseNumber, sectionName } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
 export interface InspectorState {
   variant: Variant;
   selection: Selection;
+  result: DesignResult | undefined;
+  level: StabilityLevel;
   t: Texts;
   format(value: number, decimals?: number): string;
 }
@@ -22,6 +25,7 @@ export interface InspectorEvents {
   select(selection: Selection): void;
   /** Steps with the same `session` belong to one undo step. */
   change(variant: Variant, session: string): void;
+  selectLevel(level: StabilityLevel): void;
   insertBreak(): void;
   deleteBreak(): void;
 }
@@ -29,6 +33,7 @@ export interface InspectorEvents {
 interface Field {
   term: Term & (SectionField | GeneralField);
   unit: string;
+  step: number;
   value(state: InspectorState): number | undefined;
   range(state: InspectorState): Range;
   apply(state: InspectorState, value: number): Variant;
@@ -37,14 +42,16 @@ interface Field {
 const sectionField = (term: SectionField, unit = "mm"): Field => ({
   term,
   unit,
+  step: 1,
   value: ({ variant, selection }) => variant[selection.surface].sections[selection.index]?.[term],
   range: ({ variant, selection }) => sectionFieldRange(variant[selection.surface].sections, selection.index, term),
   apply: ({ variant, selection }, value) => withSectionField(variant, selection, term, value),
 });
 
-const general = (term: GeneralField, unit: string): Field => ({
+const general = (term: GeneralField, unit: string, step = 1): Field => ({
   term,
   unit,
+  step,
   value: ({ variant }) => generalField(variant, term),
   range: () => generalFieldRange(term),
   apply: ({ variant }, value) => withGeneralField(variant, term, value),
@@ -53,7 +60,8 @@ const general = (term: GeneralField, unit: string): Field => ({
 const SHAPE_FIELDS = [sectionField("positionMm"), sectionField("chordMm"), sectionField("sweepOffsetMm")];
 const WING_FIELDS = [...SHAPE_FIELDS, sectionField("thicknessPercent", "%"), sectionField("sparWidthMm")];
 const TAIL_FIELDS = [general("distanceFromWingMm", "mm")];
-const DESIGN_FIELDS = [general("wingLoadingGPerDm2", "g/dm²"), general("staticMarginPercent", "%")];
+const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
+const DESIGN_FIELDS = [general("wingLoadingGPerDm2", "g/dm²"), general("liftCoefficient", "", 0.1)];
 
 /** The input area on the right. */
 export class Inspector {
@@ -98,6 +106,8 @@ export class Inspector {
       this.#group(TAIL_FIELDS),
       element("h2", { textContent: t.designGroup }),
       this.#group(DESIGN_FIELDS),
+      this.#levelTitle(t),
+      this.#levels(),
     );
   }
 
@@ -124,6 +134,26 @@ export class Inspector {
     return element("div", { className: "picker" }, title, select);
   }
 
+  #levelTitle(t: Texts): HTMLElement {
+    const [name, explanation] = t.terms.stabilityLevel as [string, string];
+    return element("h2", {}, name, infoButton(name, explanation, t.explain(name)));
+  }
+
+  #levels(): HTMLElement {
+    const buttons = LEVELS.map((level) => {
+      const value = element("b");
+      const button = element("button", { type: "button" }, this.#state!.t.levels[level], value);
+      button.addEventListener("click", () => this.#events.selectLevel(level));
+      this.#refreshers.push(() => {
+        const { result, format, level: selected } = this.#state!;
+        button.ariaPressed = String(level === selected);
+        value.textContent = result ? `${format(result.centersOfGravityMm[level], 0)} mm` : "–";
+      });
+      return button;
+    });
+    return element("div", { className: "levels" }, ...buttons);
+  }
+
   #breakButtons(t: Texts): HTMLElement {
     const insert = element("button", { type: "button", textContent: t.insertBreak });
     const remove = element("button", { type: "button", textContent: t.deleteBreak });
@@ -143,7 +173,7 @@ export class Inspector {
   #row(field: Field): HTMLElement {
     const { t } = this.#state!;
     const [name, explanation] = t.terms[field.term] as [string, string];
-    const input = element("input", { type: "text", inputMode: "decimal", autocomplete: "off", ariaLabel: `${name}, ${field.unit}` });
+    const input = element("input", { type: "text", inputMode: "decimal", autocomplete: "off", ariaLabel: field.unit ? `${name}, ${field.unit}` : name });
     const problem = element("small", { hidden: true });
     let session = "";
     let beforeSession = this.#state!.variant;
@@ -190,7 +220,7 @@ export class Inspector {
       if (!direction || current === undefined) return;
       e.preventDefault();
       const [min, max] = field.range(this.#state!);
-      const next = Math.min(max, Math.max(min, current + direction * (e.shiftKey ? 10 : 1)));
+      const next = Math.min(max, Math.max(min, Number((current + direction * field.step * (e.shiftKey ? 10 : 1)).toFixed(6))));
       enter(next);
       input.value = this.#state!.format(next, 2);
     });
