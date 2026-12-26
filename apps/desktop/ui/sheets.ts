@@ -1,9 +1,11 @@
 import type { DesignResult, Details, JoinerMaterial, Performance, Problem, Spar, Stability } from "./backend.ts";
 import { lineChart } from "./charts.ts";
 import { element } from "./dom.ts";
-import { planScale, rootProfile, scalePlan, sparSketch, topView } from "./figures.ts";
+import { planScale, rootProfile, scalePlan, sparSketch } from "./figures.ts";
 import { generalField, joinerShape, sectionsOf, sparConstruction, surfacesOf } from "./model.ts";
 import type { StabilityLevel, Variant } from "./model.ts";
+import { ModelView } from "./modelview.ts";
+import type { Look } from "./modelview.ts";
 import { problemText, sectionName } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 
@@ -19,6 +21,8 @@ export interface ReportInput {
   variants: { variant: Variant; result: DesignResult }[];
   /** Of the wing root, with the chord 1. */
   rootOutline: [number, number][] | undefined;
+  /** How the design report shows the model. */
+  look: Look;
   date: string;
   t: Texts;
   format(value: number, decimals?: number, minDecimals?: number): string;
@@ -29,6 +33,7 @@ type Child = Node | string;
 /** Inside the margins of an A4 sheet. */
 const CONTENT_WIDTH_MM = 186;
 const PLAN_HEIGHT_MM = 150;
+const MODEL_FRAME = { width: 720, height: 172 };
 const SPAR_ROWS = { first: 24, next: 36 };
 const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
 /** Lift coefficients that suit the levels, as in the old Liftoff. */
@@ -86,7 +91,6 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
     [labels.faiWingLoading, number(d.faiWingLoadingGPerDm2, 1, "g/dm²")],
     [labels.wingspan, `${format(2 * sections.at(-1)!.positionMm)} mm`],
     [labels.rootChord, `${format(sections[0]!.chordMm)} mm`],
-    ...(breaks.length > 0 ? ([[labels.breakChords, `${breaks.join(", ")} mm`]] as Fact[]) : []),
     [labels.tipChord, `${format(sections.at(-1)!.chordMm)} mm`],
     [t.terms.areaDm2[0]!, number(overview.areaDm2, 1, "dm²")],
     [t.terms.aspectRatio[0]!, number(overview.aspectRatio, 1)],
@@ -145,10 +149,12 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
   }));
   const mark = { name: t.centerOfGravityShort, atMm: d.centerOfGravityMm, kind: "strong" as const };
   return [
-    figure(topView(variant), "model"),
+    modelFigure(input),
+    note(t.assumedParts),
     facts([
       [labels.rootAirfoil, airfoil(d.rootAirfoil)],
       [labels.tipAirfoil, airfoil(d.tipAirfoil)],
+      ...(breaks.length > 0 ? ([[labels.breakChords, `${breaks.join(", ")} mm`]] as Fact[]) : []),
     ]),
     element("div", { className: "columns" },
       element("section", {}, element("h3", { textContent: t.surfaces.wing }), facts(wing)),
@@ -160,6 +166,13 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
     ...(rows.some((row) => row.isUncertain) ? [note(t.uncertainPoints)] : []),
     note(`* ${t.reports.straightWing}`),
   ];
+}
+
+function modelFigure({ variant, look, t }: ReportInput): HTMLElement {
+  const { width, height } = MODEL_FRAME;
+  const result = figure(`<svg viewBox="0 0 ${width} ${height}" role="application" tabindex="0" aria-label="${look.is3d ? t.model3d : t.plan}"></svg>`, "model");
+  new ModelView(result.querySelector("svg")!, look, 4, MODEL_FRAME).update(variant);
+  return result;
 }
 
 function polarsPage({ t, format }: ReportInput, { points, allroundIndex, thermalIndex, speedIndex }: Performance): Child[] {

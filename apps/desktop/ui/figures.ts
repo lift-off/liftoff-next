@@ -54,19 +54,6 @@ export function sparSketch(): string {
   </svg>`;
 }
 
-/** Both halves seen from above, without labels. */
-export function topView(variant: Variant): string {
-  const { halfSpanMm, frontMm, backMm } = extent(variant);
-  const outlines = surfacesOf(variant).map((surface) => {
-    const { edges, breaks } = surfacePath(variant, surface, (x, y) => `${round(x)} ${round(y)}`);
-    return `<path class="surface" d="${edges}"/><path class="break" d="${breaks}"/>`;
-  });
-  const half = outlines.join("");
-  const margin = halfSpanMm * 0.02;
-  return `<svg class="top-view" viewBox="${round(-halfSpanMm - margin)} ${round(frontMm - margin)} ${round(2 * (halfSpanMm + margin))} ${round(backMm - frontMm + 2 * margin)}">
-    <g transform="scale(-1 1)">${half}</g>${half}<path class="center" d="M0 ${frontMm - margin}V${backMm + margin}"/></svg>`;
-}
-
 const SCALES = [1, 2, 2.5, 5, 10, 15, 20, 25, 50];
 /** Room for the labels, in millimeters on paper. */
 const PLAN_MARGIN = { left: 11, right: 9, top: 14, bottom: 14 };

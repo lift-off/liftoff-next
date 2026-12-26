@@ -17,7 +17,7 @@ export interface Viewport {
   origin: Point;
 }
 
-const MARGIN = { left: 72, right: 76, top: 64, bottom: 34 };
+const MARGIN = { left: 72, right: 76, top: 64, bottom: 50 };
 const HANDLE_REACH_PX = 16;
 const LINE_REACH_PX = 6;
 const INSERT_REACH_PX = 13;

@@ -1,5 +1,6 @@
 import { element } from "./dom.ts";
 import { REPORTS, reportSheets } from "./sheets.ts";
+import { lookButtons } from "./modelview.ts";
 import type { Report, ReportInput } from "./sheets.ts";
 
 export interface ReportPageEvents {
@@ -70,8 +71,15 @@ export class ReportPage {
       });
       return button;
     });
+    const { look } = input;
+    const showsModel = this.#selected === "all" || this.#selected === "design";
+    const switchLook = element("div", { className: "segments", role: "group", ariaLabel: t.look }, ...lookButtons(t, look.is3d, (is3d) => {
+      look.is3d = is3d;
+      this.#render();
+    }));
+    const lookOfModel = [element("h2", { textContent: t.look }), switchLook, ...(look.is3d ? [element("p", { className: "note", textContent: t.turnHint })] : [])];
     const hadFocus = this.#list.contains(document.activeElement);
-    this.#list.replaceChildren(...buttons, element("p", { className: "note", textContent: t.reports.pdfHint }));
+    this.#list.replaceChildren(...buttons, ...(showsModel ? lookOfModel : []), element("p", { className: "note", textContent: t.reports.pdfHint }));
     if (hadFocus) this.#list.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
     const shown = this.#selected === "all" ? REPORTS : [this.#selected];
     this.#sheets.replaceChildren(...shown.flatMap((report) => reportSheets(report, input)));

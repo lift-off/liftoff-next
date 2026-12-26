@@ -22,6 +22,11 @@
   --plan-accent: #cf2a12;
   --plan-fill: #dfeafc;
   --plan-handle: #0b4fd0;
+  --model-light: #fff;
+  --model-dark: #7d95c0;
+  --model-outline: #13233f;
+  --canopy-light: #536fa6;
+  --canopy-dark: #14264a;
 }
 
 [data-theme="blueprint"] {
@@ -46,6 +51,8 @@
   --plan-accent: #ffb09c;
   --plan-fill: #1f55b3;
   --plan-handle: #fff;
+  --model-dark: #5b86d3;
+  --model-outline: #06225a;
 }
 
 * {
@@ -286,14 +293,67 @@ dialog p {
   overflow-wrap: anywhere;
 }
 
-#drawing {
+.stage {
   flex: 1;
   min-height: 0;
+  position: relative;
+}
+
+.stage > .segments {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+}
+
+#model-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  color: var(--plan-muted);
+  font-size: 12px;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.turnable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.turnable:active {
+  cursor: grabbing;
+}
+
+.model-outline {
+  fill: none;
+  stroke: var(--model-outline);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.model-shade {
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+#model-3d,
+#drawing {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
   display: block;
   background: var(--paper);
   touch-action: none;
   outline-offset: -3px;
+}
+
+/* The white lines and labels must stay readable on the model. */
+[data-theme="blueprint"] #drawing {
+  --model-light: #3f78d6;
+  --model-dark: #153f8d;
+  --canopy-light: #1d4a9c;
+  --canopy-dark: #06225a;
 }
 
 #drawing[data-cursor="both"] {
@@ -317,13 +377,13 @@ dialog p {
   pointer-events: none;
 }
 
-#drawing path {
-  fill: none;
-}
-
 #drawing .grid {
   width: 100%;
   height: 100%;
+}
+
+#drawing path:not([fill]) {
+  fill: none;
 }
 
 #minor path {
@@ -335,8 +395,7 @@ dialog p {
 }
 
 #drawing .surface {
-  fill: var(--plan-fill);
-  fill-opacity: 0.72;
+  fill: none;
   stroke: var(--plan-ink);
   stroke-width: 1.4;
   stroke-linejoin: round;
@@ -388,7 +447,7 @@ dialog p {
   stroke-width: 1.4;
 }
 
-#drawing .cg-fill {
+#drawing path.cg-fill {
   fill: var(--plan-ink);
 }
 
@@ -1260,6 +1319,23 @@ dialog.wide {
   font-weight: 500;
 }
 
+.report-list h2 {
+  margin: 18px 10px 4px;
+}
+
+.report-list .segments {
+  margin: 0 10px;
+}
+
+.report-list .segments button {
+  flex: 1;
+  text-align: center;
+}
+
+.report-list .segments button[aria-pressed="true"] {
+  background: var(--raised);
+}
+
 .report-list .note {
   margin: 14px 10px 0;
 }
@@ -1272,12 +1348,12 @@ dialog.wide {
   background: var(--background);
 }
 
-/* A4. The height is a bit smaller, so that rounding never starts an empty page. */
+/* A4. The height is a bit smaller, so that rounding never starts an empty page. Many printers leave up to 14.5 mm at the top and bottom blank. */
 .sheet {
   width: 210mm;
   height: 296.5mm;
   margin: 0 auto 24px;
-  padding: 12mm;
+  padding: 15mm 12mm;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1332,6 +1408,7 @@ dialog.wide {
   font-size: 7.5pt;
 }
 
+.sheet .note + dl,
 .sheet .note + table {
   margin-top: 3mm;
 }
@@ -1468,14 +1545,9 @@ dialog.wide {
   border-left: 0.2mm solid var(--border);
 }
 
-.top-view .surface,
 .scale-plan .surface {
   fill: var(--plan-fill);
   stroke: var(--plan-ink);
-}
-
-.top-view path {
-  vector-effect: non-scaling-stroke;
 }
 
 .sheet .scale-plan {
@@ -1530,6 +1602,10 @@ dialog.wide {
 }
 
 @media print {
+  :root {
+    color-scheme: light;
+  }
+
   body,
   #reports,
   #reports .workspace,
