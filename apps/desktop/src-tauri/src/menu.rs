@@ -24,6 +24,11 @@ pub struct Labels {
     paste: String,
     select_all: String,
     view: String,
+    form: String,
+    center_of_gravity: String,
+    performance: String,
+    spar: String,
+    wing_joiner: String,
     theme: String,
     language: String,
     model: String,
@@ -73,6 +78,24 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .select_all_with_text(&labels.select_all)
         .build()?;
     let view = SubmenuBuilder::new(app, &labels.view)
+        .item(&item("form", &labels.form, Some("CmdOrCtrl+1"))?)
+        .item(&item(
+            "centerOfGravity",
+            &labels.center_of_gravity,
+            Some("CmdOrCtrl+2"),
+        )?)
+        .item(&item(
+            "performance",
+            &labels.performance,
+            Some("CmdOrCtrl+3"),
+        )?)
+        .item(&item("spar", &labels.spar, Some("CmdOrCtrl+4"))?)
+        .item(&item(
+            "wingJoiner",
+            &labels.wing_joiner,
+            Some("CmdOrCtrl+5"),
+        )?)
+        .separator()
         .item(&item("theme", &labels.theme, None)?)
         .item(&item("language", &labels.language, None)?)
         .separator()

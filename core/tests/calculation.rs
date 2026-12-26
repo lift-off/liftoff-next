@@ -9,7 +9,7 @@ use liftoff_core::model::{
     Variant, Wing, WingJoinerShape,
 };
 use liftoff_core::neutral_point::neutral_point;
-use liftoff_core::spar::spar;
+use liftoff_core::spar::{JoinerSizes, spar};
 use liftoff_core::units::{Degrees, GramsPerSquareDecimeter, Millimeters, Percent};
 
 const MODERN: CalculationMode = CalculationMode::Modern;
@@ -225,6 +225,23 @@ fn a_spar_that_is_too_weak_is_an_error() {
     let position_mm = Millimeters(0.0);
     let expected = Err(CalculationError::SparTooWeak { position_mm });
     assert_eq!(spar(&variant, MODERN), expected);
+}
+
+#[test]
+fn a_joiner_fits_between_the_spar_caps() {
+    let mut sizes = JoinerSizes {
+        carbon_mm: None,
+        glass_mm: None,
+        steel_mm: None,
+        max_width_mm: Millimeters(12.0),
+        max_height_mm: Millimeters(9.0),
+        height_mm: None,
+    };
+    assert!(sizes.fits(Millimeters(9.0)));
+    assert!(!sizes.fits(Millimeters(10.0)));
+    sizes.height_mm = Some(sizes.max_height_mm);
+    assert!(sizes.fits(Millimeters(12.0)));
+    assert!(!sizes.fits(Millimeters(12.1)));
 }
 
 #[test]

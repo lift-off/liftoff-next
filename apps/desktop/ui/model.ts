@@ -22,6 +22,21 @@ export interface Variant {
   wing: { sections: Section[] };
   horizontalTail?: HorizontalTail;
   design: { wingLoadingGPerDm2?: number; staticMarginPercent?: number; liftCoefficient?: number };
+  neutralPoint?: { minLiftCoefficient?: number; maxLiftCoefficient?: number };
+  spar?: { construction?: SparConstruction; maxLiftCoefficient?: number; maxSpeedMPerS?: number };
+  wingJoiner?: { shape?: JoinerShape };
+}
+
+export type SparConstruction = "carbon" | "pine";
+export type JoinerShape = "round" | "rectangular";
+
+/** What the window shows about the open variant. */
+export type View = "form" | "centerOfGravity" | "performance" | "spar" | "wingJoiner";
+
+export const VIEWS: View[] = ["form", "centerOfGravity", "performance", "spar", "wingJoiner"];
+
+export function isStrengthView(view: View): boolean {
+  return view === "spar" || view === "wingJoiner";
 }
 
 export type Surface = "wing" | "horizontalTail";
@@ -38,7 +53,15 @@ export type SectionField =
   | "thicknessPercent"
   | "sparWidthMm";
 
-export type GeneralField = "distanceFromWingMm" | "wingLoadingGPerDm2" | "staticMarginPercent" | "liftCoefficient";
+export type GeneralField =
+  | "distanceFromWingMm"
+  | "wingLoadingGPerDm2"
+  | "staticMarginPercent"
+  | "liftCoefficient"
+  | "lowestLiftCoefficient"
+  | "highestLiftCoefficient"
+  | "sparLiftCoefficient"
+  | "sparSpeedMPerS";
 
 /** How far back the center of gravity lies, from docile to fast. */
 export type StabilityLevel = "safe" | "glide" | "speed";
@@ -60,6 +83,25 @@ const CHORD_RANGE: Range = [10, 1000];
 const SWEEP_RANGE: Range = [-1000, 1000];
 const TAIL_DISTANCE_RANGE: Range = [0, 5000];
 
+interface Input {
+  group: "horizontalTail" | "design" | "neutralPoint" | "spar";
+  key: string;
+  range: Range;
+  /** What the core uses if nothing is entered. */
+  usual?: number;
+}
+
+const INPUTS: Record<GeneralField, Input> = {
+  distanceFromWingMm: { group: "horizontalTail", key: "distanceFromWingMm", range: TAIL_DISTANCE_RANGE },
+  wingLoadingGPerDm2: { group: "design", key: "wingLoadingGPerDm2", range: [1, 300] },
+  staticMarginPercent: { group: "design", key: "staticMarginPercent", range: [1, 30] },
+  liftCoefficient: { group: "design", key: "liftCoefficient", range: [0.1, 1.2] },
+  lowestLiftCoefficient: { group: "neutralPoint", key: "minLiftCoefficient", range: [0.1, 1.2], usual: 0.5 },
+  highestLiftCoefficient: { group: "neutralPoint", key: "maxLiftCoefficient", range: [0.1, 1.2], usual: 0.8 },
+  sparLiftCoefficient: { group: "spar", key: "maxLiftCoefficient", range: [0.1, 2], usual: 1 },
+  sparSpeedMPerS: { group: "spar", key: "maxSpeedMPerS", range: [1, 150], usual: 40 },
+};
+
 export function sectionFieldRange(sections: Section[], index: number, field: SectionField): Range {
   switch (field) {
     case "positionMm":
@@ -80,27 +122,70 @@ export function sectionFieldRange(sections: Section[], index: number, field: Sec
   }
 }
 
-export function generalFieldRange(field: GeneralField): Range {
-  switch (field) {
-    case "distanceFromWingMm":
-      return TAIL_DISTANCE_RANGE;
-    case "wingLoadingGPerDm2":
-      return [1, 300];
-    case "staticMarginPercent":
-      return [1, 30];
-    case "liftCoefficient":
-      return [0.1, 1.2];
-  }
+export function generalFieldRange(variant: Variant, field: GeneralField): Range {
+  const [min, max] = INPUTS[field].range;
+  if (field === "lowestLiftCoefficient") return [min, generalField(variant, "highestLiftCoefficient") ?? max];
+  if (field === "highestLiftCoefficient") return [generalField(variant, "lowestLiftCoefficient") ?? min, max];
+  return [min, max];
 }
 
 export function generalField(variant: Variant, field: GeneralField): number | undefined {
-  return field === "distanceFromWingMm" ? variant.horizontalTail?.distanceFromWingMm : variant.design[field];
+  const { group, key, usual } = INPUTS[field];
+  return (variant[group] as Record<string, number | undefined> | undefined)?.[key] ?? usual;
 }
 
 export function withGeneralField(variant: Variant, field: GeneralField, value: number): Variant {
-  if (field !== "distanceFromWingMm") return { ...variant, design: { ...variant.design, [field]: value } };
-  const tail = variant.horizontalTail;
-  return tail ? { ...variant, horizontalTail: { ...tail, distanceFromWingMm: value } } : variant;
+  const { group, key } = INPUTS[field];
+  if (group === "horizontalTail" && !variant.horizontalTail) return variant;
+  return { ...variant, [group]: { ...variant[group], [key]: value } };
+}
+
+export function sparConstruction(variant: Variant): SparConstruction {
+  return variant.spar?.construction ?? "carbon";
+}
+
+export function withSparConstruction(variant: Variant, construction: SparConstruction): Variant {
+  return { ...variant, spar: { ...variant.spar, construction } };
+}
+
+export function joinerShape(variant: Variant): JoinerShape {
+  return variant.wingJoiner?.shape ?? "round";
+}
+
+export function withJoinerShape(variant: Variant, shape: JoinerShape): Variant {
+  return { ...variant, wingJoiner: { ...variant.wingJoiner, shape } };
+}
+
+/** Usual loads, as in the old Liftoff. */
+export const LOAD_CASES: Record<SparConstruction, { name: LoadCase; liftCoefficient: number; speedMPerS: number }[]> = {
+  carbon: [
+    { name: "allround", liftCoefficient: 0.8, speedMPerS: 30 },
+    { name: "large", liftCoefficient: 0.8, speedMPerS: 40 },
+    { name: "competition", liftCoefficient: 0.8, speedMPerS: 50 },
+    { name: "extreme", liftCoefficient: 0.8, speedMPerS: 60 },
+  ],
+  pine: [
+    { name: "thermal", liftCoefficient: 0.8, speedMPerS: 15 },
+    { name: "allround", liftCoefficient: 0.8, speedMPerS: 20 },
+    { name: "large", liftCoefficient: 0.8, speedMPerS: 30 },
+  ],
+};
+
+export type LoadCase = "thermal" | "allround" | "large" | "competition" | "extreme";
+
+/** The value along the half span. Sections without one are skipped. `undefined` if no section has one. */
+export function valueAt(sections: Section[], positionMm: number, value: (s: Section) => number | undefined): number | undefined {
+  let inner: [number, number] | undefined;
+  for (const s of sections) {
+    const own = value(s);
+    if (own === undefined) continue;
+    if (s.positionMm >= positionMm) {
+      if (!inner || s.positionMm === inner[0]) return own;
+      return inner[1] + ((own - inner[1]) * (positionMm - inner[0])) / (s.positionMm - inner[0]);
+    }
+    inner = [s.positionMm, own];
+  }
+  return inner?.[1];
 }
 
 /** The surfaces that the variant has. */

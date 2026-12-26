@@ -1,21 +1,28 @@
 import type { DesignResult } from "./backend.ts";
 import { element, infoButton } from "./dom.ts";
 import {
+  LOAD_CASES,
   generalField,
   generalFieldRange,
   isPanelBreak,
+  isStrengthView,
+  joinerShape,
   sectionFieldRange,
   sectionsOf,
+  sparConstruction,
   surfacesOf,
   withAirfoil,
   withGeneralField,
+  withJoinerShape,
   withSectionField,
+  withSparConstruction,
 } from "./model.ts";
-import type { GeneralField, Range, SectionField, Selection, StabilityLevel, Variant } from "./model.ts";
+import type { GeneralField, Range, SectionField, Selection, StabilityLevel, Variant, View } from "./model.ts";
 import { parseNumber, sectionName } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
 export interface InspectorState {
+  view: View;
   /** Airfoils of the model, without the ones of the library. */
   airfoils: string[];
   missingAirfoils: string[];
@@ -61,7 +68,7 @@ const general = (term: GeneralField, unit: string, step = 1): Field => ({
   unit,
   step,
   value: ({ variant }) => generalField(variant, term),
-  range: () => generalFieldRange(term),
+  range: ({ variant }) => generalFieldRange(variant, term),
   apply: ({ variant }, value) => withGeneralField(variant, term, value),
 });
 
@@ -74,6 +81,10 @@ const DESIGN_FIELDS = [
   general("staticMarginPercent", "%"),
   general("liftCoefficient", "", 0.1),
 ];
+
+const LIFT_RANGE_FIELDS = [general("lowestLiftCoefficient", "", 0.1), general("highestLiftCoefficient", "", 0.1)];
+const SPAR_SECTION_FIELDS = [sectionField("chordMm"), sectionField("thicknessPercent", "%"), sectionField("sparWidthMm")];
+const LOAD_FIELDS = [general("sparLiftCoefficient", "", 0.1), general("sparSpeedMPerS", "m/s")];
 
 /** The input area on the right. */
 export class Inspector {
@@ -100,7 +111,8 @@ export class Inspector {
     const { variant, selection, t } = state;
     const counts = surfacesOf(variant).map((surface) => sectionsOf(variant, surface).length);
     const airfoils = [state.airfoils, state.missingAirfoils].map((names) => names.join());
-    const layout = [t.section, selection.surface, ...counts, ...airfoils].join("|");
+    const construction = isStrengthView(state.view) ? sparConstruction(variant) : "";
+    const layout = [t.section, state.view, construction, selection.surface, ...counts, ...airfoils].join("|");
     if (layout !== this.#layout) {
       this.#layout = layout;
       this.#build(state);
@@ -108,13 +120,56 @@ export class Inspector {
     for (const refresh of this.#refreshers) refresh();
   }
 
-  #build({ variant, selection, t }: InspectorState): void {
+  #build(state: InspectorState): void {
     this.#refreshers = [];
     this.#leavers = [];
+    this.#root.replaceChildren(...(isStrengthView(state.view) ? this.#strengthInputs(state) : this.#flightInputs(state)));
+  }
+
+  #strengthInputs({ view, variant, t }: InspectorState): HTMLElement[] {
+    const constructions = this.#segments(t.constructions, sparConstruction, withSparConstruction);
+    const cases = LOAD_CASES[sparConstruction(variant)].map(({ name, liftCoefficient, speedMPerS }) => {
+      const button = element("button", { type: "button" }, t.loadCases[name], element("b", { textContent: `${speedMPerS} m/s` }));
+      button.addEventListener("click", () => {
+        const withLift = withGeneralField(this.#state!.variant, "sparLiftCoefficient", liftCoefficient);
+        this.#events.change(withGeneralField(withLift, "sparSpeedMPerS", speedMPerS));
+      });
+      this.#refreshers.push(() => {
+        const entered = (field: GeneralField) => generalField(this.#state!.variant, field);
+        button.ariaPressed = String(entered("sparLiftCoefficient") === liftCoefficient && entered("sparSpeedMPerS") === speedMPerS);
+      });
+      return button;
+    });
+    return [
+      this.#sectionPicker(),
+      this.#group(SPAR_SECTION_FIELDS),
+      element("h2", { textContent: t.load }),
+      constructions,
+      element("div", { className: "levels" }, ...cases),
+      this.#group(LOAD_FIELDS),
+      ...(view === "wingJoiner"
+        ? [element("h2", { textContent: t.viewNames.wingJoiner }), this.#segments(t.joinerShapes, joinerShape, withJoinerShape)]
+        : []),
+    ];
+  }
+
+  #segments<K extends string>(names: Record<K, string>, get: (variant: Variant) => K, set: (variant: Variant, value: K) => Variant): HTMLElement {
+    const buttons = (Object.keys(names) as K[]).map((value) => {
+      const button = element("button", { type: "button", textContent: names[value] });
+      button.addEventListener("click", () => this.#events.change(set(this.#state!.variant, value)));
+      this.#refreshers.push(() => (button.ariaPressed = String(get(this.#state!.variant) === value)));
+      return button;
+    });
+    return element("div", { className: "segments", role: "group" }, ...buttons);
+  }
+
+  #flightInputs({ view, variant, selection, t }: InspectorState): HTMLElement[] {
     const isWing = selection.surface === "wing";
     const fields = this.#group(isWing ? WING_FIELDS : SHAPE_FIELDS);
     if (isWing) fields.prepend(this.#airfoilRow());
-    this.#root.replaceChildren(
+    const range = [element("h2", { textContent: t.liftRange }), this.#group(LIFT_RANGE_FIELDS)];
+    return [
+      ...(view === "centerOfGravity" ? range : []),
       this.#sectionPicker(),
       fields,
       this.#breakButtons(t),
@@ -124,13 +179,13 @@ export class Inspector {
       this.#group(DESIGN_FIELDS),
       this.#levelTitle(t),
       this.#levels(),
-    );
+    ];
   }
 
   #sectionPicker(): HTMLElement {
-    const { variant, t } = this.#state!;
+    const { variant, view, t } = this.#state!;
     const select = element("select", { ariaLabel: t.section });
-    for (const surface of surfacesOf(variant)) {
+    for (const surface of isStrengthView(view) ? (["wing"] as const) : surfacesOf(variant)) {
       const sections = sectionsOf(variant, surface);
       const options = sections.map((_, i) =>
         element("option", { value: `${surface}:${i}`, textContent: sectionName(t, sections.length, i) }),

@@ -252,6 +252,13 @@ impl Documents {
         self.view(id).map(|view| OpenModel { notes, ..view })
     }
 
+    pub fn airfoil_outline(&self, id: DocumentId, name: &str) -> Option<Vec<[f64; 2]>> {
+        match self.open.get(&id)?.file.airfoils.get(name) {
+            Some(airfoil) => Some(airfoil.coordinates.clone()),
+            None => Some(self.library.load(name).ok()?.coordinates),
+        }
+    }
+
     /// The prepared airfoils of a variant. Unknown or damaged ones are left out.
     pub fn characteristics(
         &mut self,

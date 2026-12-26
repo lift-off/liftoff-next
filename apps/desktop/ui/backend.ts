@@ -13,14 +13,82 @@ export interface DesignResult {
       isUncertain: boolean;
     };
   };
-  stability?: {
-    centersOfGravityMm: Record<StabilityLevel, number>;
-    neutralPointMm: number;
-  };
+  stability?: Stability;
+  performance?: Performance;
   problem?: Problem;
+  spar?: Spar;
+  sparProblem?: Problem;
 }
 
-export type Problem =
+/** Positions are behind the leading edge of the wing root. */
+export interface Stability {
+  /** At the entered lift coefficient. */
+  centersOfGravityMm: Record<StabilityLevel, number>;
+  /** The foremost of the three methods. */
+  neutralPointMm: number;
+  althausMm: number;
+  persekeMm: number;
+  schenkMm: number;
+  meanAerodynamicChordMm: number;
+  tailArmMm: number;
+  /** For the entered range of lift coefficients. */
+  range: {
+    liftCoefficient: number;
+    centerOfPressureMm: number;
+    centersOfGravityMm: Record<StabilityLevel, number>;
+    decalageDegrees?: number;
+  }[];
+}
+
+export interface Performance {
+  /** Empty without polars. */
+  points: PerformancePoint[];
+  allroundIndex: number;
+  thermalIndex: number;
+  speedIndex: number;
+}
+
+export interface PerformancePoint {
+  liftCoefficient: number;
+  speedMPerS: number;
+  reynolds: number;
+  dragCoefficient: number;
+  glideRatio: number;
+  sinkRateMPerS: number;
+  decalageDegrees: number;
+  /** The airfoil polars do not cover this point. */
+  isUncertain: boolean;
+}
+
+export interface Spar {
+  maxLiftN: number;
+  stations: SparStation[];
+}
+
+export interface SparStation {
+  positionMm: number;
+  sparWidthMm: number;
+  sparCapHeightMm: number;
+  shearWebHeightMm: number;
+  shearWebThicknessMm: number;
+  rovingCount: number;
+  bendingMomentNm: number;
+  shearForceN: number;
+  coreShearCapacityN: number;
+  wingJoiner: Record<JoinerMaterial, Rod> & { maxWidthMm: number; maxHeightMm: number };
+}
+
+export type JoinerMaterial = "carbon" | "glass" | "steel";
+
+export interface Rod {
+  /** Width or diameter. */
+  sizeMm?: number;
+  fits: boolean;
+}
+
+export type Problem = { kind: Exclude<ProblemKind, "sparTooWeak"> } | { kind: "sparTooWeak"; positionMm: number };
+
+export type ProblemKind =
   | "aspectRatioTooLow"
   | "tailTooClose"
   | "unknownAirfoil"
@@ -29,6 +97,9 @@ export type Problem =
   | "missingLiftCoefficient"
   | "missingStaticMargin"
   | "missingHorizontalTail"
+  | "missingAirfoilThickness"
+  | "missingSparWidth"
+  | "sparTooWeak"
   | "other";
 
 export interface OpenModel {
@@ -110,6 +181,10 @@ export const saveModel = (id: number, variants: Variant[], isCopy: boolean, mayO
 export const closeModel = (id: number) => invoke<void>("close_model", { id });
 
 export const designModel = (id: number, variant: Variant) => invoke<DesignResult>("design_model", { id, variant });
+
+/** The points with the chord 1. `null` if nobody has the airfoil. */
+export const airfoilOutline = (id: number, name: string) =>
+  invoke<[number, number][] | null>("airfoil_outline", { id, name });
 
 export const suggestedTail = (id: number, variant: Variant) =>
   invoke<HorizontalTail | null>("suggested_tail", { id, variant });
