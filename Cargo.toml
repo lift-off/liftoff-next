@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["core", "adapters", "cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE"
+publish = false
+
+[workspace.dependencies]
+liftoff-core = { path = "core" }
+liftoff-adapters = { path = "adapters" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
