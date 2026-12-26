@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use crate::airfoil::Airfoil;
+use crate::units::{GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CalculationMode {
@@ -42,7 +43,7 @@ pub struct Wing {
 #[derive(Debug, Clone, PartialEq)]
 pub struct HorizontalTail {
     /// Leading edge of the wing root to leading edge of the tail root.
-    pub distance_from_wing_mm: f64,
+    pub distance_from_wing_mm: Millimeters,
     /// Right half from the root to the tip. The left half is mirrored.
     pub sections: Vec<Section>,
 }
@@ -50,26 +51,26 @@ pub struct HorizontalTail {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Section {
     /// Distance from the center line, 0 at the root.
-    pub position_mm: f64,
-    pub chord_mm: f64,
+    pub position_mm: Millimeters,
+    pub chord_mm: Millimeters,
     /// Leading edge behind (+) or ahead of (-) the leading edge of the root.
     /// `None` keeps the quarter-chord line straight.
-    pub sweep_offset_mm: Option<f64>,
+    pub sweep_offset_mm: Option<Millimeters>,
     /// `None` blends the airfoils of the neighbours.
     pub airfoil: Option<String>,
     /// Built thickness for the spar, in percent of the chord.
-    pub thickness_percent: Option<f64>,
-    pub spar_width_mm: Option<f64>,
+    pub thickness_percent: Option<Percent>,
+    pub spar_width_mm: Option<Millimeters>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DesignInputs {
-    pub wing_loading_g_per_dm2: Option<f64>,
-    pub static_margin_percent: Option<f64>,
+    pub wing_loading_g_per_dm2: Option<GramsPerSquareDecimeter>,
+    pub static_margin_percent: Option<Percent>,
     /// The center of gravity is calculated for this lift coefficient.
     pub lift_coefficient: Option<f64>,
     /// `None` lets the calculation suggest a value.
-    pub tail_arm_mm: Option<f64>,
+    pub tail_arm_mm: Option<Millimeters>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -82,7 +83,7 @@ pub struct NeutralPointInputs {
 pub struct SparInputs {
     pub construction: Option<SparConstruction>,
     pub max_lift_coefficient: Option<f64>,
-    pub max_speed_m_per_s: Option<f64>,
+    pub max_speed_m_per_s: Option<MetersPerSecond>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -102,6 +103,6 @@ pub enum WingJoinerShape {
 /// [`CalculationMode::Classic`].
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LegacyPanelBreak {
-    pub position_mm: f64,
-    pub chord_mm: f64,
+    pub position_mm: Millimeters,
+    pub chord_mm: Millimeters,
 }
