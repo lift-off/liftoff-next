@@ -1,28 +1,28 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod design;
+mod calculation;
 mod menu;
-mod placeholder;
+mod panel_break;
+mod samples;
 
-use design::{DesignError, DesignResult, SampleModel, Section, Variant};
-use tauri::{AppHandle, Emitter};
+use calculation::{Calculator, DesignResult, Problem};
+use liftoff_adapters::liftoff_file::{Section, Variant};
+use samples::SampleModel;
+use tauri::{AppHandle, Emitter, State};
 
 #[tauri::command]
 fn sample_models() -> Vec<SampleModel> {
-    design::sample_models()
+    samples::models()
 }
 
 #[tauri::command]
-fn design_model(variant: Variant) -> Result<DesignResult, DesignError> {
-    placeholder::design_model(&variant)
+fn design_model(variant: Variant, calculator: State<Calculator>) -> Result<DesignResult, Problem> {
+    calculator.design_model(&variant)
 }
 
 #[tauri::command]
-fn insert_panel_break(
-    sections: Vec<Section>,
-    position_mm: f64,
-) -> Result<Vec<Section>, DesignError> {
-    placeholder::insert_panel_break(sections, position_mm)
+fn insert_panel_break(sections: Vec<Section>, position_mm: f64) -> Option<Vec<Section>> {
+    panel_break::insert(sections, position_mm)
 }
 
 #[tauri::command]
@@ -35,6 +35,7 @@ fn set_menu(app: AppHandle, labels: menu::Labels) -> Result<(), String> {
 
 fn main() {
     tauri::Builder::default()
+        .manage(Calculator::new(&samples::airfoils()))
         .invoke_handler(tauri::generate_handler![
             sample_models,
             design_model,

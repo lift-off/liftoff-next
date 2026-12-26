@@ -4,14 +4,14 @@ import { ModelDocument } from "../ui/document.ts";
 import { dragged, sectionFieldRange, withSectionField, withoutPanelBreak } from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
 import { parseNumber } from "../ui/texts.ts";
-import { fit, hitTest, toPx } from "../ui/viewport.ts";
+import { fit, hitTest, insertButtonAt, insertButtons, toPx } from "../ui/viewport.ts";
 
 const section = (positionMm: number, chordMm: number, sweepOffsetMm: number) => ({ positionMm, chordMm, sweepOffsetMm });
 
 const variant: Variant = {
   wing: { sections: [section(0, 250, 0), section(904, 230, 20), section(1650, 160, 90)] },
   horizontalTail: { distanceFromWingMm: 920, sections: [section(0, 140, 0), section(280, 120, 20)] },
-  design: { wingLoadingGPerDm2: 39, staticMarginPercent: 17.7 },
+  design: { wingLoadingGPerDm2: 39, liftCoefficient: 0.5 },
 };
 
 test("dragging the leading edge moves the section and keeps its chord", () => {
@@ -68,6 +68,18 @@ test("hit test finds handles, lines and panels", () => {
   assert.deepEqual(at(140, 990), { part: "panel", surface: "horizontalTail", index: 1 });
   assert.equal(at(1200, 700), undefined);
   assert.deepEqual(at(0, 0), { part: "panel", surface: "wing", index: 1 });
+});
+
+test("wide panels have a plus button in the middle", () => {
+  const view = fit(variant, { width: 900, height: 600 });
+  assert.equal(insertButtonAt(variant, view, toPx(view, 452, 130))?.positionMm, 452);
+  assert.equal(insertButtonAt(variant, view, toPx(view, 300, 130)), undefined);
+});
+
+test("narrow panels have no plus button", () => {
+  const narrow = withSectionField(variant, { surface: "wing", index: 1 }, "positionMm", 50);
+  const positions = insertButtons(narrow, fit(narrow, { width: 900, height: 600 })).map((b) => b.positionMm);
+  assert.deepEqual(positions, [850, 140]);
 });
 
 test("one drag is one undo step", () => {

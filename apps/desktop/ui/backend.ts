@@ -1,14 +1,21 @@
-import type { Section, Variant } from "./model.ts";
+import type { Section, StabilityLevel, Variant } from "./model.ts";
 import type { Texts } from "./texts.ts";
 
 export interface DesignResult {
-  centerOfGravityMm: number;
+  centersOfGravityMm: Record<StabilityLevel, number>;
   neutralPointMm: number;
   massG: number;
   areaDm2: number;
   aspectRatio: number;
-  meanAerodynamicChordMm: number;
+  bestGlideRatio?: {
+    value: number;
+    /** The airfoil polars do not cover the best point, so the true value may differ. */
+    isUncertain: boolean;
+  };
 }
+
+/** Why there is no result. */
+export type Problem = "aspectRatioTooLow" | "tailTooClose" | "other";
 
 export interface SampleModel {
   name: string;
@@ -31,7 +38,7 @@ export const sampleModels = () => invoke<SampleModel[]>("sample_models");
 export const designModel = (variant: Variant) => invoke<DesignResult>("design_model", { variant });
 
 export const insertPanelBreak = (sections: Section[], positionMm: number) =>
-  invoke<Section[]>("insert_panel_break", { sections, positionMm });
+  invoke<Section[] | null>("insert_panel_break", { sections, positionMm });
 
 export const setMenu = (labels: Texts["menu"]) => invoke<void>("set_menu", { labels });
 

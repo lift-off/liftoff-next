@@ -19,6 +19,17 @@ export interface Viewport {
 const MARGIN = { left: 72, right: 76, top: 64, bottom: 34 };
 const HANDLE_REACH_PX = 16;
 const LINE_REACH_PX = 6;
+const INSERT_REACH_PX = 13;
+const MIN_PANEL_FOR_INSERT_PX = 90;
+/** The labels of center of gravity and neutral point are here. */
+const MIN_ROOT_PANEL_FOR_INSERT_PX = 160;
+
+/** A plus button in the middle of a panel. */
+export interface InsertButton {
+  surface: Surface;
+  positionMm: number;
+  center: Point;
+}
 
 export function fit(variant: Variant, size: Size): Viewport {
   let halfSpan = 0;
@@ -44,6 +55,27 @@ export function surfaceOffsetMm(variant: Variant, surface: Surface): number {
 
 export function toPx(view: Viewport, spanwiseMm: number, chordwiseMm: number): Point {
   return { x: view.origin.x + spanwiseMm * view.pxPerMm, y: view.origin.y + chordwiseMm * view.pxPerMm };
+}
+
+/** Narrow panels get no button, it would cover labels and handles. */
+export function insertButtons(variant: Variant, view: Viewport): InsertButton[] {
+  return (["wing", "horizontalTail"] as const).flatMap((surface) => {
+    const { sections } = variant[surface];
+    return sections.slice(1).flatMap((outer, i) => {
+      const inner = sections[i]!;
+      const minWidth = surface === "wing" && i === 0 ? MIN_ROOT_PANEL_FOR_INSERT_PX : MIN_PANEL_FOR_INSERT_PX;
+      if ((outer.positionMm - inner.positionMm) * view.pxPerMm < minWidth) return [];
+      const positionMm = Math.round((inner.positionMm + outer.positionMm) / 2);
+      const middleMm = (inner.sweepOffsetMm + outer.sweepOffsetMm) / 2 + (inner.chordMm + outer.chordMm) / 4;
+      return [{ surface, positionMm, center: toPx(view, positionMm, surfaceOffsetMm(variant, surface) + middleMm) }];
+    });
+  });
+}
+
+export function insertButtonAt(variant: Variant, view: Viewport, point: Point): InsertButton | undefined {
+  return insertButtons(variant, view).find(
+    ({ center }) => Math.hypot(point.x - center.x, point.y - center.y) < INSERT_REACH_PX,
+  );
 }
 
 /** Finds what lies under a point: the nearest handle first, then a section line, then a panel. */

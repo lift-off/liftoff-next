@@ -238,6 +238,10 @@ main {
   cursor: grab;
 }
 
+#drawing[data-cursor="button"] {
+  cursor: pointer;
+}
+
 #drawing[data-cursor="vertical"] {
   cursor: ns-resize;
 }
@@ -341,6 +345,17 @@ main {
   fill: var(--plan-accent);
 }
 
+.insert circle {
+  fill: var(--paper);
+  stroke: var(--plan-handle);
+}
+
+.insert path {
+  stroke: var(--plan-handle);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
 .results {
   flex: none;
   display: flex;
@@ -366,8 +381,13 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+/* A long warning must not move the neighbors. */
 .results small {
+  display: block;
+  width: 0;
+  min-height: 15px;
   font-size: 11px;
+  color: var(--error);
 }
 
 .info {
@@ -504,6 +524,27 @@ main {
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.levels {
+  display: grid;
+  gap: 2px;
+}
+
+.levels button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+}
+
+.levels button[aria-pressed="true"] {
+  background: var(--selected);
+}
+
+.levels b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .buttons {

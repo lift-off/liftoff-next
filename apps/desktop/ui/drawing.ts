@@ -1,14 +1,15 @@
 import type { DesignResult } from "./backend.ts";
 import { dragged, sectionFieldRange } from "./model.ts";
-import type { DragTarget, Section, Selection, Surface, Variant } from "./model.ts";
+import type { DragTarget, Section, Selection, StabilityLevel, Surface, Variant } from "./model.ts";
 import type { Texts } from "./texts.ts";
-import { fit, hasHandle, hitTest, surfaceOffsetMm, toPx } from "./viewport.ts";
+import { fit, hasHandle, hitTest, insertButtonAt, insertButtons, surfaceOffsetMm, toPx } from "./viewport.ts";
 import type { Point, Viewport } from "./viewport.ts";
 
 export interface DrawingState {
   variant: Variant;
   selection: Selection;
   result: DesignResult | undefined;
+  level: StabilityLevel;
   t: Texts;
   format(value: number, decimals?: number): string;
 }
@@ -69,6 +70,11 @@ export class Drawing {
   #pointerDown(e: PointerEvent): void {
     if (e.button !== 0 || this.#drag || !this.#state) return;
     const from = this.#point(e);
+    const button = insertButtonAt(this.#state.variant, this.#view, from);
+    if (button) {
+      this.#events.insertBreak(button.surface, button.positionMm);
+      return;
+    }
     const target = hitTest(this.#state.variant, this.#view, from);
     if (!target) return;
     this.#svg.setPointerCapture(e.pointerId);
@@ -88,7 +94,8 @@ export class Drawing {
     if (!this.#state) return;
     const point = this.#point(e);
     if (!this.#drag) {
-      this.#showCursor(hitTest(this.#state.variant, this.#view, point));
+      if (insertButtonAt(this.#state.variant, this.#view, point)) this.#svg.dataset["cursor"] = "button";
+      else this.#showCursor(hitTest(this.#state.variant, this.#view, point));
       return;
     }
     const { target, start, from, view, session } = this.#drag;
@@ -174,6 +181,7 @@ export class Drawing {
       this.#dimensions(state) +
       this.#points(state) +
       this.#handles(state) +
+      (this.#drag ? "" : this.#insertButtons(state.variant)) +
       `<text class="note" x="${width - 12}" y="${height - 12}" text-anchor="end">${state.t.grid(stepMm)}</text>` +
       `<text class="note" x="12" y="${height - 12}">${state.t.hint}</text>`;
   }
@@ -237,13 +245,14 @@ export class Drawing {
     return `<path class="dimension" d="${lines}"/>${labels}`;
   }
 
-  #points({ result, t, format }: DrawingState): string {
+  #points({ result, level, t, format }: DrawingState): string {
     if (!result) return "";
-    const cg = toPx(this.#view, 0, result.centerOfGravityMm);
+    const centerOfGravityMm = result.centersOfGravityMm[level];
+    const cg = toPx(this.#view, 0, centerOfGravityMm);
     const np = toPx(this.#view, 0, result.neutralPointMm);
-    const labelGap = Math.max(0, 17 - (np.y - cg.y)) / 2;
+    const labelGap = (Math.max(0, 17 - Math.abs(np.y - cg.y)) / 2) * (np.y < cg.y ? -1 : 1);
     return (
-      `<g transform="translate(${round(cg.x)} ${round(cg.y)})"><circle class="cg" r="8"/><path class="cg-fill" d="M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1 -8 0Z"/><text class="strong" x="16" y="${round(5 - labelGap)}">${t.centerOfGravityShort} ${format(result.centerOfGravityMm, 0)}</text></g>` +
+      `<g transform="translate(${round(cg.x)} ${round(cg.y)})"><circle class="cg" r="8"/><path class="cg-fill" d="M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1 -8 0Z"/><text class="strong" x="16" y="${round(5 - labelGap)}">${t.centerOfGravityShort} ${format(centerOfGravityMm, 0)}</text></g>` +
       `<g transform="translate(${round(np.x)} ${round(np.y)})"><path class="np" d="M-7 0H7M0 -7V7"/><text x="16" y="${round(5 + labelGap)}">${t.neutralPointShort} ${format(result.neutralPointMm, 0)}</text></g>`
     );
   }
@@ -262,6 +271,12 @@ export class Drawing {
       });
     }
     return circles;
+  }
+
+  #insertButtons(variant: Variant): string {
+    return insertButtons(variant, this.#view)
+      .map(({ center: { x, y } }) => `<g class="insert" transform="translate(${round(x)} ${round(y)})"><circle r="10"/><path d="M-4.5 0H4.5M0 -4.5V4.5"/></g>`)
+      .join("");
   }
 
   #xy(spanwiseMm: number, chordwiseMm: number): string {

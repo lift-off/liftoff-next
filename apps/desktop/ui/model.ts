@@ -10,7 +10,7 @@ export interface Section {
 export interface Variant {
   wing: { sections: Section[] };
   horizontalTail: { distanceFromWingMm: number; sections: Section[] };
-  design: { wingLoadingGPerDm2: number; staticMarginPercent: number };
+  design: { wingLoadingGPerDm2: number; liftCoefficient: number };
 }
 
 export type Surface = "wing" | "horizontalTail";
@@ -27,7 +27,10 @@ export type SectionField =
   | "thicknessPercent"
   | "sparWidthMm";
 
-export type GeneralField = "distanceFromWingMm" | "wingLoadingGPerDm2" | "staticMarginPercent";
+export type GeneralField = "distanceFromWingMm" | "wingLoadingGPerDm2" | "liftCoefficient";
+
+/** How far back the center of gravity lies, from docile to fast. */
+export type StabilityLevel = "safe" | "glide" | "speed";
 
 /** Lowest and highest allowed value. */
 export type Range = readonly [number, number];
@@ -72,8 +75,8 @@ export function generalFieldRange(field: GeneralField): Range {
       return TAIL_DISTANCE_RANGE;
     case "wingLoadingGPerDm2":
       return [1, 300];
-    case "staticMarginPercent":
-      return [0, 50];
+    case "liftCoefficient":
+      return [0.1, 1.2];
   }
 }
 

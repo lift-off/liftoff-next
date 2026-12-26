@@ -2,18 +2,17 @@ export type Language = "de" | "en";
 
 const de = {
   models: "Beispiele",
-  notSaved: "Testversion. Änderungen gehen beim Beenden verloren.",
+  notSaved: "Testversion. Änderungen gehen beim Beenden verloren. Die Beispiele rechnen mit JX-Profilen von Jochen Guenzel (CC BY-SA 4.0) statt mit den Originalprofilen.",
   views: "Ansicht",
   viewNames: ["Form", "Schwerpunkt", "Leistung", "Holm", "Steckung"],
   later: "Folgt später",
   undo: "Widerrufen",
   redo: "Wiederholen",
   drawing: "Zeichnung der rechten Flügelhälfte mit Höhenleitwerk. Pfeiltasten verschieben den gewählten Schnitt.",
-  hint: "Punkte und Flächen ziehen. Doppelklick auf den Flügel fügt einen Knick ein. Umschalt hält die Richtung.",
+  hint: "Punkte und Flächen ziehen. Plus oder Doppelklick fügt einen Knick ein. Umschalt hält die Richtung.",
   grid: (mm: number) => `Raster ${mm} mm`,
   centerOfGravityShort: "SP",
   neutralPointShort: "NP",
-  provisional: "vorläufig",
   inputs: "Eingaben",
   section: "Schnitt",
   root: "Wurzel",
@@ -23,6 +22,14 @@ const de = {
   insertBreak: "Knick einfügen",
   deleteBreak: "Löschen",
   designGroup: "Auslegung",
+  levels: { safe: "Sicher", glide: "Gleitflug", speed: "Schnellflug" },
+  warnings: {
+    unstable: "Instabil: hinter dem Neutralpunkt",
+    outsidePolars: "unsicher",
+    aspectRatioTooLow: "Nicht berechenbar: Streckung zu klein",
+    tailTooClose: "Nicht berechenbar: Leitwerk zu nah am Flügel",
+    other: "Nicht berechenbar",
+  },
   range: (min: string, max: string) => `Erlaubt: ${min} bis ${max}`,
   explain: (term: string) => `Was bedeutet ${term}?`,
   terms: {
@@ -36,24 +43,28 @@ const de = {
     sparWidthMm: ["Holmbreite", "Breite des Holms an diesem Schnitt. Wirkt in dieser Testversion noch nicht."],
     distanceFromWingMm: ["Abstand", "Von der Nase der Flügelwurzel bis zur Nase der Leitwerkswurzel."],
     wingLoadingGPerDm2: ["Flächenbelastung", "Gewicht pro Quadratdezimeter Flügel. Daraus ergibt sich das Fluggewicht."],
-    staticMarginPercent: [
-      "Stabilitätsmass",
-      "So weit liegt der Schwerpunkt vor dem Neutralpunkt, in Prozent der Bezugsflügeltiefe. Mehr heisst stabiler.",
+    liftCoefficient: [
+      "Auftrieb Ca",
+      "Auftriebsbeiwert: wie stark der Flügel trägt. Ein hoher Ca heisst langsam fliegen, ein tiefer schnell. Für diesen Ca wird der Schwerpunkt gerechnet.",
+    ],
+    stabilityLevel: [
+      "Schwerpunkt-Stufe",
+      "Sicher liegt am weitesten vorn und passt für den Erstflug. Gleitflug liegt 5 % weiter hinten, Schnellflug 10 %. Beide verlangen mehr Erfahrung.",
     ],
     centerOfGravityMm: [
       "Schwerpunkt",
-      "Hier soll das Modell waagrecht balancieren, gemessen ab der Nase der Wurzel. Der Wert ist noch eine grobe Schätzung. Bitte nicht danach bauen oder fliegen.",
+      "Hier soll das Modell waagrecht balancieren, gemessen ab der Nase der Wurzel. Er gilt für den gewählten Ca und die gewählte Stufe.",
     ],
     neutralPointMm: [
       "Neutralpunkt",
-      "Liegt der Schwerpunkt dahinter, ist das Modell nicht mehr stabil. Der Wert ist noch eine grobe Schätzung ohne Rumpf und Profil.",
+      "Liegt der Schwerpunkt dahinter, ist das Modell nicht mehr stabil. Liftoff rechnet nach drei Verfahren und zeigt den vordersten Wert.",
     ],
     massG: ["Fluggewicht", "Flügelfläche mal Flächenbelastung."],
     areaDm2: ["Flügelfläche", "Grundriss beider Flügelhälften."],
     aspectRatio: ["Streckung", "Spannweite im Quadrat durch Flügelfläche. Schlanke Flügel haben eine hohe Streckung."],
-    meanAerodynamicChordMm: [
-      "Bezugsflügeltiefe",
-      "Aerodynamisches Mittel der Flügeltiefe. Auf sie bezieht sich das Stabilitätsmass.",
+    bestGlideRatio: [
+      "Beste Gleitzahl",
+      "So viele Meter weit kommt das Modell in ruhiger Luft pro Meter Höhe. Gut, um Formen zu vergleichen. «Unsicher» heisst, dass die Profildaten den besten Punkt nicht abdecken.",
     ],
   },
   menu: {
@@ -86,18 +97,17 @@ export type Term = keyof Texts["terms"];
 
 const en: Texts = {
   models: "Samples",
-  notSaved: "Test version. Changes are lost when you quit.",
+  notSaved: "Test version. Changes are lost when you quit. The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones.",
   views: "View",
   viewNames: ["Shape", "Center of gravity", "Performance", "Spar", "Joiner"],
   later: "Coming later",
   undo: "Undo",
   redo: "Redo",
   drawing: "Drawing of the right wing half with horizontal tail. Arrow keys move the selected section.",
-  hint: "Drag points and panels. Double-click the wing to insert a panel break. Shift keeps the direction.",
+  hint: "Drag points and panels. Plus or double-click inserts a panel break. Shift keeps the direction.",
   grid: (mm) => `Grid ${mm} mm`,
   centerOfGravityShort: "CG",
   neutralPointShort: "NP",
-  provisional: "provisional",
   inputs: "Inputs",
   section: "Section",
   root: "Root",
@@ -107,6 +117,14 @@ const en: Texts = {
   insertBreak: "Insert break",
   deleteBreak: "Delete",
   designGroup: "Design",
+  levels: { safe: "Safe", glide: "Glide", speed: "Speed" },
+  warnings: {
+    unstable: "Unstable: behind the neutral point",
+    outsidePolars: "uncertain",
+    aspectRatioTooLow: "Not possible: aspect ratio too low",
+    tailTooClose: "Not possible: tail too close to the wing",
+    other: "Not possible",
+  },
   range: (min, max) => `Allowed: ${min} to ${max}`,
   explain: (term) => `What does ${term} mean?`,
   terms: {
@@ -120,22 +138,29 @@ const en: Texts = {
     sparWidthMm: ["Spar width", "Width of the spar at this section. Has no effect yet in this test version."],
     distanceFromWingMm: ["Distance", "From the leading edge of the wing root to the leading edge of the tail root."],
     wingLoadingGPerDm2: ["Wing loading", "Weight per square decimeter of wing. It gives the flying weight."],
-    staticMarginPercent: [
-      "Static margin",
-      "How far the center of gravity lies in front of the neutral point, in percent of the mean aerodynamic chord. More means more stable.",
+    liftCoefficient: [
+      "Lift CL",
+      "Lift coefficient: how hard the wing works. A high CL means slow flight, a low one fast flight. The center of gravity is calculated for this CL.",
+    ],
+    stabilityLevel: [
+      "Center of gravity level",
+      "Safe is the foremost and suits the first flight. Glide lies 5 % further back, speed 10 %. Both need more experience.",
     ],
     centerOfGravityMm: [
       "Center of gravity",
-      "The model should balance here, measured from the leading edge of the root. The value is still a rough estimate. Do not build or fly by it.",
+      "The model should balance here, measured from the leading edge of the root. It is valid for the chosen CL and level.",
     ],
     neutralPointMm: [
       "Neutral point",
-      "With the center of gravity behind it, the model is no longer stable. The value is still a rough estimate without fuselage and airfoil.",
+      "With the center of gravity behind it, the model is no longer stable. Liftoff uses three methods and shows the foremost value.",
     ],
     massG: ["Flying weight", "Wing area times wing loading."],
     areaDm2: ["Wing area", "Plan view of both wing halves."],
     aspectRatio: ["Aspect ratio", "Wingspan squared divided by wing area. Slender wings have a high aspect ratio."],
-    meanAerodynamicChordMm: ["MAC", "Mean aerodynamic chord: the aerodynamic mean of the chord. The static margin refers to it."],
+    bestGlideRatio: [
+      "Best glide ratio",
+      "How many meters the model flies in calm air per meter of height. Useful for comparing shapes. \"Uncertain\" means that the airfoil data does not cover the best point.",
+    ],
   },
   menu: {
     about: "About Liftoff",

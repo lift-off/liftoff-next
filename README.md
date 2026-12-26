@@ -26,7 +26,7 @@ A first wing editor, for trying out only. It needs [Rust](https://rustup.rs) and
 npm start --prefix apps/desktop
 ```
 
-The center of gravity and neutral point it shows are rough placeholders. Do not build from them.
+Nobody has checked the results on a real model yet. Do not build from them.
 
 ## Specs
 
