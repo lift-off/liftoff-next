@@ -29,6 +29,7 @@ fn main() {
             commands::save_model,
             commands::close_model,
             commands::design_model,
+            commands::airfoil_outline,
             commands::suggested_tail,
             commands::insert_panel_break,
             commands::set_menu

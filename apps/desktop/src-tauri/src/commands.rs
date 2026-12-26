@@ -174,6 +174,16 @@ pub fn design_model(state: State<AppState>, id: DocumentId, variant: Variant) ->
     })
 }
 
+/// The points of an airfoil with the chord 1, from the trailing edge over the upper side.
+#[tauri::command]
+pub fn airfoil_outline(
+    state: State<AppState>,
+    id: DocumentId,
+    name: String,
+) -> Option<Vec<[f64; 2]>> {
+    state.documents().airfoil_outline(id, &name)
+}
+
 #[tauri::command]
 pub fn suggested_tail(
     state: State<AppState>,

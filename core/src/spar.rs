@@ -51,8 +51,17 @@ pub struct JoinerSizes {
     pub glass_mm: Option<Millimeters>,
     pub steel_mm: Option<Millimeters>,
     pub max_width_mm: Millimeters,
+    pub max_height_mm: Millimeters,
     /// `None` for a round joiner.
     pub height_mm: Option<Millimeters>,
+}
+
+impl JoinerSizes {
+    /// Whether a joiner with this width or diameter has room between the spar caps.
+    pub fn fits(&self, size: Millimeters) -> bool {
+        let height = self.height_mm.unwrap_or(size);
+        size.0 <= self.max_width_mm.0 && height.0 > 0.0 && height.0 <= self.max_height_mm.0
+    }
 }
 
 pub fn spar(variant: &Variant, mode: CalculationMode) -> Result<Spar, CalculationError> {
@@ -191,6 +200,7 @@ fn joiner_sizes(
         glass_mm: size(750.0),
         steel_mm: size(1200.0),
         max_width_mm: Millimeters(spar_width - JOINER_CLEARANCE_MM),
+        max_height_mm: Millimeters(height),
         height_mm: match shape {
             WingJoinerShape::Rectangular => Some(Millimeters(height)),
             WingJoinerShape::Round => None,

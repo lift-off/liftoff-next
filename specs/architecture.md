@@ -87,7 +87,7 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 - An airfoil name must match except for upper and lower case. Otherwise the import only suggests similar names, such as `S4083 (8%)` for `S 4083`.
 - Airfoil points are put in one order. If the outline looks damaged, the user has to check it. This affects 38 of the 2242 old airfoils. They have `outlineUnclear` in the file.
 
-### Open and save in the desktop app
+### Desktop app
 
 Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
@@ -99,6 +99,10 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - An import looks for the airfoils next to the model, in a folder `airfoils` next to it and then in the library. If one is still missing, the user can choose a folder or another airfoil.
 - The airfoil library is a Tauri resource, so its files lie next to the program.
 - Center of gravity and neutral point come from the complete geometry with the sweep offsets.
+
+- The five views show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.
+- The spar view and the joiner view start with the load cases of the old Liftoff, for carbon and for pine.
+- Points outside the polars are pale or dashed. The best glide ratio is then the best covered one and says "at least".
 
 | Package | Reason |
 |---|---|

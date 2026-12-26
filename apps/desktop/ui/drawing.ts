@@ -1,11 +1,14 @@
 import type { DesignResult } from "./backend.ts";
-import { dragged, sectionFieldRange, sectionsOf, surfacesOf } from "./model.ts";
-import type { DragTarget, Section, Selection, StabilityLevel, Surface, Variant } from "./model.ts";
+import { dragged, isStrengthView, sectionFieldRange, sectionsOf, surfacesOf, valueAt } from "./model.ts";
+import type { DragTarget, Section, Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
 import type { Texts } from "./texts.ts";
 import { fit, hasHandle, hitTest, insertButtonAt, insertButtons, surfaceOffsetMm, toPx } from "./viewport.ts";
-import type { Point, Viewport } from "./viewport.ts";
+import type { InsertButton, Point, Viewport } from "./viewport.ts";
 
 export interface DrawingState {
+  view: View;
+  /** Where the spar and the joiner are shown. */
+  stationMm: number;
   variant: Variant;
   selection: Selection;
   result: DesignResult | undefined;
@@ -33,6 +36,9 @@ interface Drag {
 const GRID_STEPS_MM = [5, 10, 20, 50, 100, 200, 500];
 const MIN_GRID_PX = 9;
 const MIN_LABEL_GAP_PX = 52;
+/** For the drawing only. The calculation does not depend on it. */
+const SPAR_CHORD_SHARE = 1 / 3;
+const JOINER_HALF_LENGTH_MM = 130;
 
 /** Draws the plan and turns pointer and keyboard input into changes of the variant. */
 export class Drawing {
@@ -70,7 +76,7 @@ export class Drawing {
   #pointerDown(e: PointerEvent): void {
     if (e.button !== 0 || this.#drag || !this.#state) return;
     const from = this.#point(e);
-    const button = insertButtonAt(this.#state.variant, this.#view, from);
+    const button = this.#insertButtonAt(from);
     if (button) {
       this.#events.insertBreak(button.surface, button.positionMm);
       return;
@@ -94,7 +100,7 @@ export class Drawing {
     if (!this.#state) return;
     const point = this.#point(e);
     if (!this.#drag) {
-      if (insertButtonAt(this.#state.variant, this.#view, point)) this.#svg.dataset["cursor"] = "button";
+      if (this.#insertButtonAt(point)) this.#svg.dataset["cursor"] = "button";
       else this.#showCursor(hitTest(this.#state.variant, this.#view, point));
       return;
     }
@@ -179,12 +185,38 @@ export class Drawing {
       `<path class="center" d="M${this.#view.origin.x} 12V${height}"/>` +
       (this.#drag ? this.#surfaces(this.#drag.start, "ghost") : "") +
       this.#surfaces(state.variant, "surface") +
+      (isStrengthView(state.view) ? this.#spar(state) : "") +
       this.#dimensions(state) +
-      this.#points(state) +
+      (isStrengthView(state.view) ? "" : this.#points(state)) +
       this.#handles(state) +
-      (this.#drag ? "" : this.#insertButtons(state.variant)) +
+      (this.#drag || state.view !== "form" ? "" : this.#insertButtons(state.variant)) +
       `<text class="note" x="${width - 12}" y="${height - 12}" text-anchor="end">${state.t.grid(stepMm)}</text>` +
       `<text class="note" x="12" y="${height - 12}">${state.t.hint}</text>`;
+  }
+
+  /** Only the form view has these buttons. */
+  #insertButtonAt(point: Point): InsertButton | undefined {
+    const { view, variant } = this.#state!;
+    return view === "form" ? insertButtonAt(variant, this.#view, point) : undefined;
+  }
+
+  #spar({ variant, view, stationMm }: DrawingState): string {
+    const { sections } = variant.wing;
+    const front = (mm: number) => valueAt(sections, mm, (s) => s.sweepOffsetMm) ?? 0;
+    const chord = (mm: number) => valueAt(sections, mm, (s) => s.chordMm) ?? 0;
+    const center = (mm: number) => front(mm) + chord(mm) * SPAR_CHORD_SHARE;
+    const edge = (list: Section[], side: number) =>
+      list.map(({ positionMm }) => {
+        const width = valueAt(sections, positionMm, (s) => s.sparWidthMm) ?? 0;
+        return this.#xy(positionMm, center(positionMm) + (side * width) / 2);
+      });
+    const spar = `<path class="spar" d="M${[...edge(sections, -1), ...edge([...sections].reverse(), 1)].join("L")}Z"/>`;
+    const tipMm = sections.at(-1)!.positionMm;
+    const at = Math.min(stationMm, tipMm);
+    const cut = `<path class="station" d="M${this.#xy(at, front(at))}L${this.#xy(at, front(at) + chord(at))}"/>`;
+    if (view === "spar") return spar + cut;
+    const ends = [Math.max(0, at - JOINER_HALF_LENGTH_MM), Math.min(tipMm, at + JOINER_HALF_LENGTH_MM)];
+    return `${spar}${cut}<path class="joiner" d="M${ends.map((mm) => this.#xy(mm, center(mm))).join("L")}"/>`;
   }
 
   #surfaces(variant: Variant, className: string): string {

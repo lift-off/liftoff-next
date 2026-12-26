@@ -2,9 +2,11 @@ use liftoff_adapters::liftoff_file::{HorizontalTail, Section, UnknownFields, Var
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristicsByName;
 use liftoff_core::design;
 use liftoff_core::error::{CalculationError, Input};
-use liftoff_core::model::CalculationMode;
-use liftoff_core::neutral_point::neutral_point;
-use liftoff_core::performance::PerformancePoint;
+use liftoff_core::model::{CalculationMode, NeutralPointInputs, WingJoinerShape};
+use liftoff_core::neutral_point::{CenterOfGravityAtLift, NeutralPoint, neutral_point};
+use liftoff_core::performance::{Performance, PerformancePoint};
+use liftoff_core::spar::{JoinerSizes, SparStation, spar};
+use liftoff_core::units::Millimeters;
 use serde::Serialize;
 
 pub const MODE: CalculationMode = CalculationMode::Modern;
@@ -18,7 +20,14 @@ pub struct DesignResult {
     #[serde(skip_serializing_if = "Option::is_none")]
     stability: Option<Stability>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    performance: Option<PerformanceResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     problem: Option<Problem>,
+    /// Needs neither airfoils nor a tail, so it has its own problem.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    spar: Option<SparResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    spar_problem: Option<Problem>,
 }
 
 #[derive(Debug, Serialize)]
@@ -35,8 +44,27 @@ struct Overview {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Stability {
+    /// At the entered lift coefficient.
     centers_of_gravity_mm: CentersOfGravity,
     neutral_point_mm: f64,
+    althaus_mm: f64,
+    perseke_mm: f64,
+    schenk_mm: f64,
+    mean_aerodynamic_chord_mm: f64,
+    tail_arm_mm: f64,
+    /// For the entered range of lift coefficients.
+    range: Vec<StabilityAtLift>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StabilityAtLift {
+    lift_coefficient: f64,
+    center_of_pressure_mm: f64,
+    centers_of_gravity_mm: CentersOfGravity,
+    /// Known only in steps of 0.1.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    decalage_degrees: Option<f64>,
 }
 
 #[derive(Debug, Serialize)]
@@ -44,6 +72,80 @@ struct CentersOfGravity {
     safe: f64,
     glide: f64,
     speed: f64,
+}
+
+impl From<&CenterOfGravityAtLift> for CentersOfGravity {
+    fn from(center: &CenterOfGravityAtLift) -> Self {
+        Self {
+            safe: center.safe_mm.0,
+            glide: center.glide_mm.0,
+            speed: center.speed_mm.0,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PerformanceResult {
+    points: Vec<PointResult>,
+    allround_index: f64,
+    thermal_index: f64,
+    speed_index: f64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PointResult {
+    lift_coefficient: f64,
+    speed_m_per_s: f64,
+    /// At the chord that halves the area.
+    reynolds: f64,
+    drag_coefficient: f64,
+    glide_ratio: f64,
+    sink_rate_m_per_s: f64,
+    decalage_degrees: f64,
+    is_uncertain: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SparResult {
+    max_lift_n: f64,
+    stations: Vec<StationResult>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StationResult {
+    position_mm: f64,
+    spar_width_mm: f64,
+    spar_cap_height_mm: f64,
+    shear_web_height_mm: f64,
+    shear_web_thickness_mm: f64,
+    roving_count: u32,
+    bending_moment_nm: f64,
+    shear_force_n: f64,
+    core_shear_capacity_n: f64,
+    wing_joiner: JoinerResult,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JoinerResult {
+    carbon: RodResult,
+    glass: RodResult,
+    steel: RodResult,
+    max_width_mm: f64,
+    max_height_mm: f64,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RodResult {
+    /// Width or diameter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    size_mm: Option<f64>,
+    fits: bool,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -54,7 +156,11 @@ struct BestGlideRatio {
 }
 
 #[derive(Debug, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "kind"
+)]
 enum Problem {
     AspectRatioTooLow,
     TailTooClose,
@@ -64,6 +170,9 @@ enum Problem {
     MissingLiftCoefficient,
     MissingStaticMargin,
     MissingHorizontalTail,
+    MissingAirfoilThickness,
+    MissingSparWidth,
+    SparTooWeak { position_mm: f64 },
     Other,
 }
 
@@ -79,7 +188,11 @@ impl From<CalculationError> for Problem {
                 Input::LiftCoefficient => Self::MissingLiftCoefficient,
                 Input::StaticMargin => Self::MissingStaticMargin,
                 Input::HorizontalTail => Self::MissingHorizontalTail,
-                Input::AirfoilThickness | Input::SparWidth => Self::Other,
+                Input::AirfoilThickness => Self::MissingAirfoilThickness,
+                Input::SparWidth => Self::MissingSparWidth,
+            },
+            CalculationError::SparTooWeak { position_mm } => Self::SparTooWeak {
+                position_mm: position_mm.0,
             },
             _ => Self::Other,
         }
@@ -88,45 +201,134 @@ impl From<CalculationError> for Problem {
 
 pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) -> DesignResult {
     let mut variant = variant.to_domain();
-    // The core lists centers of gravity for a range. The editor needs only the entered one.
-    variant.neutral_point.min_lift_coefficient = variant.design.lift_coefficient;
-    variant.neutral_point.max_lift_coefficient = variant.design.lift_coefficient;
+    variant.wing_joiner.get_or_insert(WingJoinerShape::Round);
+    let (spar, spar_problem) = match spar(&variant, MODE) {
+        Ok(spar) => {
+            let result = SparResult {
+                max_lift_n: spar.max_lift_n.0,
+                stations: spar.stations.iter().filter_map(station_result).collect(),
+            };
+            (Some(result), None)
+        }
+        Err(error) => (None, Some(error.into())),
+    };
+    let result = DesignResult {
+        spar,
+        spar_problem,
+        ..DesignResult::default()
+    };
 
     let design = match design::design_model(&variant, airfoils, MODE) {
         Ok(design) => design,
         Err(error) => {
             return DesignResult {
                 problem: Some(error.into()),
-                ..DesignResult::default()
+                ..result
             };
         }
     };
-    let overview = Some(Overview {
-        mass_g: design.mass_g.0,
-        area_dm2: design.wing.area_dm2.0,
-        aspect_ratio: design.wing.aspect_ratio,
-        best_glide_ratio: best_glide_ratio(&design.performance.points),
-    });
+    let result = DesignResult {
+        overview: Some(Overview {
+            mass_g: design.mass_g.0,
+            area_dm2: design.wing.area_dm2.0,
+            aspect_ratio: design.wing.aspect_ratio,
+            best_glide_ratio: best_glide_ratio(&design.performance.points),
+        }),
+        performance: Some(performance_result(&design.performance)),
+        ..result
+    };
 
     let margin = design.recommended_static_margin_percent;
-    match neutral_point(&variant, airfoils, margin, MODE) {
-        Ok(result) => DesignResult {
-            overview,
-            stability: result.centers_of_gravity.first().map(|center| Stability {
-                centers_of_gravity_mm: CentersOfGravity {
-                    safe: center.safe_mm.0,
-                    glide: center.glide_mm.0,
-                    speed: center.speed_mm.0,
-                },
-                neutral_point_mm: result.neutral_point_mm.0,
-            }),
-            problem: None,
+    let range = neutral_point(&variant, airfoils, margin, MODE);
+    variant.neutral_point = NeutralPointInputs {
+        min_lift_coefficient: variant.design.lift_coefficient,
+        max_lift_coefficient: variant.design.lift_coefficient,
+    };
+    let entered = neutral_point(&variant, airfoils, margin, MODE);
+    match range.and_then(|range| Ok((range, entered?))) {
+        Ok((range, entered)) => DesignResult {
+            stability: stability(&range, &entered, &design.performance.points),
+            ..result
         },
         Err(error) => DesignResult {
-            overview,
-            stability: None,
             problem: Some(error.into()),
+            ..result
         },
+    }
+}
+
+fn stability(
+    range: &NeutralPoint,
+    entered: &NeutralPoint,
+    points: &[PerformancePoint],
+) -> Option<Stability> {
+    let decalage = |lift: f64| {
+        let same = |p: &&PerformancePoint| (p.lift_coefficient - lift).abs() < 1e-6;
+        Some(points.iter().find(same)?.decalage_degrees.0)
+    };
+    let at_lift = |center: &CenterOfGravityAtLift| StabilityAtLift {
+        lift_coefficient: center.lift_coefficient,
+        center_of_pressure_mm: center.center_of_pressure_mm.0,
+        centers_of_gravity_mm: center.into(),
+        decalage_degrees: decalage(center.lift_coefficient),
+    };
+    Some(Stability {
+        centers_of_gravity_mm: entered.centers_of_gravity.first()?.into(),
+        neutral_point_mm: entered.neutral_point_mm.0,
+        althaus_mm: entered.althaus_mm.0,
+        perseke_mm: entered.perseke_mm.0,
+        schenk_mm: entered.schenk_mm.0,
+        mean_aerodynamic_chord_mm: entered.mean_aerodynamic_chord_mm.0,
+        tail_arm_mm: entered.tail_arm_mm.0,
+        range: range.centers_of_gravity.iter().map(at_lift).collect(),
+    })
+}
+
+fn performance_result(performance: &Performance) -> PerformanceResult {
+    let point = |p: &PerformancePoint| PointResult {
+        lift_coefficient: p.lift_coefficient,
+        speed_m_per_s: p.speed_m_per_s.0,
+        reynolds: p.reynolds_at_area_bisector,
+        drag_coefficient: p.drag_coefficient,
+        glide_ratio: p.glide_ratio,
+        sink_rate_m_per_s: p.sink_rate_m_per_s.0,
+        decalage_degrees: p.decalage_degrees.0,
+        is_uncertain: p.is_outside_polars,
+    };
+    PerformanceResult {
+        points: performance.points.iter().map(point).collect(),
+        allround_index: performance.index.allround,
+        thermal_index: performance.index.thermal,
+        speed_index: performance.index.speed,
+    }
+}
+
+fn station_result(station: &SparStation) -> Option<StationResult> {
+    Some(StationResult {
+        position_mm: station.position_mm.0,
+        spar_width_mm: station.spar_width_mm.0,
+        spar_cap_height_mm: station.spar_cap_height_mm.0,
+        shear_web_height_mm: station.shear_web_height_mm.0,
+        shear_web_thickness_mm: station.shear_web_thickness_mm.0,
+        roving_count: station.roving_count,
+        bending_moment_nm: station.bending_moment_nmm.0 / 1000.0,
+        shear_force_n: station.shear_force_n.0,
+        core_shear_capacity_n: station.core_shear_capacity_n.0,
+        wing_joiner: joiner_result(station.wing_joiner.as_ref()?),
+    })
+}
+
+fn joiner_result(sizes: &JoinerSizes) -> JoinerResult {
+    let rod = |size: Option<Millimeters>| RodResult {
+        size_mm: size.map(|s| s.0),
+        fits: size.is_some_and(|s| sizes.fits(s)),
+    };
+    JoinerResult {
+        carbon: rod(sizes.carbon_mm),
+        glass: rod(sizes.glass_mm),
+        steel: rod(sizes.steel_mm),
+        max_width_mm: sizes.max_width_mm.0,
+        max_height_mm: sizes.max_height_mm.0,
     }
 }
 
@@ -215,6 +417,36 @@ mod tests {
         let swept = design_model(&variant, &airfoils).stability.unwrap();
         assert!(swept.neutral_point_mm > straight.neutral_point_mm);
         assert!(swept.centers_of_gravity_mm.safe > straight.centers_of_gravity_mm.safe);
+    }
+
+    #[test]
+    fn every_sample_has_a_spar_and_joiner_sizes() {
+        for (variant, airfoils) in sample_variants() {
+            let result = design_model(&variant, &airfoils);
+            assert_eq!(result.spar_problem, None);
+            let stations = result.spar.unwrap().stations;
+            assert!(stations[0].bending_moment_nm > stations[1].bending_moment_nm);
+            let joiner = &stations[0].wing_joiner;
+            assert!(joiner.steel.size_mm < joiner.glass.size_mm);
+        }
+    }
+
+    #[test]
+    fn a_load_that_the_wing_cannot_carry_is_a_problem() {
+        let (mut variant, airfoils) = sample_variants().swap_remove(0);
+        variant.spar.as_mut().unwrap().max_speed_m_per_s = Some(200.0);
+        let result = design_model(&variant, &airfoils);
+        let expected = Problem::SparTooWeak { position_mm: 0.0 };
+        assert_eq!(result.spar_problem, Some(expected));
+        assert!(result.stability.is_some());
+    }
+
+    #[test]
+    fn the_table_covers_the_entered_range() {
+        let (variant, airfoils) = sample_variants().swap_remove(0);
+        let range = design_model(&variant, &airfoils).stability.unwrap().range;
+        assert_eq!(range.len(), 5);
+        assert!(range.iter().all(|row| row.decalage_degrees.is_some()));
     }
 
     #[test]

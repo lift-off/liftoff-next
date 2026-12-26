@@ -1,5 +1,6 @@
 import {
   airfoilLibrary,
+  airfoilOutline,
   closeModel,
   closeWindow,
   designModel,
@@ -18,9 +19,18 @@ import { ModelDocument } from "./document.ts";
 import { ask, byId, element, infoButton } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { Inspector } from "./inspector.ts";
-import { centerOfWidestPanelMm, isPanelBreak, sectionsOf, withSections, withoutPanelBreak } from "./model.ts";
-import type { Selection, StabilityLevel, Surface, Variant } from "./model.ts";
-import { texts } from "./texts.ts";
+import {
+  VIEWS,
+  centerOfWidestPanelMm,
+  isPanelBreak,
+  isStrengthView,
+  sectionsOf,
+  withSections,
+  withoutPanelBreak,
+} from "./model.ts";
+import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
+import { Panel } from "./panel.ts";
+import { problemText, texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
@@ -38,6 +48,8 @@ let documents = (await openSamples()).map((model) => new ModelDocument(model, "s
 let current = documents[0]!;
 let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
+let view: View = "form";
+let stationMm = 0;
 let language = (localStorage.getItem("language") ?? (navigator.language.startsWith("de") ? "de" : "en")) as Language;
 let resultCells: { value: HTMLElement; note: HTMLElement }[] = [];
 
@@ -54,9 +66,36 @@ const inspector = new Inspector(byId("inspector"), {
   addTail: () => void addTail(),
 });
 
+const panel = new Panel(byId("panel"), {
+  selectStation(positionMm) {
+    stationMm = positionMm;
+    render();
+  },
+});
+
+/** Airfoil outlines by document and name. */
+const outlines = new Map<string, [number, number][]>();
+
+function rootOutline(): [number, number][] | undefined {
+  const name = current.history.variant.wing.sections[0]!.airfoil;
+  if (view !== "centerOfGravity" || name === undefined) return undefined;
+  return outlines.get(`${current.id}|${name}`);
+}
+
+async function loadRootOutline(): Promise<void> {
+  const { id } = current;
+  const name = current.history.variant.wing.sections[0]!.airfoil;
+  const key = `${id}|${name}`;
+  if (view !== "centerOfGravity" || name === undefined || outlines.has(key)) return;
+  const outline = await airfoilOutline(id, name);
+  if (outline) outlines.set(key, outline);
+}
+
 function format(value: number, decimals = 1, minDecimals = 0): string {
   const locale = navigator.language.startsWith(language) ? navigator.language : language;
-  return value.toLocaleString(locale, {
+  // Adding 0 turns -0 into 0.
+  const rounded = Number(value.toFixed(decimals)) + 0;
+  return rounded.toLocaleString(locale, {
     minimumFractionDigits: minDecimals,
     maximumFractionDigits: decimals,
     useGrouping: false,
@@ -64,8 +103,11 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 }
 
 function render(): void {
-  const { variant, selection, canUndo, canRedo } = current.history;
-  const state = { variant, selection, result, level, t: texts[language], format };
+  const { variant, canUndo, canRedo } = current.history;
+  let { selection } = current.history;
+  // The horizontal tail has no spar.
+  if (isStrengthView(view) && selection.surface !== "wing") selection = { surface: "wing", index: 0 };
+  const state = { view, variant, selection, result, level, stationMm, t: texts[language], format };
   const { missingAirfoils } = current;
   inspector.update({ ...state, airfoils: current.airfoils, missingAirfoils, library });
   byId<HTMLButtonElement>("undo").disabled = !canUndo;
@@ -79,6 +121,7 @@ function render(): void {
     cell.value.textContent = number === undefined ? "–" : `${format(number, decimals, decimals)} ${unit}`;
     cell.note.textContent = warning(term) ?? "";
   }
+  panel.update({ ...state, rootOutline: rootOutline() });
   // Last, because the texts above decide how much room is left for the drawing.
   drawing.update(state);
 }
@@ -115,7 +158,7 @@ function warning(term: Term): string | undefined {
   const { warnings } = texts[language];
   if (term === "bestGlideRatio" && result?.overview?.bestGlideRatio?.isUncertain) return warnings.outsidePolars;
   if (term !== "centerOfGravityMm") return undefined;
-  if (result?.problem) return warnings[result.problem];
+  if (result?.problem) return problemText(texts[language], result.problem, format);
   const stability = result?.stability;
   return stability && stability.centersOfGravityMm[level] >= stability.neutralPointMm ? warnings.unstable : undefined;
 }
@@ -130,7 +173,8 @@ async function calculate(): Promise<void> {
   calculating = true;
   while (stale) {
     stale = false;
-    result = await designModel(current.id, current.history.variant).catch(() => ({ problem: "other" as const }));
+    result = await designModel(current.id, current.history.variant).catch(() => ({ problem: { kind: "other" as const } }));
+    await loadRootOutline();
   }
   calculating = false;
   render();
@@ -303,6 +347,13 @@ function travel(direction: "undo" | "redo"): void {
   inspector.endInput();
 }
 
+function showView(selected: View): void {
+  finishInput();
+  view = selected;
+  renderFrame();
+  update();
+}
+
 function toggleTheme(): void {
   setTheme(document.documentElement.dataset["theme"] === "blueprint" ? "paper" : "blueprint");
   localStorage.setItem("theme", document.documentElement.dataset["theme"]!);
@@ -366,9 +417,11 @@ function renderFrame(): void {
   );
   variants.value = String(current.histories.indexOf(current.history));
   byId("views").replaceChildren(
-    ...t.viewNames.map((name, i) =>
-      element("button", { type: "button", textContent: name, ariaPressed: String(i === 0), disabled: i > 0, title: i > 0 ? t.later : "" }),
-    ),
+    ...VIEWS.map((name) => {
+      const button = element("button", { type: "button", textContent: t.viewNames[name], ariaPressed: String(name === view) });
+      button.addEventListener("click", () => showView(name));
+      return button;
+    }),
   );
 
   resultCells = [];
@@ -412,6 +465,7 @@ const menuActions: Record<string, () => void> = {
   saveAs: () => void exclusively(() => save(current, true)),
   close: () => void exclusively(close),
   quit: () => void exclusively(quit),
+  ...Object.fromEntries(VIEWS.map((name) => [name, () => showView(name)])),
   undo: () => travel("undo"),
   redo: () => travel("redo"),
   theme: toggleTheme,
