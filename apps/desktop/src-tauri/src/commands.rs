@@ -1,0 +1,201 @@
+//! What the UI can call. Commands with a file dialog are async, because a dialog must not block
+//! the main thread.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
+use serde::Serialize;
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::{DialogExt, FilePath};
+
+use crate::airfoil_library::AIRFOIL_LIBRARY;
+use crate::calculation::{self, DesignResult};
+use crate::documents::{
+    DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION, OpenModel,
+};
+use crate::{menu, panel_break, samples};
+
+#[derive(Default)]
+pub struct AppState {
+    documents: Mutex<Documents>,
+    /// Chosen by the user since the start.
+    airfoil_folders: Mutex<Vec<PathBuf>>,
+}
+
+impl AppState {
+    fn documents(&self) -> MutexGuard<'_, Documents> {
+        lock(&self.documents)
+    }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FailedFile {
+    file_name: String,
+    problem: FileProblem,
+}
+
+#[derive(Default, Serialize)]
+pub struct OpenedFiles {
+    models: Vec<OpenModel>,
+    failed: Vec<FailedFile>,
+}
+
+/// Opens all samples, or only the one with the given name.
+#[tauri::command]
+pub fn open_samples(state: State<AppState>, name: Option<String>) -> Vec<OpenModel> {
+    let mut documents = state.documents();
+    let files = samples::files().into_iter();
+    let wanted = files.filter(|file| name.as_ref().is_none_or(|name| *name == file.name));
+    wanted.map(|file| documents.open_sample(file)).collect()
+}
+
+#[tauri::command]
+pub fn airfoil_library() -> Vec<&'static str> {
+    AIRFOIL_LIBRARY.keys().map(String::as_str).collect()
+}
+
+/// Lets the user choose models. Empty if the user cancels.
+#[tauri::command(async)]
+pub fn open_files(app: AppHandle, state: State<AppState>, only_old: bool) -> OpenedFiles {
+    let extensions: &[&str] = if only_old {
+        &[OLD_MODEL_EXTENSION]
+    } else {
+        &[MODEL_EXTENSION, OLD_MODEL_EXTENSION]
+    };
+    let dialog = app.dialog().file().add_filter("Liftoff", extensions);
+    let paths = dialog.blocking_pick_files().unwrap_or_default();
+    let folders = lock(&state.airfoil_folders).clone();
+
+    let mut opened = OpenedFiles::default();
+    for path in paths.into_iter().filter_map(to_path) {
+        match state.documents().open(&path, &folders) {
+            Ok(model) => opened.models.push(model),
+            Err(problem) => opened.failed.push(FailedFile {
+                file_name: file_name(&path),
+                problem,
+            }),
+        }
+    }
+    opened
+}
+
+/// Lets the user choose the airfoil folder of the old Liftoff and looks for the missing airfoils
+/// there. `None` if the user cancels.
+#[tauri::command(async)]
+pub fn find_airfoils(
+    app: AppHandle,
+    state: State<AppState>,
+    ids: Vec<DocumentId>,
+) -> Option<Vec<OpenModel>> {
+    let folder = to_path(app.dialog().file().blocking_pick_folder()?)?;
+    lock(&state.airfoil_folders).push(folder.clone());
+    let mut documents = state.documents();
+    let models = ids.into_iter();
+    Some(
+        models
+            .filter_map(|id| documents.add_airfoils_from(id, &folder))
+            .collect(),
+    )
+}
+
+/// Saves the model. Asks for the place if it has none or if `is_copy` is set. `None` if the user
+/// cancels.
+#[tauri::command(async)]
+pub fn save_model(
+    app: AppHandle,
+    state: State<AppState>,
+    id: DocumentId,
+    variants: Vec<Variant>,
+    is_copy: bool,
+    may_overwrite_changes: bool,
+) -> Result<Option<OpenModel>, FileProblem> {
+    let known = state.documents().path(id).map(Path::to_owned);
+    let (path, may_overwrite_changes) = match known {
+        Some(path) if !is_copy => (path, may_overwrite_changes),
+        _ => match ask_for_place(&app, &state, id) {
+            // The dialog already asked about replacing the file.
+            Some(path) => (path, true),
+            None => return Ok(None),
+        },
+    };
+    let mut documents = state.documents();
+    let result = documents.save(id, variants, &path, may_overwrite_changes);
+    result.map(Some)
+}
+
+fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<PathBuf> {
+    let (folder, name) = state.documents().suggested_place(id)?;
+    loop {
+        let mut dialog = app
+            .dialog()
+            .file()
+            .add_filter("Liftoff", &[MODEL_EXTENSION])
+            .set_file_name(&name);
+        if let Some(folder) = &folder {
+            dialog = dialog.set_directory(folder);
+        }
+        let path = to_path(dialog.blocking_save_file()?)?;
+        if path.extension().is_some_and(|e| e == MODEL_EXTENSION) {
+            return Some(path);
+        }
+        // The dialog asked about replacing the name without the extension, not about this one.
+        let mut complete = path.into_os_string();
+        complete.push(format!(".{MODEL_EXTENSION}"));
+        let complete = PathBuf::from(complete);
+        if !complete.exists() {
+            return Some(complete);
+        }
+    }
+}
+
+#[tauri::command]
+pub fn close_model(state: State<AppState>, id: DocumentId) {
+    state.documents().close(id);
+}
+
+#[tauri::command]
+pub fn design_model(state: State<AppState>, id: DocumentId, variant: Variant) -> DesignResult {
+    let mut documents = state.documents();
+    let airfoils = documents.characteristics(id, &variant);
+    airfoils.map_or_else(DesignResult::default, |airfoils| {
+        calculation::design_model(&variant, airfoils)
+    })
+}
+
+#[tauri::command]
+pub fn suggested_tail(
+    state: State<AppState>,
+    id: DocumentId,
+    variant: Variant,
+) -> Option<HorizontalTail> {
+    let mut documents = state.documents();
+    calculation::suggested_tail(&variant, documents.characteristics(id, &variant)?)
+}
+
+#[tauri::command]
+pub fn insert_panel_break(sections: Vec<Section>, position_mm: f64) -> Option<Vec<Section>> {
+    panel_break::insert(sections, position_mm)
+}
+
+#[tauri::command]
+pub fn set_menu(app: AppHandle, labels: menu::Labels) -> Result<(), String> {
+    menu::build(&app, &labels)
+        .and_then(|menu| app.set_menu(menu))
+        .map(|_| ())
+        .map_err(|error| error.to_string())
+}
+
+fn to_path(path: FilePath) -> Option<PathBuf> {
+    path.into_path().ok()
+}
+
+fn file_name(path: &Path) -> String {
+    let name = path.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
+}

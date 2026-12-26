@@ -1,0 +1,677 @@
+//! The open models. No dialogs here, so that tests can use it.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::{fs, io};
+
+use liftoff_adapters::legacy::{
+    AirfoilNameMatch, CoordinateOrder, ImportError, ImportNote, find_airfoil_name, import_airfoil,
+    import_model,
+};
+use liftoff_adapters::liftoff_file::{
+    self, Airfoil, LiftoffFile, ModelFile, ReadError, Variant, WriteError,
+};
+use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
+use serde::Serialize;
+
+use crate::airfoil_library::AIRFOIL_LIBRARY;
+use crate::calculation::MODE;
+use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
+
+pub const MODEL_EXTENSION: &str = "liftoff";
+pub const OLD_MODEL_EXTENSION: &str = "mdl";
+
+pub type DocumentId = u32;
+
+#[derive(Default)]
+pub struct Documents {
+    open: BTreeMap<DocumentId, Document>,
+    last_id: DocumentId,
+}
+
+struct Document {
+    file: ModelFile,
+    /// `None` for samples and imported models until they are saved.
+    stored: Option<Stored>,
+    /// Where the save dialog starts.
+    folder: Option<PathBuf>,
+    /// Prepared once, because every step of a drag calculates again.
+    characteristics: AirfoilCharacteristicsByName,
+}
+
+struct Stored {
+    path: PathBuf,
+    /// What Liftoff last read or wrote. Shows whether another program changed the file since.
+    content: Vec<u8>,
+}
+
+/// An open model as the UI sees it.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenModel {
+    pub id: DocumentId,
+    pub name: String,
+    pub variants: Vec<Variant>,
+    /// Names of the airfoils in the file.
+    pub airfoils: Vec<String>,
+    /// Airfoils that a section names, but that nobody has.
+    pub missing_airfoils: Vec<String>,
+    pub is_saved: bool,
+    pub notes: Vec<Note>,
+}
+
+/// What the user should know after an import.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum Note {
+    VariantSkipped {
+        variant: String,
+    },
+    PanelBreakConflict {
+        variant: String,
+    },
+    PanelBreakWithoutSweep {
+        variant: String,
+    },
+    PanelBreakSkipped {
+        variant: String,
+    },
+    PanelBreakOutOfOrder {
+        variant: String,
+    },
+    TailSkipped {
+        variant: String,
+    },
+    /// The outline is probably damaged.
+    AirfoilUnclear {
+        airfoil: String,
+    },
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum FileProblem {
+    /// The file cannot be read or written, for example because of missing rights.
+    Inaccessible,
+    /// Not a model, or damaged.
+    Unreadable,
+    /// An old model without a complete wing.
+    NoWing,
+    /// Written by a newer Liftoff.
+    NewerVersion,
+    /// Another program changed the file since Liftoff read it.
+    ChangedOutside,
+    /// The chosen file is open as another model.
+    OpenElsewhere,
+    /// A value breaks a rule of the file format.
+    Invalid,
+}
+
+impl From<io::Error> for FileProblem {
+    fn from(_: io::Error) -> Self {
+        Self::Inaccessible
+    }
+}
+
+impl Documents {
+    pub fn open_sample(&mut self, file: ModelFile) -> OpenModel {
+        self.add(file, None, None, Vec::new())
+    }
+
+    /// Opens a `.liftoff` file or imports a `.mdl` file. The old file is only read.
+    ///
+    /// `airfoil_folders` are searched for the airfoils of old models, after the usual places next
+    /// to the model.
+    pub fn open(
+        &mut self,
+        path: &Path,
+        airfoil_folders: &[PathBuf],
+    ) -> Result<OpenModel, FileProblem> {
+        let path = path.canonicalize()?;
+        if let Some(id) = self.id_of(&path) {
+            return self.view(id).ok_or(FileProblem::Inaccessible);
+        }
+        let content = fs::read(&path)?;
+        let folder = path.parent().map(Path::to_owned);
+        if has_extension(&path, OLD_MODEL_EXTENSION) {
+            let folders = [usual_airfoil_folders(&path), airfoil_folders.to_vec()].concat();
+            let mut airfoils = OldAirfoils::new(&folders);
+            let imported = import_model(&content, &stem(&path), |name| airfoils.find(name))
+                .map_err(|error| match error {
+                    ImportError::NoUsableVariant => FileProblem::NoWing,
+                    _ => FileProblem::Unreadable,
+                })?;
+            let mut notes: Vec<Note> = imported.notes.iter().filter_map(note).collect();
+            notes.append(&mut airfoils.notes);
+            return Ok(self.add(imported.file, None, folder, notes));
+        }
+        match liftoff_file::read(&content) {
+            Ok(LiftoffFile::Model(file)) => {
+                Ok(self.add(*file, Some(Stored { path, content }), folder, Vec::new()))
+            }
+            Ok(LiftoffFile::Airfoil(_)) => Err(FileProblem::Unreadable),
+            Err(ReadError::NewerVersion(_)) => Err(FileProblem::NewerVersion),
+            Err(_) => Err(FileProblem::Unreadable),
+        }
+    }
+
+    pub fn close(&mut self, id: DocumentId) {
+        self.open.remove(&id);
+    }
+
+    pub fn path(&self, id: DocumentId) -> Option<&Path> {
+        Some(&self.open.get(&id)?.stored.as_ref()?.path)
+    }
+
+    /// Folder and file name for the save dialog.
+    pub fn suggested_place(&self, id: DocumentId) -> Option<(Option<PathBuf>, String)> {
+        let document = self.open.get(&id)?;
+        let name = document.file.name.replace(['/', '\\', ':'], "-");
+        Some((document.folder.clone(), format!("{name}.{MODEL_EXTENSION}")))
+    }
+
+    /// Writes the model. A model that gets a new place also gets a new name, and a new id if it is
+    /// a copy.
+    pub fn save(
+        &mut self,
+        id: DocumentId,
+        variants: Vec<Variant>,
+        path: &Path,
+        may_overwrite_changes: bool,
+    ) -> Result<OpenModel, FileProblem> {
+        // A file can have several paths, for example through a link. A new file has no other path yet.
+        let path = &path.canonicalize().unwrap_or_else(|_| path.to_owned());
+        let is_open_elsewhere = self.id_of(path).is_some_and(|other| other != id);
+        let document = self.open.get_mut(&id).ok_or(FileProblem::Inaccessible)?;
+        if is_open_elsewhere {
+            return Err(FileProblem::OpenElsewhere);
+        }
+
+        let mut file = document.file.clone();
+        file.variants = variants;
+        file.variants.iter_mut().for_each(remove_filled_offsets);
+        add_used_library_airfoils(&mut file);
+
+        match &document.stored {
+            Some(stored) if stored.path == *path => {
+                // A deleted file is simply written again.
+                let is_changed = fs::read(path).is_ok_and(|content| content != stored.content);
+                if is_changed && !may_overwrite_changes {
+                    return Err(FileProblem::ChangedOutside);
+                }
+            }
+            stored => {
+                if stored.is_some() {
+                    file.id = uuid::Uuid::new_v4().to_string();
+                }
+                file.name = stem(path);
+            }
+        }
+
+        let content = liftoff_file::write_model(&file).map_err(|error| match error {
+            WriteError::NewerVersion(_) => FileProblem::NewerVersion,
+            WriteError::Invalid(_) => FileProblem::Invalid,
+        })?;
+        write_file(path, content.as_bytes())?;
+        document.file = file;
+        document.folder = path.parent().map(Path::to_owned);
+        document.stored = Some(Stored {
+            path: path.canonicalize()?,
+            content: content.into_bytes(),
+        });
+        self.view(id).ok_or(FileProblem::Inaccessible)
+    }
+
+    /// Adds the missing airfoils that are in `folder` as old `.airfoil` files.
+    pub fn add_airfoils_from(&mut self, id: DocumentId, folder: &Path) -> Option<OpenModel> {
+        let mut old_airfoils = OldAirfoils::new(&[folder.to_owned()]);
+        let document = self.open.get_mut(&id)?;
+        for name in missing_airfoils(&document.file) {
+            if let Some(airfoil) = old_airfoils.find(&name) {
+                document.file.airfoils.insert(name, airfoil);
+            }
+        }
+        let notes = old_airfoils.notes;
+        self.view(id).map(|view| OpenModel { notes, ..view })
+    }
+
+    /// The prepared airfoils of a variant. Unknown or damaged ones are left out.
+    pub fn characteristics(
+        &mut self,
+        id: DocumentId,
+        variant: &Variant,
+    ) -> Option<&AirfoilCharacteristicsByName> {
+        let document = self.open.get_mut(&id)?;
+        for name in airfoil_names(std::slice::from_ref(variant)) {
+            if document.characteristics.contains_key(&name) {
+                continue;
+            }
+            let airfoil = document.file.airfoils.get(&name);
+            let characteristics = airfoil
+                .or_else(|| AIRFOIL_LIBRARY.get(&name))
+                .and_then(|a| AirfoilCharacteristics::new(&a.to_domain(), MODE).ok());
+            if let Some(characteristics) = characteristics {
+                document.characteristics.insert(name, characteristics);
+            }
+        }
+        Some(&document.characteristics)
+    }
+
+    fn add(
+        &mut self,
+        file: ModelFile,
+        stored: Option<Stored>,
+        folder: Option<PathBuf>,
+        notes: Vec<Note>,
+    ) -> OpenModel {
+        self.last_id += 1;
+        let document = Document {
+            file,
+            stored,
+            folder,
+            characteristics: BTreeMap::new(),
+        };
+        let view = OpenModel {
+            notes,
+            ..view(self.last_id, &document)
+        };
+        self.open.insert(self.last_id, document);
+        view
+    }
+
+    fn view(&self, id: DocumentId) -> Option<OpenModel> {
+        Some(view(id, self.open.get(&id)?))
+    }
+
+    fn id_of(&self, path: &Path) -> Option<DocumentId> {
+        let is_path = |d: &Document| d.stored.as_ref().is_some_and(|s| s.path == path);
+        self.open
+            .iter()
+            .find(|(_, d)| is_path(d))
+            .map(|(id, _)| *id)
+    }
+}
+
+fn view(id: DocumentId, document: &Document) -> OpenModel {
+    let mut variants = document.file.variants.clone();
+    variants.iter_mut().for_each(fill_missing_offsets);
+    OpenModel {
+        id,
+        name: document.file.name.clone(),
+        variants,
+        airfoils: document.file.airfoils.keys().cloned().collect(),
+        missing_airfoils: missing_airfoils(&document.file),
+        is_saved: document.stored.is_some(),
+        notes: Vec::new(),
+    }
+}
+
+fn note(note: &ImportNote) -> Option<Note> {
+    let variant = |name: &String| name.clone();
+    Some(match note {
+        ImportNote::IncompleteVariantSkipped { variant: v } => Note::VariantSkipped {
+            variant: variant(v),
+        },
+        ImportNote::PanelBreakConflict { variant: v, .. } => Note::PanelBreakConflict {
+            variant: variant(v),
+        },
+        ImportNote::PanelBreakWithoutSweep { variant: v } => Note::PanelBreakWithoutSweep {
+            variant: variant(v),
+        },
+        ImportNote::PanelBreakSkipped { variant: v, .. } => Note::PanelBreakSkipped {
+            variant: variant(v),
+        },
+        ImportNote::PanelBreakOutOfOrder { variant: v, .. } => Note::PanelBreakOutOfOrder {
+            variant: variant(v),
+        },
+        ImportNote::IncompleteTailSkipped { variant: v } => Note::TailSkipped {
+            variant: variant(v),
+        },
+        // `OpenModel::missing_airfoils` has them.
+        ImportNote::AirfoilMissing { .. } => return None,
+    })
+}
+
+fn airfoil_names(variants: &[Variant]) -> BTreeSet<String> {
+    let sections = variants.iter().flat_map(|v| &v.wing.sections);
+    sections.filter_map(|s| s.airfoil.clone()).collect()
+}
+
+fn missing_airfoils(file: &ModelFile) -> Vec<String> {
+    airfoil_names(&file.variants)
+        .into_iter()
+        .filter(|name| !file.airfoils.contains_key(name) && !AIRFOIL_LIBRARY.contains_key(name))
+        .collect()
+}
+
+/// A file holds all airfoils it uses, so that it works on its own.
+fn add_used_library_airfoils(file: &mut ModelFile) {
+    for name in airfoil_names(&file.variants) {
+        if let Some(airfoil) = AIRFOIL_LIBRARY.get(&name) {
+            file.airfoils.entry(name).or_insert_with(|| airfoil.clone());
+        }
+    }
+}
+
+/// The old Liftoff keeps its airfoils in a folder next to the models.
+fn usual_airfoil_folders(model: &Path) -> Vec<PathBuf> {
+    let folder = model.parent().unwrap_or(Path::new("."));
+    vec![
+        folder.to_owned(),
+        folder.join("airfoils"),
+        folder.join("../airfoils"),
+    ]
+}
+
+/// `.airfoil` files of the old Liftoff. The file name is the name of the airfoil.
+struct OldAirfoils {
+    files: BTreeMap<String, PathBuf>,
+    notes: Vec<Note>,
+}
+
+impl OldAirfoils {
+    fn new(folders: &[PathBuf]) -> Self {
+        let mut files = BTreeMap::new();
+        for folder in folders {
+            // A folder that does not exist has no airfoils.
+            for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+                let path = entry.path();
+                if has_extension(&path, "airfoil") {
+                    files.entry(stem(&path)).or_insert(path);
+                }
+            }
+        }
+        Self {
+            files,
+            notes: Vec::new(),
+        }
+    }
+
+    fn find(&mut self, name: &str) -> Option<Airfoil> {
+        let available: Vec<&str> = self.files.keys().map(String::as_str).collect();
+        let AirfoilNameMatch::Found(found) = find_airfoil_name(name, &available) else {
+            return None;
+        };
+        let content = fs::read(&self.files[found]).ok()?;
+        let imported = import_airfoil(&content).ok()?;
+        if imported.order == CoordinateOrder::Unclear {
+            self.notes.push(Note::AirfoilUnclear {
+                airfoil: found.to_owned(),
+            });
+        }
+        Some(imported.airfoil)
+    }
+}
+
+/// Writes to a temporary file first, so that a crash never leaves half a model.
+fn write_file(path: &Path, content: &[u8]) -> io::Result<()> {
+    let temporary = path.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
+    let result = fs::File::create_new(&temporary)
+        .and_then(|mut file| {
+            file.write_all(content)?;
+            file.sync_all()
+        })
+        .and_then(|()| fs::rename(&temporary, path));
+    if result.is_err() {
+        // The first error matters more than a leftover.
+        let _ = fs::remove_file(&temporary);
+    }
+    result
+}
+
+fn has_extension(path: &Path, extension: &str) -> bool {
+    let found = path.extension().and_then(OsStr::to_str);
+    found.is_some_and(|e| e.eq_ignore_ascii_case(extension))
+}
+
+fn stem(path: &Path) -> String {
+    let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+    stem.trim().to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{calculation, samples};
+
+    struct TestFolder(PathBuf);
+
+    impl TestFolder {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!("liftoff-{}", uuid::Uuid::new_v4()));
+            fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+
+        fn file(&self, name: &str) -> PathBuf {
+            self.0.join(name)
+        }
+    }
+
+    impl Drop for TestFolder {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn old_models() -> Vec<PathBuf> {
+        let folder =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../adapters/tests/legacy_models");
+        let entries = fs::read_dir(folder).unwrap();
+        entries.map(|entry| entry.unwrap().path()).collect()
+    }
+
+    fn sample(documents: &mut Documents) -> OpenModel {
+        documents.open_sample(samples::files().swap_remove(0))
+    }
+
+    #[test]
+    fn a_saved_model_opens_again_with_the_changes() {
+        let folder = TestFolder::new();
+        let path = folder.file("My glider.liftoff");
+        let mut documents = Documents::default();
+        let mut model = sample(&mut documents);
+        model.variants[0].wing.sections[1].chord_mm = 222.0;
+        let saved = documents
+            .save(model.id, model.variants, &path, false)
+            .unwrap();
+        assert_eq!((saved.name.as_str(), saved.is_saved), ("My glider", true));
+
+        let opened = Documents::default().open(&path, &[]).unwrap();
+        assert_eq!(opened.variants[0].wing.sections[1].chord_mm, 222.0);
+        assert_eq!(opened.airfoils, ["JX-GT3-100"]);
+        assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn opening_and_saving_changes_nothing() {
+        for old in old_models() {
+            let folder = TestFolder::new();
+            let path = folder.file("model.liftoff");
+            let mut documents = Documents::default();
+            let Ok(imported) = documents.open(&old, &[]) else {
+                continue;
+            };
+            documents
+                .save(imported.id, imported.variants, &path, false)
+                .unwrap();
+            let before = fs::read(&path).unwrap();
+            let mut documents = Documents::default();
+            let model = documents.open(&path, &[]).unwrap();
+            documents
+                .save(model.id, model.variants, &path, false)
+                .unwrap();
+            assert_eq!(fs::read(&path).unwrap(), before, "{}", old.display());
+        }
+    }
+
+    #[test]
+    fn an_import_never_touches_the_old_file() {
+        let folder = TestFolder::new();
+        let old = folder.file("Quasar E.mdl");
+        let source = old_models()
+            .into_iter()
+            .find(|p| p.ends_with("Quasar E.mdl"))
+            .unwrap();
+        fs::copy(source, &old).unwrap();
+        let before = fs::read(&old).unwrap();
+
+        let mut documents = Documents::default();
+        let model = documents.open(&old, &[]).unwrap();
+        assert!(!model.is_saved);
+        assert_eq!(documents.path(model.id), None);
+        let (place, name) = documents.suggested_place(model.id).unwrap();
+        assert_eq!(place, Some(folder.0.canonicalize().unwrap()));
+        assert_eq!(name, "Quasar E.liftoff");
+        documents
+            .save(model.id, model.variants, &folder.file(&name), false)
+            .unwrap();
+        assert_eq!(fs::read(&old).unwrap(), before);
+    }
+
+    #[test]
+    fn missing_airfoils_are_found_in_a_folder() {
+        let folder = TestFolder::new();
+        let old = old_models()
+            .into_iter()
+            .find(|p| p.ends_with("Quasar E.mdl"))
+            .unwrap();
+        let mut documents = Documents::default();
+        let model = documents.open(&old, &[]).unwrap();
+        assert_eq!(model.missing_airfoils, ["MH 32"]);
+
+        // The nose is missing.
+        let outline = r#"<airfoil><coordinates>
+            <point x="50" y="5"/><point x="100" y="0"/>
+            <point x="50" y="-3"/><point x="100" y="0"/>
+        </coordinates></airfoil>"#;
+        fs::write(folder.file("mh 32.airfoil"), outline).unwrap();
+        let model = documents.add_airfoils_from(model.id, &folder.0).unwrap();
+        assert_eq!(model.airfoils, ["MH 32"]);
+        assert!(model.missing_airfoils.is_empty());
+        let note = Note::AirfoilUnclear {
+            airfoil: "mh 32".to_owned(),
+        };
+        assert_eq!(model.notes, [note]);
+    }
+
+    #[test]
+    fn filled_sweep_offsets_do_not_change_the_result() {
+        for old in old_models() {
+            let mut documents = Documents::default();
+            let Ok(model) = documents.open(&old, &[]) else {
+                continue;
+            };
+            for mut variant in model.variants {
+                for section in &mut variant.wing.sections {
+                    section.airfoil = section.airfoil.take().map(|_| "JX-GT3-100".to_owned());
+                }
+                let airfoils = documents
+                    .characteristics(model.id, &variant)
+                    .unwrap()
+                    .clone();
+                let filled = calculation::design_model(&variant, &airfoils);
+                remove_filled_offsets(&mut variant);
+                let original = calculation::design_model(&variant, &airfoils);
+                assert_eq!(
+                    format!("{filled:.6?}"),
+                    format!("{original:.6?}"),
+                    "{}",
+                    old.display()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_file_changed_by_another_program_is_not_overwritten() {
+        let folder = TestFolder::new();
+        let path = folder.file("a.liftoff");
+        let mut documents = Documents::default();
+        let model = sample(&mut documents);
+        let saved = documents
+            .save(model.id, model.variants, &path, false)
+            .unwrap();
+        fs::write(&path, "other").unwrap();
+
+        let result = documents.save(saved.id, saved.variants.clone(), &path, false);
+        assert_eq!(result.unwrap_err(), FileProblem::ChangedOutside);
+        assert_eq!(fs::read(&path).unwrap(), b"other");
+        documents
+            .save(saved.id, saved.variants, &path, true)
+            .unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_path_through_a_link_is_the_same_file() {
+        let folder = TestFolder::new();
+        let path = folder.file("a.liftoff");
+        let link = folder.file("link");
+        std::os::unix::fs::symlink(&folder.0, &link).unwrap();
+        let mut documents = Documents::default();
+        let model = sample(&mut documents);
+        let saved = documents
+            .save(model.id, model.variants, &path, false)
+            .unwrap();
+        fs::write(&path, "other").unwrap();
+
+        let result = documents.save(saved.id, saved.variants, &link.join("a.liftoff"), false);
+        assert_eq!(result.unwrap_err(), FileProblem::ChangedOutside);
+    }
+
+    #[test]
+    fn a_copy_gets_its_own_id() {
+        let folder = TestFolder::new();
+        let mut documents = Documents::default();
+        let model = sample(&mut documents);
+        let first = documents
+            .save(model.id, model.variants, &folder.file("a.liftoff"), false)
+            .unwrap();
+        let first_id = documents.open[&first.id].file.id.clone();
+        documents
+            .save(first.id, first.variants, &folder.file("b.liftoff"), false)
+            .unwrap();
+        assert_ne!(documents.open[&first.id].file.id, first_id);
+    }
+
+    #[test]
+    fn a_file_of_another_open_model_is_not_overwritten() {
+        let folder = TestFolder::new();
+        let path = folder.file("a.liftoff");
+        let mut documents = Documents::default();
+        let first = sample(&mut documents);
+        documents
+            .save(first.id, first.variants, &path, false)
+            .unwrap();
+        let second = sample(&mut documents);
+        let result = documents.save(second.id, second.variants, &path, true);
+        assert_eq!(result.unwrap_err(), FileProblem::OpenElsewhere);
+    }
+
+    #[test]
+    fn opening_a_file_twice_gives_the_same_document() {
+        let folder = TestFolder::new();
+        let path = folder.file("a.liftoff");
+        let mut documents = Documents::default();
+        let model = sample(&mut documents);
+        documents
+            .save(model.id, model.variants, &path, false)
+            .unwrap();
+        assert_eq!(documents.open(&path, &[]).unwrap().id, model.id);
+    }
+
+    #[test]
+    fn a_damaged_file_is_reported() {
+        let folder = TestFolder::new();
+        for name in ["a.liftoff", "a.mdl"] {
+            fs::write(folder.file(name), "{ no model").unwrap();
+            let result = Documents::default().open(&folder.file(name), &[]);
+            assert_eq!(result.unwrap_err(), FileProblem::Unreadable);
+        }
+        let result = Documents::default().open(&folder.file("none.liftoff"), &[]);
+        assert_eq!(result.unwrap_err(), FileProblem::Inaccessible);
+    }
+}

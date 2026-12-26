@@ -1,27 +1,42 @@
-import { designModel, insertPanelBreak, onMenu, sampleModels, setMenu } from "./backend.ts";
-import type { DesignResult, Problem } from "./backend.ts";
+import {
+  airfoilLibrary,
+  closeModel,
+  closeWindow,
+  designModel,
+  findAirfoils,
+  insertPanelBreak,
+  onCloseRequested,
+  onMenu,
+  openFiles,
+  openSamples,
+  saveModel,
+  setMenu,
+  suggestedTail,
+} from "./backend.ts";
+import type { DesignResult, FileProblem } from "./backend.ts";
 import { ModelDocument } from "./document.ts";
-import { byId, element, infoButton } from "./dom.ts";
+import { ask, byId, element, infoButton } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { Inspector } from "./inspector.ts";
-import { centerOfWidestPanelMm, isPanelBreak, withSections, withoutPanelBreak } from "./model.ts";
+import { centerOfWidestPanelMm, isPanelBreak, sectionsOf, withSections, withoutPanelBreak } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant } from "./model.ts";
 import { texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
-  { term: "centerOfGravityMm", unit: "mm", decimals: 0, value: (r) => r.centersOfGravityMm[level] },
-  { term: "neutralPointMm", unit: "mm", decimals: 0, value: (r) => r.neutralPointMm },
-  { term: "massG", unit: "g", decimals: 0, value: (r) => r.massG },
-  { term: "areaDm2", unit: "dm²", decimals: 1, value: (r) => r.areaDm2 },
-  { term: "aspectRatio", unit: "", decimals: 1, value: (r) => r.aspectRatio },
-  { term: "bestGlideRatio", unit: "", decimals: 1, value: (r) => r.bestGlideRatio?.value },
+  { term: "centerOfGravityMm", unit: "mm", decimals: 0, value: (r) => r.stability?.centersOfGravityMm[level] },
+  { term: "neutralPointMm", unit: "mm", decimals: 0, value: (r) => r.stability?.neutralPointMm },
+  { term: "massG", unit: "g", decimals: 0, value: (r) => r.overview?.massG },
+  { term: "areaDm2", unit: "dm²", decimals: 1, value: (r) => r.overview?.areaDm2 },
+  { term: "aspectRatio", unit: "", decimals: 1, value: (r) => r.overview?.aspectRatio },
+  { term: "bestGlideRatio", unit: "", decimals: 1, value: (r) => r.overview?.bestGlideRatio?.value },
 ];
 
-const documents = (await sampleModels()).map(({ name, variant }) => new ModelDocument(name, variant));
+const library = await airfoilLibrary();
+/** In the order of the sidebar. The samples come first here and are never removed. */
+let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
 let current = documents[0]!;
 let result: DesignResult | undefined;
-let problem: Problem | undefined;
 let level: StabilityLevel = "safe";
 let language = (localStorage.getItem("language") ?? (navigator.language.startsWith("de") ? "de" : "en")) as Language;
 let resultCells: { value: HTMLElement; note: HTMLElement }[] = [];
@@ -36,6 +51,7 @@ const inspector = new Inspector(byId("inspector"), {
   },
   insertBreak: () => insertBreakInWidestPanel(),
   deleteBreak: () => deleteBreak(),
+  addTail: () => void addTail(),
 });
 
 function format(value: number, decimals = 1, minDecimals = 0): string {
@@ -48,27 +64,60 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 }
 
 function render(): void {
-  const { variant, selection } = current;
+  const { variant, selection, canUndo, canRedo } = current.history;
   const state = { variant, selection, result, level, t: texts[language], format };
-  drawing.update(state);
-  inspector.update(state);
-  byId("title").textContent = current.name;
-  byId<HTMLButtonElement>("undo").disabled = !current.canUndo;
-  byId<HTMLButtonElement>("redo").disabled = !current.canRedo;
+  const { missingAirfoils } = current;
+  inspector.update({ ...state, airfoils: current.airfoils, missingAirfoils, library });
+  byId<HTMLButtonElement>("undo").disabled = !canUndo;
+  byId<HTMLButtonElement>("redo").disabled = !canRedo;
+  byId<HTMLButtonElement>("save").disabled = !current.isUnsaved;
+  for (const [doc, button] of modelButtons) button.classList.toggle("unsaved", doc.isUnsaved);
+  renderNotice(missingAirfoils);
   for (const [i, { term, unit, decimals, value }] of RESULTS.entries()) {
     const number = result && value(result);
     const cell = resultCells[i]!;
     cell.value.textContent = number === undefined ? "–" : `${format(number, decimals, decimals)} ${unit}`;
     cell.note.textContent = warning(term) ?? "";
   }
+  // Last, because the texts above decide how much room is left for the drawing.
+  drawing.update(state);
+}
+
+/** Shows what is left to do after an import. */
+function renderNotice(missingAirfoils: string[]): void {
+  const t = texts[language];
+  const { notes } = current;
+  const lines = [...new Set(notes.map((note) => t.notes[note.kind]("airfoil" in note ? note.airfoil : note.variant)))];
+  if (missingAirfoils.length > 0) lines.push(t.missingAirfoils(missingAirfoils.join(", ")));
+  const notice = byId("notice");
+  notice.hidden = lines.length === 0;
+  const content = lines.join("\n");
+  if (notice.dataset["content"] === content) return;
+  notice.dataset["content"] = content;
+
+  const buttons: HTMLElement[] = [];
+  const addButton = (textContent: string, action: () => void) => {
+    const button = element("button", { type: "button", textContent });
+    button.addEventListener("click", action);
+    buttons.push(button);
+  };
+  if (missingAirfoils.length > 0) addButton(t.chooseFolder, () => void chooseAirfoilFolder());
+  if (notes.length > 0) {
+    addButton(t.dismiss, () => {
+      current.notes = [];
+      render();
+    });
+  }
+  notice.replaceChildren(element("ul", {}, ...lines.map((textContent) => element("li", { textContent }))), ...buttons);
 }
 
 function warning(term: Term): string | undefined {
   const { warnings } = texts[language];
-  if (term === "bestGlideRatio" && result?.bestGlideRatio?.isUncertain) return warnings.outsidePolars;
+  if (term === "bestGlideRatio" && result?.overview?.bestGlideRatio?.isUncertain) return warnings.outsidePolars;
   if (term !== "centerOfGravityMm") return undefined;
-  if (problem) return warnings[problem];
-  return result && result.centersOfGravityMm[level] >= result.neutralPointMm ? warnings.unstable : undefined;
+  if (result?.problem) return warnings[result.problem];
+  const stability = result?.stability;
+  return stability && stability.centersOfGravityMm[level] >= stability.neutralPointMm ? warnings.unstable : undefined;
 }
 
 let calculating = false;
@@ -81,13 +130,7 @@ async function calculate(): Promise<void> {
   calculating = true;
   while (stale) {
     stale = false;
-    try {
-      result = await designModel(current.variant);
-      problem = undefined;
-    } catch (error) {
-      result = undefined;
-      problem = error as Problem;
-    }
+    result = await designModel(current.id, current.history.variant).catch(() => ({ problem: "other" as const }));
   }
   calculating = false;
   render();
@@ -99,39 +142,163 @@ function update(): void {
 }
 
 function select(selection: Selection): void {
-  current.selection = selection;
+  current.history.selection = selection;
   render();
 }
 
 function change(variant: Variant, session?: string): void {
-  current.change(variant, session);
+  current.history.change(variant, session);
   update();
 }
 
 async function insertBreak(surface: Surface, positionMm: number): Promise<void> {
-  const target = current;
+  const target = current.history;
   const before = target.variant;
-  const sections = await insertPanelBreak(before[surface].sections, positionMm);
-  if (!sections || target !== current || target.variant !== before) return;
-  current.selection = { surface, index: sections.findIndex((s) => s.positionMm === positionMm) };
+  const sections = await insertPanelBreak(sectionsOf(before, surface), positionMm);
+  if (!sections || target !== current.history || target.variant !== before) return;
+  target.selection = { surface, index: sections.findIndex((s) => s.positionMm === positionMm) };
   change(withSections(before, surface, sections));
 }
 
 function insertBreakInWidestPanel(): void {
-  const { surface } = current.selection;
-  void insertBreak(surface, centerOfWidestPanelMm(current.variant[surface].sections));
+  const { variant, selection } = current.history;
+  void insertBreak(selection.surface, centerOfWidestPanelMm(sectionsOf(variant, selection.surface)));
 }
 
 function deleteBreak(): void {
-  const { variant, selection } = current;
-  if (isPanelBreak(variant[selection.surface].sections, selection.index)) {
+  const { variant, selection } = current.history;
+  if (isPanelBreak(sectionsOf(variant, selection.surface), selection.index)) {
     change(withoutPanelBreak(variant, selection));
   }
 }
 
+async function addTail(): Promise<void> {
+  const target = current.history;
+  const before = target.variant;
+  const horizontalTail = await suggestedTail(current.id, before);
+  if (!horizontalTail || target !== current.history || target.variant !== before) return;
+  change({ ...before, horizontalTail });
+}
+
+/** Ends drags and typing. Must run before anything that replaces or saves the shown variant. */
+function finishInput(): void {
+  drawing.cancelDrag();
+  inspector.endInput();
+}
+
+function show(doc: ModelDocument, history = doc.history): void {
+  finishInput();
+  current = doc;
+  current.history = history;
+  result = undefined;
+  renderFrame();
+  update();
+}
+
+let isBusy = false;
+
+/** Runs one file action at a time, so that dialogs never pile up. */
+async function exclusively(action: () => Promise<unknown>): Promise<void> {
+  if (isBusy) return;
+  isBusy = true;
+  try {
+    finishInput();
+    await action();
+  } finally {
+    isBusy = false;
+  }
+}
+
+function tell(message: string): Promise<unknown> {
+  return ask(message, [texts[language].ok]);
+}
+
+async function open(onlyOld: boolean): Promise<void> {
+  const { models, failed } = await openFiles(onlyOld);
+  const opened = models.map((model) => {
+    const known = documents.find(({ id }) => id === model.id);
+    return known ?? new ModelDocument(model, model.isSaved ? "file" : "imported");
+  });
+  documents = [...new Set([...documents, ...opened])];
+  if (opened[0]) show(opened[0]);
+  if (failed.length > 0) {
+    const { fileProblems } = texts[language];
+    await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
+  }
+}
+
+async function chooseAirfoilFolder(): Promise<void> {
+  await exclusively(async () => {
+    const wanted = current;
+    const incomplete = documents.filter((doc) => doc.missingAirfoils.length > 0);
+    const models = await findAirfoils(incomplete.map(({ id }) => id));
+    if (!models) return;
+    for (const model of models) incomplete.find(({ id }) => id === model.id)?.updateAirfoils(model);
+    update();
+    const missing = wanted.missingAirfoils;
+    if (missing.length > 0) await tell(texts[language].stillMissing(missing.join(", ")));
+  });
+}
+
+/** Gives false if the model is still not saved. */
+async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
+  const t = texts[language];
+  const { name, origin, variants } = doc;
+  let mayOverwrite = false;
+  for (;;) {
+    try {
+      const model = await saveModel(doc.id, variants, isCopy, mayOverwrite);
+      if (!model) return false;
+      doc.markSaved(model, variants);
+      break;
+    } catch (error) {
+      const problem = error as FileProblem;
+      if (problem !== "changedOutside") {
+        await tell(t.fileProblems[problem] ?? String(error));
+        return false;
+      }
+      if ((await ask(t.askOverwrite(name), [t.cancel, t.overwrite])) !== 1) return false;
+      mayOverwrite = true;
+    }
+  }
+  if (origin === "sample") {
+    const fresh = (await openSamples(name)).map((model) => new ModelDocument(model, "sample"));
+    documents = [...documents.flatMap((other) => (other === doc ? fresh : [other])), doc];
+  }
+  renderFrame();
+  render();
+  return true;
+}
+
+/** Gives false if the user wants to go on working. */
+async function maySafelyClose(closing: ModelDocument[]): Promise<boolean> {
+  const unsaved = closing.filter((doc) => doc.isUnsaved);
+  if (unsaved.length === 0) return true;
+  const t = texts[language];
+  const answer = await ask(t.askSave(unsaved.map(({ name }) => name).join("\n")), [t.discard, t.cancel, t.save]);
+  if (answer === 0) return true;
+  if (answer !== 2) return false;
+  for (const doc of unsaved) {
+    if (!(await save(doc))) return false;
+  }
+  return true;
+}
+
+async function close(): Promise<void> {
+  const doc = current;
+  if (doc.origin === "sample" || !(await maySafelyClose([doc]))) return;
+  documents = documents.filter((other) => other !== doc);
+  show(documents.at(-1)!);
+  await closeModel(doc.id);
+}
+
+async function quit(): Promise<void> {
+  if (await maySafelyClose(documents)) await closeWindow();
+}
+
 function travel(direction: "undo" | "redo"): void {
   if (drawing.isDragging) return;
-  current[direction]();
+  current.history[direction]();
   update();
   inspector.endInput();
 }
@@ -152,12 +319,19 @@ function toggleLanguage(): void {
   render();
 }
 
+let modelButtons = new Map<ModelDocument, HTMLButtonElement>();
+
 /** Builds everything that changes only with the language or the open model. */
 function renderFrame(): void {
   const t = texts[language];
   document.documentElement.lang = language;
   byId("models-title").textContent = t.models;
-  byId("not-saved").textContent = t.notSaved;
+  byId("samples-title").textContent = t.samples;
+  byId("about-samples").textContent = t.aboutSamples;
+  byId("open").textContent = t.open;
+  byId("import").textContent = t.import;
+  byId("save").textContent = t.save;
+  byId("title").textContent = current.name;
   byId("drawing").ariaLabel = t.drawing;
   byId("inspector").ariaLabel = t.inputs;
   byId("views").ariaLabel = t.views;
@@ -166,20 +340,31 @@ function renderFrame(): void {
     byId(id).ariaLabel = t[id];
   }
 
-  byId("models").replaceChildren(
-    ...documents.map((doc) => {
-      const button = element("button", { type: "button", textContent: doc.name, ariaPressed: String(doc === current) });
-      button.addEventListener("click", () => {
-        inspector.endInput();
-        current = doc;
-        result = undefined;
-        problem = undefined;
-        renderFrame();
-        update();
-      });
-      return button;
+  modelButtons = new Map(
+    documents.map((doc) => {
+      const { name } = doc;
+      const button = element("button", { type: "button", textContent: name, ariaPressed: String(doc === current) });
+      button.addEventListener("click", () => show(doc));
+      return [doc, button];
     }),
   );
+  const buttonsOf = (isSample: boolean) =>
+    [...modelButtons].filter(([doc]) => (doc.origin === "sample") === isSample).map(([, button]) => button);
+  byId("models").replaceChildren(...buttonsOf(false));
+  byId("samples").replaceChildren(...buttonsOf(true));
+  for (const button of modelButtons.values()) {
+    if (button.scrollWidth > button.clientWidth) button.title = button.textContent ?? "";
+  }
+
+  const variants = byId<HTMLSelectElement>("variants");
+  variants.ariaLabel = t.variant;
+  variants.hidden = current.histories.length < 2;
+  variants.replaceChildren(
+    ...current.histories.map(({ variant }, i) =>
+      element("option", { value: String(i), textContent: variant.name || `${t.variant} ${i + 1}` }),
+    ),
+  );
+  variants.value = String(current.histories.indexOf(current.history));
   byId("views").replaceChildren(
     ...t.viewNames.map((name, i) =>
       element("button", { type: "button", textContent: name, ariaPressed: String(i === 0), disabled: i > 0, title: i > 0 ? t.later : "" }),
@@ -211,7 +396,22 @@ if (navigator.platform.startsWith("Mac")) document.documentElement.dataset["os"]
 byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
+byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
+  show(current, current.histories[Number((e.target as HTMLSelectElement).value)]);
+});
+
+const fileActions = {
+  open: () => exclusively(() => open(false)),
+  import: () => exclusively(() => open(true)),
+  save: () => exclusively(() => save(current)),
+};
+for (const [id, action] of Object.entries(fileActions)) byId(id).addEventListener("click", () => void action());
+
 const menuActions: Record<string, () => void> = {
+  ...fileActions,
+  saveAs: () => void exclusively(() => save(current, true)),
+  close: () => void exclusively(close),
+  quit: () => void exclusively(quit),
   undo: () => travel("undo"),
   redo: () => travel("redo"),
   theme: toggleTheme,
@@ -219,6 +419,7 @@ const menuActions: Record<string, () => void> = {
   insertBreak: insertBreakInWidestPanel,
   deleteBreak,
 };
+void onCloseRequested(() => void exclusively(quit));
 void onMenu((id) => menuActions[id]?.());
 
 renderFrame();

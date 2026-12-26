@@ -1,25 +1,42 @@
-use liftoff_adapters::liftoff_file::{AirfoilFile, Variant};
-use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
-use liftoff_core::design::design_model;
-use liftoff_core::error::CalculationError;
+use liftoff_adapters::liftoff_file::{HorizontalTail, Section, UnknownFields, Variant};
+use liftoff_core::airfoil_characteristics::AirfoilCharacteristicsByName;
+use liftoff_core::design;
+use liftoff_core::error::{CalculationError, Input};
 use liftoff_core::model::CalculationMode;
 use liftoff_core::neutral_point::neutral_point;
 use liftoff_core::performance::PerformancePoint;
 use serde::Serialize;
 
-const MODE: CalculationMode = CalculationMode::Modern;
+pub const MODE: CalculationMode = CalculationMode::Modern;
 
-/// What the editor shows. Positions are behind the leading edge of the wing root.
-#[derive(Debug, Serialize)]
+/// What the editor shows. A part is missing if it cannot be calculated, `problem` tells why.
+#[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DesignResult {
-    centers_of_gravity_mm: CentersOfGravity,
-    neutral_point_mm: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    overview: Option<Overview>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stability: Option<Stability>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    problem: Option<Problem>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Overview {
     mass_g: f64,
     area_dm2: f64,
     aspect_ratio: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     best_glide_ratio: Option<BestGlideRatio>,
+}
+
+/// Positions are behind the leading edge of the wing root.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Stability {
+    centers_of_gravity_mm: CentersOfGravity,
+    neutral_point_mm: f64,
 }
 
 #[derive(Debug, Serialize)]
@@ -38,9 +55,15 @@ struct BestGlideRatio {
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub enum Problem {
+enum Problem {
     AspectRatioTooLow,
     TailTooClose,
+    UnknownAirfoil,
+    MissingAirfoil,
+    MissingWingLoading,
+    MissingLiftCoefficient,
+    MissingStaticMargin,
+    MissingHorizontalTail,
     Other,
 }
 
@@ -49,52 +72,85 @@ impl From<CalculationError> for Problem {
         match error {
             CalculationError::AspectRatioTooLow => Self::AspectRatioTooLow,
             CalculationError::TailTooClose => Self::TailTooClose,
+            CalculationError::UnknownAirfoil(_) => Self::UnknownAirfoil,
+            CalculationError::MissingInput(input) => match input {
+                Input::Airfoil => Self::MissingAirfoil,
+                Input::WingLoading => Self::MissingWingLoading,
+                Input::LiftCoefficient => Self::MissingLiftCoefficient,
+                Input::StaticMargin => Self::MissingStaticMargin,
+                Input::HorizontalTail => Self::MissingHorizontalTail,
+                Input::AirfoilThickness | Input::SparWidth => Self::Other,
+            },
             _ => Self::Other,
         }
     }
 }
 
-/// Keeps the prepared airfoils, because every step of a drag calculates again.
-pub struct Calculator {
-    airfoils: AirfoilCharacteristicsByName,
+pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) -> DesignResult {
+    let mut variant = variant.to_domain();
+    // The core lists centers of gravity for a range. The editor needs only the entered one.
+    variant.neutral_point.min_lift_coefficient = variant.design.lift_coefficient;
+    variant.neutral_point.max_lift_coefficient = variant.design.lift_coefficient;
+
+    let design = match design::design_model(&variant, airfoils, MODE) {
+        Ok(design) => design,
+        Err(error) => {
+            return DesignResult {
+                problem: Some(error.into()),
+                ..DesignResult::default()
+            };
+        }
+    };
+    let overview = Some(Overview {
+        mass_g: design.mass_g.0,
+        area_dm2: design.wing.area_dm2.0,
+        aspect_ratio: design.wing.aspect_ratio,
+        best_glide_ratio: best_glide_ratio(&design.performance.points),
+    });
+
+    let margin = design.recommended_static_margin_percent;
+    match neutral_point(&variant, airfoils, margin, MODE) {
+        Ok(result) => DesignResult {
+            overview,
+            stability: result.centers_of_gravity.first().map(|center| Stability {
+                centers_of_gravity_mm: CentersOfGravity {
+                    safe: center.safe_mm.0,
+                    glide: center.glide_mm.0,
+                    speed: center.speed_mm.0,
+                },
+                neutral_point_mm: result.neutral_point_mm.0,
+            }),
+            problem: None,
+        },
+        Err(error) => DesignResult {
+            overview,
+            stability: None,
+            problem: Some(error.into()),
+        },
+    }
 }
 
-impl Calculator {
-    pub fn new(airfoils: &[AirfoilFile]) -> Self {
-        let airfoils = airfoils
-            .iter()
-            .map(|file| {
-                let characteristics = AirfoilCharacteristics::new(&file.airfoil.to_domain(), MODE)
-                    .expect("embedded airfoil is usable");
-                (file.name.clone(), characteristics)
-            })
-            .collect();
-        Self { airfoils }
-    }
-
-    pub fn design_model(&self, variant: &Variant) -> Result<DesignResult, Problem> {
-        let mut variant = variant.to_domain();
-        // The core lists centers of gravity for a range. The editor needs only the entered one.
-        variant.neutral_point.min_lift_coefficient = variant.design.lift_coefficient;
-        variant.neutral_point.max_lift_coefficient = variant.design.lift_coefficient;
-
-        let design = design_model(&variant, &self.airfoils, MODE)?;
-        let margin = design.recommended_static_margin_percent;
-        let stability = neutral_point(&variant, &self.airfoils, margin, MODE)?;
-        let center_of_gravity = stability.centers_of_gravity.first().ok_or(Problem::Other)?;
-        Ok(DesignResult {
-            centers_of_gravity_mm: CentersOfGravity {
-                safe: center_of_gravity.safe_mm.0,
-                glide: center_of_gravity.glide_mm.0,
-                speed: center_of_gravity.speed_mm.0,
-            },
-            neutral_point_mm: stability.neutral_point_mm.0,
-            mass_g: design.mass_g.0,
-            area_dm2: design.wing.area_dm2.0,
-            aspect_ratio: design.wing.aspect_ratio,
-            best_glide_ratio: best_glide_ratio(&design.performance.points),
-        })
-    }
+/// A rectangular tail of the size that the design calculation asks for.
+pub fn suggested_tail(
+    variant: &Variant,
+    airfoils: &AirfoilCharacteristicsByName,
+) -> Option<HorizontalTail> {
+    let design = design::design_model(&variant.to_domain(), airfoils, MODE).ok()?;
+    let tail = design.horizontal_tail;
+    let chord_mm = tail.mean_chord_mm.0.round();
+    let root_chord_mm = variant.wing.sections.first()?.chord_mm;
+    let section = |position_mm: f64| Section {
+        position_mm,
+        chord_mm,
+        sweep_offset_mm: Some(0.0),
+        ..Section::default()
+    };
+    Some(HorizontalTail {
+        // The tail arm goes from quarter chord to quarter chord.
+        distance_from_wing_mm: (tail.tail_arm_mm.0 + (root_chord_mm - chord_mm) / 4.0).round(),
+        sections: vec![section(0.0), section((tail.wingspan_mm.0 / 2.0).round())],
+        unknown: UnknownFields::new(),
+    })
 }
 
 /// Points outside the polars look better than they are. If the best one is such a point, this
@@ -117,39 +173,78 @@ fn best_glide_ratio(points: &[PerformancePoint]) -> Option<BestGlideRatio> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::documents::{Documents, OpenModel};
     use crate::samples;
 
-    fn calculator() -> Calculator {
-        Calculator::new(&samples::airfoils())
+    /// The samples with their airfoils.
+    fn sample_variants() -> Vec<(Variant, AirfoilCharacteristicsByName)> {
+        let mut documents = Documents::default();
+        samples::files()
+            .into_iter()
+            .map(|file| {
+                let OpenModel {
+                    id, mut variants, ..
+                } = documents.open_sample(file);
+                let variant = variants.swap_remove(0);
+                let airfoils = documents.characteristics(id, &variant).unwrap().clone();
+                (variant, airfoils)
+            })
+            .collect()
     }
 
     #[test]
     fn every_sample_is_stable_at_the_safe_level() {
-        for sample in samples::models() {
-            let result = calculator().design_model(&sample.variant).unwrap();
-            let centers = &result.centers_of_gravity_mm;
+        for (variant, airfoils) in sample_variants() {
+            let result = design_model(&variant, &airfoils);
+            assert_eq!(result.problem, None);
+            let stability = result.stability.unwrap();
+            let centers = &stability.centers_of_gravity_mm;
             assert!(0.0 < centers.safe && centers.safe < centers.glide);
-            assert!(centers.safe < result.neutral_point_mm, "{}", sample.name);
-            assert!(result.best_glide_ratio.unwrap().value > 10.0);
+            assert!(centers.safe < stability.neutral_point_mm);
+            assert!(result.overview.unwrap().best_glide_ratio.unwrap().value > 10.0);
         }
     }
 
     #[test]
+    fn sweep_moves_the_neutral_point_and_the_center_of_gravity() {
+        let (mut variant, airfoils) = sample_variants().swap_remove(0);
+        let straight = design_model(&variant, &airfoils).stability.unwrap();
+        let tip = variant.wing.sections.last_mut().unwrap();
+        tip.sweep_offset_mm = tip.sweep_offset_mm.map(|offset| offset + 100.0);
+        let swept = design_model(&variant, &airfoils).stability.unwrap();
+        assert!(swept.neutral_point_mm > straight.neutral_point_mm);
+        assert!(swept.centers_of_gravity_mm.safe > straight.centers_of_gravity_mm.safe);
+    }
+
+    #[test]
     fn a_tail_too_close_to_the_wing_is_a_problem() {
-        let mut variant = samples::models().swap_remove(0).variant;
+        let (mut variant, airfoils) = sample_variants().swap_remove(0);
         variant
             .horizontal_tail
             .as_mut()
             .unwrap()
             .distance_from_wing_mm = 100.0;
-        let result = calculator().design_model(&variant);
-        assert_eq!(result.unwrap_err(), Problem::TailTooClose);
+        let result = design_model(&variant, &airfoils);
+        assert_eq!(result.problem, Some(Problem::TailTooClose));
+        assert!(result.overview.is_some());
+    }
+
+    #[test]
+    fn the_suggested_tail_gives_a_stable_model() {
+        for (mut variant, airfoils) in sample_variants() {
+            variant.horizontal_tail = None;
+            let without = design_model(&variant, &airfoils);
+            assert_eq!(without.problem, Some(Problem::MissingHorizontalTail));
+            variant.horizontal_tail = suggested_tail(&variant, &airfoils);
+            let stability = design_model(&variant, &airfoils).stability.unwrap();
+            assert!(stability.centers_of_gravity_mm.safe < stability.neutral_point_mm);
+        }
     }
 
     #[test]
     fn a_best_point_outside_the_polars_is_uncertain() {
-        let variant = samples::models().swap_remove(0).variant.to_domain();
-        let design = design_model(&variant, &calculator().airfoils, MODE).unwrap();
+        let (variant, airfoils) = sample_variants().swap_remove(0);
+        let design = design::design_model(&variant.to_domain(), &airfoils, MODE).unwrap();
         let mut points = design.performance.points[..2].to_vec();
         points[0].glide_ratio = 20.0;
         points[0].is_outside_polars = false;

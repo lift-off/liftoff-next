@@ -16,6 +16,26 @@ export function byId<T extends Element = HTMLElement>(id: string): T {
   return node as unknown as T;
 }
 
+/** Asks a question and gives the index of the chosen answer. `undefined` means dismissed. */
+export function ask(message: string, answers: string[]): Promise<number | undefined> {
+  const dialog = element("dialog", {}, element("p", { textContent: message }));
+  const buttons = answers.map((textContent, i) => {
+    const button = element("button", { type: "button", textContent });
+    button.addEventListener("click", () => dialog.close(String(i)));
+    return button;
+  });
+  dialog.append(element("div", { className: "buttons" }, ...buttons));
+  document.body.append(dialog);
+  dialog.showModal();
+  buttons.at(-1)?.focus();
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(dialog.returnValue ? Number(dialog.returnValue) : undefined);
+    });
+  });
+}
+
 /** A small button that opens a short explanation next to it. */
 export function infoButton(title: string, text: string, label: string): HTMLButtonElement {
   const button = element("button", { type: "button", className: "info", textContent: "i", ariaLabel: label });

@@ -2,15 +2,26 @@ export interface Section {
   positionMm: number;
   chordMm: number;
   sweepOffsetMm: number;
+  /** The file has no offset here, so the backend filled in one that keeps the quarter-chord line straight. */
+  isSweepOffsetDerived?: boolean;
+  /** Without one, the airfoil is blended between the neighbors. */
   airfoil?: string;
   thicknessPercent?: number;
   sparWidthMm?: number;
 }
 
+export interface HorizontalTail {
+  distanceFromWingMm: number;
+  sections: Section[];
+}
+
+/** Imported variants may lack a tail and inputs. */
 export interface Variant {
+  id: string;
+  name: string;
   wing: { sections: Section[] };
-  horizontalTail: { distanceFromWingMm: number; sections: Section[] };
-  design: { wingLoadingGPerDm2: number; liftCoefficient: number };
+  horizontalTail?: HorizontalTail;
+  design: { wingLoadingGPerDm2?: number; staticMarginPercent?: number; liftCoefficient?: number };
 }
 
 export type Surface = "wing" | "horizontalTail";
@@ -27,7 +38,7 @@ export type SectionField =
   | "thicknessPercent"
   | "sparWidthMm";
 
-export type GeneralField = "distanceFromWingMm" | "wingLoadingGPerDm2" | "liftCoefficient";
+export type GeneralField = "distanceFromWingMm" | "wingLoadingGPerDm2" | "staticMarginPercent" | "liftCoefficient";
 
 /** How far back the center of gravity lies, from docile to fast. */
 export type StabilityLevel = "safe" | "glide" | "speed";
@@ -75,22 +86,39 @@ export function generalFieldRange(field: GeneralField): Range {
       return TAIL_DISTANCE_RANGE;
     case "wingLoadingGPerDm2":
       return [1, 300];
+    case "staticMarginPercent":
+      return [1, 30];
     case "liftCoefficient":
       return [0.1, 1.2];
   }
 }
 
-export function generalField(variant: Variant, field: GeneralField): number {
-  return field === "distanceFromWingMm" ? variant.horizontalTail.distanceFromWingMm : variant.design[field];
+export function generalField(variant: Variant, field: GeneralField): number | undefined {
+  return field === "distanceFromWingMm" ? variant.horizontalTail?.distanceFromWingMm : variant.design[field];
 }
 
 export function withGeneralField(variant: Variant, field: GeneralField, value: number): Variant {
-  return field === "distanceFromWingMm"
-    ? { ...variant, horizontalTail: { ...variant.horizontalTail, distanceFromWingMm: value } }
-    : { ...variant, design: { ...variant.design, [field]: value } };
+  if (field !== "distanceFromWingMm") return { ...variant, design: { ...variant.design, [field]: value } };
+  const tail = variant.horizontalTail;
+  return tail ? { ...variant, horizontalTail: { ...tail, distanceFromWingMm: value } } : variant;
 }
 
+/** The surfaces that the variant has. */
+export function surfacesOf(variant: Variant): Surface[] {
+  return variant.horizontalTail ? ["wing", "horizontalTail"] : ["wing"];
+}
+
+/** Empty if the variant has no such surface. */
+export function sectionsOf(variant: Variant, surface: Surface): Section[] {
+  return variant[surface]?.sections ?? [];
+}
+
+/** For a new shape. Derived sweep offsets become entered ones, because the old rule no longer gives them. */
 export function withSections(variant: Variant, surface: Surface, sections: Section[]): Variant {
+  return withSectionList(variant, surface, sections.map(({ isSweepOffsetDerived, ...section }) => section));
+}
+
+function withSectionList(variant: Variant, surface: Surface, sections: Section[]): Variant {
   return { ...variant, [surface]: { ...variant[surface], sections } };
 }
 
@@ -100,8 +128,19 @@ export function withSectionField(
   field: SectionField,
   value: number,
 ): Variant {
-  const sections = variant[surface].sections.map((s, i) => (i === index ? { ...s, [field]: value } : s));
-  return withSections(variant, surface, sections);
+  const sections = sectionsOf(variant, surface).map((s, i) => (i === index ? { ...s, [field]: value } : s));
+  const isShape = field === "positionMm" || field === "chordMm" || field === "sweepOffsetMm";
+  return isShape ? withSections(variant, surface, sections) : withSectionList(variant, surface, sections);
+}
+
+/** `undefined` means blended between the neighbors. */
+export function withAirfoil(variant: Variant, index: number, airfoil: string | undefined): Variant {
+  const sections = variant.wing.sections.map((section, i) => {
+    if (i !== index) return section;
+    const { airfoil: _, ...rest } = section;
+    return airfoil === undefined ? rest : { ...rest, airfoil };
+  });
+  return withSectionList(variant, "wing", sections);
 }
 
 export function isPanelBreak(sections: Section[], index: number): boolean {
@@ -109,7 +148,7 @@ export function isPanelBreak(sections: Section[], index: number): boolean {
 }
 
 export function withoutPanelBreak(variant: Variant, { surface, index }: Selection): Variant {
-  const { sections } = variant[surface];
+  const sections = sectionsOf(variant, surface);
   return isPanelBreak(sections, index)
     ? withSections(variant, surface, sections.filter((_, i) => i !== index))
     : variant;
@@ -135,13 +174,14 @@ export function centerOfWidestPanelMm(sections: Section[]): number {
  */
 export function dragged(start: Variant, target: DragTarget, spanwiseMm: number, chordwiseMm: number): Variant {
   const { part, surface, index } = target;
-  const isTail = surface === "horizontalTail";
-  if (isTail && (part === "panel" || (part === "leadingEdge" && index === 0))) {
-    const distance = moved(start.horizontalTail.distanceFromWingMm, chordwiseMm, TAIL_DISTANCE_RANGE);
+  if (Math.round(spanwiseMm) === 0 && Math.round(chordwiseMm) === 0) return start;
+  const tail = surface === "horizontalTail" ? start.horizontalTail : undefined;
+  if (tail && (part === "panel" || (part === "leadingEdge" && index === 0))) {
+    const distance = moved(tail.distanceFromWingMm, chordwiseMm, TAIL_DISTANCE_RANGE);
     return withGeneralField(start, "distanceFromWingMm", distance);
   }
 
-  const { sections } = start[surface];
+  const sections = sectionsOf(start, surface);
   if (part === "panel") {
     return withSections(start, surface, movedPanel(sections, index, spanwiseMm, chordwiseMm));
   }
@@ -160,9 +200,10 @@ function movedPanel(sections: Section[], outer: number, spanwiseMm: number, chor
   const first = Math.max(1, outer - 1);
   const [minPosition] = sectionFieldRange(sections, first, "positionMm");
   const [, maxPosition] = sectionFieldRange(sections, outer, "positionMm");
+  // The neighbors of an imported section can be closer than allowed. Staying put is always fine.
   const spanwise = clamp(Math.round(spanwiseMm), [
-    minPosition - sections[first]!.positionMm,
-    maxPosition - sections[outer]!.positionMm,
+    Math.min(0, minPosition - sections[first]!.positionMm),
+    Math.max(0, maxPosition - sections[outer]!.positionMm),
   ]);
   const chordwise = Math.round(chordwiseMm);
   return sections.map((s, i) =>

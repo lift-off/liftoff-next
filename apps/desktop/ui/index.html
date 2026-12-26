@@ -10,12 +10,20 @@
     <nav class="sidebar" data-tauri-drag-region>
       <h2 id="models-title"></h2>
       <div id="models" class="models"></div>
-      <p id="not-saved"></p>
+      <div class="models actions">
+        <button id="open" type="button"></button>
+        <button id="import" type="button"></button>
+      </div>
+      <h2 id="samples-title"></h2>
+      <div id="samples" class="models"></div>
+      <p id="about-samples"></p>
     </nav>
     <div class="content">
       <header class="toolbar" data-tauri-drag-region>
         <h1 id="title" data-tauri-drag-region></h1>
+        <select id="variants"></select>
         <div id="views" class="segments" role="group"></div>
+        <button id="save" type="button"></button>
         <button id="undo" type="button" class="icon">
           <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 5L3 10L8 15M3 10H13A5 5 0 0 1 13 20H9" /></svg>
         </button>
@@ -25,6 +33,7 @@
       </header>
       <div class="workspace">
         <main>
+          <div id="notice" class="notice" role="status"></div>
           <svg id="drawing" role="application" tabindex="0"></svg>
           <div id="results" class="results"></div>
         </main>
