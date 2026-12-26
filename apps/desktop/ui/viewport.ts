@@ -1,3 +1,4 @@
+import { sectionsOf, surfacesOf } from "./model.ts";
 import type { DragTarget, Section, Surface, Variant } from "./model.ts";
 
 export interface Point {
@@ -35,9 +36,9 @@ export function fit(variant: Variant, size: Size): Viewport {
   let halfSpan = 0;
   let front = 0;
   let back = 0;
-  for (const surface of ["wing", "horizontalTail"] as const) {
+  for (const surface of surfacesOf(variant)) {
     const offset = surfaceOffsetMm(variant, surface);
-    for (const s of variant[surface].sections) {
+    for (const s of sectionsOf(variant, surface)) {
       halfSpan = Math.max(halfSpan, s.positionMm);
       front = Math.min(front, offset + s.sweepOffsetMm);
       back = Math.max(back, offset + s.sweepOffsetMm + s.chordMm);
@@ -50,7 +51,7 @@ export function fit(variant: Variant, size: Size): Viewport {
 }
 
 export function surfaceOffsetMm(variant: Variant, surface: Surface): number {
-  return surface === "wing" ? 0 : variant.horizontalTail.distanceFromWingMm;
+  return surface === "wing" ? 0 : (variant.horizontalTail?.distanceFromWingMm ?? 0);
 }
 
 export function toPx(view: Viewport, spanwiseMm: number, chordwiseMm: number): Point {
@@ -59,8 +60,8 @@ export function toPx(view: Viewport, spanwiseMm: number, chordwiseMm: number): P
 
 /** Narrow panels get no button, it would cover labels and handles. */
 export function insertButtons(variant: Variant, view: Viewport): InsertButton[] {
-  return (["wing", "horizontalTail"] as const).flatMap((surface) => {
-    const { sections } = variant[surface];
+  return surfacesOf(variant).flatMap((surface) => {
+    const sections = sectionsOf(variant, surface);
     return sections.slice(1).flatMap((outer, i) => {
       const inner = sections[i]!;
       const minWidth = surface === "wing" && i === 0 ? MIN_ROOT_PANEL_FOR_INSERT_PX : MIN_PANEL_FOR_INSERT_PX;
@@ -82,10 +83,10 @@ export function insertButtonAt(variant: Variant, view: Viewport, point: Point): 
 export function hitTest(variant: Variant, view: Viewport, point: Point): DragTarget | undefined {
   let best: DragTarget | undefined;
   let bestDistance = HANDLE_REACH_PX;
-  const surfaces = ["wing", "horizontalTail"] as const;
+  const surfaces = surfacesOf(variant);
   for (const surface of surfaces) {
     const offset = surfaceOffsetMm(variant, surface);
-    variant[surface].sections.forEach((s, index) => {
+    sectionsOf(variant, surface).forEach((s, index) => {
       for (const part of ["leadingEdge", "trailingEdge"] as const) {
         if (!hasHandle(surface, index, part)) continue;
         const depth = part === "leadingEdge" ? 0 : s.chordMm;
@@ -103,7 +104,7 @@ export function hitTest(variant: Variant, view: Viewport, point: Point): DragTar
   const spanwiseMm = (point.x - view.origin.x) / view.pxPerMm;
   const chordwiseMm = (point.y - view.origin.y) / view.pxPerMm;
   for (const surface of surfaces) {
-    const { sections } = variant[surface];
+    const sections = sectionsOf(variant, surface);
     const depthMm = chordwiseMm - surfaceOffsetMm(variant, surface);
     const line = sections.findIndex(
       (s, i) =>

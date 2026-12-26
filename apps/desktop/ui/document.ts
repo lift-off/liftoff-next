@@ -1,18 +1,88 @@
+import type { Note, OpenModel } from "./backend.ts";
+import { sectionsOf } from "./model.ts";
 import type { Selection, Variant } from "./model.ts";
 
 const MAX_UNDO_STEPS = 200;
 
-/** An open model with its undo history. */
+/** `imported` and `sample` have no file yet. */
+export type Origin = "file" | "imported" | "sample";
+
+/** An open model. Each variant has its own undo history. */
 export class ModelDocument {
-  readonly name: string;
+  /** The shown variant. */
+  history: VariantHistory;
+  readonly histories: VariantHistory[];
+  notes: Note[];
+  #model: OpenModel;
+  #origin: Origin;
+  #saved: Variant[];
+
+  constructor(model: OpenModel, origin: Origin) {
+    this.#model = model;
+    this.#origin = origin;
+    this.#saved = model.variants;
+    this.notes = model.notes;
+    this.histories = model.variants.map((variant) => new VariantHistory(variant));
+    this.history = this.histories[0]!;
+  }
+
+  get id(): number {
+    return this.#model.id;
+  }
+
+  get name(): string {
+    return this.#model.name;
+  }
+
+  get origin(): Origin {
+    return this.#origin;
+  }
+
+  /** Names of the airfoils in the file. */
+  get airfoils(): string[] {
+    return this.#model.airfoils;
+  }
+
+  get variants(): Variant[] {
+    return this.histories.map(({ variant }) => variant);
+  }
+
+  /** Airfoils that a section still names, but that nobody has. */
+  get missingAirfoils(): string[] {
+    const used = new Set(this.variants.flatMap(({ wing }) => wing.sections.map((s) => s.airfoil)));
+    return this.#model.missingAirfoils.filter((name) => used.has(name));
+  }
+
+  get isEdited(): boolean {
+    return this.variants.some((variant, i) => variant !== this.#saved[i]);
+  }
+
+  get isUnsaved(): boolean {
+    return this.#origin === "imported" || this.isEdited;
+  }
+
+  /** `variants` are the ones that were sent. The user may have changed more since. */
+  markSaved(model: OpenModel, variants: Variant[]): void {
+    this.#model = model;
+    this.#origin = "file";
+    this.#saved = variants;
+  }
+
+  /** Takes over the airfoils that were found. */
+  updateAirfoils(model: OpenModel): void {
+    this.#model = model;
+    this.notes = [...this.notes, ...model.notes];
+  }
+}
+
+export class VariantHistory {
   selection: Selection = { surface: "wing", index: 1 };
   #variant: Variant;
   #undo: Variant[] = [];
   #redo: Variant[] = [];
   #session: string | undefined;
 
-  constructor(name: string, variant: Variant) {
-    this.name = name;
+  constructor(variant: Variant) {
     this.#variant = variant;
   }
 
@@ -37,10 +107,13 @@ export class ModelDocument {
     }
     this.#session = session;
     this.#redo = [];
-    this.#show(variant);
-    if (same(variant, this.#undo.at(-1)!)) {
+    const before = this.#undo.at(-1)!;
+    if (same(variant, before)) {
       this.#undo.pop();
       this.#session = undefined;
+      this.#show(before);
+    } else {
+      this.#show(variant);
     }
   }
 
@@ -63,7 +136,8 @@ export class ModelDocument {
   #show(variant: Variant): void {
     this.#variant = variant;
     const { surface, index } = this.selection;
-    this.selection = { surface, index: Math.min(index, variant[surface].sections.length - 1) };
+    const count = sectionsOf(variant, surface).length;
+    this.selection = count === 0 ? { surface: "wing", index: 1 } : { surface, index: Math.min(index, count - 1) };
   }
 }
 

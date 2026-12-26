@@ -87,6 +87,23 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 - An airfoil name must match except for upper and lower case. Otherwise the import only suggests similar names, such as `S4083 (8%)` for `S 4083`.
 - Airfoil points are put in one order. If the outline looks damaged, the user has to check it. This affects 38 of the 2242 old airfoils.
 
+### Open and save in the desktop app
+
+Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
+
+- An import always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
+- Saving a model under another name gives a copy with its own `id`. A model that starts from a sample gets its own `id` too.
+- The app writes to a temporary file first and then replaces the old one. A crash never leaves half a model.
+- If another program changed the file since Liftoff read it, Liftoff asks before it overwrites the file.
+- A missing sweep offset stays missing in the file until the user changes the shape of the wing.
+- The app looks for old airfoils next to the model and in a folder `airfoils` next to it. The user can also choose the folder.
+- Center of gravity and neutral point come from the complete geometry with the sweep offsets.
+
+| Package | Reason |
+|---|---|
+| `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
+| `uuid` | Random ids for models. Small and widely used |
+
 ### Packages for file formats
 
 | Package | Reason |

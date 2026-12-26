@@ -10,6 +10,12 @@ pub struct Labels {
     hide_others: String,
     show_all: String,
     quit: String,
+    file: String,
+    open: String,
+    import: String,
+    save: String,
+    save_as: String,
+    close: String,
     edit: String,
     undo: String,
     redo: String,
@@ -45,7 +51,17 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .hide_others_with_text(&labels.hide_others)
         .show_all_with_text(&labels.show_all)
         .separator()
-        .quit_with_text(&labels.quit)
+        // The native entry would quit without asking about unsaved changes.
+        .item(&item("quit", &labels.quit, Some("CmdOrCtrl+Q"))?)
+        .build()?;
+    let file = SubmenuBuilder::new(app, &labels.file)
+        .item(&item("open", &labels.open, Some("CmdOrCtrl+O"))?)
+        .item(&item("import", &labels.import, None)?)
+        .separator()
+        .item(&item("save", &labels.save, Some("CmdOrCtrl+S"))?)
+        .item(&item("saveAs", &labels.save_as, Some("CmdOrCtrl+Shift+S"))?)
+        .separator()
+        .item(&item("close", &labels.close, Some("CmdOrCtrl+W"))?)
         .build()?;
     let edit = SubmenuBuilder::new(app, &labels.edit)
         .item(&item("undo", &labels.undo, Some("CmdOrCtrl+Z"))?)
@@ -75,6 +91,6 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .build()?;
 
     MenuBuilder::new(app)
-        .items(&[&application, &edit, &view, &model, &window])
+        .items(&[&application, &file, &edit, &view, &model, &window])
         .build()
 }

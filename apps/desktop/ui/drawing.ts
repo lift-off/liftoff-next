@@ -1,5 +1,5 @@
 import type { DesignResult } from "./backend.ts";
-import { dragged, sectionFieldRange } from "./model.ts";
+import { dragged, sectionFieldRange, sectionsOf, surfacesOf } from "./model.ts";
 import type { DragTarget, Section, Selection, StabilityLevel, Surface, Variant } from "./model.ts";
 import type { Texts } from "./texts.ts";
 import { fit, hasHandle, hitTest, insertButtonAt, insertButtons, surfaceOffsetMm, toPx } from "./viewport.ts";
@@ -49,11 +49,11 @@ export class Drawing {
     svg.addEventListener("pointerdown", (e) => this.#pointerDown(e));
     svg.addEventListener("pointermove", (e) => this.#pointerMove(e));
     svg.addEventListener("pointerup", () => this.#endDrag());
-    svg.addEventListener("pointercancel", () => this.#cancelDrag());
+    svg.addEventListener("pointercancel", () => this.cancelDrag());
     svg.addEventListener("dblclick", (e) => this.#doubleClick(e));
     svg.addEventListener("keydown", (e) => this.#keyDown(e));
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") this.#cancelDrag();
+      if (e.key === "Escape") this.cancelDrag();
     });
     new ResizeObserver(() => this.#render()).observe(svg);
   }
@@ -115,7 +115,8 @@ export class Drawing {
     this.#render();
   }
 
-  #cancelDrag(): void {
+  /** Puts everything back to where the drag began. */
+  cancelDrag(): void {
     if (!this.#drag) return;
     const { start, session, pointerId } = this.#drag;
     if (this.#svg.hasPointerCapture(pointerId)) this.#svg.releasePointerCapture(pointerId);
@@ -159,7 +160,7 @@ export class Drawing {
   }
 
   #axis(target: DragTarget): string {
-    const { sections } = this.#state!.variant[target.surface];
+    const sections = sectionsOf(this.#state!.variant, target.surface);
     const [min, max] = sectionFieldRange(sections, target.index, "positionMm");
     const tailMoves = target.surface === "horizontalTail" && target.part === "panel";
     return min === max || tailMoves ? "vertical" : "both";
@@ -187,9 +188,9 @@ export class Drawing {
   }
 
   #surfaces(variant: Variant, className: string): string {
-    return (["wing", "horizontalTail"] as const)
+    return surfacesOf(variant)
       .map((surface) => {
-        const { sections } = variant[surface];
+        const sections = sectionsOf(variant, surface);
         const at = (s: Section, chordShare: number) =>
           this.#xy(s.positionMm, surfaceOffsetMm(variant, surface) + s.sweepOffsetMm + s.chordMm * chordShare);
         const line = (list: Section[], share: number) => list.map((s) => at(s, share)).join("L");
@@ -219,8 +220,8 @@ export class Drawing {
       if (x - innerX > 32) labels += label((x + innerX) / 2, 22, "middle", format(s.positionMm - inner.positionMm));
     });
 
-    for (const surface of ["wing", "horizontalTail"] as const) {
-      const all = variant[surface].sections;
+    for (const surface of surfacesOf(variant)) {
+      const all = sectionsOf(variant, surface);
       for (const i of labeledSections(all, view, selection.surface === surface ? selection.index : -1)) {
         const s = all[i]!;
         const isTip = i === all.length - 1;
@@ -235,32 +236,37 @@ export class Drawing {
       }
     }
 
-    const x = view.origin.x - 52;
-    const wing = view.origin.y;
-    const tail = toPx(view, 0, variant.horizontalTail.distanceFromWingMm).y;
-    lines += `M${x} ${round(wing)}V${round(tail)}`;
-    for (const y of [wing, tail]) lines += `M${x - 5} ${round(y)}H${round(view.origin.x - 14)}M${x - 4} ${round(y + 4)}l8 -8`;
-    const middle = (wing + tail) / 2;
-    labels += label(x - 6, middle, "middle", format(variant.horizontalTail.distanceFromWingMm), ` transform="rotate(-90 ${x - 6} ${round(middle)})"`);
+    if (variant.horizontalTail) {
+      const { distanceFromWingMm } = variant.horizontalTail;
+      const x = view.origin.x - 52;
+      const wing = view.origin.y;
+      const tail = toPx(view, 0, distanceFromWingMm).y;
+      lines += `M${x} ${round(wing)}V${round(tail)}`;
+      for (const y of [wing, tail]) lines += `M${x - 5} ${round(y)}H${round(view.origin.x - 14)}M${x - 4} ${round(y + 4)}l8 -8`;
+      const middle = (wing + tail) / 2;
+      labels += label(x - 6, middle, "middle", format(distanceFromWingMm), ` transform="rotate(-90 ${x - 6} ${round(middle)})"`);
+    }
     return `<path class="dimension" d="${lines}"/>${labels}`;
   }
 
   #points({ result, level, t, format }: DrawingState): string {
-    if (!result) return "";
-    const centerOfGravityMm = result.centersOfGravityMm[level];
+    const stability = result?.stability;
+    if (!stability) return "";
+    const { neutralPointMm } = stability;
+    const centerOfGravityMm = stability.centersOfGravityMm[level];
     const cg = toPx(this.#view, 0, centerOfGravityMm);
-    const np = toPx(this.#view, 0, result.neutralPointMm);
+    const np = toPx(this.#view, 0, neutralPointMm);
     const labelGap = (Math.max(0, 17 - Math.abs(np.y - cg.y)) / 2) * (np.y < cg.y ? -1 : 1);
     return (
       `<g transform="translate(${round(cg.x)} ${round(cg.y)})"><circle class="cg" r="8"/><path class="cg-fill" d="M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1 -8 0Z"/><text class="strong" x="16" y="${round(5 - labelGap)}">${t.centerOfGravityShort} ${format(centerOfGravityMm, 0)}</text></g>` +
-      `<g transform="translate(${round(np.x)} ${round(np.y)})"><path class="np" d="M-7 0H7M0 -7V7"/><text x="16" y="${round(5 + labelGap)}">${t.neutralPointShort} ${format(result.neutralPointMm, 0)}</text></g>`
+      `<g transform="translate(${round(np.x)} ${round(np.y)})"><path class="np" d="M-7 0H7M0 -7V7"/><text x="16" y="${round(5 + labelGap)}">${t.neutralPointShort} ${format(neutralPointMm, 0)}</text></g>`
     );
   }
 
   #handles({ variant, selection }: DrawingState): string {
     let circles = "";
-    for (const surface of ["wing", "horizontalTail"] as const) {
-      variant[surface].sections.forEach((s, index) => {
+    for (const surface of surfacesOf(variant)) {
+      sectionsOf(variant, surface).forEach((s, index) => {
         const selected = selection.surface === surface && selection.index === index;
         for (const part of ["leadingEdge", "trailingEdge"] as const) {
           if (!hasHandle(surface, index, part)) continue;

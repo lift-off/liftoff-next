@@ -5,6 +5,9 @@ import {
   generalFieldRange,
   isPanelBreak,
   sectionFieldRange,
+  sectionsOf,
+  surfacesOf,
+  withAirfoil,
   withGeneralField,
   withSectionField,
 } from "./model.ts";
@@ -13,6 +16,10 @@ import { parseNumber, sectionName } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
 export interface InspectorState {
+  /** Airfoils of the model, without the ones of the library. */
+  airfoils: string[];
+  missingAirfoils: string[];
+  library: string[];
   variant: Variant;
   selection: Selection;
   result: DesignResult | undefined;
@@ -24,10 +31,11 @@ export interface InspectorState {
 export interface InspectorEvents {
   select(selection: Selection): void;
   /** Steps with the same `session` belong to one undo step. */
-  change(variant: Variant, session: string): void;
+  change(variant: Variant, session?: string): void;
   selectLevel(level: StabilityLevel): void;
   insertBreak(): void;
   deleteBreak(): void;
+  addTail(): void;
 }
 
 interface Field {
@@ -43,8 +51,8 @@ const sectionField = (term: SectionField, unit = "mm"): Field => ({
   term,
   unit,
   step: 1,
-  value: ({ variant, selection }) => variant[selection.surface].sections[selection.index]?.[term],
-  range: ({ variant, selection }) => sectionFieldRange(variant[selection.surface].sections, selection.index, term),
+  value: ({ variant, selection }) => sectionsOf(variant, selection.surface)[selection.index]?.[term],
+  range: ({ variant, selection }) => sectionFieldRange(sectionsOf(variant, selection.surface), selection.index, term),
   apply: ({ variant, selection }, value) => withSectionField(variant, selection, term, value),
 });
 
@@ -61,7 +69,11 @@ const SHAPE_FIELDS = [sectionField("positionMm"), sectionField("chordMm"), secti
 const WING_FIELDS = [...SHAPE_FIELDS, sectionField("thicknessPercent", "%"), sectionField("sparWidthMm")];
 const TAIL_FIELDS = [general("distanceFromWingMm", "mm")];
 const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
-const DESIGN_FIELDS = [general("wingLoadingGPerDm2", "g/dm²"), general("liftCoefficient", "", 0.1)];
+const DESIGN_FIELDS = [
+  general("wingLoadingGPerDm2", "g/dm²"),
+  general("staticMarginPercent", "%"),
+  general("liftCoefficient", "", 0.1),
+];
 
 /** The input area on the right. */
 export class Inspector {
@@ -86,8 +98,9 @@ export class Inspector {
   update(state: InspectorState): void {
     this.#state = state;
     const { variant, selection, t } = state;
-    const counts = [variant.wing.sections.length, variant.horizontalTail.sections.length];
-    const layout = [t.section, selection.surface, ...counts].join();
+    const counts = surfacesOf(variant).map((surface) => sectionsOf(variant, surface).length);
+    const airfoils = [state.airfoils, state.missingAirfoils].map((names) => names.join());
+    const layout = [t.section, selection.surface, ...counts, ...airfoils].join("|");
     if (layout !== this.#layout) {
       this.#layout = layout;
       this.#build(state);
@@ -95,15 +108,18 @@ export class Inspector {
     for (const refresh of this.#refreshers) refresh();
   }
 
-  #build({ selection, t }: InspectorState): void {
+  #build({ variant, selection, t }: InspectorState): void {
     this.#refreshers = [];
     this.#leavers = [];
+    const isWing = selection.surface === "wing";
+    const fields = this.#group(isWing ? WING_FIELDS : SHAPE_FIELDS);
+    if (isWing) fields.prepend(this.#airfoilRow());
     this.#root.replaceChildren(
       this.#sectionPicker(),
-      this.#group(selection.surface === "wing" ? WING_FIELDS : SHAPE_FIELDS),
+      fields,
       this.#breakButtons(t),
       element("h2", { textContent: t.surfaces.horizontalTail }),
-      this.#group(TAIL_FIELDS),
+      variant.horizontalTail ? this.#group(TAIL_FIELDS) : this.#addTailButton(t),
       element("h2", { textContent: t.designGroup }),
       this.#group(DESIGN_FIELDS),
       this.#levelTitle(t),
@@ -114,8 +130,8 @@ export class Inspector {
   #sectionPicker(): HTMLElement {
     const { variant, t } = this.#state!;
     const select = element("select", { ariaLabel: t.section });
-    for (const surface of ["wing", "horizontalTail"] as const) {
-      const { sections } = variant[surface];
+    for (const surface of surfacesOf(variant)) {
+      const sections = sectionsOf(variant, surface);
       const options = sections.map((_, i) =>
         element("option", { value: `${surface}:${i}`, textContent: sectionName(t, sections.length, i) }),
       );
@@ -147,7 +163,7 @@ export class Inspector {
       this.#refreshers.push(() => {
         const { result, format, level: selected } = this.#state!;
         button.ariaPressed = String(level === selected);
-        value.textContent = result ? `${format(result.centersOfGravityMm[level], 0)} mm` : "–";
+        value.textContent = result?.stability ? `${format(result.stability.centersOfGravityMm[level], 0)} mm` : "–";
       });
       return button;
     });
@@ -161,9 +177,47 @@ export class Inspector {
     remove.addEventListener("click", () => this.#events.deleteBreak());
     this.#refreshers.push(() => {
       const { variant, selection } = this.#state!;
-      remove.disabled = !isPanelBreak(variant[selection.surface].sections, selection.index);
+      remove.disabled = !isPanelBreak(sectionsOf(variant, selection.surface), selection.index);
     });
     return element("div", { className: "buttons" }, insert, remove);
+  }
+
+  #addTailButton(t: Texts): HTMLElement {
+    const button = element("button", { type: "button", textContent: t.addTail, title: t.addTailHint });
+    button.addEventListener("click", () => this.#events.addTail());
+    this.#refreshers.push(() => {
+      button.disabled = !this.#state!.result?.overview;
+    });
+    return button;
+  }
+
+  #airfoilRow(): HTMLElement {
+    const { airfoils, missingAirfoils, library, t } = this.#state!;
+    const [name, explanation] = t.terms.airfoil as [string, string];
+    const select = element("select", { ariaLabel: name });
+    const option = (value: string, textContent = value) => element("option", { value, textContent });
+    const group = (label: string, names: string[]) =>
+      names.length > 0 ? [element("optgroup", { label }, ...names.map((n) => option(n)))] : [];
+    const none = option("");
+    select.append(
+      none,
+      ...missingAirfoils.map((n) => option(n, t.missingAirfoil(n))),
+      ...group(t.modelAirfoils, airfoils),
+      ...group(t.libraryAirfoils, library),
+    );
+    select.addEventListener("change", () => {
+      const { variant, selection } = this.#state!;
+      this.#events.change(withAirfoil(variant, selection.index, select.value || undefined));
+    });
+    this.#refreshers.push(() => {
+      const { variant, selection } = this.#state!;
+      const canBlend = isPanelBreak(variant.wing.sections, selection.index);
+      none.textContent = canBlend ? t.blendedAirfoil : t.chooseAirfoil;
+      none.disabled = !canBlend;
+      select.value = variant.wing.sections[selection.index]?.airfoil ?? "";
+    });
+    const caption = element("span", {}, name, infoButton(name, explanation, t.explain(name)));
+    return element("div", { className: "row" }, caption, select);
   }
 
   #group(fields: Field[]): HTMLElement {
@@ -209,6 +263,12 @@ export class Inspector {
 
     input.addEventListener("input", () => enter(parseNumber(input.value)));
     input.addEventListener("focus", () => input.select());
+    // Otherwise WebKit replaces the selection with a cursor when the click ends.
+    input.addEventListener("mousedown", (e) => {
+      if (document.activeElement === input) return;
+      e.preventDefault();
+      input.focus();
+    });
     input.addEventListener("blur", leave);
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {

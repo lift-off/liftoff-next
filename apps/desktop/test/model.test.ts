@@ -1,18 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ModelDocument } from "../ui/document.ts";
-import { dragged, sectionFieldRange, withSectionField, withoutPanelBreak } from "../ui/model.ts";
+import type { OpenModel } from "../ui/backend.ts";
+import { ModelDocument, VariantHistory } from "../ui/document.ts";
+import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanelBreak } from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
 import { parseNumber } from "../ui/texts.ts";
 import { fit, hitTest, insertButtonAt, insertButtons, toPx } from "../ui/viewport.ts";
 
 const section = (positionMm: number, chordMm: number, sweepOffsetMm: number) => ({ positionMm, chordMm, sweepOffsetMm });
 
-const variant: Variant = {
+const variant = {
+  id: "1",
+  name: "Test",
   wing: { sections: [section(0, 250, 0), section(904, 230, 20), section(1650, 160, 90)] },
   horizontalTail: { distanceFromWingMm: 920, sections: [section(0, 140, 0), section(280, 120, 20)] },
   design: { wingLoadingGPerDm2: 39, liftCoefficient: 0.5 },
-};
+} satisfies Variant;
+
+const openModel = (...variants: Variant[]): OpenModel => ({
+  id: 1,
+  name: "Test",
+  variants,
+  airfoils: [],
+  missingAirfoils: ["MH 32"],
+  isSaved: true,
+  notes: [],
+});
 
 test("dragging the leading edge moves the section and keeps its chord", () => {
   const { sections } = dragged(variant, { part: "leadingEdge", surface: "wing", index: 1 }, 10.4, -5).wing;
@@ -39,8 +52,8 @@ test("dragging the outer panel keeps its shape", () => {
 
 test("dragging the tail changes only its distance", () => {
   const moved = dragged(variant, { part: "panel", surface: "horizontalTail", index: 1 }, 100, 30);
-  assert.equal(moved.horizontalTail.distanceFromWingMm, 950);
-  assert.deepEqual(moved.horizontalTail.sections, variant.horizontalTail.sections);
+  assert.equal(moved.horizontalTail?.distanceFromWingMm, 950);
+  assert.deepEqual(moved.horizontalTail?.sections, variant.horizontalTail.sections);
 });
 
 test("a drag back to the start leaves imported decimals alone", () => {
@@ -83,7 +96,7 @@ test("narrow panels have no plus button", () => {
 });
 
 test("one drag is one undo step", () => {
-  const doc = new ModelDocument("Test", variant);
+  const doc = new VariantHistory(variant);
   const move = (dx: number) => doc.change(dragged(variant, { part: "leadingEdge", surface: "wing", index: 1 }, dx, 0), "a");
   move(5);
   move(10);
@@ -95,7 +108,7 @@ test("one drag is one undo step", () => {
 });
 
 test("a drag that ends where it began leaves no undo step", () => {
-  const doc = new ModelDocument("Test", variant);
+  const doc = new VariantHistory(variant);
   doc.change(dragged(variant, { part: "leadingEdge", surface: "wing", index: 1 }, 5, 0), "a");
   doc.change(variant, "a");
   assert.equal(doc.canUndo, false);
@@ -106,4 +119,58 @@ test("reads decimal point and comma", () => {
   assert.equal(parseNumber(" 1’250.5 "), 1250.5);
   assert.equal(parseNumber("-12"), -12);
   for (const text of ["", "-", "1e3", "12 mm", "1.2.3"]) assert.equal(parseNumber(text), undefined);
+});
+
+test("a model without tail can be drawn and dragged", () => {
+  const { horizontalTail, ...tailless } = variant;
+  const view = fit(tailless, { width: 900, height: 600 });
+  assert.deepEqual(hitTest(tailless, view, toPx(view, 904, 20)), { part: "leadingEdge", surface: "wing", index: 1 });
+  assert.equal(insertButtons(tailless, view).every((b) => b.surface === "wing"), true);
+});
+
+test("only a new shape turns derived sweep offsets into entered ones", () => {
+  const sections = variant.wing.sections.map((s) => ({ ...s, isSweepOffsetDerived: true }));
+  const imported: Variant = { ...variant, wing: { sections } };
+  const marks = (v: Variant) => v.wing.sections.map((s) => s.isSweepOffsetDerived);
+  const tip = { surface: "wing", index: 2 } as const;
+  assert.deepEqual(marks(withAirfoil(imported, 2, "JX")), [true, true, true]);
+  assert.deepEqual(marks(withSectionField(imported, tip, "sparWidthMm", 5)), [true, true, true]);
+  assert.deepEqual(marks(withSectionField(imported, tip, "chordMm", 150)), [undefined, undefined, undefined]);
+  assert.equal(dragged(imported, { part: "panel", ...tip }, 0.3, 0), imported);
+});
+
+test("dragging sections that are too close keeps them in place", () => {
+  const sections = [section(0, 250, 0), section(3001, 200, 0), section(3000, 100, 0)];
+  const moved = dragged({ ...variant, wing: { sections } }, { part: "panel", surface: "wing", index: 1 }, 0, 5);
+  assert.deepEqual(moved.wing.sections[1], section(3001, 200, 5));
+});
+
+test("a model is unsaved until the changes are saved or undone", () => {
+  const doc = new ModelDocument(openModel(variant), "file");
+  assert.equal(doc.isUnsaved, false);
+  doc.history.change(withSectionField(variant, { surface: "wing", index: 1 }, "chordMm", 200));
+  assert.equal(doc.isUnsaved, true);
+  doc.history.undo();
+  assert.equal(doc.isUnsaved, false);
+  doc.history.redo();
+  const sent = doc.variants;
+  doc.history.change(variant);
+  doc.markSaved(openModel(...sent), sent);
+  assert.equal(doc.isUnsaved, true);
+  doc.history.undo();
+  assert.equal(doc.isUnsaved, false);
+});
+
+test("an imported model is unsaved from the start", () => {
+  const doc = new ModelDocument(openModel(variant), "imported");
+  assert.equal(doc.isUnsaved, true);
+  doc.markSaved(openModel(variant), doc.variants);
+  assert.equal(doc.isUnsaved, false);
+});
+
+test("a missing airfoil counts only while a section uses it", () => {
+  const doc = new ModelDocument(openModel(withAirfoil(variant, 0, "MH 32")), "file");
+  assert.deepEqual(doc.missingAirfoils, ["MH 32"]);
+  doc.history.change(withAirfoil(doc.history.variant, 0, "JX"));
+  assert.deepEqual(doc.missingAirfoils, []);
 });

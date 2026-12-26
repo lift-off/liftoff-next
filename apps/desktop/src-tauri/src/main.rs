@@ -1,46 +1,31 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod airfoil_library;
 mod calculation;
+mod commands;
+mod documents;
 mod menu;
 mod panel_break;
 mod samples;
+mod sweep;
 
-use calculation::{Calculator, DesignResult, Problem};
-use liftoff_adapters::liftoff_file::{Section, Variant};
-use samples::SampleModel;
-use tauri::{AppHandle, Emitter, State};
-
-#[tauri::command]
-fn sample_models() -> Vec<SampleModel> {
-    samples::models()
-}
-
-#[tauri::command]
-fn design_model(variant: Variant, calculator: State<Calculator>) -> Result<DesignResult, Problem> {
-    calculator.design_model(&variant)
-}
-
-#[tauri::command]
-fn insert_panel_break(sections: Vec<Section>, position_mm: f64) -> Option<Vec<Section>> {
-    panel_break::insert(sections, position_mm)
-}
-
-#[tauri::command]
-fn set_menu(app: AppHandle, labels: menu::Labels) -> Result<(), String> {
-    menu::build(&app, &labels)
-        .and_then(|menu| app.set_menu(menu))
-        .map(|_| ())
-        .map_err(|error| error.to_string())
-}
+use tauri::Emitter;
 
 fn main() {
     tauri::Builder::default()
-        .manage(Calculator::new(&samples::airfoils()))
+        .plugin(tauri_plugin_dialog::init())
+        .manage(commands::AppState::default())
         .invoke_handler(tauri::generate_handler![
-            sample_models,
-            design_model,
-            insert_panel_break,
-            set_menu
+            commands::open_samples,
+            commands::airfoil_library,
+            commands::open_files,
+            commands::find_airfoils,
+            commands::save_model,
+            commands::close_model,
+            commands::design_model,
+            commands::suggested_tail,
+            commands::insert_panel_break,
+            commands::set_menu
         ])
         .on_menu_event(|app, event| {
             // Fails only while the window closes.

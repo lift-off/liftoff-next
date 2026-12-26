@@ -20,7 +20,7 @@ This is the new version of [Lift-Off for Windows](https://github.com/lift-off/li
 
 ## Start the desktop app
 
-A first wing editor, for trying out only. It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer.
+A first wing editor, for trying out only. It opens and saves models and imports models of the old Liftoff. It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
 npm start --prefix apps/desktop
