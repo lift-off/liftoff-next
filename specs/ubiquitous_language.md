@@ -104,6 +104,12 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Profilpolare | airfoil polar | `Polar` | Ca und Cw bei einer Re-Zahl | TRESet |
 | Re-Zahl | Reynolds number | `reynolds` | Kennzahl aus Tempo und Tiefe | Rei, Rem, Rea |
 | Windkanal | airfoil analysis | `AirfoilAnalysis` | Rechnet Polaren aus Koordinaten | extern (Profili, XFOIL) |
+| Anstellwinkel | angle of attack | `angleOfAttackDegrees` | Winkel zwischen Anströmung und Profilsehne | Alpha |
+| Momentenbeiwert Cm | moment coefficient CM | `momentCoefficient` | Nickmoment um t/4, Nase hoch positiv | cm |
+| Umschlagpunkt | transition | `transitionUpper`, `transitionLower` | Hier wird die Strömung turbulent, als Anteil der Tiefe | fehlt |
+| Turbulator | forced transition | `forcedTransitionUpper`, `forcedTransitionLower` | Stelle, an der ein Zackenband o.ä. den Umschlag erzwingt | fehlt |
+| Ncrit | critical amplification factor | `criticalAmplification` | Wie ruhig die Luft ist. 9 ist üblich, höher ist ruhiger | fehlt |
+| Vertrauenswert | confidence | `confidence` | Von 0 bis 1. Wie verlässlich der Windkanal rechnet, keine Fehlerangabe | fehlt |
 
 ### Spar and wing joiner
 

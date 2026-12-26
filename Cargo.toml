@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["core", "adapters", "cli"]
+members = ["core", "airfoil-analysis", "adapters", "cli"]
 
 [workspace.package]
 version = "0.1.0"
@@ -19,3 +19,7 @@ unsafe_code = "forbid"
 all = "deny"
 disallowed_methods = "deny"
 disallowed_types = "deny"
+
+# Without optimization, one polar takes seconds instead of milliseconds.
+[profile.dev.package.liftoff-airfoil-analysis]
+opt-level = 3

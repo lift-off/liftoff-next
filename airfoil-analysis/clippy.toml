@@ -1,0 +1,21 @@
+disallowed-types = [
+    "std::fs::File",
+    "std::fs::OpenOptions",
+    "std::net::TcpListener",
+    "std::net::TcpStream",
+    "std::net::UdpSocket",
+    "std::process::Command",
+    "std::time::Instant",
+    "std::time::SystemTime",
+]
+disallowed-methods = [
+    "std::env::var",
+    "std::fs::create_dir_all",
+    "std::fs::read",
+    "std::fs::read_dir",
+    "std::fs::read_to_string",
+    "std::fs::remove_file",
+    "std::fs::write",
+    "std::io::stdin",
+    "std::io::stdout",
+]
