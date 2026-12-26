@@ -10,3 +10,6 @@ workspace = true
 
 [dependencies]
 liftoff-core.workspace = true
+roxmltree = { version = "0.21", default-features = false, features = ["std", "positions"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }

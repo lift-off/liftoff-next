@@ -74,6 +74,26 @@ Proposed. The [draft](https://claude.ai/artifact/FUDTPXhCT2kPvkHUV2WZhd) has the
 - Unknown fields are kept on save. A file with a newer format version opens read-only.
 - Models and variants have a fixed `id` that stays when the file is renamed or shared.
 
+The schemas are in [docs/file-format](../docs/file-format). Reading and writing is in `adapters/src/liftoff_file`. The app keeps the file document while a model is open, because the core does not know ids, descriptions and unknown fields.
+
+### Import of old files
+
+The import is in `adapters/src/legacy`. It returns notes for the user next to the model.
+
+- The `id` comes from the content of the old file. Importing the same file on two devices gives one model.
+- If the panel break in the basic data differs from the first break of the wing geometry, the geometry wins. The other value goes to `legacy` and is used only by the classic mode.
+- Panel breaks outside the tip are kept and reported, because the old Liftoff calculated with them. This happens in Nimbus4_neu.
+- Variants without wingspan, root chord or tip chord are skipped.
+- An airfoil name must match except for upper and lower case. Otherwise the import only suggests similar names, such as `S4083 (8%)` for `S 4083`.
+- Airfoil points are put in one order. If the outline looks damaged, the user has to check it. This affects 38 of the 2242 old airfoils.
+
+### Packages for file formats
+
+| Package | Reason |
+|---|---|
+| `serde`, `serde_json` | JSON. Widely used and well tested with damaged input. Tauri needs them anyway |
+| `roxmltree` | Reads the old XML. Small, read-only, rejects DTDs |
+
 As a test, the 22 old model files were converted to the draft format and back. The old calculation gave the same results for all 28 variants that contain data.
 
 | Format | Direction | When |
