@@ -167,11 +167,34 @@ pub fn reload_models(state: State<AppState>, ids: Vec<DocumentId>) -> Vec<OpenMo
 
 /// Copyright notices and licenses that the app has to show.
 #[tauri::command]
-pub fn notices() -> [&'static str; 2] {
+pub fn notices() -> [&'static str; 3] {
     [
         include_str!("../../../../NOTICE"),
         include_str!("../../../../airfoil-analysis/LICENSE-NeuralFoil.txt"),
+        include_str!("../THIRD-PARTY.txt"),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_licenses_belong_to_the_libraries_in_use() {
+        let lock = include_str!("../../../../Cargo.lock");
+        let libraries = include_str!("../THIRD-PARTY.txt")
+            .lines()
+            .filter(|line| line.contains("), http"));
+        let mut count = 0;
+        for library in libraries {
+            let mut words = library.split(' ');
+            let (name, version) = (words.next().unwrap(), words.next().unwrap());
+            assert!(
+                lock.contains(&format!("name = \"{name}\"\nversion = \"{version}\"")),
+                "{library} is out of date, run tools/licenses/build_third_party.py"
+            );
+            count += 1;
+        }
+        assert!(count > 200);
+    }
 }
 
 /// Lets the user choose models. Empty if the user cancels.

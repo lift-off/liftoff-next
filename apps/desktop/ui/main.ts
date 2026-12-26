@@ -34,6 +34,7 @@ import {
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
 import { Panel } from "./panel.ts";
+import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
 
@@ -87,6 +88,45 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
 });
 let missingToReplace: string | undefined;
 
+const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
+
+/** Another page covers the drawing. */
+function isCovered(): boolean {
+  return airfoilPage.isOpen || reportPage.isOpen;
+}
+
+async function openReports(): Promise<void> {
+  finishInput();
+  const doc = current;
+  const { variant } = doc.history;
+  const variants = await Promise.all(
+    doc.variants.map(async (other) => ({ variant: other, result: await designOf(doc.id, other) })),
+  );
+  const rootOutline = await loadOutline(doc.id, variant.wing.sections[0]!.airfoil);
+  if (doc !== current || variant !== doc.history.variant) return;
+  airfoilPage.close();
+  byId("model").hidden = true;
+  const t = texts[language];
+  reportPage.open({
+    modelName: doc.name,
+    variant,
+    variants,
+    result: variants.find((other) => other.variant === variant)!.result,
+    rootOutline,
+    date: new Date().toLocaleDateString(navigator.language.startsWith(language) ? navigator.language : language, { dateStyle: "medium" }),
+    t,
+    format,
+  });
+  renderFrame();
+}
+
+function closeReports(): void {
+  reportPage.close();
+  byId("model").hidden = false;
+  renderFrame();
+  update();
+}
+
 /** The horizontal tail has no airfoil, so the page then shows the one of the wing root. */
 function wingSection(): number {
   const { surface, index } = current.history.selection;
@@ -100,6 +140,7 @@ function wingSectionName(): string {
 /** With a `missing` airfoil, the choice replaces it in the whole model. */
 function openAirfoils(missing?: string): void {
   finishInput();
+  reportPage.close();
   missingToReplace = missing;
   const { sections } = current.history.variant.wing;
   const { chordMm, airfoil } = sections[wingSection()]!;
@@ -145,13 +186,12 @@ function rootOutline(): [number, number][] | undefined {
   return outlines.get(`${current.id}|${name}`);
 }
 
-async function loadRootOutline(): Promise<void> {
-  const { id } = current;
-  const name = current.history.variant.wing.sections[0]!.airfoil;
+async function loadOutline(id: number, name: string | undefined): Promise<[number, number][] | undefined> {
+  if (name === undefined) return undefined;
   const key = `${id}|${name}`;
-  if (view !== "centerOfGravity" || name === undefined || outlines.has(key)) return;
-  const outline = await airfoilOutline(id, name);
+  const outline = outlines.get(key) ?? (await airfoilOutline(id, name));
   if (outline) outlines.set(key, outline);
+  return outline ?? undefined;
 }
 
 function format(value: number, decimals = 1, minDecimals = 0): string {
@@ -167,8 +207,8 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 
 function render(): void {
   for (const [doc, button] of modelButtons) button.classList.toggle("unsaved", doc.isUnsaved);
-  // The drawing has no size while the airfoils cover it.
-  if (airfoilPage.isOpen) return;
+  // The drawing has no size while another page covers it.
+  if (isCovered()) return;
   const { variant, canUndo, canRedo } = current.history;
   let { selection } = current.history;
   // The horizontal tail has no spar.
@@ -229,6 +269,10 @@ function warning(term: Term): string | undefined {
   return stability && stability.centersOfGravityMm[level] >= stability.neutralPointMm ? warnings.unstable : undefined;
 }
 
+function designOf(id: number, variant: Variant): Promise<DesignResult> {
+  return designModel(id, variant).catch(() => ({ problem: { kind: "other" } }));
+}
+
 let calculating = false;
 let stale = false;
 
@@ -239,8 +283,9 @@ async function calculate(): Promise<void> {
   calculating = true;
   while (stale) {
     stale = false;
-    result = await designModel(current.id, current.history.variant).catch(() => ({ problem: { kind: "other" as const } }));
-    await loadRootOutline();
+    const { variant } = current.history;
+    result = await designOf(current.id, variant);
+    if (view === "centerOfGravity") await loadOutline(current.id, variant.wing.sections[0]!.airfoil);
   }
   calculating = false;
   render();
@@ -299,6 +344,7 @@ function finishInput(): void {
 function show(doc: ModelDocument, history = doc.history): void {
   finishInput();
   airfoilPage.close();
+  reportPage.close();
   byId("model").hidden = false;
   current = doc;
   current.history = history;
@@ -447,7 +493,7 @@ async function quit(): Promise<void> {
 }
 
 function travel(direction: "undo" | "redo"): void {
-  if (drawing.isDragging || airfoilPage.isOpen) return;
+  if (drawing.isDragging || isCovered()) return;
   current.history[direction]();
   update();
   inspector.endInput();
@@ -456,13 +502,14 @@ function travel(direction: "undo" | "redo"): void {
 function showView(selected: View): void {
   finishInput();
   view = selected;
+  reportPage.close();
   closeAirfoils();
 }
 
-/** Commands for the drawing do nothing while the airfoils cover it. */
+/** Commands for the drawing do nothing while another page covers it. */
 function inDrawing(action: () => void): () => void {
   return () => {
-    if (!airfoilPage.isOpen) action();
+    if (!isCovered()) action();
   };
 }
 
@@ -479,6 +526,7 @@ function toggleLanguage(): void {
   language = language === "de" ? "en" : "de";
   localStorage.setItem("language", language);
   airfoilPage.translate(texts[language], wingSectionName());
+  if (reportPage.isOpen) void openReports();
   renderFrame();
   render();
 }
@@ -497,6 +545,7 @@ function renderFrame(): void {
   byId("show-airfoils").ariaPressed = String(airfoilPage.isOpen);
   byId("open").textContent = t.open;
   byId("import").textContent = t.import;
+  byId("show-reports").textContent = t.reports.open;
   byId("save").textContent = t.save;
   byId("title").textContent = current.name;
   byId("drawing").ariaLabel = t.drawing;
@@ -563,6 +612,7 @@ prefersDark.addEventListener("change", () => {
 if (navigator.platform.startsWith("Mac")) document.documentElement.dataset["os"] = "mac";
 
 byId("show-airfoils").addEventListener("click", () => menuActions["airfoils"]!());
+byId("show-reports").addEventListener("click", () => void openReports());
 byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
@@ -580,6 +630,10 @@ for (const [id, action] of Object.entries(fileActions)) byId(id).addEventListene
 const menuActions: Record<string, () => void> = {
   ...fileActions,
   saveAs: () => void exclusively(() => save(current, true)),
+  print: () => {
+    if (reportPage.isOpen) reportPage.print();
+    else void openReports();
+  },
   close: () => void exclusively(close),
   quit: () => void exclusively(quit),
   ...Object.fromEntries(VIEWS.map((name) => [name, () => showView(name)])),

@@ -16,6 +16,7 @@ pub struct Labels {
     import: String,
     save: String,
     save_as: String,
+    print: String,
     close: String,
     edit: String,
     undo: String,
@@ -68,6 +69,8 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .separator()
         .item(&item("save", &labels.save, Some("CmdOrCtrl+S"))?)
         .item(&item("saveAs", &labels.save_as, Some("CmdOrCtrl+Shift+S"))?)
+        .separator()
+        .item(&item("print", &labels.print, Some("CmdOrCtrl+P"))?)
         .separator()
         .item(&item("close", &labels.close, Some("CmdOrCtrl+W"))?)
         .build()?;

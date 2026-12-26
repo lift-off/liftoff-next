@@ -1,4 +1,5 @@
-:root {
+:root,
+.sheet {
   color-scheme: light;
   --background: #f1f3f6;
   --surface: #fff;
@@ -1235,4 +1236,324 @@ dialog.wide {
   white-space: pre-wrap;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.report-list {
+  width: 250px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  padding: 12px 10px;
+  border-right: 1px solid var(--border);
+  background: var(--background);
+}
+
+.report-list button {
+  text-align: left;
+  background: transparent;
+}
+
+.report-list button[aria-pressed="true"] {
+  background: var(--selected);
+  font-weight: 500;
+}
+
+.report-list .note {
+  margin: 14px 10px 0;
+}
+
+.sheets {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 24px;
+  background: var(--background);
+}
+
+/* A4. The height is a bit smaller, so that rounding never starts an empty page. */
+.sheet {
+  width: 210mm;
+  height: 296.5mm;
+  margin: 0 auto 24px;
+  padding: 12mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #13233f33, 0 8px 30px #13233f26;
+  font-size: 9pt;
+  line-height: 1.3;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet header,
+.sheet footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8mm;
+}
+
+.sheet header {
+  margin-bottom: 3mm;
+  padding-bottom: 2mm;
+  border-bottom: 0.5mm solid var(--plan-ink);
+}
+
+.sheet header span {
+  text-align: right;
+}
+
+.sheet footer {
+  margin-top: auto;
+  padding-top: 2mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.sheet h2 {
+  font-size: 16pt;
+}
+
+.sheet h3 {
+  margin: 3.5mm 0 1mm;
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+.sheet .note {
+  margin: 1mm 0 0;
+  font-size: 7.5pt;
+}
+
+.sheet .note + table {
+  margin-top: 3mm;
+}
+
+.sheet figure {
+  margin: 0;
+}
+
+.sheet figure svg {
+  display: block;
+  width: 100%;
+}
+
+.sheet figure.model svg {
+  max-height: 48mm;
+}
+
+.sheet svg text {
+  fill: var(--muted);
+  font-size: 7px;
+}
+
+.sheet .sketch text {
+  font-size: 10px;
+}
+
+.sheet .profile text {
+  font-size: 13px;
+}
+
+.sheet .columns:not(.wide-first) .profile text {
+  font-size: 18px;
+}
+
+.sheet .chart-line {
+  stroke-width: 1.2;
+}
+
+.sheet > dl {
+  grid-template-columns: 52mm 1fr;
+}
+
+.sheet > dl dd {
+  text-align: left;
+}
+
+.sheet .columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6mm;
+}
+
+.sheet .wide-first {
+  grid-auto-columns: auto;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+}
+
+.sheet dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: start;
+  margin: 0;
+}
+
+.sheet dt,
+.sheet dd {
+  margin: 0;
+  padding: 0.7mm 0;
+  border-top: 0.2mm solid var(--border);
+}
+
+.sheet dt {
+  padding-right: 2mm;
+  color: var(--muted);
+}
+
+.sheet dd {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 8.5pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet th {
+  padding: 0 1mm 1mm;
+  font-size: 7.5pt;
+  font-weight: 500;
+  vertical-align: bottom;
+  color: var(--muted);
+  hyphens: manual;
+}
+
+.sheet th small {
+  display: block;
+  font-size: 7pt;
+}
+
+.sheet td {
+  height: 5.4mm;
+  padding: 0 1mm;
+  border-top: 0.2mm solid var(--border);
+}
+
+.sheet .strong {
+  font-weight: 700;
+}
+
+.sheet .uncertain td {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.sheet .named th:first-child,
+.sheet .named td:first-child {
+  text-align: left;
+}
+
+.sheet .tally td {
+  height: 6.3mm;
+}
+
+.sheet .tally th:last-child,
+.sheet .tally td:last-child {
+  width: 30mm;
+  border-left: 0.2mm solid var(--border);
+}
+
+.top-view .surface,
+.scale-plan .surface {
+  fill: var(--plan-fill);
+  stroke: var(--plan-ink);
+}
+
+.top-view path {
+  vector-effect: non-scaling-stroke;
+}
+
+.sheet .scale-plan {
+  width: 186mm;
+  stroke-width: 0.25;
+}
+
+.sheet .scale-plan text {
+  fill: var(--plan-ink);
+  font-size: 2.6px;
+}
+
+.scale-plan .break,
+.scale-plan .quarter,
+.scale-plan .center,
+.scale-plan .dimension {
+  stroke-width: 0.15;
+}
+
+.scale-plan .quarter,
+.scale-plan .center {
+  fill: none;
+  stroke-dasharray: 3 1 0.6 1;
+}
+
+.scale-plan .ruler {
+  fill: none;
+  stroke: var(--plan-ink);
+}
+
+.sketch .skin,
+.sketch .wall {
+  fill: none;
+  stroke: var(--plan-ink);
+}
+
+.sketch .web {
+  fill: var(--plan-fill);
+}
+
+.sketch .cap {
+  fill: var(--primary);
+}
+
+.sheet .sketch {
+  max-width: 62mm;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body,
+  #reports,
+  #reports .workspace,
+  .sheets {
+    display: block;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+    background: none;
+  }
+
+  .sidebar,
+  .toolbar,
+  .report-list {
+    display: none;
+  }
+
+  .sheet {
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
 }

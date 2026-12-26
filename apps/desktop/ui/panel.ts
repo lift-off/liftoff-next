@@ -1,6 +1,8 @@
 import type { DesignResult, JoinerMaterial, Performance, Problem, SparStation, Stability } from "./backend.ts";
 import { lineChart, nearestPoint } from "./charts.ts";
 import { element, infoButton } from "./dom.ts";
+import { crossSection, rootProfile } from "./figures.ts";
+import type { RootMark } from "./figures.ts";
 import { joinerShape, sparConstruction } from "./model.ts";
 import type { StabilityLevel, Variant, View } from "./model.ts";
 import { problemText } from "./texts.ts";
@@ -102,23 +104,13 @@ export class Panel {
   /** The airfoil of the wing root with the centers of gravity and the neutral point. */
   #rootProfile(stability: Stability): string {
     const { rootOutline, level, variant, t, format } = this.#state!;
-    const chord = variant.wing.sections[0]!.chordMm;
-    const marks = [
-      ...LEVELS.map((name) => ({ name: t.levels[name], at: stability.centersOfGravityMm[name], isStrong: name === level })),
-      { name: t.neutralPointShort, at: stability.neutralPointMm, isStrong: false },
-    ];
-    const back = Math.max(chord, ...marks.map(({ at }) => at));
-    const front = Math.min(0, ...marks.map(({ at }) => at));
-    const scale = 340 / (back - front);
-    const x = (mm: number) => Math.round((8 + (mm - front) * scale) * 10) / 10;
-    const outline = (rootOutline ?? []).map(([px, py]) => `${x(px * chord)} ${Math.round((46 - py * chord * scale) * 10) / 10}`);
-    const labelX = Math.min(250, Math.max(...marks.map(({ at }) => x(at))) + 12);
-    const lines = marks.map(({ name, at, isStrong }, i) => {
-      const y = 92 + i * 17;
-      const mark = i === LEVELS.length ? "np" : isStrong ? "strong" : "";
-      return `<path class="leader ${mark}" d="M${x(at)} 12V${y}H${labelX}"/><text class="${isStrong ? "strong" : ""}" x="${labelX + 5}" y="${y + 4}">${name} ${format(at, 0)} mm</text>`;
-    });
-    return `<svg class="profile" viewBox="0 0 360 150"><path class="surface" d="${outline.length > 0 ? `M${outline.join("L")}Z` : `M${x(0)} 46H${x(chord)}`}"/>${lines.join("")}</svg>`;
+    const marks: RootMark[] = LEVELS.map((name) => ({
+      name: t.levels[name],
+      atMm: stability.centersOfGravityMm[name],
+      kind: name === level ? "strong" : "",
+    }));
+    marks.push({ name: t.neutralPointShort, atMm: stability.neutralPointMm, kind: "np" });
+    return rootProfile(rootOutline, variant.wing.sections[0]!.chordMm, marks, format);
   }
 
   #performance(performance: Performance): HTMLElement[] {
@@ -289,17 +281,6 @@ function table(heads: (Node | string)[], rows: { cells: string[]; isSelected: bo
   });
   const head = element("tr", {}, ...heads.map((content) => element("th", { scope: "col" }, content)));
   return element("table", {}, element("thead", {}, head), element("tbody", {}, ...body));
-}
-
-/** Spar caps, web and the joiner between them, to scale. */
-function crossSection(station: SparStation, joiner?: { width: number; height: number; isRound: boolean }): string {
-  const { sparWidthMm: width, sparCapHeightMm: cap, shearWebHeightMm: web } = station;
-  const height = web + 2 * cap;
-  const size = Math.max(width, height, joiner?.width ?? 0, joiner?.height ?? 0) * 1.06;
-  const box = (className: string, w: number, h: number, y = -h / 2, radius = 0) =>
-    `<rect class="${className}" x="${-w / 2}" y="${y}" width="${w}" height="${h}" rx="${radius}"/>`;
-  const rod = joiner ? box("rod", joiner.width, Math.max(0, joiner.height), undefined, joiner.isRound ? joiner.width / 2 : 0) : "";
-  return `<svg viewBox="${-size / 2} ${-size / 2} ${size} ${size}">${box("web", width, web)}${box("cap", width, cap, -height / 2)}${box("cap", width, cap, web / 2)}${rod}</svg>`;
 }
 
 function nearest(values: number[], wanted: number): number {

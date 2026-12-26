@@ -2,7 +2,7 @@ use crate::design::design_planform;
 use crate::error::{CalculationError, Input};
 use crate::model::{CalculationMode, Section, SparConstruction, Variant, WingJoinerShape};
 use crate::planform::interpolate;
-use crate::units::{CubicMillimeters, Millimeters, NewtonMillimeters, Newtons};
+use crate::units::{CubicMillimeters, Millimeters, NewtonMillimeters, Newtons, SquareMillimeters};
 
 const STATION_DISTANCE_MM: f64 = 100.0;
 /// Upper and lower skin together.
@@ -36,6 +36,8 @@ pub struct SparStation {
     pub bending_moment_nmm: NewtonMillimeters,
     pub shear_force_n: Newtons,
     pub section_modulus_mm3: CubicMillimeters,
+    /// Cross-section of the web that the shear force needs.
+    pub shear_area_mm2: SquareMillimeters,
     pub shear_web_height_mm: Millimeters,
     pub spar_cap_height_mm: Millimeters,
     pub roving_count: u32,
@@ -111,7 +113,8 @@ pub fn spar(variant: &Variant, mode: CalculationMode) -> Result<Spar, Calculatio
             }
             let web_height = web_height_cubed.cbrt();
             let cap_height = (height - web_height) / 2.0;
-            let web_thickness = shear_force / strength.web_shear / (2.0 * web_height);
+            let shear_area = shear_force / strength.web_shear;
+            let web_thickness = shear_area / (2.0 * web_height);
             let min_web_thickness = match construction {
                 SparConstruction::Carbon => 0.0,
                 SparConstruction::Pine => MIN_PLYWOOD_WEB_MM,
@@ -123,6 +126,7 @@ pub fn spar(variant: &Variant, mode: CalculationMode) -> Result<Spar, Calculatio
                 bending_moment_nmm: NewtonMillimeters(bending_moment),
                 shear_force_n: Newtons(shear_force),
                 section_modulus_mm3: CubicMillimeters(section_modulus),
+                shear_area_mm2: SquareMillimeters(shear_area),
                 shear_web_height_mm: Millimeters(web_height),
                 spar_cap_height_mm: Millimeters(cap_height),
                 roving_count: roving_count(cap_height * width),

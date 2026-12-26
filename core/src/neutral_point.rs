@@ -2,11 +2,11 @@ use std::f64::consts::PI;
 
 use crate::airfoil_characteristics::AirfoilCharacteristicsByName;
 use crate::classic;
-use crate::design::WingAirfoils;
+use crate::design::{MM2_PER_DM2, WingAirfoils};
 use crate::error::{CalculationError, Input};
 use crate::model::{CalculationMode, Variant};
 use crate::planform::Planform;
-use crate::units::{Millimeters, Percent};
+use crate::units::{Millimeters, Percent, SquareDecimeters};
 
 /// All positions are behind the leading edge of the wing root.
 #[derive(Debug, Clone, PartialEq)]
@@ -15,6 +15,9 @@ pub struct NeutralPoint {
     pub wing_aerodynamic_center_mm: Millimeters,
     /// Behind the leading edge of the tail root.
     pub tail_aerodynamic_center_mm: Millimeters,
+    pub tail_area_dm2: SquareDecimeters,
+    pub tail_aspect_ratio: f64,
+    pub tail_mean_aerodynamic_chord_mm: Millimeters,
     pub tail_arm_mm: Millimeters,
     pub althaus_mm: Millimeters,
     pub perseke_mm: Millimeters,
@@ -93,6 +96,9 @@ pub fn neutral_point(
         mean_aerodynamic_chord_mm: Millimeters(chord),
         wing_aerodynamic_center_mm: Millimeters(wing_center),
         tail_aerodynamic_center_mm: Millimeters(tail_center),
+        tail_area_dm2: SquareDecimeters(tail.area() / MM2_PER_DM2),
+        tail_aspect_ratio: tail.aspect_ratio(),
+        tail_mean_aerodynamic_chord_mm: Millimeters(tail.mean_aerodynamic_chord()),
         tail_arm_mm: Millimeters(tail_arm),
         althaus_mm: Millimeters(althaus),
         perseke_mm: Millimeters(perseke),

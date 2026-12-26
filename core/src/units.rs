@@ -62,4 +62,5 @@ unit!(Grams);
 unit!(Degrees);
 unit!(Newtons);
 unit!(NewtonMillimeters);
+unit!(SquareMillimeters);
 unit!(CubicMillimeters);
