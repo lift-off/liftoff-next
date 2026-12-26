@@ -1,0 +1,4093 @@
+ASW 15B.mdl/RG 15A 2.5/13	alpha0	-3.7177
+ASW 15B.mdl/RG 15A 2.5/13	cm0i	-0.0967
+ASW 15B.mdl/RG 15A 2.5/13	F	90.25
+ASW 15B.mdl/RG 15A 2.5/13	TMF	230.3627
+ASW 15B.mdl/RG 15A 2.5/13	XTMF	920.2382
+ASW 15B.mdl/RG 15A 2.5/13	T4	210.5693
+ASW 15B.mdl/RG 15A 2.5/13	L1	20.3543
+ASW 15B.mdl/RG 15A 2.5/13	G	5866.25
+ASW 15B.mdl/RG 15A 2.5/13	RH	10.15
+ASW 15B.mdl/RG 15A 2.5/13	cm0	-0.0967
+ASW 15B.mdl/RG 15A 2.5/13	NE	37.5491
+ASW 15B.mdl/RG 15A 2.5/13	DP	102.1268
+ASW 15B.mdl/RG 15A 2.5/13	NP	139.6759
+ASW 15B.mdl/RG 15A 2.5/13	NPNeu	16.2543
+ASW 15B.mdl/RG 15A 2.5/13	FH	12.5923
+ASW 15B.mdl/RG 15A 2.5/13	VH	13.9527
+ASW 15B.mdl/RG 15A 2.5/13	FAI	57.0412
+ASW 15B.mdl/RG 15A 2.5/13	BHLw	804.7496
+ASW 15B.mdl/RG 15A 2.5/13	TMH	156.4748
+ASW 15B.mdl/RG 15A 2.5/13	FS	7.7938
+ASW 15B.mdl/RG 15A 2.5/13	STFH	0.6148
+ASW 15B.mdl/RG 15A 2.5/13	STFS	24.4486
+ASW 15B.mdl/RG 15A 2.5/13	Z	0.6198
+ASW 15B.mdl/RG 15A 2.5/13	SPca	85.5268
+ASW 15B.mdl/RG 15A 2.5/13	V@1	32.249
+ASW 15B.mdl/RG 15A 2.5/13	Rei@1	586931.8
+ASW 15B.mdl/RG 15A 2.5/13	cwp@1	0.0072
+ASW 15B.mdl/RG 15A 2.5/13	cwi@1	0.0002
+ASW 15B.mdl/RG 15A 2.5/13	cwges@1	0.0083
+ASW 15B.mdl/RG 15A 2.5/13	E@1	12.0482
+ASW 15B.mdl/RG 15A 2.5/13	Vs@1	2.6767
+ASW 15B.mdl/RG 15A 2.5/13	EWD@1	-2.8738
+ASW 15B.mdl/RG 15A 2.5/13	SP@1	240.9872
+ASW 15B.mdl/RG 15A 2.5/13	V@2	22.8035
+ASW 15B.mdl/RG 15A 2.5/13	Rei@2	415023.7
+ASW 15B.mdl/RG 15A 2.5/13	cwp@2	0.0082
+ASW 15B.mdl/RG 15A 2.5/13	cwi@2	0.0006
+ASW 15B.mdl/RG 15A 2.5/13	cwges@2	0.0105
+ASW 15B.mdl/RG 15A 2.5/13	E@2	19.0476
+ASW 15B.mdl/RG 15A 2.5/13	Vs@2	1.1972
+ASW 15B.mdl/RG 15A 2.5/13	EWD@2	-2.0298
+ASW 15B.mdl/RG 15A 2.5/13	SP@2	147.7109
+ASW 15B.mdl/RG 15A 2.5/13	V@3	18.619
+ASW 15B.mdl/RG 15A 2.5/13	Rei@3	338865.8
+ASW 15B.mdl/RG 15A 2.5/13	cwp@3	0.0094
+ASW 15B.mdl/RG 15A 2.5/13	cwi@3	0.0014
+ASW 15B.mdl/RG 15A 2.5/13	cwges@3	0.0133
+ASW 15B.mdl/RG 15A 2.5/13	E@3	22.5564
+ASW 15B.mdl/RG 15A 2.5/13	Vs@3	0.8254
+ASW 15B.mdl/RG 15A 2.5/13	EWD@3	-1.1859
+ASW 15B.mdl/RG 15A 2.5/13	SP@3	116.6189
+ASW 15B.mdl/RG 15A 2.5/13	V@4	16.1245
+ASW 15B.mdl/RG 15A 2.5/13	Rei@4	293465.9
+ASW 15B.mdl/RG 15A 2.5/13	cwp@4	0.0102
+ASW 15B.mdl/RG 15A 2.5/13	cwi@4	0.0026
+ASW 15B.mdl/RG 15A 2.5/13	cwges@4	0.0161
+ASW 15B.mdl/RG 15A 2.5/13	E@4	24.8447
+ASW 15B.mdl/RG 15A 2.5/13	Vs@4	0.649
+ASW 15B.mdl/RG 15A 2.5/13	EWD@4	-0.342
+ASW 15B.mdl/RG 15A 2.5/13	SP@4	101.0729
+ASW 15B.mdl/RG 15A 2.5/13	V@5	14.4222
+ASW 15B.mdl/RG 15A 2.5/13	Rei@5	262484.04
+ASW 15B.mdl/RG 15A 2.5/13	cwp@5	0.0113
+ASW 15B.mdl/RG 15A 2.5/13	cwi@5	0.004
+ASW 15B.mdl/RG 15A 2.5/13	cwges@5	0.0194
+ASW 15B.mdl/RG 15A 2.5/13	E@5	25.7732
+ASW 15B.mdl/RG 15A 2.5/13	Vs@5	0.5596
+ASW 15B.mdl/RG 15A 2.5/13	EWD@5	0.502
+ASW 15B.mdl/RG 15A 2.5/13	SP@5	91.7452
+ASW 15B.mdl/RG 15A 2.5/13	V@6	13.1656
+ASW 15B.mdl/RG 15A 2.5/13	Rei@6	239613.92
+ASW 15B.mdl/RG 15A 2.5/13	cwp@6	0.0115
+ASW 15B.mdl/RG 15A 2.5/13	cwi@6	0.0058
+ASW 15B.mdl/RG 15A 2.5/13	cwges@6	0.0222
+ASW 15B.mdl/RG 15A 2.5/13	E@6	27.027
+ASW 15B.mdl/RG 15A 2.5/13	Vs@6	0.4871
+ASW 15B.mdl/RG 15A 2.5/13	EWD@6	1.3459
+ASW 15B.mdl/RG 15A 2.5/13	SP@6	85.5268
+ASW 15B.mdl/RG 15A 2.5/13	V@7	12.189
+ASW 15B.mdl/RG 15A 2.5/13	Rei@7	221839.8
+ASW 15B.mdl/RG 15A 2.5/13	cwp@7	0.0121
+ASW 15B.mdl/RG 15A 2.5/13	cwi@7	0.0078
+ASW 15B.mdl/RG 15A 2.5/13	cwges@7	0.0257
+ASW 15B.mdl/RG 15A 2.5/13	E@7	27.2374
+ASW 15B.mdl/RG 15A 2.5/13	Vs@7	0.4475
+ASW 15B.mdl/RG 15A 2.5/13	EWD@7	2.1898
+ASW 15B.mdl/RG 15A 2.5/13	SP@7	81.085
+ASW 15B.mdl/RG 15A 2.5/13	V@8	11.4018
+ASW 15B.mdl/RG 15A 2.5/13	Rei@8	207512.76
+ASW 15B.mdl/RG 15A 2.5/13	cwp@8	0.0126
+ASW 15B.mdl/RG 15A 2.5/13	cwi@8	0.0103
+ASW 15B.mdl/RG 15A 2.5/13	cwges@8	0.0295
+ASW 15B.mdl/RG 15A 2.5/13	E@8	27.1186
+ASW 15B.mdl/RG 15A 2.5/13	Vs@8	0.4204
+ASW 15B.mdl/RG 15A 2.5/13	EWD@8	3.0338
+ASW 15B.mdl/RG 15A 2.5/13	SP@8	77.7538
+ASW 15B.mdl/RG 15A 2.5/13	V@9	10.7497
+ASW 15B.mdl/RG 15A 2.5/13	Rei@9	195644.54
+ASW 15B.mdl/RG 15A 2.5/13	cwp@9	0.0144
+ASW 15B.mdl/RG 15A 2.5/13	cwi@9	0.013
+ASW 15B.mdl/RG 15A 2.5/13	cwges@9	0.0348
+ASW 15B.mdl/RG 15A 2.5/13	E@9	25.8621
+ASW 15B.mdl/RG 15A 2.5/13	Vs@9	0.4157
+ASW 15B.mdl/RG 15A 2.5/13	EWD@9	3.8777
+ASW 15B.mdl/RG 15A 2.5/13	SP@9	75.1628
+ASW 15B.mdl/RG 15A 2.5/13	V@10	10.198
+ASW 15B.mdl/RG 15A 2.5/13	Rei@10	185603.6
+ASW 15B.mdl/RG 15A 2.5/13	cwp@10	0.0164
+ASW 15B.mdl/RG 15A 2.5/13	cwi@10	0.016
+ASW 15B.mdl/RG 15A 2.5/13	cwges@10	0.0406
+ASW 15B.mdl/RG 15A 2.5/13	E@10	24.6305
+ASW 15B.mdl/RG 15A 2.5/13	Vs@10	0.414
+ASW 15B.mdl/RG 15A 2.5/13	EWD@10	4.7217
+ASW 15B.mdl/RG 15A 2.5/13	SP@10	73.0899
+ASW 15B.mdl/RG 15A 2.5/13	V@11	9.7234
+ASW 15B.mdl/RG 15A 2.5/13	Rei@11	176965.88
+ASW 15B.mdl/RG 15A 2.5/13	cwp@11	0.019
+ASW 15B.mdl/RG 15A 2.5/13	cwi@11	0.0194
+ASW 15B.mdl/RG 15A 2.5/13	cwges@11	0.0474
+ASW 15B.mdl/RG 15A 2.5/13	E@11	23.2068
+ASW 15B.mdl/RG 15A 2.5/13	Vs@11	0.419
+ASW 15B.mdl/RG 15A 2.5/13	EWD@11	5.5656
+ASW 15B.mdl/RG 15A 2.5/13	SP@11	71.394
+ASW 15B.mdl/RG 15A 2.5/13	LKZ	84.7101
+ASW 15B.mdl/RG 15A 2.5/13	LKZTH	107.8408
+ASW 15B.mdl/RG 15A 2.5/13	LKZSTR	57.2904
+ASW 15B.mdl/RG 15A 2.5/13	XN	65
+ASW 15B.mdl/RG 15A 2.5/13	LM	218.1105
+ASW 15B.mdl/RG 15A 2.5/13	XNH	39.898
+ASW 15B.mdl/RG 15A 2.5/13	XNAlth	138.4378
+ASW 15B.mdl/RG 15A 2.5/13	XNPerseke	132.3571
+ASW 15B.mdl/RG 15A 2.5/13	XNSchenk	138.4173
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@0	209.5767
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@1	132.8053
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@2	108.0615
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@3	96.3247
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@4	89.7907
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@5	85.858
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@6	83.4118
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@7	81.8947
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@8	80.997
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@9	80.5329
+ASW 15B.mdl/RG 15A 2.5/13	Stab1@10	80.384
+ASW 15B.mdl/RG 15A 2.5/13	HB@0	20
+ASW 15B.mdl/RG 15A 2.5/13	MB@0	371299.5016
+ASW 15B.mdl/RG 15A 2.5/13	PH@0	36.4
+ASW 15B.mdl/RG 15A 2.5/13	Steg@0	33.4117
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@0	0.6941
+ASW 15B.mdl/RG 15A 2.5/13	Rov@0	10
+ASW 15B.mdl/RG 15A 2.5/13	CFK@0	16.6806
+ASW 15B.mdl/RG 15A 2.5/13	HB@1	19.5334
+ASW 15B.mdl/RG 15A 2.5/13	MB@1	337455.6916
+ASW 15B.mdl/RG 15A 2.5/13	PH@1	35.7424
+ASW 15B.mdl/RG 15A 2.5/13	Steg@1	32.8274
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@1	0.6575
+ASW 15B.mdl/RG 15A 2.5/13	Rov@1	9
+ASW 15B.mdl/RG 15A 2.5/13	CFK@1	16.1576
+ASW 15B.mdl/RG 15A 2.5/13	HB@2	19.0667
+ASW 15B.mdl/RG 15A 2.5/13	MB@2	305228.8816
+ASW 15B.mdl/RG 15A 2.5/13	PH@2	35.09
+ASW 15B.mdl/RG 15A 2.5/13	Steg@2	32.2496
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@2	0.6202
+ASW 15B.mdl/RG 15A 2.5/13	Rov@2	8
+ASW 15B.mdl/RG 15A 2.5/13	CFK@2	15.6259
+ASW 15B.mdl/RG 15A 2.5/13	HB@3	18.6001
+ASW 15B.mdl/RG 15A 2.5/13	MB@3	274619.0716
+ASW 15B.mdl/RG 15A 2.5/13	PH@3	34.4428
+ASW 15B.mdl/RG 15A 2.5/13	Steg@3	31.6781
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@3	0.5824
+ASW 15B.mdl/RG 15A 2.5/13	Rov@3	8
+ASW 15B.mdl/RG 15A 2.5/13	CFK@3	15.0851
+ASW 15B.mdl/RG 15A 2.5/13	HB@4	18.1335
+ASW 15B.mdl/RG 15A 2.5/13	MB@4	245626.2616
+ASW 15B.mdl/RG 15A 2.5/13	PH@4	33.8005
+ASW 15B.mdl/RG 15A 2.5/13	Steg@4	31.1125
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@4	0.544
+ASW 15B.mdl/RG 15A 2.5/13	Rov@4	7
+ASW 15B.mdl/RG 15A 2.5/13	CFK@4	14.5343
+ASW 15B.mdl/RG 15A 2.5/13	HB@5	17.6668
+ASW 15B.mdl/RG 15A 2.5/13	MB@5	218250.4516
+ASW 15B.mdl/RG 15A 2.5/13	PH@5	33.1636
+ASW 15B.mdl/RG 15A 2.5/13	Steg@5	30.5531
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@5	0.5053
+ASW 15B.mdl/RG 15A 2.5/13	Rov@5	6
+ASW 15B.mdl/RG 15A 2.5/13	CFK@5	13.973
+ASW 15B.mdl/RG 15A 2.5/13	HB@6	17.2002
+ASW 15B.mdl/RG 15A 2.5/13	MB@6	192491.6416
+ASW 15B.mdl/RG 15A 2.5/13	PH@6	32.532
+ASW 15B.mdl/RG 15A 2.5/13	Steg@6	29.9997
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@6	0.4662
+ASW 15B.mdl/RG 15A 2.5/13	Rov@6	6
+ASW 15B.mdl/RG 15A 2.5/13	CFK@6	13.4001
+ASW 15B.mdl/RG 15A 2.5/13	HB@7	16.7336
+ASW 15B.mdl/RG 15A 2.5/13	MB@7	168349.8316
+ASW 15B.mdl/RG 15A 2.5/13	PH@7	31.9055
+ASW 15B.mdl/RG 15A 2.5/13	Steg@7	29.4517
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@7	0.4269
+ASW 15B.mdl/RG 15A 2.5/13	Rov@7	5
+ASW 15B.mdl/RG 15A 2.5/13	CFK@7	12.8147
+ASW 15B.mdl/RG 15A 2.5/13	HB@8	16.2669
+ASW 15B.mdl/RG 15A 2.5/13	MB@8	145825.0216
+ASW 15B.mdl/RG 15A 2.5/13	PH@8	31.2842
+ASW 15B.mdl/RG 15A 2.5/13	Steg@8	28.9091
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@8	0.3875
+ASW 15B.mdl/RG 15A 2.5/13	Rov@8	5
+ASW 15B.mdl/RG 15A 2.5/13	CFK@8	12.2156
+ASW 15B.mdl/RG 15A 2.5/13	HB@9	15.8003
+ASW 15B.mdl/RG 15A 2.5/13	MB@9	124917.2116
+ASW 15B.mdl/RG 15A 2.5/13	PH@9	30.6681
+ASW 15B.mdl/RG 15A 2.5/13	Steg@9	28.3716
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@9	0.3483
+ASW 15B.mdl/RG 15A 2.5/13	Rov@9	4
+ASW 15B.mdl/RG 15A 2.5/13	CFK@9	11.6014
+ASW 15B.mdl/RG 15A 2.5/13	HB@10	15.3336
+ASW 15B.mdl/RG 15A 2.5/13	MB@10	105626.4016
+ASW 15B.mdl/RG 15A 2.5/13	PH@10	30.0569
+ASW 15B.mdl/RG 15A 2.5/13	Steg@10	27.8384
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@10	0.3093
+ASW 15B.mdl/RG 15A 2.5/13	Rov@10	3
+ASW 15B.mdl/RG 15A 2.5/13	CFK@10	10.9705
+ASW 15B.mdl/RG 15A 2.5/13	HB@11	14.867
+ASW 15B.mdl/RG 15A 2.5/13	MB@11	87952.5916
+ASW 15B.mdl/RG 15A 2.5/13	PH@11	29.4512
+ASW 15B.mdl/RG 15A 2.5/13	Steg@11	27.3097
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@11	0.2708
+ASW 15B.mdl/RG 15A 2.5/13	Rov@11	3
+ASW 15B.mdl/RG 15A 2.5/13	CFK@11	10.3209
+ASW 15B.mdl/RG 15A 2.5/13	HB@12	14.4004
+ASW 15B.mdl/RG 15A 2.5/13	MB@12	71895.7816
+ASW 15B.mdl/RG 15A 2.5/13	PH@12	28.8507
+ASW 15B.mdl/RG 15A 2.5/13	Steg@12	26.7848
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@12	0.2329
+ASW 15B.mdl/RG 15A 2.5/13	Rov@12	2
+ASW 15B.mdl/RG 15A 2.5/13	CFK@12	9.6502
+ASW 15B.mdl/RG 15A 2.5/13	HB@13	13.9337
+ASW 15B.mdl/RG 15A 2.5/13	MB@13	57455.9716
+ASW 15B.mdl/RG 15A 2.5/13	PH@13	28.038
+ASW 15B.mdl/RG 15A 2.5/13	Steg@13	26.0422
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@13	0.1979
+ASW 15B.mdl/RG 15A 2.5/13	Rov@13	2
+ASW 15B.mdl/RG 15A 2.5/13	CFK@13	8.9553
+ASW 15B.mdl/RG 15A 2.5/13	HB@14	13.4671
+ASW 15B.mdl/RG 15A 2.5/13	MB@14	44633.1616
+ASW 15B.mdl/RG 15A 2.5/13	PH@14	27.0303
+ASW 15B.mdl/RG 15A 2.5/13	Steg@14	25.1002
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@14	0.1651
+ASW 15B.mdl/RG 15A 2.5/13	Rov@14	2
+ASW 15B.mdl/RG 15A 2.5/13	CFK@14	8.2323
+ASW 15B.mdl/RG 15A 2.5/13	HB@15	13.0005
+ASW 15B.mdl/RG 15A 2.5/13	MB@15	33427.3516
+ASW 15B.mdl/RG 15A 2.5/13	PH@15	25.9734
+ASW 15B.mdl/RG 15A 2.5/13	Steg@15	24.1068
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@15	0.1333
+ASW 15B.mdl/RG 15A 2.5/13	Rov@15	1
+ASW 15B.mdl/RG 15A 2.5/13	CFK@15	7.476
+ASW 15B.mdl/RG 15A 2.5/13	HB@16	12.5338
+ASW 15B.mdl/RG 15A 2.5/13	MB@16	23838.5416
+ASW 15B.mdl/RG 15A 2.5/13	PH@16	24.8672
+ASW 15B.mdl/RG 15A 2.5/13	Steg@16	23.061
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@16	0.1031
+ASW 15B.mdl/RG 15A 2.5/13	Rov@16	1
+ASW 15B.mdl/RG 15A 2.5/13	CFK@16	6.6793
+ASW 15B.mdl/RG 15A 2.5/13	HB@17	12.0672
+ASW 15B.mdl/RG 15A 2.5/13	MB@17	15866.7316
+ASW 15B.mdl/RG 15A 2.5/13	PH@17	23.7115
+ASW 15B.mdl/RG 15A 2.5/13	Steg@17	21.9618
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@17	0.0748
+ASW 15B.mdl/RG 15A 2.5/13	Rov@17	1
+ASW 15B.mdl/RG 15A 2.5/13	CFK@17	5.8318
+ASW 15B.mdl/RG 15A 2.5/13	HB@18	11.6006
+ASW 15B.mdl/RG 15A 2.5/13	MB@18	9511.9216
+ASW 15B.mdl/RG 15A 2.5/13	PH@18	22.5068
+ASW 15B.mdl/RG 15A 2.5/13	Steg@18	20.8083
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@18	0.0493
+ASW 15B.mdl/RG 15A 2.5/13	Rov@18	0
+ASW 15B.mdl/RG 15A 2.5/13	CFK@18	4.9173
+ASW 15B.mdl/RG 15A 2.5/13	HB@19	11.1339
+ASW 15B.mdl/RG 15A 2.5/13	MB@19	4774.1116
+ASW 15B.mdl/RG 15A 2.5/13	PH@19	21.2527
+ASW 15B.mdl/RG 15A 2.5/13	Steg@19	19.598
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@19	0.0274
+ASW 15B.mdl/RG 15A 2.5/13	Rov@19	0
+ASW 15B.mdl/RG 15A 2.5/13	CFK@19	3.9078
+ASW 15B.mdl/RG 15A 2.5/13	HB@20	10.6673
+ASW 15B.mdl/RG 15A 2.5/13	MB@20	1653.3016
+ASW 15B.mdl/RG 15A 2.5/13	PH@20	19.9494
+ASW 15B.mdl/RG 15A 2.5/13	Steg@20	18.3283
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@20	0.0106
+ASW 15B.mdl/RG 15A 2.5/13	Rov@20	0
+ASW 15B.mdl/RG 15A 2.5/13	CFK@20	2.7442
+ASW 15B.mdl/RG 15A 2.5/13	HB@21	10.2007
+ASW 15B.mdl/RG 15A 2.5/13	MB@21	149.4916
+ASW 15B.mdl/RG 15A 2.5/13	PH@21	18.5968
+ASW 15B.mdl/RG 15A 2.5/13	Steg@21	16.9946
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@21	0.0011
+ASW 15B.mdl/RG 15A 2.5/13	Rov@21	0
+ASW 15B.mdl/RG 15A 2.5/13	CFK@21	1.2317
+ASW 15B.mdl/RG 15A 2.5/13	HB@22	9.734
+ASW 15B.mdl/RG 15A 2.5/13	MB@22	149.4916
+ASW 15B.mdl/RG 15A 2.5/13	PH@22	17.1949
+ASW 15B.mdl/RG 15A 2.5/13	Steg@22	15.5924
+ASW 15B.mdl/RG 15A 2.5/13	Gurt@22	0.0012
+ASW 15B.mdl/RG 15A 2.5/13	Rov@22	0
+ASW 15B.mdl/RG 15A 2.5/13	CFK@22	1.2317
+ASW 15B.mdl/Negative Pfeilung	alpha0	-3.7177
+ASW 15B.mdl/Negative Pfeilung	cm0i	-0.0967
+ASW 15B.mdl/Negative Pfeilung	F	90.25
+ASW 15B.mdl/Negative Pfeilung	TMF	230.3627
+ASW 15B.mdl/Negative Pfeilung	XTMF	920.2382
+ASW 15B.mdl/Negative Pfeilung	T4	210.5693
+ASW 15B.mdl/Negative Pfeilung	L1	20.3543
+ASW 15B.mdl/Negative Pfeilung	G	5866.25
+ASW 15B.mdl/Negative Pfeilung	RH	10.15
+ASW 15B.mdl/Negative Pfeilung	cm0	-0.0967
+ASW 15B.mdl/Negative Pfeilung	NE	37.5491
+ASW 15B.mdl/Negative Pfeilung	DP	102.1268
+ASW 15B.mdl/Negative Pfeilung	NP	139.6759
+ASW 15B.mdl/Negative Pfeilung	NPNeu	16.2543
+ASW 15B.mdl/Negative Pfeilung	FH	12.5923
+ASW 15B.mdl/Negative Pfeilung	VH	13.9527
+ASW 15B.mdl/Negative Pfeilung	FAI	57.0412
+ASW 15B.mdl/Negative Pfeilung	BHLw	804.7496
+ASW 15B.mdl/Negative Pfeilung	TMH	156.4748
+ASW 15B.mdl/Negative Pfeilung	FS	7.7938
+ASW 15B.mdl/Negative Pfeilung	STFH	0.6148
+ASW 15B.mdl/Negative Pfeilung	STFS	24.4486
+ASW 15B.mdl/Negative Pfeilung	Z	0.6198
+ASW 15B.mdl/Negative Pfeilung	SPca	85.5268
+ASW 15B.mdl/Negative Pfeilung	V@1	32.249
+ASW 15B.mdl/Negative Pfeilung	Rei@1	586931.8
+ASW 15B.mdl/Negative Pfeilung	cwp@1	0.0072
+ASW 15B.mdl/Negative Pfeilung	cwi@1	0.0002
+ASW 15B.mdl/Negative Pfeilung	cwges@1	0.0083
+ASW 15B.mdl/Negative Pfeilung	E@1	12.0482
+ASW 15B.mdl/Negative Pfeilung	Vs@1	2.6767
+ASW 15B.mdl/Negative Pfeilung	EWD@1	-2.8738
+ASW 15B.mdl/Negative Pfeilung	SP@1	240.9872
+ASW 15B.mdl/Negative Pfeilung	V@2	22.8035
+ASW 15B.mdl/Negative Pfeilung	Rei@2	415023.7
+ASW 15B.mdl/Negative Pfeilung	cwp@2	0.0082
+ASW 15B.mdl/Negative Pfeilung	cwi@2	0.0006
+ASW 15B.mdl/Negative Pfeilung	cwges@2	0.0105
+ASW 15B.mdl/Negative Pfeilung	E@2	19.0476
+ASW 15B.mdl/Negative Pfeilung	Vs@2	1.1972
+ASW 15B.mdl/Negative Pfeilung	EWD@2	-2.0298
+ASW 15B.mdl/Negative Pfeilung	SP@2	147.7109
+ASW 15B.mdl/Negative Pfeilung	V@3	18.619
+ASW 15B.mdl/Negative Pfeilung	Rei@3	338865.8
+ASW 15B.mdl/Negative Pfeilung	cwp@3	0.0094
+ASW 15B.mdl/Negative Pfeilung	cwi@3	0.0014
+ASW 15B.mdl/Negative Pfeilung	cwges@3	0.0133
+ASW 15B.mdl/Negative Pfeilung	E@3	22.5564
+ASW 15B.mdl/Negative Pfeilung	Vs@3	0.8254
+ASW 15B.mdl/Negative Pfeilung	EWD@3	-1.1859
+ASW 15B.mdl/Negative Pfeilung	SP@3	116.6189
+ASW 15B.mdl/Negative Pfeilung	V@4	16.1245
+ASW 15B.mdl/Negative Pfeilung	Rei@4	293465.9
+ASW 15B.mdl/Negative Pfeilung	cwp@4	0.0102
+ASW 15B.mdl/Negative Pfeilung	cwi@4	0.0026
+ASW 15B.mdl/Negative Pfeilung	cwges@4	0.0161
+ASW 15B.mdl/Negative Pfeilung	E@4	24.8447
+ASW 15B.mdl/Negative Pfeilung	Vs@4	0.649
+ASW 15B.mdl/Negative Pfeilung	EWD@4	-0.342
+ASW 15B.mdl/Negative Pfeilung	SP@4	101.0729
+ASW 15B.mdl/Negative Pfeilung	V@5	14.4222
+ASW 15B.mdl/Negative Pfeilung	Rei@5	262484.04
+ASW 15B.mdl/Negative Pfeilung	cwp@5	0.0113
+ASW 15B.mdl/Negative Pfeilung	cwi@5	0.004
+ASW 15B.mdl/Negative Pfeilung	cwges@5	0.0194
+ASW 15B.mdl/Negative Pfeilung	E@5	25.7732
+ASW 15B.mdl/Negative Pfeilung	Vs@5	0.5596
+ASW 15B.mdl/Negative Pfeilung	EWD@5	0.502
+ASW 15B.mdl/Negative Pfeilung	SP@5	91.7452
+ASW 15B.mdl/Negative Pfeilung	V@6	13.1656
+ASW 15B.mdl/Negative Pfeilung	Rei@6	239613.92
+ASW 15B.mdl/Negative Pfeilung	cwp@6	0.0115
+ASW 15B.mdl/Negative Pfeilung	cwi@6	0.0058
+ASW 15B.mdl/Negative Pfeilung	cwges@6	0.0222
+ASW 15B.mdl/Negative Pfeilung	E@6	27.027
+ASW 15B.mdl/Negative Pfeilung	Vs@6	0.4871
+ASW 15B.mdl/Negative Pfeilung	EWD@6	1.3459
+ASW 15B.mdl/Negative Pfeilung	SP@6	85.5268
+ASW 15B.mdl/Negative Pfeilung	V@7	12.189
+ASW 15B.mdl/Negative Pfeilung	Rei@7	221839.8
+ASW 15B.mdl/Negative Pfeilung	cwp@7	0.0121
+ASW 15B.mdl/Negative Pfeilung	cwi@7	0.0078
+ASW 15B.mdl/Negative Pfeilung	cwges@7	0.0257
+ASW 15B.mdl/Negative Pfeilung	E@7	27.2374
+ASW 15B.mdl/Negative Pfeilung	Vs@7	0.4475
+ASW 15B.mdl/Negative Pfeilung	EWD@7	2.1898
+ASW 15B.mdl/Negative Pfeilung	SP@7	81.085
+ASW 15B.mdl/Negative Pfeilung	V@8	11.4018
+ASW 15B.mdl/Negative Pfeilung	Rei@8	207512.76
+ASW 15B.mdl/Negative Pfeilung	cwp@8	0.0126
+ASW 15B.mdl/Negative Pfeilung	cwi@8	0.0103
+ASW 15B.mdl/Negative Pfeilung	cwges@8	0.0295
+ASW 15B.mdl/Negative Pfeilung	E@8	27.1186
+ASW 15B.mdl/Negative Pfeilung	Vs@8	0.4204
+ASW 15B.mdl/Negative Pfeilung	EWD@8	3.0338
+ASW 15B.mdl/Negative Pfeilung	SP@8	77.7538
+ASW 15B.mdl/Negative Pfeilung	V@9	10.7497
+ASW 15B.mdl/Negative Pfeilung	Rei@9	195644.54
+ASW 15B.mdl/Negative Pfeilung	cwp@9	0.0144
+ASW 15B.mdl/Negative Pfeilung	cwi@9	0.013
+ASW 15B.mdl/Negative Pfeilung	cwges@9	0.0348
+ASW 15B.mdl/Negative Pfeilung	E@9	25.8621
+ASW 15B.mdl/Negative Pfeilung	Vs@9	0.4157
+ASW 15B.mdl/Negative Pfeilung	EWD@9	3.8777
+ASW 15B.mdl/Negative Pfeilung	SP@9	75.1628
+ASW 15B.mdl/Negative Pfeilung	V@10	10.198
+ASW 15B.mdl/Negative Pfeilung	Rei@10	185603.6
+ASW 15B.mdl/Negative Pfeilung	cwp@10	0.0164
+ASW 15B.mdl/Negative Pfeilung	cwi@10	0.016
+ASW 15B.mdl/Negative Pfeilung	cwges@10	0.0406
+ASW 15B.mdl/Negative Pfeilung	E@10	24.6305
+ASW 15B.mdl/Negative Pfeilung	Vs@10	0.414
+ASW 15B.mdl/Negative Pfeilung	EWD@10	4.7217
+ASW 15B.mdl/Negative Pfeilung	SP@10	73.0899
+ASW 15B.mdl/Negative Pfeilung	V@11	9.7234
+ASW 15B.mdl/Negative Pfeilung	Rei@11	176965.88
+ASW 15B.mdl/Negative Pfeilung	cwp@11	0.019
+ASW 15B.mdl/Negative Pfeilung	cwi@11	0.0194
+ASW 15B.mdl/Negative Pfeilung	cwges@11	0.0474
+ASW 15B.mdl/Negative Pfeilung	E@11	23.2068
+ASW 15B.mdl/Negative Pfeilung	Vs@11	0.419
+ASW 15B.mdl/Negative Pfeilung	EWD@11	5.5656
+ASW 15B.mdl/Negative Pfeilung	SP@11	71.394
+ASW 15B.mdl/Negative Pfeilung	LKZ	84.7101
+ASW 15B.mdl/Negative Pfeilung	LKZTH	107.8408
+ASW 15B.mdl/Negative Pfeilung	LKZSTR	57.2904
+ASW 15B.mdl/Negative Pfeilung	XN	51.2217
+ASW 15B.mdl/Negative Pfeilung	LM	218.1105
+ASW 15B.mdl/Negative Pfeilung	XNH	33.7437
+ASW 15B.mdl/Negative Pfeilung	XNAlth	125.2048
+ASW 15B.mdl/Negative Pfeilung	XNPerseke	119.0848
+ASW 15B.mdl/Negative Pfeilung	XNSchenk	125.2713
+ASW 15B.mdl/Negative Pfeilung	Stab1@0	199.111
+ASW 15B.mdl/Negative Pfeilung	Stab1@1	122.0704
+ASW 15B.mdl/Negative Pfeilung	Stab1@2	97.0574
+ASW 15B.mdl/Negative Pfeilung	Stab1@3	85.0513
+ASW 15B.mdl/Negative Pfeilung	Stab1@4	78.2481
+ASW 15B.mdl/Negative Pfeilung	Stab1@5	74.0462
+ASW 15B.mdl/Negative Pfeilung	Stab1@6	71.3308
+ASW 15B.mdl/Negative Pfeilung	Stab1@7	69.5445
+ASW 15B.mdl/Negative Pfeilung	Stab1@8	68.3776
+ASW 15B.mdl/Negative Pfeilung	Stab1@9	67.6441
+ASW 15B.mdl/Negative Pfeilung	Stab1@10	67.2261
+ASW 15B.mdl/Negative Pfeilung	HB@0	20
+ASW 15B.mdl/Negative Pfeilung	MB@0	371299.5016
+ASW 15B.mdl/Negative Pfeilung	PH@0	36.4
+ASW 15B.mdl/Negative Pfeilung	Steg@0	33.4117
+ASW 15B.mdl/Negative Pfeilung	Gurt@0	0.6941
+ASW 15B.mdl/Negative Pfeilung	Rov@0	10
+ASW 15B.mdl/Negative Pfeilung	CFK@0	16.6806
+ASW 15B.mdl/Negative Pfeilung	HB@1	19.5334
+ASW 15B.mdl/Negative Pfeilung	MB@1	337455.6916
+ASW 15B.mdl/Negative Pfeilung	PH@1	35.7424
+ASW 15B.mdl/Negative Pfeilung	Steg@1	32.8274
+ASW 15B.mdl/Negative Pfeilung	Gurt@1	0.6575
+ASW 15B.mdl/Negative Pfeilung	Rov@1	9
+ASW 15B.mdl/Negative Pfeilung	CFK@1	16.1576
+ASW 15B.mdl/Negative Pfeilung	HB@2	19.0667
+ASW 15B.mdl/Negative Pfeilung	MB@2	305228.8816
+ASW 15B.mdl/Negative Pfeilung	PH@2	35.09
+ASW 15B.mdl/Negative Pfeilung	Steg@2	32.2496
+ASW 15B.mdl/Negative Pfeilung	Gurt@2	0.6202
+ASW 15B.mdl/Negative Pfeilung	Rov@2	8
+ASW 15B.mdl/Negative Pfeilung	CFK@2	15.6259
+ASW 15B.mdl/Negative Pfeilung	HB@3	18.6001
+ASW 15B.mdl/Negative Pfeilung	MB@3	274619.0716
+ASW 15B.mdl/Negative Pfeilung	PH@3	34.4428
+ASW 15B.mdl/Negative Pfeilung	Steg@3	31.6781
+ASW 15B.mdl/Negative Pfeilung	Gurt@3	0.5824
+ASW 15B.mdl/Negative Pfeilung	Rov@3	8
+ASW 15B.mdl/Negative Pfeilung	CFK@3	15.0851
+ASW 15B.mdl/Negative Pfeilung	HB@4	18.1335
+ASW 15B.mdl/Negative Pfeilung	MB@4	245626.2616
+ASW 15B.mdl/Negative Pfeilung	PH@4	33.8005
+ASW 15B.mdl/Negative Pfeilung	Steg@4	31.1125
+ASW 15B.mdl/Negative Pfeilung	Gurt@4	0.544
+ASW 15B.mdl/Negative Pfeilung	Rov@4	7
+ASW 15B.mdl/Negative Pfeilung	CFK@4	14.5343
+ASW 15B.mdl/Negative Pfeilung	HB@5	17.6668
+ASW 15B.mdl/Negative Pfeilung	MB@5	218250.4516
+ASW 15B.mdl/Negative Pfeilung	PH@5	33.1636
+ASW 15B.mdl/Negative Pfeilung	Steg@5	30.5531
+ASW 15B.mdl/Negative Pfeilung	Gurt@5	0.5053
+ASW 15B.mdl/Negative Pfeilung	Rov@5	6
+ASW 15B.mdl/Negative Pfeilung	CFK@5	13.973
+ASW 15B.mdl/Negative Pfeilung	HB@6	17.2002
+ASW 15B.mdl/Negative Pfeilung	MB@6	192491.6416
+ASW 15B.mdl/Negative Pfeilung	PH@6	32.532
+ASW 15B.mdl/Negative Pfeilung	Steg@6	29.9997
+ASW 15B.mdl/Negative Pfeilung	Gurt@6	0.4662
+ASW 15B.mdl/Negative Pfeilung	Rov@6	6
+ASW 15B.mdl/Negative Pfeilung	CFK@6	13.4001
+ASW 15B.mdl/Negative Pfeilung	HB@7	16.7336
+ASW 15B.mdl/Negative Pfeilung	MB@7	168349.8316
+ASW 15B.mdl/Negative Pfeilung	PH@7	31.9055
+ASW 15B.mdl/Negative Pfeilung	Steg@7	29.4517
+ASW 15B.mdl/Negative Pfeilung	Gurt@7	0.4269
+ASW 15B.mdl/Negative Pfeilung	Rov@7	5
+ASW 15B.mdl/Negative Pfeilung	CFK@7	12.8147
+ASW 15B.mdl/Negative Pfeilung	HB@8	16.2669
+ASW 15B.mdl/Negative Pfeilung	MB@8	145825.0216
+ASW 15B.mdl/Negative Pfeilung	PH@8	31.2842
+ASW 15B.mdl/Negative Pfeilung	Steg@8	28.9091
+ASW 15B.mdl/Negative Pfeilung	Gurt@8	0.3875
+ASW 15B.mdl/Negative Pfeilung	Rov@8	5
+ASW 15B.mdl/Negative Pfeilung	CFK@8	12.2156
+ASW 15B.mdl/Negative Pfeilung	HB@9	15.8003
+ASW 15B.mdl/Negative Pfeilung	MB@9	124917.2116
+ASW 15B.mdl/Negative Pfeilung	PH@9	30.6681
+ASW 15B.mdl/Negative Pfeilung	Steg@9	28.3716
+ASW 15B.mdl/Negative Pfeilung	Gurt@9	0.3483
+ASW 15B.mdl/Negative Pfeilung	Rov@9	4
+ASW 15B.mdl/Negative Pfeilung	CFK@9	11.6014
+ASW 15B.mdl/Negative Pfeilung	HB@10	15.3336
+ASW 15B.mdl/Negative Pfeilung	MB@10	105626.4016
+ASW 15B.mdl/Negative Pfeilung	PH@10	30.0569
+ASW 15B.mdl/Negative Pfeilung	Steg@10	27.8384
+ASW 15B.mdl/Negative Pfeilung	Gurt@10	0.3093
+ASW 15B.mdl/Negative Pfeilung	Rov@10	3
+ASW 15B.mdl/Negative Pfeilung	CFK@10	10.9705
+ASW 15B.mdl/Negative Pfeilung	HB@11	14.867
+ASW 15B.mdl/Negative Pfeilung	MB@11	87952.5916
+ASW 15B.mdl/Negative Pfeilung	PH@11	29.4512
+ASW 15B.mdl/Negative Pfeilung	Steg@11	27.3097
+ASW 15B.mdl/Negative Pfeilung	Gurt@11	0.2708
+ASW 15B.mdl/Negative Pfeilung	Rov@11	3
+ASW 15B.mdl/Negative Pfeilung	CFK@11	10.3209
+ASW 15B.mdl/Negative Pfeilung	HB@12	14.4004
+ASW 15B.mdl/Negative Pfeilung	MB@12	71895.7816
+ASW 15B.mdl/Negative Pfeilung	PH@12	28.8507
+ASW 15B.mdl/Negative Pfeilung	Steg@12	26.7848
+ASW 15B.mdl/Negative Pfeilung	Gurt@12	0.2329
+ASW 15B.mdl/Negative Pfeilung	Rov@12	2
+ASW 15B.mdl/Negative Pfeilung	CFK@12	9.6502
+ASW 15B.mdl/Negative Pfeilung	HB@13	13.9337
+ASW 15B.mdl/Negative Pfeilung	MB@13	57455.9716
+ASW 15B.mdl/Negative Pfeilung	PH@13	28.038
+ASW 15B.mdl/Negative Pfeilung	Steg@13	26.0422
+ASW 15B.mdl/Negative Pfeilung	Gurt@13	0.1979
+ASW 15B.mdl/Negative Pfeilung	Rov@13	2
+ASW 15B.mdl/Negative Pfeilung	CFK@13	8.9553
+ASW 15B.mdl/Negative Pfeilung	HB@14	13.4671
+ASW 15B.mdl/Negative Pfeilung	MB@14	44633.1616
+ASW 15B.mdl/Negative Pfeilung	PH@14	27.0303
+ASW 15B.mdl/Negative Pfeilung	Steg@14	25.1002
+ASW 15B.mdl/Negative Pfeilung	Gurt@14	0.1651
+ASW 15B.mdl/Negative Pfeilung	Rov@14	2
+ASW 15B.mdl/Negative Pfeilung	CFK@14	8.2323
+ASW 15B.mdl/Negative Pfeilung	HB@15	13.0005
+ASW 15B.mdl/Negative Pfeilung	MB@15	33427.3516
+ASW 15B.mdl/Negative Pfeilung	PH@15	25.9734
+ASW 15B.mdl/Negative Pfeilung	Steg@15	24.1068
+ASW 15B.mdl/Negative Pfeilung	Gurt@15	0.1333
+ASW 15B.mdl/Negative Pfeilung	Rov@15	1
+ASW 15B.mdl/Negative Pfeilung	CFK@15	7.476
+ASW 15B.mdl/Negative Pfeilung	HB@16	12.5338
+ASW 15B.mdl/Negative Pfeilung	MB@16	23838.5416
+ASW 15B.mdl/Negative Pfeilung	PH@16	24.8672
+ASW 15B.mdl/Negative Pfeilung	Steg@16	23.061
+ASW 15B.mdl/Negative Pfeilung	Gurt@16	0.1031
+ASW 15B.mdl/Negative Pfeilung	Rov@16	1
+ASW 15B.mdl/Negative Pfeilung	CFK@16	6.6793
+ASW 15B.mdl/Negative Pfeilung	HB@17	12.0672
+ASW 15B.mdl/Negative Pfeilung	MB@17	15866.7316
+ASW 15B.mdl/Negative Pfeilung	PH@17	23.7115
+ASW 15B.mdl/Negative Pfeilung	Steg@17	21.9618
+ASW 15B.mdl/Negative Pfeilung	Gurt@17	0.0748
+ASW 15B.mdl/Negative Pfeilung	Rov@17	1
+ASW 15B.mdl/Negative Pfeilung	CFK@17	5.8318
+ASW 15B.mdl/Negative Pfeilung	HB@18	11.6006
+ASW 15B.mdl/Negative Pfeilung	MB@18	9511.9216
+ASW 15B.mdl/Negative Pfeilung	PH@18	22.5068
+ASW 15B.mdl/Negative Pfeilung	Steg@18	20.8083
+ASW 15B.mdl/Negative Pfeilung	Gurt@18	0.0493
+ASW 15B.mdl/Negative Pfeilung	Rov@18	0
+ASW 15B.mdl/Negative Pfeilung	CFK@18	4.9173
+ASW 15B.mdl/Negative Pfeilung	HB@19	11.1339
+ASW 15B.mdl/Negative Pfeilung	MB@19	4774.1116
+ASW 15B.mdl/Negative Pfeilung	PH@19	21.2527
+ASW 15B.mdl/Negative Pfeilung	Steg@19	19.598
+ASW 15B.mdl/Negative Pfeilung	Gurt@19	0.0274
+ASW 15B.mdl/Negative Pfeilung	Rov@19	0
+ASW 15B.mdl/Negative Pfeilung	CFK@19	3.9078
+ASW 15B.mdl/Negative Pfeilung	HB@20	10.6673
+ASW 15B.mdl/Negative Pfeilung	MB@20	1653.3016
+ASW 15B.mdl/Negative Pfeilung	PH@20	19.9494
+ASW 15B.mdl/Negative Pfeilung	Steg@20	18.3283
+ASW 15B.mdl/Negative Pfeilung	Gurt@20	0.0106
+ASW 15B.mdl/Negative Pfeilung	Rov@20	0
+ASW 15B.mdl/Negative Pfeilung	CFK@20	2.7442
+ASW 15B.mdl/Negative Pfeilung	HB@21	10.2007
+ASW 15B.mdl/Negative Pfeilung	MB@21	149.4916
+ASW 15B.mdl/Negative Pfeilung	PH@21	18.5968
+ASW 15B.mdl/Negative Pfeilung	Steg@21	16.9946
+ASW 15B.mdl/Negative Pfeilung	Gurt@21	0.0011
+ASW 15B.mdl/Negative Pfeilung	Rov@21	0
+ASW 15B.mdl/Negative Pfeilung	CFK@21	1.2317
+ASW 15B.mdl/Negative Pfeilung	HB@22	9.734
+ASW 15B.mdl/Negative Pfeilung	MB@22	149.4916
+ASW 15B.mdl/Negative Pfeilung	PH@22	17.1949
+ASW 15B.mdl/Negative Pfeilung	Steg@22	15.5924
+ASW 15B.mdl/Negative Pfeilung	Gurt@22	0.0012
+ASW 15B.mdl/Negative Pfeilung	Rov@22	0
+ASW 15B.mdl/Negative Pfeilung	CFK@22	1.2317
+CB 62.mdl/Sunset	alpha0	-2.4485
+CB 62.mdl/Sunset	cm0i	-0.0614
+CB 62.mdl/Sunset	F	86.4499
+CB 62.mdl/Sunset	TMF	224.0871
+CB 62.mdl/Sunset	XTMF	911.7502
+CB 62.mdl/Sunset	T4	191.6424
+CB 62.mdl/Sunset	L1	23.5386
+CB 62.mdl/Sunset	G	2507.0471
+CB 62.mdl/Sunset	RH	12
+CB 62.mdl/Sunset	cm0	-0.0589
+CB 62.mdl/Sunset	NE	30.4758
+CB 62.mdl/Sunset	DP	88.8974
+CB 62.mdl/Sunset	NP	119.3732
+CB 62.mdl/Sunset	NPNeu	13.6323
+CB 62.mdl/Sunset	FH	7.7016
+CB 62.mdl/Sunset	VH	8.9087
+CB 62.mdl/Sunset	FAI	26.6278
+CB 62.mdl/Sunset	BHLw	636.2056
+CB 62.mdl/Sunset	TMH	121.0552
+CB 62.mdl/Sunset	FS	6.7605
+CB 62.mdl/Sunset	STFH	0.4771
+CB 62.mdl/Sunset	STFS	24.0352
+CB 62.mdl/Sunset	Z	0.5331
+CB 62.mdl/Sunset	SPca	76.7606
+CB 62.mdl/Sunset	V@1	21.5407
+CB 62.mdl/Sunset	Rei@1	376962.25
+CB 62.mdl/Sunset	cwp@1	0.0076
+CB 62.mdl/Sunset	cwi@1	0.0001
+CB 62.mdl/Sunset	cwges@1	0.0086
+CB 62.mdl/Sunset	E@1	11.7365
+CB 62.mdl/Sunset	Vs@1	1.8429
+CB 62.mdl/Sunset	EWD@1	-1.5275
+CB 62.mdl/Sunset	SP@1	167.8839
+CB 62.mdl/Sunset	V@2	15.2315
+CB 62.mdl/Sunset	Rei@2	266551.25
+CB 62.mdl/Sunset	cwp@2	0.0079
+CB 62.mdl/Sunset	cwi@2	0.0006
+CB 62.mdl/Sunset	cwges@2	0.0102
+CB 62.mdl/Sunset	E@2	19.6234
+CB 62.mdl/Sunset	Vs@2	0.7766
+CB 62.mdl/Sunset	EWD@2	-0.6704
+CB 62.mdl/Sunset	SP@2	110.9318
+CB 62.mdl/Sunset	V@3	12.4365
+CB 62.mdl/Sunset	Rei@3	217638.75
+CB 62.mdl/Sunset	cwp@3	0.0091
+CB 62.mdl/Sunset	cwi@3	0.0012
+CB 62.mdl/Sunset	cwges@3	0.0128
+CB 62.mdl/Sunset	E@3	23.5625
+CB 62.mdl/Sunset	Vs@3	0.5288
+CB 62.mdl/Sunset	EWD@3	0.1866
+CB 62.mdl/Sunset	SP@3	91.9478
+CB 62.mdl/Sunset	V@4	10.7703
+CB 62.mdl/Sunset	Rei@4	188480.25
+CB 62.mdl/Sunset	cwp@4	0.0098
+CB 62.mdl/Sunset	cwi@4	0.0022
+CB 62.mdl/Sunset	cwges@4	0.0153
+CB 62.mdl/Sunset	E@4	26.1576
+CB 62.mdl/Sunset	Vs@4	0.4123
+CB 62.mdl/Sunset	EWD@4	1.0438
+CB 62.mdl/Sunset	SP@4	82.4558
+CB 62.mdl/Sunset	V@5	9.6333
+CB 62.mdl/Sunset	Rei@5	168582.75
+CB 62.mdl/Sunset	cwp@5	0.0109
+CB 62.mdl/Sunset	cwi@5	0.0034
+CB 62.mdl/Sunset	cwges@5	0.0184
+CB 62.mdl/Sunset	E@5	27.1583
+CB 62.mdl/Sunset	Vs@5	0.3548
+CB 62.mdl/Sunset	EWD@5	1.9009
+CB 62.mdl/Sunset	SP@5	76.7606
+CB 62.mdl/Sunset	V@6	8.7939
+CB 62.mdl/Sunset	Rei@6	153893.25
+CB 62.mdl/Sunset	cwp@6	0.0118
+CB 62.mdl/Sunset	cwi@6	0.005
+CB 62.mdl/Sunset	cwges@6	0.0217
+CB 62.mdl/Sunset	E@6	27.6498
+CB 62.mdl/Sunset	Vs@6	0.318
+CB 62.mdl/Sunset	EWD@6	2.758
+CB 62.mdl/Sunset	SP@6	72.9638
+CB 62.mdl/Sunset	V@7	8.1416
+CB 62.mdl/Sunset	Rei@7	142478
+CB 62.mdl/Sunset	cwp@7	0.0136
+CB 62.mdl/Sunset	cwi@7	0.0067
+CB 62.mdl/Sunset	cwges@7	0.026
+CB 62.mdl/Sunset	E@7	26.9233
+CB 62.mdl/Sunset	Vs@7	0.3024
+CB 62.mdl/Sunset	EWD@7	3.6151
+CB 62.mdl/Sunset	SP@7	70.2517
+CB 62.mdl/Sunset	V@8	7.6158
+CB 62.mdl/Sunset	Rei@8	133276.5
+CB 62.mdl/Sunset	cwp@8	0.0159
+CB 62.mdl/Sunset	cwi@8	0.0088
+CB 62.mdl/Sunset	cwges@8	0.0312
+CB 62.mdl/Sunset	E@8	25.6496
+CB 62.mdl/Sunset	Vs@8	0.2973
+CB 62.mdl/Sunset	EWD@8	4.4721
+CB 62.mdl/Sunset	SP@8	68.2178
+CB 62.mdl/Sunset	V@9	7.1802
+CB 62.mdl/Sunset	Rei@9	125653.5
+CB 62.mdl/Sunset	cwp@9	0.1767
+CB 62.mdl/Sunset	cwi@9	0.0112
+CB 62.mdl/Sunset	cwges@9	0.1952
+CB 62.mdl/Sunset	E@9	15.3799
+CB 62.mdl/Sunset	Vs@9	1.5573
+CB 62.mdl/Sunset	EWD@9	5.3292
+CB 62.mdl/Sunset	SP@9	66.6358
+CB 62.mdl/Sunset	V@10	6.8118
+CB 62.mdl/Sunset	Rei@10	119206.5
+CB 62.mdl/Sunset	cwp@10	0.3774
+CB 62.mdl/Sunset	cwi@10	0.0138
+CB 62.mdl/Sunset	cwges@10	0.3994
+CB 62.mdl/Sunset	E@10	9.8745
+CB 62.mdl/Sunset	Vs@10	2.7206
+CB 62.mdl/Sunset	EWD@10	6.1864
+CB 62.mdl/Sunset	SP@10	65.3702
+CB 62.mdl/Sunset	V@11	6.4948
+CB 62.mdl/Sunset	Rei@11	113659
+CB 62.mdl/Sunset	cwp@11	0.036
+CB 62.mdl/Sunset	cwi@11	0.0167
+CB 62.mdl/Sunset	cwges@11	0.0617
+CB 62.mdl/Sunset	E@11	18.3112
+CB 62.mdl/Sunset	Vs@11	0.3642
+CB 62.mdl/Sunset	EWD@11	7.0435
+CB 62.mdl/Sunset	SP@11	64.3347
+CB 62.mdl/Sunset	LKZ	50.7213
+CB 62.mdl/Sunset	LKZTH	22.5317
+CB 62.mdl/Sunset	LKZSTR	57.6311
+CB 62.mdl/Sunset	XN	66.2253
+CB 62.mdl/Sunset	LM	207.7825
+CB 62.mdl/Sunset	XNH	39.7162
+CB 62.mdl/Sunset	XNAlth	132.03
+CB 62.mdl/Sunset	XNPerseke	126.0317
+CB 62.mdl/Sunset	XNSchenk	134.9266
+CB 62.mdl/Sunset	Stab1@0	152.1733
+CB 62.mdl/Sunset	Stab1@1	104.627
+CB 62.mdl/Sunset	Stab1@2	89.6409
+CB 62.mdl/Sunset	Stab1@3	82.7948
+CB 62.mdl/Sunset	Stab1@4	79.2048
+CB 62.mdl/Sunset	Stab1@5	77.2428
+CB 62.mdl/Sunset	Stab1@6	76.2111
+CB 62.mdl/Sunset	Stab1@7	75.7609
+CB 62.mdl/Sunset	Stab1@8	75.6983
+CB 62.mdl/Sunset	Stab1@9	75.907
+CB 62.mdl/Sunset	Stab1@10	76.313
+CB 62.mdl/Sunset	HB@0	15
+CB 62.mdl/Sunset	MB@0	468029.783
+CB 62.mdl/Sunset	PH@0	20
+CB 62.mdl/Sunset	Steg@0	12.4368
+CB 62.mdl/Sunset	Gurt@0	2.9816
+CB 62.mdl/Sunset	Rov@0	32
+CB 62.mdl/Sunset	CFK@0	39.4172
+CB 62.mdl/Sunset	HB@1	14.7783
+CB 62.mdl/Sunset	MB@1	427448.583
+CB 62.mdl/Sunset	PH@1	19.6997
+CB 62.mdl/Sunset	Steg@1	12.6057
+CB 62.mdl/Sunset	Gurt@1	2.747
+CB 62.mdl/Sunset	Rov@1	29
+CB 62.mdl/Sunset	CFK@1	34.7446
+CB 62.mdl/Sunset	HB@2	14.5566
+CB 62.mdl/Sunset	MB@2	388707.383
+CB 62.mdl/Sunset	PH@2	19.4014
+CB 62.mdl/Sunset	Steg@2	12.7567
+CB 62.mdl/Sunset	Gurt@2	2.5223
+CB 62.mdl/Sunset	Rov@2	26
+CB 62.mdl/Sunset	CFK@2	30.6251
+CB 62.mdl/Sunset	HB@3	14.335
+CB 62.mdl/Sunset	MB@3	351806.183
+CB 62.mdl/Sunset	PH@3	19.1044
+CB 62.mdl/Sunset	Steg@3	12.8896
+CB 62.mdl/Sunset	Gurt@3	2.3074
+CB 62.mdl/Sunset	Rov@3	24
+CB 62.mdl/Sunset	CFK@3	26.9778
+CB 62.mdl/Sunset	HB@4	14.1133
+CB 62.mdl/Sunset	MB@4	316744.983
+CB 62.mdl/Sunset	PH@4	18.8092
+CB 62.mdl/Sunset	Steg@4	13.0058
+CB 62.mdl/Sunset	Gurt@4	2.1017
+CB 62.mdl/Sunset	Rov@4	21
+CB 62.mdl/Sunset	CFK@4	23.7283
+CB 62.mdl/Sunset	HB@5	13.8916
+CB 62.mdl/Sunset	MB@5	283523.783
+CB 62.mdl/Sunset	PH@5	18.5156
+CB 62.mdl/Sunset	Steg@5	13.1054
+CB 62.mdl/Sunset	Gurt@5	1.9051
+CB 62.mdl/Sunset	Rov@5	19
+CB 62.mdl/Sunset	CFK@5	20.823
+CB 62.mdl/Sunset	HB@6	13.6699
+CB 62.mdl/Sunset	MB@6	252142.583
+CB 62.mdl/Sunset	PH@6	18.2239
+CB 62.mdl/Sunset	Steg@6	13.1893
+CB 62.mdl/Sunset	Gurt@6	1.7173
+CB 62.mdl/Sunset	Rov@6	17
+CB 62.mdl/Sunset	CFK@6	18.2146
+CB 62.mdl/Sunset	HB@7	13.4482
+CB 62.mdl/Sunset	MB@7	222601.383
+CB 62.mdl/Sunset	PH@7	17.9337
+CB 62.mdl/Sunset	Steg@7	13.2571
+CB 62.mdl/Sunset	Gurt@7	1.5383
+CB 62.mdl/Sunset	Rov@7	15
+CB 62.mdl/Sunset	CFK@7	15.8686
+CB 62.mdl/Sunset	HB@8	13.2266
+CB 62.mdl/Sunset	MB@8	194900.183
+CB 62.mdl/Sunset	PH@8	17.6452
+CB 62.mdl/Sunset	Steg@8	13.3093
+CB 62.mdl/Sunset	Gurt@8	1.368
+CB 62.mdl/Sunset	Rov@8	13
+CB 62.mdl/Sunset	CFK@8	13.7536
+CB 62.mdl/Sunset	HB@9	13.0049
+CB 62.mdl/Sunset	MB@9	169038.983
+CB 62.mdl/Sunset	PH@9	17.3583
+CB 62.mdl/Sunset	Steg@9	13.3457
+CB 62.mdl/Sunset	Gurt@9	1.2063
+CB 62.mdl/Sunset	Rov@9	11
+CB 62.mdl/Sunset	CFK@9	11.8448
+CB 62.mdl/Sunset	HB@10	12.7832
+CB 62.mdl/Sunset	MB@10	145017.783
+CB 62.mdl/Sunset	PH@10	17.0596
+CB 62.mdl/Sunset	Steg@10	13.3504
+CB 62.mdl/Sunset	Gurt@10	1.0546
+CB 62.mdl/Sunset	Rov@10	10
+CB 62.mdl/Sunset	CFK@10	10.1524
+CB 62.mdl/Sunset	HB@11	12.5615
+CB 62.mdl/Sunset	MB@11	122836.583
+CB 62.mdl/Sunset	PH@11	16.7489
+CB 62.mdl/Sunset	Steg@11	13.3241
+CB 62.mdl/Sunset	Gurt@11	0.9124
+CB 62.mdl/Sunset	Rov@11	8
+CB 62.mdl/Sunset	CFK@11	8.6434
+CB 62.mdl/Sunset	HB@12	12.3398
+CB 62.mdl/Sunset	MB@12	102495.383
+CB 62.mdl/Sunset	PH@12	16.4395
+CB 62.mdl/Sunset	Steg@12	13.2825
+CB 62.mdl/Sunset	Gurt@12	0.7785
+CB 62.mdl/Sunset	Rov@12	7
+CB 62.mdl/Sunset	CFK@12	7.2706
+CB 62.mdl/Sunset	HB@13	12.1182
+CB 62.mdl/Sunset	MB@13	83994.183
+CB 62.mdl/Sunset	PH@13	16.1317
+CB 62.mdl/Sunset	Steg@13	13.2253
+CB 62.mdl/Sunset	Gurt@13	0.6532
+CB 62.mdl/Sunset	Rov@13	6
+CB 62.mdl/Sunset	CFK@13	6.025
+CB 62.mdl/Sunset	HB@14	11.8965
+CB 62.mdl/Sunset	MB@14	67332.983
+CB 62.mdl/Sunset	PH@14	15.8255
+CB 62.mdl/Sunset	Steg@14	13.1518
+CB 62.mdl/Sunset	Gurt@14	0.5368
+CB 62.mdl/Sunset	Rov@14	5
+CB 62.mdl/Sunset	CFK@14	4.9001
+CB 62.mdl/Sunset	HB@15	11.6748
+CB 62.mdl/Sunset	MB@15	52511.783
+CB 62.mdl/Sunset	PH@15	15.5207
+CB 62.mdl/Sunset	Steg@15	13.0609
+CB 62.mdl/Sunset	Gurt@15	0.4299
+CB 62.mdl/Sunset	Rov@15	4
+CB 62.mdl/Sunset	CFK@15	3.8908
+CB 62.mdl/Sunset	HB@16	11.4531
+CB 62.mdl/Sunset	MB@16	39530.583
+CB 62.mdl/Sunset	PH@16	15.2173
+CB 62.mdl/Sunset	Steg@16	12.9516
+CB 62.mdl/Sunset	Gurt@16	0.3329
+CB 62.mdl/Sunset	Rov@16	3
+CB 62.mdl/Sunset	CFK@16	2.9937
+CB 62.mdl/Sunset	HB@17	11.2314
+CB 62.mdl/Sunset	MB@17	28389.383
+CB 62.mdl/Sunset	PH@17	14.9157
+CB 62.mdl/Sunset	Steg@17	12.8231
+CB 62.mdl/Sunset	Gurt@17	0.2463
+CB 62.mdl/Sunset	Rov@17	2
+CB 62.mdl/Sunset	CFK@17	2.2066
+CB 62.mdl/Sunset	HB@18	11.0098
+CB 62.mdl/Sunset	MB@18	19088.183
+CB 62.mdl/Sunset	PH@18	14.6154
+CB 62.mdl/Sunset	Steg@18	12.6735
+CB 62.mdl/Sunset	Gurt@18	0.1709
+CB 62.mdl/Sunset	Rov@18	1
+CB 62.mdl/Sunset	CFK@18	1.5299
+CB 62.mdl/Sunset	HB@19	10.7881
+CB 62.mdl/Sunset	MB@19	11626.983
+CB 62.mdl/Sunset	PH@19	14.3168
+CB 62.mdl/Sunset	Steg@19	12.5013
+CB 62.mdl/Sunset	Gurt@19	0.1077
+CB 62.mdl/Sunset	Rov@19	1
+CB 62.mdl/Sunset	CFK@19	0.966
+CB 62.mdl/Sunset	HB@20	10.5664
+CB 62.mdl/Sunset	MB@20	6005.783
+CB 62.mdl/Sunset	PH@20	14.0195
+CB 62.mdl/Sunset	Steg@20	12.304
+CB 62.mdl/Sunset	Gurt@20	0.0577
+CB 62.mdl/Sunset	Rov@20	0
+CB 62.mdl/Sunset	CFK@20	0.5203
+CB 62.mdl/Sunset	HB@21	10.3447
+CB 62.mdl/Sunset	MB@21	2224.583
+CB 62.mdl/Sunset	PH@21	13.7237
+CB 62.mdl/Sunset	Steg@21	12.0792
+CB 62.mdl/Sunset	Gurt@21	0.0223
+CB 62.mdl/Sunset	Rov@21	0
+CB 62.mdl/Sunset	CFK@21	0.2024
+CB 62.mdl/Sunset	HB@22	10.123
+CB 62.mdl/Sunset	MB@22	283.383
+CB 62.mdl/Sunset	PH@22	13.4296
+CB 62.mdl/Sunset	Steg@22	11.8237
+CB 62.mdl/Sunset	Gurt@22	0.0029
+CB 62.mdl/Sunset	Rov@22	0
+CB 62.mdl/Sunset	CFK@22	0.0273
+CB 62.mdl/Sunset	HB@23	9.9014
+CB 62.mdl/Sunset	MB@23	182.183
+CB 62.mdl/Sunset	PH@23	13.1368
+CB 62.mdl/Sunset	Steg@23	11.5328
+CB 62.mdl/Sunset	Gurt@23	0.002
+CB 62.mdl/Sunset	Rov@23	0
+CB 62.mdl/Sunset	CFK@23	0.0188
+Highlight Giga 2m.mdl/Quer	alpha0	-3.2773
+Highlight Giga 2m.mdl/Quer	cm0i	-0.0797
+Highlight Giga 2m.mdl/Quer	F	36.345
+Highlight Giga 2m.mdl/Quer	TMF	197.7335
+Highlight Giga 2m.mdl/Quer	XTMF	440.2958
+Highlight Giga 2m.mdl/Quer	T4	181.725
+Highlight Giga 2m.mdl/Quer	L1	11.0056
+Highlight Giga 2m.mdl/Quer	G	1017.66
+Highlight Giga 2m.mdl/Quer	RH	8.45
+Highlight Giga 2m.mdl/Quer	cm0	-0.0797
+Highlight Giga 2m.mdl/Quer	NE	30.0555
+Highlight Giga 2m.mdl/Quer	DP	80.0156
+Highlight Giga 2m.mdl/Quer	NP	110.0711
+Highlight Giga 2m.mdl/Quer	NPNeu	15.1885
+Highlight Giga 2m.mdl/Quer	FH	5.1215
+Highlight Giga 2m.mdl/Quer	VH	14.0913
+Highlight Giga 2m.mdl/Quer	FAI	24.5417
+Highlight Giga 2m.mdl/Quer	BHLw	452.6146
+Highlight Giga 2m.mdl/Quer	TMH	113.1537
+Highlight Giga 2m.mdl/Quer	FS	1.3646
+Highlight Giga 2m.mdl/Quer	STFH	0.6022
+Highlight Giga 2m.mdl/Quer	STFS	31.5197
+Highlight Giga 2m.mdl/Quer	Z	0.6905
+Highlight Giga 2m.mdl/Quer	SPca	67.8624
+Highlight Giga 2m.mdl/Quer	V@1	21.166
+Highlight Giga 2m.mdl/Quer	Rei@1	318548.3
+Highlight Giga 2m.mdl/Quer	cwp@1	0.0108
+Highlight Giga 2m.mdl/Quer	cwi@1	0.0003
+Highlight Giga 2m.mdl/Quer	cwges@1	0.012
+Highlight Giga 2m.mdl/Quer	E@1	8.3333
+Highlight Giga 2m.mdl/Quer	Vs@1	2.5399
+Highlight Giga 2m.mdl/Quer	EWD@1	-2.4176
+Highlight Giga 2m.mdl/Quer	SP@1	179.2437
+Highlight Giga 2m.mdl/Quer	V@2	14.9666
+Highlight Giga 2m.mdl/Quer	Rei@2	225247.33
+Highlight Giga 2m.mdl/Quer	cwp@2	0.0107
+Highlight Giga 2m.mdl/Quer	cwi@2	0.0012
+Highlight Giga 2m.mdl/Quer	cwges@2	0.0137
+Highlight Giga 2m.mdl/Quer	E@2	14.5985
+Highlight Giga 2m.mdl/Quer	Vs@2	1.0252
+Highlight Giga 2m.mdl/Quer	EWD@2	-1.558
+Highlight Giga 2m.mdl/Quer	SP@2	112.4149
+Highlight Giga 2m.mdl/Quer	V@3	12.2202
+Highlight Giga 2m.mdl/Quer	Rei@3	183914.01
+Highlight Giga 2m.mdl/Quer	cwp@3	0.0119
+Highlight Giga 2m.mdl/Quer	cwi@3	0.0027
+Highlight Giga 2m.mdl/Quer	cwges@3	0.0172
+Highlight Giga 2m.mdl/Quer	E@3	17.4419
+Highlight Giga 2m.mdl/Quer	Vs@3	0.7006
+Highlight Giga 2m.mdl/Quer	EWD@3	-0.6983
+Highlight Giga 2m.mdl/Quer	SP@3	90.1387
+Highlight Giga 2m.mdl/Quer	V@4	10.583
+Highlight Giga 2m.mdl/Quer	Rei@4	159274.15
+Highlight Giga 2m.mdl/Quer	cwp@4	0.0129
+Highlight Giga 2m.mdl/Quer	cwi@4	0.0047
+Highlight Giga 2m.mdl/Quer	cwges@4	0.021
+Highlight Giga 2m.mdl/Quer	E@4	19.0476
+Highlight Giga 2m.mdl/Quer	Vs@4	0.5556
+Highlight Giga 2m.mdl/Quer	EWD@4	0.1614
+Highlight Giga 2m.mdl/Quer	SP@4	79.0006
+Highlight Giga 2m.mdl/Quer	V@5	9.4657
+Highlight Giga 2m.mdl/Quer	Rei@5	142458.785
+Highlight Giga 2m.mdl/Quer	cwp@5	0.0132
+Highlight Giga 2m.mdl/Quer	cwi@5	0.0074
+Highlight Giga 2m.mdl/Quer	cwges@5	0.0248
+Highlight Giga 2m.mdl/Quer	E@5	20.1613
+Highlight Giga 2m.mdl/Quer	Vs@5	0.4695
+Highlight Giga 2m.mdl/Quer	EWD@5	1.0211
+Highlight Giga 2m.mdl/Quer	SP@5	72.3177
+Highlight Giga 2m.mdl/Quer	V@6	8.641
+Highlight Giga 2m.mdl/Quer	Rei@6	130047.05
+Highlight Giga 2m.mdl/Quer	cwp@6	0.0147
+Highlight Giga 2m.mdl/Quer	cwi@6	0.0106
+Highlight Giga 2m.mdl/Quer	cwges@6	0.0303
+Highlight Giga 2m.mdl/Quer	E@6	19.802
+Highlight Giga 2m.mdl/Quer	Vs@6	0.4364
+Highlight Giga 2m.mdl/Quer	EWD@6	1.8807
+Highlight Giga 2m.mdl/Quer	SP@6	67.8624
+Highlight Giga 2m.mdl/Quer	V@7	8
+Highlight Giga 2m.mdl/Quer	Rei@7	120400
+Highlight Giga 2m.mdl/Quer	cwp@7	0.0146
+Highlight Giga 2m.mdl/Quer	cwi@7	0.0145
+Highlight Giga 2m.mdl/Quer	cwges@7	0.0349
+Highlight Giga 2m.mdl/Quer	E@7	20.0573
+Highlight Giga 2m.mdl/Quer	Vs@7	0.3989
+Highlight Giga 2m.mdl/Quer	EWD@7	2.7404
+Highlight Giga 2m.mdl/Quer	SP@7	64.68
+Highlight Giga 2m.mdl/Quer	V@8	7.4833
+Highlight Giga 2m.mdl/Quer	Rei@8	112623.665
+Highlight Giga 2m.mdl/Quer	cwp@8	0.0157
+Highlight Giga 2m.mdl/Quer	cwi@8	0.0189
+Highlight Giga 2m.mdl/Quer	cwges@8	0.0412
+Highlight Giga 2m.mdl/Quer	E@8	19.4175
+Highlight Giga 2m.mdl/Quer	Vs@8	0.3854
+Highlight Giga 2m.mdl/Quer	EWD@8	3.6
+Highlight Giga 2m.mdl/Quer	SP@8	62.2934
+Highlight Giga 2m.mdl/Quer	V@9	7.0553
+Highlight Giga 2m.mdl/Quer	Rei@9	106182.265
+Highlight Giga 2m.mdl/Quer	cwp@9	0.0174
+Highlight Giga 2m.mdl/Quer	cwi@9	0.0239
+Highlight Giga 2m.mdl/Quer	cwges@9	0.0487
+Highlight Giga 2m.mdl/Quer	E@9	18.4805
+Highlight Giga 2m.mdl/Quer	Vs@9	0.3818
+Highlight Giga 2m.mdl/Quer	EWD@9	4.4597
+Highlight Giga 2m.mdl/Quer	SP@9	60.437
+Highlight Giga 2m.mdl/Quer	V@10	6.6933
+Highlight Giga 2m.mdl/Quer	Rei@10	100734.165
+Highlight Giga 2m.mdl/Quer	cwp@10	0.02
+Highlight Giga 2m.mdl/Quer	cwi@10	0.0295
+Highlight Giga 2m.mdl/Quer	cwges@10	0.0577
+Highlight Giga 2m.mdl/Quer	E@10	17.331
+Highlight Giga 2m.mdl/Quer	Vs@10	0.3862
+Highlight Giga 2m.mdl/Quer	EWD@10	5.3194
+Highlight Giga 2m.mdl/Quer	SP@10	58.9519
+Highlight Giga 2m.mdl/Quer	V@11	6.3818
+Highlight Giga 2m.mdl/Quer	Rei@11	96046.09
+Highlight Giga 2m.mdl/Quer	cwp@11	0.0239
+Highlight Giga 2m.mdl/Quer	cwi@11	0.0358
+Highlight Giga 2m.mdl/Quer	cwges@11	0.0687
+Highlight Giga 2m.mdl/Quer	E@11	16.0116
+Highlight Giga 2m.mdl/Quer	Vs@11	0.3986
+Highlight Giga 2m.mdl/Quer	EWD@11	6.1791
+Highlight Giga 2m.mdl/Quer	SP@11	57.7369
+Highlight Giga 2m.mdl/Quer	LKZ	64.4077
+Highlight Giga 2m.mdl/Quer	LKZTH	76.2429
+Highlight Giga 2m.mdl/Quer	LKZSTR	45.5543
+Highlight Giga 2m.mdl/Quer	XN	75.3039
+Highlight Giga 2m.mdl/Quer	LM	186.1318
+Highlight Giga 2m.mdl/Quer	XNH	39.3292
+Highlight Giga 2m.mdl/Quer	XNAlth	132.3161
+Highlight Giga 2m.mdl/Quer	XNPerseke	131.8729
+Highlight Giga 2m.mdl/Quer	XNSchenk	136.7686
+Highlight Giga 2m.mdl/Quer	Stab1@0	118.0167
+Highlight Giga 2m.mdl/Quer	Stab1@1	100.9337
+Highlight Giga 2m.mdl/Quer	Stab1@2	93.1279
+Highlight Giga 2m.mdl/Quer	Stab1@3	89.033
+Highlight Giga 2m.mdl/Quer	Stab1@4	86.7936
+Highlight Giga 2m.mdl/Quer	Stab1@5	85.6143
+Highlight Giga 2m.mdl/Quer	Stab1@6	85.0978
+Highlight Giga 2m.mdl/Quer	Stab1@7	85.0231
+Highlight Giga 2m.mdl/Quer	HB@0	10
+Highlight Giga 2m.mdl/Quer	MB@0	39250
+Highlight Giga 2m.mdl/Quer	PH@0	19.78
+Highlight Giga 2m.mdl/Quer	Steg@0	17.6234
+Highlight Giga 2m.mdl/Quer	Gurt@0	0.2783
+Highlight Giga 2m.mdl/Quer	Rov@0	2
+Highlight Giga 2m.mdl/Quer	CFK@0	7.8871
+Highlight Giga 2m.mdl/Quer	HB@1	9.5
+Highlight Giga 2m.mdl/Quer	MB@1	31792.5
+Highlight Giga 2m.mdl/Quer	PH@1	19.4192
+Highlight Giga 2m.mdl/Quer	Steg@1	17.3367
+Highlight Giga 2m.mdl/Quer	Gurt@1	0.2413
+Highlight Giga 2m.mdl/Quer	Rov@1	2
+Highlight Giga 2m.mdl/Quer	CFK@1	7.3521
+Highlight Giga 2m.mdl/Quer	HB@2	9
+Highlight Giga 2m.mdl/Quer	MB@2	25120
+Highlight Giga 2m.mdl/Quer	PH@2	19.0584
+Highlight Giga 2m.mdl/Quer	Steg@2	17.0492
+Highlight Giga 2m.mdl/Quer	Gurt@2	0.2046
+Highlight Giga 2m.mdl/Quer	Rov@2	1
+Highlight Giga 2m.mdl/Quer	CFK@2	6.7969
+Highlight Giga 2m.mdl/Quer	HB@3	8.5
+Highlight Giga 2m.mdl/Quer	MB@3	19232.5
+Highlight Giga 2m.mdl/Quer	PH@3	18.6976
+Highlight Giga 2m.mdl/Quer	Steg@3	16.7601
+Highlight Giga 2m.mdl/Quer	Gurt@3	0.1687
+Highlight Giga 2m.mdl/Quer	Rov@3	1
+Highlight Giga 2m.mdl/Quer	CFK@3	6.218
+Highlight Giga 2m.mdl/Quer	HB@4	8
+Highlight Giga 2m.mdl/Quer	MB@4	14130
+Highlight Giga 2m.mdl/Quer	PH@4	18.3369
+Highlight Giga 2m.mdl/Quer	Steg@4	16.4688
+Highlight Giga 2m.mdl/Quer	Gurt@4	0.134
+Highlight Giga 2m.mdl/Quer	Rov@4	1
+Highlight Giga 2m.mdl/Quer	CFK@4	5.6107
+Highlight Giga 2m.mdl/Quer	HB@5	7.5
+Highlight Giga 2m.mdl/Quer	MB@5	9812.5
+Highlight Giga 2m.mdl/Quer	PH@5	17.9761
+Highlight Giga 2m.mdl/Quer	Steg@5	16.1739
+Highlight Giga 2m.mdl/Quer	Gurt@5	0.1011
+Highlight Giga 2m.mdl/Quer	Rov@5	1
+Highlight Giga 2m.mdl/Quer	CFK@5	4.9686
+Highlight Giga 2m.mdl/Quer	HB@6	7
+Highlight Giga 2m.mdl/Quer	MB@6	6280
+Highlight Giga 2m.mdl/Quer	PH@6	16.6727
+Highlight Giga 2m.mdl/Quer	Steg@6	14.9224
+Highlight Giga 2m.mdl/Quer	Gurt@6	0.0751
+Highlight Giga 2m.mdl/Quer	Rov@6	0
+Highlight Giga 2m.mdl/Quer	CFK@6	4.2818
+Highlight Giga 2m.mdl/Quer	HB@7	6.5
+Highlight Giga 2m.mdl/Quer	MB@7	3532.5
+Highlight Giga 2m.mdl/Quer	PH@7	15.2645
+Highlight Giga 2m.mdl/Quer	Steg@7	13.5643
+Highlight Giga 2m.mdl/Quer	Gurt@7	0.0501
+Highlight Giga 2m.mdl/Quer	Rov@7	0
+Highlight Giga 2m.mdl/Quer	CFK@7	3.5345
+Highlight Giga 2m.mdl/Quer	HB@8	6
+Highlight Giga 2m.mdl/Quer	MB@8	1570
+Highlight Giga 2m.mdl/Quer	PH@8	13.8563
+Highlight Giga 2m.mdl/Quer	Steg@8	12.2027
+Highlight Giga 2m.mdl/Quer	Gurt@8	0.0268
+Highlight Giga 2m.mdl/Quer	Rov@8	0
+Highlight Giga 2m.mdl/Quer	CFK@8	2.6973
+Highlight Giga 2m.mdl/Quer	HB@9	5.5
+Highlight Giga 2m.mdl/Quer	MB@9	392.5
+Highlight Giga 2m.mdl/Quer	PH@9	12.4482
+Highlight Giga 2m.mdl/Quer	Steg@9	10.8317
+Highlight Giga 2m.mdl/Quer	Gurt@9	0.0082
+Highlight Giga 2m.mdl/Quer	Rov@9	0
+Highlight Giga 2m.mdl/Quer	CFK@9	1.6992
+Highlight Giga 2m.mdl/Quer	HB@10	5
+Highlight Giga 2m.mdl/Quer	MB@10	0
+Highlight Giga 2m.mdl/Quer	PH@10	11.04
+Highlight Giga 2m.mdl/Quer	Steg@10	9.44
+Highlight Giga 2m.mdl/Quer	Gurt@10	0
+Highlight Giga 2m.mdl/Quer	Rov@10	0
+Highlight Giga 2m.mdl/Quer	CFK@10	0
+Highlight Giga 2m.mdl/Quer	HB@11	4.5
+Highlight Giga 2m.mdl/Quer	MB@11	0
+Highlight Giga 2m.mdl/Quer	PH@11	9.6318
+Highlight Giga 2m.mdl/Quer	Steg@11	8.0318
+Highlight Giga 2m.mdl/Quer	Gurt@11	0
+Highlight Giga 2m.mdl/Quer	Rov@11	0
+Highlight Giga 2m.mdl/Quer	CFK@11	0
+Meise Olympia.mdl/E 203	alpha0	-3.2969
+Meise Olympia.mdl/E 203	cm0i	-0.0898
+Meise Olympia.mdl/E 203	F	122.9454
+Meise Olympia.mdl/E 203	TMF	312.3116
+Meise Olympia.mdl/E 203	XTMF	845.2045
+Meise Olympia.mdl/E 203	T4	284.9917
+Meise Olympia.mdl/E 203	L1	15.1373
+Meise Olympia.mdl/E 203	G	8298.8145
+Meise Olympia.mdl/E 203	RH	11.54
+Meise Olympia.mdl/E 203	cm0	-0.0857
+Meise Olympia.mdl/E 203	NE	48.7206
+Meise Olympia.mdl/E 203	DP	148.3585
+Meise Olympia.mdl/E 203	NP	197.0791
+Meise Olympia.mdl/E 203	NPNeu	15.5827
+Meise Olympia.mdl/E 203	FH	19.0045
+Meise Olympia.mdl/E 203	VH	15.4577
+Meise Olympia.mdl/E 203	FAI	58.463
+Meise Olympia.mdl/E 203	BHLw	989.9808
+Meise Olympia.mdl/E 203	TMH	191.9684
+Meise Olympia.mdl/E 203	FS	9.4199
+Meise Olympia.mdl/E 203	STFH	0.5712
+Meise Olympia.mdl/E 203	STFS	24.3955
+Meise Olympia.mdl/E 203	Z	0.3735
+Meise Olympia.mdl/E 203	SPca	125.2339
+Meise Olympia.mdl/E 203	V@1	32.8634
+Meise Olympia.mdl/E 203	Rei@1	954681.77
+Meise Olympia.mdl/E 203	cwp@1	0.0075
+Meise Olympia.mdl/E 203	cwi@1	0.0002
+Meise Olympia.mdl/E 203	cwges@1	0.0086
+Meise Olympia.mdl/E 203	E@1	11.6118
+Meise Olympia.mdl/E 203	Vs@1	2.8347
+Meise Olympia.mdl/E 203	EWD@1	-2.4757
+Meise Olympia.mdl/E 203	SP@1	313.4889
+Meise Olympia.mdl/E 203	V@2	23.2379
+Meise Olympia.mdl/E 203	Rei@2	675060.995
+Meise Olympia.mdl/E 203	cwp@2	0.0098
+Meise Olympia.mdl/E 203	cwi@2	0.0009
+Meise Olympia.mdl/E 203	cwges@2	0.0124
+Meise Olympia.mdl/E 203	E@2	16.088
+Meise Olympia.mdl/E 203	Vs@2	1.4463
+Meise Olympia.mdl/E 203	EWD@2	-1.6408
+Meise Olympia.mdl/E 203	SP@2	200.5359
+Meise Olympia.mdl/E 203	V@3	18.9737
+Meise Olympia.mdl/E 203	Rei@3	551185.985
+Meise Olympia.mdl/E 203	cwp@3	0.015
+Meise Olympia.mdl/E 203	cwi@3	0.0019
+Meise Olympia.mdl/E 203	cwges@3	0.0194
+Meise Olympia.mdl/E 203	E@3	15.574
+Meise Olympia.mdl/E 203	Vs@3	1.2261
+Meise Olympia.mdl/E 203	EWD@3	-0.806
+Meise Olympia.mdl/E 203	SP@3	162.885
+Meise Olympia.mdl/E 203	V@4	16.4317
+Meise Olympia.mdl/E 203	Rei@4	477340.885
+Meise Olympia.mdl/E 203	cwp@4	0.0088
+Meise Olympia.mdl/E 203	cwi@4	0.0034
+Meise Olympia.mdl/E 203	cwges@4	0.0155
+Meise Olympia.mdl/E 203	E@4	25.8257
+Meise Olympia.mdl/E 203	Vs@4	0.6381
+Meise Olympia.mdl/E 203	EWD@4	0.0288
+Meise Olympia.mdl/E 203	SP@4	144.0595
+Meise Olympia.mdl/E 203	V@5	14.6969
+Meise Olympia.mdl/E 203	Rei@5	426944.945
+Meise Olympia.mdl/E 203	cwp@5	0.0099
+Meise Olympia.mdl/E 203	cwi@5	0.0053
+Meise Olympia.mdl/E 203	cwges@5	0.0193
+Meise Olympia.mdl/E 203	E@5	25.9379
+Meise Olympia.mdl/E 203	Vs@5	0.5684
+Meise Olympia.mdl/E 203	EWD@5	0.8636
+Meise Olympia.mdl/E 203	SP@5	132.7642
+Meise Olympia.mdl/E 203	V@6	13.4164
+Meise Olympia.mdl/E 203	Rei@6	389746.42
+Meise Olympia.mdl/E 203	cwp@6	0.0106
+Meise Olympia.mdl/E 203	cwi@6	0.0077
+Meise Olympia.mdl/E 203	cwges@6	0.0232
+Meise Olympia.mdl/E 203	E@6	25.9542
+Meise Olympia.mdl/E 203	Vs@6	0.5177
+Meise Olympia.mdl/E 203	EWD@6	1.6985
+Meise Olympia.mdl/E 203	SP@6	125.2339
+Meise Olympia.mdl/E 203	V@7	12.4212
+Meise Olympia.mdl/E 203	Rei@7	360835.86
+Meise Olympia.mdl/E 203	cwp@7	0.0108
+Meise Olympia.mdl/E 203	cwi@7	0.0104
+Meise Olympia.mdl/E 203	cwges@7	0.0269
+Meise Olympia.mdl/E 203	E@7	26.0017
+Meise Olympia.mdl/E 203	Vs@7	0.4778
+Meise Olympia.mdl/E 203	EWD@7	2.5333
+Meise Olympia.mdl/E 203	SP@7	119.8552
+Meise Olympia.mdl/E 203	V@8	11.619
+Meise Olympia.mdl/E 203	Rei@8	337531.95
+Meise Olympia.mdl/E 203	cwp@8	0.0114
+Meise Olympia.mdl/E 203	cwi@8	0.0136
+Meise Olympia.mdl/E 203	cwges@8	0.0316
+Meise Olympia.mdl/E 203	E@8	25.3311
+Meise Olympia.mdl/E 203	Vs@8	0.4587
+Meise Olympia.mdl/E 203	EWD@8	3.3681
+Meise Olympia.mdl/E 203	SP@8	115.8212
+Meise Olympia.mdl/E 203	V@9	10.9545
+Meise Olympia.mdl/E 203	Rei@9	318228.225
+Meise Olympia.mdl/E 203	cwp@9	0.0122
+Meise Olympia.mdl/E 203	cwi@9	0.0172
+Meise Olympia.mdl/E 203	cwges@9	0.0368
+Meise Olympia.mdl/E 203	E@9	24.4423
+Meise Olympia.mdl/E 203	Vs@9	0.4482
+Meise Olympia.mdl/E 203	EWD@9	4.203
+Meise Olympia.mdl/E 203	SP@9	112.6836
+Meise Olympia.mdl/E 203	V@10	10.3923
+Meise Olympia.mdl/E 203	Rei@10	301896.315
+Meise Olympia.mdl/E 203	cwp@10	0.0128
+Meise Olympia.mdl/E 203	cwi@10	0.0213
+Meise Olympia.mdl/E 203	cwges@10	0.0423
+Meise Olympia.mdl/E 203	E@10	23.6287
+Meise Olympia.mdl/E 203	Vs@10	0.4398
+Meise Olympia.mdl/E 203	EWD@10	5.0377
+Meise Olympia.mdl/E 203	SP@10	110.1735
+Meise Olympia.mdl/E 203	V@11	9.9087
+Meise Olympia.mdl/E 203	Rei@11	287847.735
+Meise Olympia.mdl/E 203	cwp@11	0.0136
+Meise Olympia.mdl/E 203	cwi@11	0.0258
+Meise Olympia.mdl/E 203	cwges@11	0.0484
+Meise Olympia.mdl/E 203	E@11	22.7446
+Meise Olympia.mdl/E 203	Vs@11	0.4357
+Meise Olympia.mdl/E 203	EWD@11	5.8726
+Meise Olympia.mdl/E 203	SP@11	108.1198
+Meise Olympia.mdl/E 203	LKZ	82.3524
+Meise Olympia.mdl/E 203	LKZTH	112.9613
+Meise Olympia.mdl/E 203	LKZSTR	52.4723
+Meise Olympia.mdl/E 203	XN	103.4279
+Meise Olympia.mdl/E 203	LM	304.641
+Meise Olympia.mdl/E 203	XNH	78.829
+Meise Olympia.mdl/E 203	XNAlth	175.3842
+Meise Olympia.mdl/E 203	XNPerseke	172.8592
+Meise Olympia.mdl/E 203	XNSchenk	178.6349
+Meise Olympia.mdl/E 203	Stab1@0	288.8303
+Meise Olympia.mdl/E 203	Stab1@1	188.7289
+Meise Olympia.mdl/E 203	Stab1@2	156.7091
+Meise Olympia.mdl/E 203	Stab1@3	141.7097
+Meise Olympia.mdl/E 203	Stab1@4	133.5184
+Meise Olympia.mdl/E 203	Stab1@5	128.7312
+Meise Olympia.mdl/E 203	Stab1@6	125.8892
+Meise Olympia.mdl/E 203	Stab1@7	124.263
+Meise Olympia.mdl/E 203	Stab1@8	123.4473
+Meise Olympia.mdl/E 203	Stab1@9	123.1988
+Meise Olympia.mdl/E 203	Stab1@10	123.363
+Meise Olympia.mdl/E 203	HB@0	15
+Meise Olympia.mdl/E 203	MB@0	178894.354
+Meise Olympia.mdl/E 203	PH@0	49.8
+Meise Olympia.mdl/E 203	Steg@0	39.7289
+Meise Olympia.mdl/E 203	Gurt@0	4.2356
+Meise Olympia.mdl/E 203	Rov@0	45
+Meise Olympia.mdl/E 203	CFK@0	13.0768
+Meise Olympia.mdl/E 203	HB@1	15
+Meise Olympia.mdl/E 203	MB@1	162691.524
+Meise Olympia.mdl/E 203	PH@1	48.3421
+Meise Olympia.mdl/E 203	Steg@1	38.857
+Meise Olympia.mdl/E 203	Gurt@1	3.9425
+Meise Olympia.mdl/E 203	Rov@1	42
+Meise Olympia.mdl/E 203	CFK@1	12.6695
+Meise Olympia.mdl/E 203	HB@2	15
+Meise Olympia.mdl/E 203	MB@2	147257.694
+Meise Olympia.mdl/E 203	PH@2	46.8841
+Meise Olympia.mdl/E 203	Steg@2	37.9733
+Meise Olympia.mdl/E 203	Gurt@2	3.6554
+Meise Olympia.mdl/E 203	Rov@2	39
+Meise Olympia.mdl/E 203	CFK@2	12.2555
+Meise Olympia.mdl/E 203	HB@3	15
+Meise Olympia.mdl/E 203	MB@3	132592.8641
+Meise Olympia.mdl/E 203	PH@3	45.4262
+Meise Olympia.mdl/E 203	Steg@3	37.0777
+Meise Olympia.mdl/E 203	Gurt@3	3.3742
+Meise Olympia.mdl/E 203	Rov@3	36
+Meise Olympia.mdl/E 203	CFK@3	11.8343
+Meise Olympia.mdl/E 203	HB@4	15
+Meise Olympia.mdl/E 203	MB@4	118697.034
+Meise Olympia.mdl/E 203	PH@4	43.9682
+Meise Olympia.mdl/E 203	Steg@4	36.1691
+Meise Olympia.mdl/E 203	Gurt@4	3.0995
+Meise Olympia.mdl/E 203	Rov@4	33
+Meise Olympia.mdl/E 203	CFK@4	11.4056
+Meise Olympia.mdl/E 203	HB@5	15
+Meise Olympia.mdl/E 203	MB@5	105570.204
+Meise Olympia.mdl/E 203	PH@5	42.5103
+Meise Olympia.mdl/E 203	Steg@5	35.2473
+Meise Olympia.mdl/E 203	Gurt@5	2.8315
+Meise Olympia.mdl/E 203	Rov@5	30
+Meise Olympia.mdl/E 203	CFK@5	10.9686
+Meise Olympia.mdl/E 203	HB@6	15
+Meise Olympia.mdl/E 203	MB@6	93212.374
+Meise Olympia.mdl/E 203	PH@6	41.0523
+Meise Olympia.mdl/E 203	Steg@6	34.3111
+Meise Olympia.mdl/E 203	Gurt@6	2.5706
+Meise Olympia.mdl/E 203	Rov@6	28
+Meise Olympia.mdl/E 203	CFK@6	10.5227
+Meise Olympia.mdl/E 203	HB@7	15
+Meise Olympia.mdl/E 203	MB@7	81623.544
+Meise Olympia.mdl/E 203	PH@7	39.5944
+Meise Olympia.mdl/E 203	Steg@7	33.3601
+Meise Olympia.mdl/E 203	Gurt@7	2.3171
+Meise Olympia.mdl/E 203	Rov@7	25
+Meise Olympia.mdl/E 203	CFK@7	10.0672
+Meise Olympia.mdl/E 203	HB@8	15
+Meise Olympia.mdl/E 203	MB@8	70803.714
+Meise Olympia.mdl/E 203	PH@8	38.1364
+Meise Olympia.mdl/E 203	Steg@8	32.3931
+Meise Olympia.mdl/E 203	Gurt@8	2.0716
+Meise Olympia.mdl/E 203	Rov@8	22
+Meise Olympia.mdl/E 203	CFK@8	9.6011
+Meise Olympia.mdl/E 203	HB@9	15
+Meise Olympia.mdl/E 203	MB@9	60752.884
+Meise Olympia.mdl/E 203	PH@9	36.6785
+Meise Olympia.mdl/E 203	Steg@9	31.4092
+Meise Olympia.mdl/E 203	Gurt@9	1.8347
+Meise Olympia.mdl/E 203	Rov@9	20
+Meise Olympia.mdl/E 203	CFK@9	9.1234
+Meise Olympia.mdl/E 203	HB@10	15
+Meise Olympia.mdl/E 203	MB@10	51471.054
+Meise Olympia.mdl/E 203	PH@10	35.2206
+Meise Olympia.mdl/E 203	Steg@10	30.4072
+Meise Olympia.mdl/E 203	Gurt@10	1.6067
+Meise Olympia.mdl/E 203	Rov@10	17
+Meise Olympia.mdl/E 203	CFK@10	8.6329
+Meise Olympia.mdl/E 203	HB@11	15
+Meise Olympia.mdl/E 203	MB@11	42958.224
+Meise Olympia.mdl/E 203	PH@11	33.7761
+Meise Olympia.mdl/E 203	Steg@11	29.4005
+Meise Olympia.mdl/E 203	Gurt@11	1.3878
+Meise Olympia.mdl/E 203	Rov@11	15
+Meise Olympia.mdl/E 203	CFK@11	8.128
+Meise Olympia.mdl/E 203	HB@12	15
+Meise Olympia.mdl/E 203	MB@12	35214.394
+Meise Olympia.mdl/E 203	PH@12	32.363
+Meise Olympia.mdl/E 203	Steg@12	28.4068
+Meise Olympia.mdl/E 203	Gurt@12	1.1781
+Meise Olympia.mdl/E 203	Rov@12	13
+Meise Olympia.mdl/E 203	CFK@12	7.6069
+Meise Olympia.mdl/E 203	HB@13	15
+Meise Olympia.mdl/E 203	MB@13	28239.564
+Meise Olympia.mdl/E 203	PH@13	30.95
+Meise Olympia.mdl/E 203	Steg@13	27.3892
+Meise Olympia.mdl/E 203	Gurt@13	0.9804
+Meise Olympia.mdl/E 203	Rov@13	11
+Meise Olympia.mdl/E 203	CFK@13	7.0673
+Meise Olympia.mdl/E 203	HB@14	15
+Meise Olympia.mdl/E 203	MB@14	22033.734
+Meise Olympia.mdl/E 203	PH@14	29.5369
+Meise Olympia.mdl/E 203	Steg@14	26.3457
+Meise Olympia.mdl/E 203	Gurt@14	0.7956
+Meise Olympia.mdl/E 203	Rov@14	9
+Meise Olympia.mdl/E 203	CFK@14	6.5063
+Meise Olympia.mdl/E 203	HB@15	15
+Meise Olympia.mdl/E 203	MB@15	16596.904
+Meise Olympia.mdl/E 203	PH@15	28.1238
+Meise Olympia.mdl/E 203	Steg@15	25.274
+Meise Olympia.mdl/E 203	Gurt@15	0.6249
+Meise Olympia.mdl/E 203	Rov@15	7
+Meise Olympia.mdl/E 203	CFK@15	5.9199
+Meise Olympia.mdl/E 203	HB@16	15
+Meise Olympia.mdl/E 203	MB@16	11929.074
+Meise Olympia.mdl/E 203	PH@16	26.7108
+Meise Olympia.mdl/E 203	Steg@16	24.1712
+Meise Olympia.mdl/E 203	Gurt@16	0.4698
+Meise Olympia.mdl/E 203	Rov@16	5
+Meise Olympia.mdl/E 203	CFK@16	5.3028
+Meise Olympia.mdl/E 203	HB@17	15
+Meise Olympia.mdl/E 203	MB@17	8030.244
+Meise Olympia.mdl/E 203	PH@17	25.2977
+Meise Olympia.mdl/E 203	Steg@17	23.0338
+Meise Olympia.mdl/E 203	Gurt@17	0.332
+Meise Olympia.mdl/E 203	Rov@17	4
+Meise Olympia.mdl/E 203	CFK@17	4.6474
+Meise Olympia.mdl/E 203	HB@18	15
+Meise Olympia.mdl/E 203	MB@18	4900.414
+Meise Olympia.mdl/E 203	PH@18	23.8846
+Meise Olympia.mdl/E 203	Steg@18	21.8576
+Meise Olympia.mdl/E 203	Gurt@18	0.2135
+Meise Olympia.mdl/E 203	Rov@18	2
+Meise Olympia.mdl/E 203	CFK@18	3.942
+Meise Olympia.mdl/E 203	HB@19	15
+Meise Olympia.mdl/E 203	MB@19	2539.584
+Meise Olympia.mdl/E 203	PH@19	22.4716
+Meise Olympia.mdl/E 203	Steg@19	20.6372
+Meise Olympia.mdl/E 203	Gurt@19	0.1172
+Meise Olympia.mdl/E 203	Rov@19	1
+Meise Olympia.mdl/E 203	CFK@19	3.1663
+Meise Olympia.mdl/E 203	HB@20	15
+Meise Olympia.mdl/E 203	MB@20	947.754
+Meise Olympia.mdl/E 203	PH@20	21.0585
+Meise Olympia.mdl/E 203	Steg@20	19.3653
+Meise Olympia.mdl/E 203	Gurt@20	0.0466
+Meise Olympia.mdl/E 203	Rov@20	0
+Meise Olympia.mdl/E 203	CFK@20	2.2797
+Meise Olympia.mdl/E 203	HB@21	15
+Meise Olympia.mdl/E 203	MB@21	124.924
+Meise Olympia.mdl/E 203	PH@21	19.6455
+Meise Olympia.mdl/E 203	Steg@21	18.0323
+Meise Olympia.mdl/E 203	Gurt@21	0.0066
+Meise Olympia.mdl/E 203	Rov@21	0
+Meise Olympia.mdl/E 203	CFK@21	1.1602
+Meise Olympia.mdl/E 203	HB@22	15
+Meise Olympia.mdl/E 203	MB@22	71.094
+Meise Olympia.mdl/E 203	PH@22	18.2324
+Meise Olympia.mdl/E 203	Steg@22	16.6243
+Meise Olympia.mdl/E 203	Gurt@22	0.004
+Meise Olympia.mdl/E 203	Rov@22	0
+Meise Olympia.mdl/E 203	CFK@22	0.9614
+Nimbus4_neu.mdl/Nimbus4_neu_V1	alpha0	-4.2122
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cm0i	-0.1087
+Nimbus4_neu.mdl/Nimbus4_neu_V1	F	85.977
+Nimbus4_neu.mdl/Nimbus4_neu_V1	TMF	171.8378
+Nimbus4_neu.mdl/Nimbus4_neu_V1	XTMF	1137.7183
+Nimbus4_neu.mdl/Nimbus4_neu_V1	T4	143.295
+Nimbus4_neu.mdl/Nimbus4_neu_V1	L1	41.8717
+Nimbus4_neu.mdl/Nimbus4_neu_V1	G	7737.93
+Nimbus4_neu.mdl/Nimbus4_neu_V1	RH	12.5
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cm0	-0.1086
+Nimbus4_neu.mdl/Nimbus4_neu_V1	NE	22.3389
+Nimbus4_neu.mdl/Nimbus4_neu_V1	DP	73.3269
+Nimbus4_neu.mdl/Nimbus4_neu_V1	NP	95.6658
+Nimbus4_neu.mdl/Nimbus4_neu_V1	NPNeu	16.9165
+Nimbus4_neu.mdl/Nimbus4_neu_V1	FH	5.6964
+Nimbus4_neu.mdl/Nimbus4_neu_V1	VH	6.6255
+Nimbus4_neu.mdl/Nimbus4_neu_V1	FAI	84.4076
+Nimbus4_neu.mdl/Nimbus4_neu_V1	BHLw	584.623
+Nimbus4_neu.mdl/Nimbus4_neu_V1	TMH	97.4372
+Nimbus4_neu.mdl/Nimbus4_neu_V1	FS	9.4415
+Nimbus4_neu.mdl/Nimbus4_neu_V1	STFH	0.482
+Nimbus4_neu.mdl/Nimbus4_neu_V1	STFS	21.8551
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Z	0.433
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SPca	60.9201
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@1	37.9473
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@1	531262.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@1	0.0099
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@1	0.0001
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@1	0.0109
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@1	9.2382
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@1	4.1192
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@1	-3.342
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@1	196.569
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@2	26.8328
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@2	375659.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@2	0.0106
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@2	0.0003
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@2	0.0126
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@2	15.8792
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@2	1.6928
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@2	-2.4748
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@2	119.0553
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@3	21.9089
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@3	306724.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@3	0.0128
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@3	0.0007
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@3	0.016
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@3	18.799
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@3	1.166
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@3	-1.6074
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@3	93.2174
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@4	18.9737
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@4	265631.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@4	0.014
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@4	0.0012
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@4	0.0185
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@4	21.6141
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@4	0.879
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@4	-0.7401
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@4	80.2985
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@5	16.9706
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@5	237588.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@5	0.0152
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@5	0.0019
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@5	0.0212
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@5	23.6203
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@5	0.7189
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@5	0.1272
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@5	72.5472
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@6	15.4919
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@6	216886.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@6	0.0154
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@6	0.0028
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@6	0.0231
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@6	25.9368
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@6	0.5975
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@6	0.9945
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@6	67.3796
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@7	14.3427
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@7	200797.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@7	0.0146
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@7	0.0038
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@7	0.0241
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@7	29.0737
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@7	0.4937
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@7	1.8619
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@7	63.6885
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@8	13.4164
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@8	187829.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@8	0.0168
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@8	0.005
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@8	0.0283
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@8	28.2959
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@8	0.4743
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@8	2.7292
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@8	60.9201
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@9	12.6491
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@9	177087.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@9	0.0162
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@9	0.0063
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@9	0.0298
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@9	30.166
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@9	0.4194
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@9	3.5965
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@9	58.767
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@10	12
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@10	168000
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@10	0.0169
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@10	0.0077
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@10	0.0327
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@10	30.5577
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@10	0.3927
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@10	4.4639
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@10	57.0445
+Nimbus4_neu.mdl/Nimbus4_neu_V1	V@11	11.4416
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rei@11	160182.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwp@11	0.0191
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwi@11	0.0094
+Nimbus4_neu.mdl/Nimbus4_neu_V1	cwges@11	0.0374
+Nimbus4_neu.mdl/Nimbus4_neu_V1	E@11	29.4014
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Vs@11	0.3892
+Nimbus4_neu.mdl/Nimbus4_neu_V1	EWD@11	5.3311
+Nimbus4_neu.mdl/Nimbus4_neu_V1	SP@11	55.6351
+Nimbus4_neu.mdl/Nimbus4_neu_V1	LKZ	54.7145
+Nimbus4_neu.mdl/Nimbus4_neu_V1	LKZTH	88.7572
+Nimbus4_neu.mdl/Nimbus4_neu_V1	LKZSTR	30.7
+Nimbus4_neu.mdl/Nimbus4_neu_V1	XN	53.8692
+Nimbus4_neu.mdl/Nimbus4_neu_V1	LM	165.6135
+Nimbus4_neu.mdl/Nimbus4_neu_V1	XNH	48.7511
+Nimbus4_neu.mdl/Nimbus4_neu_V1	XNAlth	119.9986
+Nimbus4_neu.mdl/Nimbus4_neu_V1	XNPerseke	111.4847
+Nimbus4_neu.mdl/Nimbus4_neu_V1	XNSchenk	122.2514
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@0	111.1684
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@1	90.2113
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@2	80.2591
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@3	74.7088
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@4	71.3595
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@5	69.2679
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@6	67.9623
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Stab1@7	67.1807
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@0	25
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@0	774000
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@0	26
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@0	20.6933
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@0	1.8534
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@0	33
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@0	18.5432
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@1	24.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@1	723260
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@1	25.5598
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@1	20.3853
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@1	1.7873
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@1	31
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@1	17.947
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@2	24.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@2	674240
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@2	25.1233
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@2	20.0839
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@2	1.7197
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@2	30
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@2	17.3261
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@3	23.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@3	626940
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@3	24.6905
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@3	19.7889
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@3	1.6508
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@3	28
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@3	16.6818
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@4	23.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@4	581360
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@4	24.2613
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@4	19.4999
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@4	1.5807
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@4	26
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@4	16.0156
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@5	23
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@5	537500
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@5	23.8358
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@5	19.217
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@5	1.5094
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@5	25
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@5	15.3285
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@6	22.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@6	495360
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@6	23.4139
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@6	18.9399
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@6	1.437
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@6	23
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@6	14.6221
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@7	22.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@7	454940
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@7	22.9959
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@7	18.6685
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@7	1.3637
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@7	22
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@7	13.8983
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@8	21.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@8	416240
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@8	22.5813
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@8	18.4022
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@8	1.2896
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@8	20
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@8	13.1595
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@9	21.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@9	379260
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@9	22.1704
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@9	18.1409
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@9	1.2148
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@9	19
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@9	12.4078
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@10	21
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@10	344000
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@10	21.7632
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@10	17.8843
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@10	1.1395
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@10	17
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@10	11.6456
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@11	20.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@11	310460
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@11	21.3596
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@11	17.6319
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@11	1.0638
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@11	16
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@11	10.8759
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@12	20.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@12	278640
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@12	20.9597
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@12	17.3836
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@12	0.9881
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@12	14
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@12	10.1011
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@13	19.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@13	248540
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@13	20.5634
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@13	17.1386
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@13	0.9124
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@13	13
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@13	9.3249
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@14	19.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@14	220160
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@14	20.1708
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@14	16.8967
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@14	0.837
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@14	12
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@14	8.5502
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@15	19
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@15	193500
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@15	19.7819
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@15	16.6573
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@15	0.7623
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@15	10
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@15	7.7806
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@16	18.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@16	168560
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@16	19.3966
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@16	16.4198
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@16	0.6884
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@16	9
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@16	7.0198
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@17	18.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@17	145340
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@17	19.1017
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@17	16.2773
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@17	0.6122
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@17	8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@17	6.1834
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@18	17.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@18	123840
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@18	18.8308
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@18	16.1557
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@18	0.5376
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@18	7
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@18	5.3665
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@19	17.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@19	104060
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@19	18.5617
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@19	16.03
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@19	0.4658
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@19	6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@19	4.5968
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@20	17
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@20	86000
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@20	18.2945
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@20	15.8997
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@20	0.3974
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@20	5
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@20	3.8761
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@21	16.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@21	69660
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@21	18.0292
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@21	15.7641
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@21	0.3326
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@21	4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@21	3.2067
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@22	16.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@22	55040
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@22	17.7659
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@22	15.6224
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@22	0.2718
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@22	3
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@22	2.5909
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@23	15.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@23	42140
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@23	17.5045
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@23	15.4737
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@23	0.2154
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@23	2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@23	2.0313
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@24	15.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@24	30960
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@24	17.2449
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@24	15.3168
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@24	0.1641
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@24	2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@24	1.5306
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@25	15
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@25	21500
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@25	16.9873
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@25	15.1508
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@25	0.1183
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@25	1
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@25	1.0922
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@26	14.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@26	13760
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@26	16.7318
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@26	14.9745
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@26	0.0786
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@26	1
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@26	0.7197
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@27	14.2
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@27	7740
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@27	16.478
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@27	14.7858
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@27	0.0461
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@27	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@27	0.4179
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@28	13.8
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@28	3440
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@28	16.2261
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@28	14.5834
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@28	0.0214
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@28	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@28	0.1923
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@29	13.4
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@29	860
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@29	15.9764
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@29	14.3652
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@29	0.0056
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@29	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@29	0.0499
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@30	13
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@30	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@30	15.7283
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@30	14.1283
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@30	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@30	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@30	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	HB@31	12.6
+Nimbus4_neu.mdl/Nimbus4_neu_V1	MB@31	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	PH@31	15.4822
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Steg@31	13.8822
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Gurt@31	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	Rov@31	0
+Nimbus4_neu.mdl/Nimbus4_neu_V1	CFK@31	0
+Pik 20 Carbon (Test).mdl/Var 1	alpha0	-3.7177
+Pik 20 Carbon (Test).mdl/Var 1	cm0i	-0.0967
+Pik 20 Carbon (Test).mdl/Var 1	F	64.1175
+Pik 20 Carbon (Test).mdl/Var 1	TMF	186.3868
+Pik 20 Carbon (Test).mdl/Var 1	XTMF	779.2846
+Pik 20 Carbon (Test).mdl/Var 1	T4	170.98
+Pik 20 Carbon (Test).mdl/Var 1	L1	21.9324
+Pik 20 Carbon (Test).mdl/Var 1	G	4424.1075
+Pik 20 Carbon (Test).mdl/Var 1	RH	9.339
+Pik 20 Carbon (Test).mdl/Var 1	cm0	-0.0967
+Pik 20 Carbon (Test).mdl/Var 1	NE	29.8219
+Pik 20 Carbon (Test).mdl/Var 1	DP	86.2893
+Pik 20 Carbon (Test).mdl/Var 1	NP	116.1112
+Pik 20 Carbon (Test).mdl/Var 1	NPNeu	16.2543
+Pik 20 Carbon (Test).mdl/Var 1	FH	7.9157
+Pik 20 Carbon (Test).mdl/Var 1	VH	12.3456
+Pik 20 Carbon (Test).mdl/Var 1	FAI	61.4176
+Pik 20 Carbon (Test).mdl/Var 1	BHLw	621.2008
+Pik 20 Carbon (Test).mdl/Var 1	TMH	127.4258
+Pik 20 Carbon (Test).mdl/Var 1	FS	5.036
+Pik 20 Carbon (Test).mdl/Var 1	STFH	0.6186
+Pik 20 Carbon (Test).mdl/Var 1	STFS	25.5618
+Pik 20 Carbon (Test).mdl/Var 1	Z	0.5198
+Pik 20 Carbon (Test).mdl/Var 1	SPca	72.2636
+Pik 20 Carbon (Test).mdl/Var 1	V@1	33.2265
+Pik 20 Carbon (Test).mdl/Var 1	Rei@1	523317.375
+Pik 20 Carbon (Test).mdl/Var 1	cwp@1	0.0116
+Pik 20 Carbon (Test).mdl/Var 1	cwi@1	0.0001
+Pik 20 Carbon (Test).mdl/Var 1	cwges@1	0.0126
+Pik 20 Carbon (Test).mdl/Var 1	E@1	7.9365
+Pik 20 Carbon (Test).mdl/Var 1	Vs@1	4.1865
+Pik 20 Carbon (Test).mdl/Var 1	EWD@1	-2.8642
+Pik 20 Carbon (Test).mdl/Var 1	SP@1	198.0469
+Pik 20 Carbon (Test).mdl/Var 1	V@2	23.4947
+Pik 20 Carbon (Test).mdl/Var 1	Rei@2	370041.525
+Pik 20 Carbon (Test).mdl/Var 1	cwp@2	0.012
+Pik 20 Carbon (Test).mdl/Var 1	cwi@2	0.0006
+Pik 20 Carbon (Test).mdl/Var 1	cwges@2	0.0143
+Pik 20 Carbon (Test).mdl/Var 1	E@2	13.986
+Pik 20 Carbon (Test).mdl/Var 1	Vs@2	1.6799
+Pik 20 Carbon (Test).mdl/Var 1	EWD@2	-2.0108
+Pik 20 Carbon (Test).mdl/Var 1	SP@2	122.5769
+Pik 20 Carbon (Test).mdl/Var 1	V@3	19.1833
+Pik 20 Carbon (Test).mdl/Var 1	Rei@3	302136.975
+Pik 20 Carbon (Test).mdl/Var 1	cwp@3	0.0101
+Pik 20 Carbon (Test).mdl/Var 1	cwi@3	0.0013
+Pik 20 Carbon (Test).mdl/Var 1	cwges@3	0.0139
+Pik 20 Carbon (Test).mdl/Var 1	E@3	21.5827
+Pik 20 Carbon (Test).mdl/Var 1	Vs@3	0.8888
+Pik 20 Carbon (Test).mdl/Var 1	EWD@3	-1.1574
+Pik 20 Carbon (Test).mdl/Var 1	SP@3	97.4203
+Pik 20 Carbon (Test).mdl/Var 1	V@4	16.6132
+Pik 20 Carbon (Test).mdl/Var 1	Rei@4	261657.9
+Pik 20 Carbon (Test).mdl/Var 1	cwp@4	0.011
+Pik 20 Carbon (Test).mdl/Var 1	cwi@4	0.0024
+Pik 20 Carbon (Test).mdl/Var 1	cwges@4	0.0167
+Pik 20 Carbon (Test).mdl/Var 1	E@4	23.9521
+Pik 20 Carbon (Test).mdl/Var 1	Vs@4	0.6936
+Pik 20 Carbon (Test).mdl/Var 1	EWD@4	-0.304
+Pik 20 Carbon (Test).mdl/Var 1	SP@4	84.8419
+Pik 20 Carbon (Test).mdl/Var 1	V@5	14.8593
+Pik 20 Carbon (Test).mdl/Var 1	Rei@5	234033.975
+Pik 20 Carbon (Test).mdl/Var 1	cwp@5	0.0128
+Pik 20 Carbon (Test).mdl/Var 1	cwi@5	0.0037
+Pik 20 Carbon (Test).mdl/Var 1	cwges@5	0.0206
+Pik 20 Carbon (Test).mdl/Var 1	E@5	24.2718
+Pik 20 Carbon (Test).mdl/Var 1	Vs@5	0.6122
+Pik 20 Carbon (Test).mdl/Var 1	EWD@5	0.5495
+Pik 20 Carbon (Test).mdl/Var 1	SP@5	77.2949
+Pik 20 Carbon (Test).mdl/Var 1	V@6	13.5647
+Pik 20 Carbon (Test).mdl/Var 1	Rei@6	213644.025
+Pik 20 Carbon (Test).mdl/Var 1	cwp@6	0.0123
+Pik 20 Carbon (Test).mdl/Var 1	cwi@6	0.0053
+Pik 20 Carbon (Test).mdl/Var 1	cwges@6	0.0225
+Pik 20 Carbon (Test).mdl/Var 1	E@6	26.6667
+Pik 20 Carbon (Test).mdl/Var 1	Vs@6	0.5087
+Pik 20 Carbon (Test).mdl/Var 1	EWD@6	1.4029
+Pik 20 Carbon (Test).mdl/Var 1	SP@6	72.2636
+Pik 20 Carbon (Test).mdl/Var 1	V@7	12.5584
+Pik 20 Carbon (Test).mdl/Var 1	Rei@7	197794.8
+Pik 20 Carbon (Test).mdl/Var 1	cwp@7	0.0131
+Pik 20 Carbon (Test).mdl/Var 1	cwi@7	0.0073
+Pik 20 Carbon (Test).mdl/Var 1	cwges@7	0.0261
+Pik 20 Carbon (Test).mdl/Var 1	E@7	26.8199
+Pik 20 Carbon (Test).mdl/Var 1	Vs@7	0.4682
+Pik 20 Carbon (Test).mdl/Var 1	EWD@7	2.2563
+Pik 20 Carbon (Test).mdl/Var 1	SP@7	68.6698
+Pik 20 Carbon (Test).mdl/Var 1	V@8	11.7473
+Pik 20 Carbon (Test).mdl/Var 1	Rei@8	185019.975
+Pik 20 Carbon (Test).mdl/Var 1	cwp@8	0.0139
+Pik 20 Carbon (Test).mdl/Var 1	cwi@8	0.0095
+Pik 20 Carbon (Test).mdl/Var 1	cwges@8	0.03
+Pik 20 Carbon (Test).mdl/Var 1	E@8	26.6667
+Pik 20 Carbon (Test).mdl/Var 1	Vs@8	0.4405
+Pik 20 Carbon (Test).mdl/Var 1	EWD@8	3.1097
+Pik 20 Carbon (Test).mdl/Var 1	SP@8	65.9744
+Pik 20 Carbon (Test).mdl/Var 1	V@9	11.0755
+Pik 20 Carbon (Test).mdl/Var 1	Rei@9	174439.125
+Pik 20 Carbon (Test).mdl/Var 1	cwp@9	0.0154
+Pik 20 Carbon (Test).mdl/Var 1	cwi@9	0.012
+Pik 20 Carbon (Test).mdl/Var 1	cwges@9	0.0348
+Pik 20 Carbon (Test).mdl/Var 1	E@9	25.8621
+Pik 20 Carbon (Test).mdl/Var 1	Vs@9	0.4283
+Pik 20 Carbon (Test).mdl/Var 1	EWD@9	3.9632
+Pik 20 Carbon (Test).mdl/Var 1	SP@9	63.878
+Pik 20 Carbon (Test).mdl/Var 1	V@10	10.5071
+Pik 20 Carbon (Test).mdl/Var 1	Rei@10	165486.825
+Pik 20 Carbon (Test).mdl/Var 1	cwp@10	0.0175
+Pik 20 Carbon (Test).mdl/Var 1	cwi@10	0.0148
+Pik 20 Carbon (Test).mdl/Var 1	cwges@10	0.0405
+Pik 20 Carbon (Test).mdl/Var 1	E@10	24.6914
+Pik 20 Carbon (Test).mdl/Var 1	Vs@10	0.4255
+Pik 20 Carbon (Test).mdl/Var 1	EWD@10	4.8167
+Pik 20 Carbon (Test).mdl/Var 1	SP@10	62.2009
+Pik 20 Carbon (Test).mdl/Var 1	V@11	10.0182
+Pik 20 Carbon (Test).mdl/Var 1	Rei@11	157786.65
+Pik 20 Carbon (Test).mdl/Var 1	cwp@11	0.0206
+Pik 20 Carbon (Test).mdl/Var 1	cwi@11	0.0179
+Pik 20 Carbon (Test).mdl/Var 1	cwges@11	0.0475
+Pik 20 Carbon (Test).mdl/Var 1	E@11	23.1579
+Pik 20 Carbon (Test).mdl/Var 1	Vs@11	0.4326
+Pik 20 Carbon (Test).mdl/Var 1	EWD@11	5.67
+Pik 20 Carbon (Test).mdl/Var 1	SP@11	60.8288
+Pik 20 Carbon (Test).mdl/Var 1	LKZ	77.1562
+Pik 20 Carbon (Test).mdl/Var 1	LKZTH	102.0324
+Pik 20 Carbon (Test).mdl/Var 1	LKZSTR	44.6974
+Pik 20D Carbon Demo.mdl/Demo Standard	alpha0	-3.7177
+Pik 20D Carbon Demo.mdl/Demo Standard	cm0i	-0.0967
+Pik 20D Carbon Demo.mdl/Demo Standard	F	64.1175
+Pik 20D Carbon Demo.mdl/Demo Standard	TMF	186.3868
+Pik 20D Carbon Demo.mdl/Demo Standard	XTMF	779.2846
+Pik 20D Carbon Demo.mdl/Demo Standard	T4	170.98
+Pik 20D Carbon Demo.mdl/Demo Standard	L1	21.9324
+Pik 20D Carbon Demo.mdl/Demo Standard	G	4424.1075
+Pik 20D Carbon Demo.mdl/Demo Standard	RH	9.4
+Pik 20D Carbon Demo.mdl/Demo Standard	cm0	-0.0967
+Pik 20D Carbon Demo.mdl/Demo Standard	NE	30.381
+Pik 20D Carbon Demo.mdl/Demo Standard	DP	86.2893
+Pik 20D Carbon Demo.mdl/Demo Standard	NP	116.6703
+Pik 20D Carbon Demo.mdl/Demo Standard	NPNeu	16.2543
+Pik 20D Carbon Demo.mdl/Demo Standard	FH	7.9377
+Pik 20D Carbon Demo.mdl/Demo Standard	VH	12.3799
+Pik 20D Carbon Demo.mdl/Demo Standard	FAI	61.3989
+Pik 20D Carbon Demo.mdl/Demo Standard	BHLw	622.0634
+Pik 20D Carbon Demo.mdl/Demo Standard	TMH	127.6027
+Pik 20D Carbon Demo.mdl/Demo Standard	FS	5.0033
+Pik 20D Carbon Demo.mdl/Demo Standard	STFH	0.6244
+Pik 20D Carbon Demo.mdl/Demo Standard	STFS	25.5619
+Pik 20D Carbon Demo.mdl/Demo Standard	Z	0.5198
+Pik 20D Carbon Demo.mdl/Demo Standard	SPca	72.2636
+Pik 20D Carbon Demo.mdl/Demo Standard	V@1	33.2265
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@1	523317.375
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@1	0.0116
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@1	0.0001
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@1	0.0126
+Pik 20D Carbon Demo.mdl/Demo Standard	E@1	7.9365
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@1	4.1865
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@1	-2.8637
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@1	198.0469
+Pik 20D Carbon Demo.mdl/Demo Standard	V@2	23.4947
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@2	370041.525
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@2	0.012
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@2	0.0006
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@2	0.0143
+Pik 20D Carbon Demo.mdl/Demo Standard	E@2	13.986
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@2	1.6799
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@2	-2.0098
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@2	122.5769
+Pik 20D Carbon Demo.mdl/Demo Standard	V@3	19.1833
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@3	302136.975
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@3	0.0101
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@3	0.0013
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@3	0.0139
+Pik 20D Carbon Demo.mdl/Demo Standard	E@3	21.5827
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@3	0.8888
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@3	-1.1558
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@3	97.4203
+Pik 20D Carbon Demo.mdl/Demo Standard	V@4	16.6132
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@4	261657.9
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@4	0.011
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@4	0.0024
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@4	0.0167
+Pik 20D Carbon Demo.mdl/Demo Standard	E@4	23.9521
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@4	0.6936
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@4	-0.3019
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@4	84.8419
+Pik 20D Carbon Demo.mdl/Demo Standard	V@5	14.8593
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@5	234033.975
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@5	0.0128
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@5	0.0037
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@5	0.0206
+Pik 20D Carbon Demo.mdl/Demo Standard	E@5	24.2718
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@5	0.6122
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@5	0.5522
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@5	77.2949
+Pik 20D Carbon Demo.mdl/Demo Standard	V@6	13.5647
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@6	213644.025
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@6	0.0123
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@6	0.0053
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@6	0.0225
+Pik 20D Carbon Demo.mdl/Demo Standard	E@6	26.6667
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@6	0.5087
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@6	1.4061
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@6	72.2636
+Pik 20D Carbon Demo.mdl/Demo Standard	V@7	12.5584
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@7	197794.8
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@7	0.0131
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@7	0.0073
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@7	0.0261
+Pik 20D Carbon Demo.mdl/Demo Standard	E@7	26.8199
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@7	0.4682
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@7	2.2601
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@7	68.6698
+Pik 20D Carbon Demo.mdl/Demo Standard	V@8	11.7473
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@8	185019.975
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@8	0.0139
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@8	0.0095
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@8	0.03
+Pik 20D Carbon Demo.mdl/Demo Standard	E@8	26.6667
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@8	0.4405
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@8	3.114
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@8	65.9744
+Pik 20D Carbon Demo.mdl/Demo Standard	V@9	11.0755
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@9	174439.125
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@9	0.0154
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@9	0.012
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@9	0.0348
+Pik 20D Carbon Demo.mdl/Demo Standard	E@9	25.8621
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@9	0.4283
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@9	3.968
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@9	63.878
+Pik 20D Carbon Demo.mdl/Demo Standard	V@10	10.5071
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@10	165486.825
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@10	0.0175
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@10	0.0148
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@10	0.0405
+Pik 20D Carbon Demo.mdl/Demo Standard	E@10	24.6914
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@10	0.4255
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@10	4.822
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@10	62.2009
+Pik 20D Carbon Demo.mdl/Demo Standard	V@11	10.0182
+Pik 20D Carbon Demo.mdl/Demo Standard	Rei@11	157786.65
+Pik 20D Carbon Demo.mdl/Demo Standard	cwp@11	0.0206
+Pik 20D Carbon Demo.mdl/Demo Standard	cwi@11	0.0179
+Pik 20D Carbon Demo.mdl/Demo Standard	cwges@11	0.0475
+Pik 20D Carbon Demo.mdl/Demo Standard	E@11	23.1579
+Pik 20D Carbon Demo.mdl/Demo Standard	Vs@11	0.4326
+Pik 20D Carbon Demo.mdl/Demo Standard	EWD@11	5.6759
+Pik 20D Carbon Demo.mdl/Demo Standard	SP@11	60.8288
+Pik 20D Carbon Demo.mdl/Demo Standard	LKZ	77.1562
+Pik 20D Carbon Demo.mdl/Demo Standard	LKZTH	102.0324
+Pik 20D Carbon Demo.mdl/Demo Standard	LKZSTR	44.6974
+Pik 20D Carbon Demo.mdl/Demo Standard	XN	57.5419
+Pik 20D Carbon Demo.mdl/Demo Standard	LM	178.94
+Pik 20D Carbon Demo.mdl/Demo Standard	XNH	35
+Pik 20D Carbon Demo.mdl/Demo Standard	XNAlth	118.8467
+Pik 20D Carbon Demo.mdl/Demo Standard	XNPerseke	113.6595
+Pik 20D Carbon Demo.mdl/Demo Standard	XNSchenk	120.583
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@0	112.2389
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@1	92.0212
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@2	82.4746
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@3	77.1964
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@4	74.0524
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@5	72.1279
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@6	70.9656
+Pik 20D Carbon Demo.mdl/Demo Standard	Stab1@7	70.3115
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@0	20
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@0	230800.7813
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@0	29.25
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@0	26.5645
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@0	0.5427
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@0	8
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@0	3.1173
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@1	19.4667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@1	206838.5313
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@1	28.6058
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@1	25.984
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@1	0.5109
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@1	7
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@1	2.9366
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@2	18.9333
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@2	184189.2812
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@2	27.9617
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@2	25.4048
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@2	0.4785
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@2	6
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@2	2.752
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@3	18.4
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@3	162853.0312
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@3	27.3176
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@3	24.8267
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@3	0.4454
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@3	6
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@3	2.5638
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@4	17.8667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@4	142829.7813
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@4	26.6734
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@4	24.2495
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@4	0.412
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@4	5
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@4	2.3724
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@5	17.3333
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@5	124119.5313
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@5	26.0293
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@5	23.6733
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@5	0.378
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@5	5
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@5	2.1781
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@6	16.8
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@6	106722.2812
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@6	25.3851
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@6	23.0977
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@6	0.3437
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@6	4
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@6	1.9816
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@7	16.2667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@7	90638.0313
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@7	24.741
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@7	22.5227
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@7	0.3092
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@7	4
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@7	1.7836
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@8	15.7333
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@8	75866.7812
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@8	24.0969
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@8	21.9477
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@8	0.2746
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@8	3
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@8	1.5849
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@9	15.2
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@9	62408.5312
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@9	23.4527
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@9	21.3725
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@9	0.2401
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@9	3
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@9	1.3867
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@10	14.6667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@10	50263.2813
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@10	22.8086
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@10	20.7967
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@10	0.206
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@10	2
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@10	1.1902
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@11	14.1333
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@11	39431.0312
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@11	22.1644
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@11	20.2195
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@11	0.1724
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@11	2
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@11	0.9974
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@12	13.6
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@12	29911.7812
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@12	20.9529
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@12	19.0645
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@12	0.1442
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@12	1
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@12	0.8693
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@13	13.0667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@13	21705.5313
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@13	19.6784
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@13	17.8457
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@13	0.1163
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@13	1
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@13	0.7386
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@14	12.5333
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@14	14812.2812
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@14	18.4039
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@14	16.6262
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@14	0.0889
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@14	1
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@14	0.5983
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@15	12
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@15	9232.0313
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@15	17.1294
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@15	15.4045
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@15	0.0624
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@15	1
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@15	0.45
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@16	11.4667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@16	4964.7813
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@16	15.8549
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@16	14.1786
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@16	0.0381
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@16	0
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@16	0.298
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@17	10.9333
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@17	2010.5313
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@17	14.5804
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@17	12.9449
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@17	0.0177
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@17	0
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@17	0.1525
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@18	10.4
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@18	369.2812
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@18	13.3059
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@18	11.6983
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@18	0.0038
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@18	0
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@18	0.0366
+Pik 20D Carbon Demo.mdl/Demo Standard	HB@19	9.8667
+Pik 20D Carbon Demo.mdl/Demo Standard	MB@19	41.0312
+Pik 20D Carbon Demo.mdl/Demo Standard	PH@19	12.0314
+Pik 20D Carbon Demo.mdl/Demo Standard	Steg@19	10.4304
+Pik 20D Carbon Demo.mdl/Demo Standard	Gurt@19	0.0005
+Pik 20D Carbon Demo.mdl/Demo Standard	Rov@19	0
+Pik 20D Carbon Demo.mdl/Demo Standard	CFK@19	0.0056
+Quasar E.mdl/CFK	alpha0	-2.3767
+Quasar E.mdl/CFK	cm0i	-0.0576
+Quasar E.mdl/CFK	F	72.387
+Quasar E.mdl/CFK	TMF	233.2251
+Quasar E.mdl/CFK	XTMF	748.9993
+Quasar E.mdl/CFK	T4	219.3545
+Quasar E.mdl/CFK	L1	15.0441
+Quasar E.mdl/CFK	G	2823.093
+Quasar E.mdl/CFK	RH	9.06
+Quasar E.mdl/CFK	cm0	-0.0576
+Quasar E.mdl/CFK	NE	41.2808
+Quasar E.mdl/CFK	DP	89.3675
+Quasar E.mdl/CFK	NP	130.6483
+Quasar E.mdl/CFK	NPNeu	13.5232
+Quasar E.mdl/CFK	FH	10.7606
+Quasar E.mdl/CFK	VH	14.8654
+Quasar E.mdl/CFK	FAI	33.9528
+Quasar E.mdl/CFK	BHLw	707.3669
+Quasar E.mdl/CFK	TMH	152.1219
+Quasar E.mdl/CFK	FS	4.9422
+Quasar E.mdl/CFK	STFH	0.5775
+Quasar E.mdl/CFK	STFS	26.6745
+Quasar E.mdl/CFK	Z	0.7548
+Quasar E.mdl/CFK	SPca	77.2822
+Quasar E.mdl/CFK	V@1	24.98
+Quasar E.mdl/CFK	Rei@1	437150
+Quasar E.mdl/CFK	cwp@1	0.0069
+Quasar E.mdl/CFK	cwi@1	0.0002
+Quasar E.mdl/CFK	cwges@1	0.008
+Quasar E.mdl/CFK	E@1	12.5
+Quasar E.mdl/CFK	Vs@1	1.9984
+Quasar E.mdl/CFK	EWD@1	-1.5363
+Quasar E.mdl/CFK	SP@1	170.2189
+Quasar E.mdl/CFK	V@2	17.6635
+Quasar E.mdl/CFK	Rei@2	309111.25
+Quasar E.mdl/CFK	cwp@2	0.0079
+Quasar E.mdl/CFK	cwi@2	0.0009
+Quasar E.mdl/CFK	cwges@2	0.0105
+Quasar E.mdl/CFK	E@2	19.0476
+Quasar E.mdl/CFK	Vs@2	0.9273
+Quasar E.mdl/CFK	EWD@2	-0.6958
+Quasar E.mdl/CFK	SP@2	112.1334
+Quasar E.mdl/CFK	V@3	14.4222
+Quasar E.mdl/CFK	Rei@3	252388.5
+Quasar E.mdl/CFK	cwp@3	0.0087
+Quasar E.mdl/CFK	cwi@3	0.002
+Quasar E.mdl/CFK	cwges@3	0.0132
+Quasar E.mdl/CFK	E@3	22.7273
+Quasar E.mdl/CFK	Vs@3	0.6346
+Quasar E.mdl/CFK	EWD@3	0.1446
+Quasar E.mdl/CFK	SP@3	92.7716
+Quasar E.mdl/CFK	V@4	12.49
+Quasar E.mdl/CFK	Rei@4	218575
+Quasar E.mdl/CFK	cwp@4	0.0093
+Quasar E.mdl/CFK	cwi@4	0.0035
+Quasar E.mdl/CFK	cwges@4	0.0162
+Quasar E.mdl/CFK	E@4	24.6914
+Quasar E.mdl/CFK	Vs@4	0.5058
+Quasar E.mdl/CFK	EWD@4	0.9849
+Quasar E.mdl/CFK	SP@4	83.0907
+Quasar E.mdl/CFK	V@5	11.1714
+Quasar E.mdl/CFK	Rei@5	195499.5
+Quasar E.mdl/CFK	cwp@5	0.01
+Quasar E.mdl/CFK	cwi@5	0.0055
+Quasar E.mdl/CFK	cwges@5	0.0197
+Quasar E.mdl/CFK	E@5	25.3807
+Quasar E.mdl/CFK	Vs@5	0.4402
+Quasar E.mdl/CFK	EWD@5	1.8254
+Quasar E.mdl/CFK	SP@5	77.2822
+Quasar E.mdl/CFK	V@6	10.198
+Quasar E.mdl/CFK	Rei@6	178465
+Quasar E.mdl/CFK	cwp@6	0.0105
+Quasar E.mdl/CFK	cwi@6	0.0079
+Quasar E.mdl/CFK	cwges@6	0.0234
+Quasar E.mdl/CFK	E@6	25.641
+Quasar E.mdl/CFK	Vs@6	0.3977
+Quasar E.mdl/CFK	EWD@6	2.6658
+Quasar E.mdl/CFK	SP@6	73.4098
+Quasar E.mdl/CFK	V@7	9.4415
+Quasar E.mdl/CFK	Rei@7	165226.25
+Quasar E.mdl/CFK	cwp@7	0.0115
+Quasar E.mdl/CFK	cwi@7	0.0108
+Quasar E.mdl/CFK	cwges@7	0.0281
+Quasar E.mdl/CFK	E@7	24.911
+Quasar E.mdl/CFK	Vs@7	0.379
+Quasar E.mdl/CFK	EWD@7	3.5062
+Quasar E.mdl/CFK	SP@7	70.6438
+Quasar E.mdl/CFK	V@8	8.8318
+Quasar E.mdl/CFK	Rei@8	154556.5
+Quasar E.mdl/CFK	cwp@8	0.013
+Quasar E.mdl/CFK	cwi@8	0.014
+Quasar E.mdl/CFK	cwges@8	0.0336
+Quasar E.mdl/CFK	E@8	23.8095
+Quasar E.mdl/CFK	Vs@8	0.3709
+Quasar E.mdl/CFK	EWD@8	4.3466
+Quasar E.mdl/CFK	SP@8	68.5694
+Quasar E.mdl/CFK	V@9	8.3267
+Quasar E.mdl/CFK	Rei@9	145717.25
+Quasar E.mdl/CFK	cwp@9	0.0115
+Quasar E.mdl/CFK	cwi@9	0.0178
+Quasar E.mdl/CFK	cwges@9	0.0367
+Quasar E.mdl/CFK	E@9	24.5232
+Quasar E.mdl/CFK	Vs@9	0.3395
+Quasar E.mdl/CFK	EWD@9	5.1871
+Quasar E.mdl/CFK	SP@9	66.9559
+Quasar E.mdl/CFK	V@10	7.8994
+Quasar E.mdl/CFK	Rei@10	138239.5
+Quasar E.mdl/CFK	cwp@10	0.0349
+Quasar E.mdl/CFK	cwi@10	0.0219
+Quasar E.mdl/CFK	cwges@10	0.065
+Quasar E.mdl/CFK	E@10	15.3846
+Quasar E.mdl/CFK	Vs@10	0.5135
+Quasar E.mdl/CFK	EWD@10	6.0275
+Quasar E.mdl/CFK	SP@10	65.665
+Quasar E.mdl/CFK	V@11	7.5318
+Quasar E.mdl/CFK	Rei@11	131806.5
+Quasar E.mdl/CFK	cwp@11	0.9923
+Quasar E.mdl/CFK	cwi@11	0.0266
+Quasar E.mdl/CFK	cwges@11	1.0279
+Quasar E.mdl/CFK	E@11	1.0701
+Quasar E.mdl/CFK	Vs@11	7.0384
+Quasar E.mdl/CFK	EWD@11	6.8678
+Quasar E.mdl/CFK	SP@11	64.609
+Quasar E.mdl/CFK	LKZ	90.0601
+Quasar E.mdl/CFK	LKZTH	91.9197
+Quasar E.mdl/CFK	LKZSTR	65.0877
+Quasar E.mdl/CFK	XN	82.8663
+Quasar E.mdl/CFK	LM	222.8525
+Quasar E.mdl/CFK	XNH	42.3173
+Quasar E.mdl/CFK	XNAlth	126.8351
+Quasar E.mdl/CFK	XNPerseke	125.1922
+Quasar E.mdl/CFK	XNSchenk	128.9783
+Quasar E.mdl/CFK	Stab1@0	97.1248
+Quasar E.mdl/CFK	Stab1@1	93.823
+Quasar E.mdl/CFK	Stab1@2	92.1617
+Quasar E.mdl/CFK	Stab1@3	91.4376
+Quasar E.mdl/CFK	Stab1@4	91.2993
+Quasar E.mdl/CFK	HB@0	16
+Quasar E.mdl/CFK	MB@0	286679.25
+Quasar E.mdl/CFK	PH@0	21.775
+Quasar E.mdl/CFK	Steg@0	17.6525
+Quasar E.mdl/CFK	Gurt@0	1.2612
+Quasar E.mdl/CFK	Rov@0	14
+Quasar E.mdl/CFK	CFK@0	15.3027
+Quasar E.mdl/CFK	HB@1	15.3939
+Quasar E.mdl/CFK	MB@1	252983.25
+Quasar E.mdl/CFK	PH@1	21.5823
+Quasar E.mdl/CFK	Steg@1	17.6687
+Quasar E.mdl/CFK	Gurt@1	1.1568
+Quasar E.mdl/CFK	Rov@1	13
+Quasar E.mdl/CFK	CFK@1	14.678
+Quasar E.mdl/CFK	HB@2	14.7879
+Quasar E.mdl/CFK	MB@2	221393.25
+Quasar E.mdl/CFK	PH@2	21.3896
+Quasar E.mdl/CFK	Steg@2	17.6818
+Quasar E.mdl/CFK	Gurt@2	1.0539
+Quasar E.mdl/CFK	Rov@2	11
+Quasar E.mdl/CFK	CFK@2	14.0397
+Quasar E.mdl/CFK	HB@3	14.1818
+Quasar E.mdl/CFK	MB@3	191909.25
+Quasar E.mdl/CFK	PH@3	21.1969
+Quasar E.mdl/CFK	Steg@3	17.6913
+Quasar E.mdl/CFK	Gurt@3	0.9528
+Quasar E.mdl/CFK	Rov@3	10
+Quasar E.mdl/CFK	CFK@3	13.3865
+Quasar E.mdl/CFK	HB@4	13.5758
+Quasar E.mdl/CFK	MB@4	164531.25
+Quasar E.mdl/CFK	PH@4	21.0042
+Quasar E.mdl/CFK	Steg@4	17.6969
+Quasar E.mdl/CFK	Gurt@4	0.8536
+Quasar E.mdl/CFK	Rov@4	8
+Quasar E.mdl/CFK	CFK@4	12.717
+Quasar E.mdl/CFK	HB@5	12.9697
+Quasar E.mdl/CFK	MB@5	139259.25
+Quasar E.mdl/CFK	PH@5	20.8115
+Quasar E.mdl/CFK	Steg@5	17.6982
+Quasar E.mdl/CFK	Gurt@5	0.7567
+Quasar E.mdl/CFK	Rov@5	7
+Quasar E.mdl/CFK	CFK@5	12.0294
+Quasar E.mdl/CFK	HB@6	12.3636
+Quasar E.mdl/CFK	MB@6	116093.25
+Quasar E.mdl/CFK	PH@6	20.6188
+Quasar E.mdl/CFK	Steg@6	17.6944
+Quasar E.mdl/CFK	Gurt@6	0.6622
+Quasar E.mdl/CFK	Rov@6	6
+Quasar E.mdl/CFK	CFK@6	11.3215
+Quasar E.mdl/CFK	HB@7	11.7576
+Quasar E.mdl/CFK	MB@7	95033.25
+Quasar E.mdl/CFK	PH@7	20.4261
+Quasar E.mdl/CFK	Steg@7	17.685
+Quasar E.mdl/CFK	Gurt@7	0.5705
+Quasar E.mdl/CFK	Rov@7	5
+Quasar E.mdl/CFK	CFK@7	10.5908
+Quasar E.mdl/CFK	HB@8	11.1515
+Quasar E.mdl/CFK	MB@8	76079.25
+Quasar E.mdl/CFK	PH@8	20.2334
+Quasar E.mdl/CFK	Steg@8	17.669
+Quasar E.mdl/CFK	Gurt@8	0.4822
+Quasar E.mdl/CFK	Rov@8	4
+Quasar E.mdl/CFK	CFK@8	9.8339
+Quasar E.mdl/CFK	HB@9	10.5455
+Quasar E.mdl/CFK	MB@9	59231.25
+Quasar E.mdl/CFK	PH@9	20.0407
+Quasar E.mdl/CFK	Steg@9	17.6454
+Quasar E.mdl/CFK	Gurt@9	0.3976
+Quasar E.mdl/CFK	Rov@9	3
+Quasar E.mdl/CFK	CFK@9	9.0466
+Quasar E.mdl/CFK	HB@10	9.9394
+Quasar E.mdl/CFK	MB@10	44489.25
+Quasar E.mdl/CFK	PH@10	19.0464
+Quasar E.mdl/CFK	Steg@10	16.7799
+Quasar E.mdl/CFK	Gurt@10	0.3333
+Quasar E.mdl/CFK	Rov@10	2
+Quasar E.mdl/CFK	CFK@10	8.2235
+Quasar E.mdl/CFK	HB@11	9.3333
+Quasar E.mdl/CFK	MB@11	31853.25
+Quasar E.mdl/CFK	PH@11	18.0365
+Quasar E.mdl/CFK	Steg@11	15.9001
+Quasar E.mdl/CFK	Gurt@11	0.2682
+Quasar E.mdl/CFK	Rov@11	2
+Quasar E.mdl/CFK	CFK@11	7.3568
+Quasar E.mdl/CFK	HB@12	8.7273
+Quasar E.mdl/CFK	MB@12	21323.25
+Quasar E.mdl/CFK	PH@12	17.0441
+Quasar E.mdl/CFK	Steg@12	15.038
+Quasar E.mdl/CFK	Gurt@12	0.2031
+Quasar E.mdl/CFK	Rov@12	1
+Quasar E.mdl/CFK	CFK@12	6.4356
+Quasar E.mdl/CFK	HB@13	8.1212
+Quasar E.mdl/CFK	MB@13	12899.25
+Quasar E.mdl/CFK	PH@13	16.0697
+Quasar E.mdl/CFK	Steg@13	14.1899
+Quasar E.mdl/CFK	Gurt@13	0.1399
+Quasar E.mdl/CFK	Rov@13	1
+Quasar E.mdl/CFK	CFK@13	5.4428
+Quasar E.mdl/CFK	HB@14	7.5152
+Quasar E.mdl/CFK	MB@14	6581.25
+Quasar E.mdl/CFK	PH@14	15.1131
+Quasar E.mdl/CFK	Steg@14	13.3491
+Quasar E.mdl/CFK	Gurt@14	0.082
+Quasar E.mdl/CFK	Rov@14	0
+Quasar E.mdl/CFK	CFK@14	4.3492
+Quasar E.mdl/CFK	HB@15	6.9091
+Quasar E.mdl/CFK	MB@15	2369.25
+Quasar E.mdl/CFK	PH@15	14.1746
+Quasar E.mdl/CFK	Steg@15	12.506
+Quasar E.mdl/CFK	Gurt@15	0.0343
+Quasar E.mdl/CFK	Rov@15	0
+Quasar E.mdl/CFK	CFK@15	3.0939
+Quasar E.mdl/CFK	HB@16	6.303
+Quasar E.mdl/CFK	MB@16	263.25
+Quasar E.mdl/CFK	PH@16	13.2537
+Quasar E.mdl/CFK	Steg@16	11.6447
+Quasar E.mdl/CFK	Gurt@16	0.0045
+Quasar E.mdl/CFK	Rov@16	0
+Quasar E.mdl/CFK	CFK@16	1.4874
+Quasar E.mdl/CFK	HB@17	5.697
+Quasar E.mdl/CFK	MB@17	263.25
+Quasar E.mdl/CFK	PH@17	12.3507
+Quasar E.mdl/CFK	Steg@17	10.7399
+Quasar E.mdl/CFK	Gurt@17	0.0054
+Quasar E.mdl/CFK	Rov@17	0
+Quasar E.mdl/CFK	CFK@17	1.4874
+Quasar F3B .mdl/F3B	alpha0	-2.6261
+Quasar F3B .mdl/F3B	cm0i	-0.0691
+Quasar F3B .mdl/F3B	F	69.28
+Quasar F3B .mdl/F3B	TMF	235.5385
+Quasar F3B .mdl/F3B	XTMF	713.434
+Quasar F3B .mdl/F3B	T4	225.6678
+Quasar F3B .mdl/F3B	L1	13.6041
+Quasar F3B .mdl/F3B	G	2840.48
+Quasar F3B .mdl/F3B	RH	9.06
+Quasar F3B .mdl/F3B	cm0	-0.0691
+Quasar F3B .mdl/F3B	NE	33.9175
+Quasar F3B .mdl/F3B	DP	95.0514
+Quasar F3B .mdl/F3B	NP	128.9689
+Quasar F3B .mdl/F3B	NPNeu	14.4362
+Quasar F3B .mdl/F3B	FH	10.1736
+Quasar F3B .mdl/F3B	VH	14.6848
+Quasar F3B .mdl/F3B	FAI	35.7502
+Quasar F3B .mdl/F3B	BHLw	679.2443
+Quasar F3B .mdl/F3B	TMH	149.7782
+Quasar F3B .mdl/F3B	FS	4.2957
+Quasar F3B .mdl/F3B	STFH	0.5648
+Quasar F3B .mdl/F3B	STFS	27.3246
+Quasar F3B .mdl/F3B	Z	0.8053
+Quasar F3B .mdl/F3B	SPca	81.3296
+Quasar F3B .mdl/F3B	V@1	25.6125
+Quasar F3B .mdl/F3B	Rei@1	448218.75
+Quasar F3B .mdl/F3B	cwp@1	0.0066
+Quasar F3B .mdl/F3B	cwi@1	0.0002
+Quasar F3B .mdl/F3B	cwges@1	0.0077
+Quasar F3B .mdl/F3B	E@1	12.987
+Quasar F3B .mdl/F3B	Vs@1	1.9722
+Quasar F3B .mdl/F3B	EWD@1	-1.7833
+Quasar F3B .mdl/F3B	SP@1	192.7385
+Quasar F3B .mdl/F3B	V@2	18.1108
+Quasar F3B .mdl/F3B	Rei@2	316939
+Quasar F3B .mdl/F3B	cwp@2	0.0076
+Quasar F3B .mdl/F3B	cwi@2	0.001
+Quasar F3B .mdl/F3B	cwges@2	0.0103
+Quasar F3B .mdl/F3B	E@2	19.4175
+Quasar F3B .mdl/F3B	Vs@2	0.9327
+Quasar F3B .mdl/F3B	EWD@2	-0.9406
+Quasar F3B .mdl/F3B	SP@2	123.108
+Quasar F3B .mdl/F3B	V@3	14.7874
+Quasar F3B .mdl/F3B	Rei@3	258779.5
+Quasar F3B .mdl/F3B	cwp@3	0.0082
+Quasar F3B .mdl/F3B	cwi@3	0.0022
+Quasar F3B .mdl/F3B	cwges@3	0.0129
+Quasar F3B .mdl/F3B	E@3	23.2558
+Quasar F3B .mdl/F3B	Vs@3	0.6359
+Quasar F3B .mdl/F3B	EWD@3	-0.0978
+Quasar F3B .mdl/F3B	SP@3	99.8978
+Quasar F3B .mdl/F3B	V@4	12.8062
+Quasar F3B .mdl/F3B	Rei@4	224108.5
+Quasar F3B .mdl/F3B	cwp@4	0.0088
+Quasar F3B .mdl/F3B	cwi@4	0.0039
+Quasar F3B .mdl/F3B	cwges@4	0.0161
+Quasar F3B .mdl/F3B	E@4	24.8447
+Quasar F3B .mdl/F3B	Vs@4	0.5154
+Quasar F3B .mdl/F3B	EWD@4	0.745
+Quasar F3B .mdl/F3B	SP@4	88.2927
+Quasar F3B .mdl/F3B	V@5	11.4543
+Quasar F3B .mdl/F3B	Rei@5	200450.25
+Quasar F3B .mdl/F3B	cwp@5	0.0091
+Quasar F3B .mdl/F3B	cwi@5	0.0061
+Quasar F3B .mdl/F3B	cwges@5	0.0194
+Quasar F3B .mdl/F3B	E@5	25.7732
+Quasar F3B .mdl/F3B	Vs@5	0.4444
+Quasar F3B .mdl/F3B	EWD@5	1.5877
+Quasar F3B .mdl/F3B	SP@5	81.3296
+Quasar F3B .mdl/F3B	V@6	10.4563
+Quasar F3B .mdl/F3B	Rei@6	182985.25
+Quasar F3B .mdl/F3B	cwp@6	0.0102
+Quasar F3B .mdl/F3B	cwi@6	0.0088
+Quasar F3B .mdl/F3B	cwges@6	0.024
+Quasar F3B .mdl/F3B	E@6	25
+Quasar F3B .mdl/F3B	Vs@6	0.4183
+Quasar F3B .mdl/F3B	EWD@6	2.4305
+Quasar F3B .mdl/F3B	SP@6	76.6876
+Quasar F3B .mdl/F3B	V@7	9.6806
+Quasar F3B .mdl/F3B	Rei@7	169410.5
+Quasar F3B .mdl/F3B	cwp@7	0.0114
+Quasar F3B .mdl/F3B	cwi@7	0.012
+Quasar F3B .mdl/F3B	cwges@7	0.0292
+Quasar F3B .mdl/F3B	E@7	23.9726
+Quasar F3B .mdl/F3B	Vs@7	0.4038
+Quasar F3B .mdl/F3B	EWD@7	3.2731
+Quasar F3B .mdl/F3B	SP@7	73.3718
+Quasar F3B .mdl/F3B	V@8	9.0554
+Quasar F3B .mdl/F3B	Rei@8	158469.5
+Quasar F3B .mdl/F3B	cwp@8	0.0131
+Quasar F3B .mdl/F3B	cwi@8	0.0157
+Quasar F3B .mdl/F3B	cwges@8	0.0354
+Quasar F3B .mdl/F3B	E@8	22.5989
+Quasar F3B .mdl/F3B	Vs@8	0.4007
+Quasar F3B .mdl/F3B	EWD@8	4.1159
+Quasar F3B .mdl/F3B	SP@8	70.8851
+Quasar F3B .mdl/F3B	V@9	8.5375
+Quasar F3B .mdl/F3B	Rei@9	149406.25
+Quasar F3B .mdl/F3B	cwp@9	0.0167
+Quasar F3B .mdl/F3B	cwi@9	0.0198
+Quasar F3B .mdl/F3B	cwges@9	0.0439
+Quasar F3B .mdl/F3B	E@9	20.5011
+Quasar F3B .mdl/F3B	Vs@9	0.4164
+Quasar F3B .mdl/F3B	EWD@9	4.9587
+Quasar F3B .mdl/F3B	SP@9	68.9508
+Quasar F3B .mdl/F3B	V@10	8.0994
+Quasar F3B .mdl/F3B	Rei@10	141739.5
+Quasar F3B .mdl/F3B	cwp@10	0.0495
+Quasar F3B .mdl/F3B	cwi@10	0.0245
+Quasar F3B .mdl/F3B	cwges@10	0.0822
+Quasar F3B .mdl/F3B	E@10	12.1655
+Quasar F3B .mdl/F3B	Vs@10	0.6658
+Quasar F3B .mdl/F3B	EWD@10	5.8014
+Quasar F3B .mdl/F3B	SP@10	67.4035
+Quasar F3B .mdl/F3B	V@11	7.7225
+Quasar F3B .mdl/F3B	Rei@11	135143.75
+Quasar F3B .mdl/F3B	cwp@11	0.0409
+Quasar F3B .mdl/F3B	cwi@11	0.0296
+Quasar F3B .mdl/F3B	cwges@11	0.0795
+Quasar F3B .mdl/F3B	E@11	13.8365
+Quasar F3B .mdl/F3B	Vs@11	0.5581
+Quasar F3B .mdl/F3B	EWD@11	6.6442
+Quasar F3B .mdl/F3B	SP@11	66.1375
+Quasar F3B .mdl/F3B	LKZ	89.0046
+Quasar F3B .mdl/F3B	LKZTH	78.5052
+Quasar F3B .mdl/F3B	LKZSTR	69.6581
+Quasar F3B .mdl/F3B	XN	56.8827
+Quasar F3B .mdl/F3B	LM	227.4879
+Quasar F3B .mdl/F3B	XNH	37.4374
+Quasar F3B .mdl/F3B	XNAlth	103.7679
+Quasar F3B .mdl/F3B	XNPerseke	102.5325
+Quasar F3B .mdl/F3B	XNSchenk	107.0923
+Quasar F3B .mdl/F3B	Stab1@0	107.9608
+Quasar F3B .mdl/F3B	Stab1@1	89.2188
+Quasar F3B .mdl/F3B	Stab1@2	80.4035
+Quasar F3B .mdl/F3B	Stab1@3	75.5589
+Quasar F3B .mdl/F3B	Stab1@4	72.6997
+Quasar F3B .mdl/F3B	Stab1@5	70.9749
+Quasar F3B .mdl/F3B	Stab1@6	69.9592
+Quasar F3B .mdl/F3B	Stab1@7	69.4163
+Quasar F3B .mdl/F3B	HB@0	20
+Quasar F3B .mdl/F3B	MB@0	319032.865
+Quasar F3B .mdl/F3B	PH@0	22.3
+Quasar F3B .mdl/F3B	Steg@0	18.5598
+Quasar F3B .mdl/F3B	Gurt@0	1.0701
+Quasar F3B .mdl/F3B	Rov@0	15
+Quasar F3B .mdl/F3B	CFK@0	15.858
+Quasar F3B .mdl/F3B	HB@1	19.6743
+Quasar F3B .mdl/F3B	MB@1	278819.065
+Quasar F3B .mdl/F3B	PH@1	22.1192
+Quasar F3B .mdl/F3B	Steg@1	18.6227
+Quasar F3B .mdl/F3B	Gurt@1	0.9482
+Quasar F3B .mdl/F3B	Rov@1	13
+Quasar F3B .mdl/F3B	CFK@1	15.1616
+Quasar F3B .mdl/F3B	HB@2	19.3485
+Quasar F3B .mdl/F3B	MB@2	241313.265
+Quasar F3B .mdl/F3B	PH@2	21.9384
+Quasar F3B .mdl/F3B	Steg@2	18.6726
+Quasar F3B .mdl/F3B	Gurt@2	0.8329
+Quasar F3B .mdl/F3B	Rov@2	12
+Quasar F3B .mdl/F3B	CFK@2	14.4488
+Quasar F3B .mdl/F3B	HB@3	19.0228
+Quasar F3B .mdl/F3B	MB@3	206515.465
+Quasar F3B .mdl/F3B	PH@3	21.7576
+Quasar F3B .mdl/F3B	Steg@3	18.7097
+Quasar F3B .mdl/F3B	Gurt@3	0.724
+Quasar F3B .mdl/F3B	Rov@3	10
+Quasar F3B .mdl/F3B	CFK@3	13.7179
+Quasar F3B .mdl/F3B	HB@4	18.6971
+Quasar F3B .mdl/F3B	MB@4	174425.665
+Quasar F3B .mdl/F3B	PH@4	21.5768
+Quasar F3B .mdl/F3B	Steg@4	18.7335
+Quasar F3B .mdl/F3B	Gurt@4	0.6217
+Quasar F3B .mdl/F3B	Rov@4	8
+Quasar F3B .mdl/F3B	CFK@4	12.967
+Quasar F3B .mdl/F3B	HB@5	18.3713
+Quasar F3B .mdl/F3B	MB@5	145043.865
+Quasar F3B .mdl/F3B	PH@5	21.3959
+Quasar F3B .mdl/F3B	Steg@5	18.7439
+Quasar F3B .mdl/F3B	Gurt@5	0.526
+Quasar F3B .mdl/F3B	Rov@5	7
+Quasar F3B .mdl/F3B	CFK@5	12.1937
+Quasar F3B .mdl/F3B	HB@6	18.0456
+Quasar F3B .mdl/F3B	MB@6	118370.065
+Quasar F3B .mdl/F3B	PH@6	21.2151
+Quasar F3B .mdl/F3B	Steg@6	18.7407
+Quasar F3B .mdl/F3B	Gurt@6	0.4372
+Quasar F3B .mdl/F3B	Rov@6	6
+Quasar F3B .mdl/F3B	CFK@6	11.3951
+Quasar F3B .mdl/F3B	HB@7	17.7199
+Quasar F3B .mdl/F3B	MB@7	94404.265
+Quasar F3B .mdl/F3B	PH@7	21.0343
+Quasar F3B .mdl/F3B	Steg@7	18.7233
+Quasar F3B .mdl/F3B	Gurt@7	0.3555
+Quasar F3B .mdl/F3B	Rov@7	4
+Quasar F3B .mdl/F3B	CFK@7	10.5674
+Quasar F3B .mdl/F3B	HB@8	17.3941
+Quasar F3B .mdl/F3B	MB@8	73146.465
+Quasar F3B .mdl/F3B	PH@8	20.6254
+Quasar F3B .mdl/F3B	Steg@8	18.4559
+Quasar F3B .mdl/F3B	Gurt@8	0.2848
+Quasar F3B .mdl/F3B	Rov@8	4
+Quasar F3B .mdl/F3B	CFK@8	9.7059
+Quasar F3B .mdl/F3B	HB@9	17.0684
+Quasar F3B .mdl/F3B	MB@9	54596.665
+Quasar F3B .mdl/F3B	PH@9	20.0644
+Quasar F3B .mdl/F3B	Steg@9	18.0207
+Quasar F3B .mdl/F3B	Gurt@9	0.2219
+Quasar F3B .mdl/F3B	Rov@9	3
+Quasar F3B .mdl/F3B	CFK@9	8.8042
+Quasar F3B .mdl/F3B	HB@10	16.7427
+Quasar F3B .mdl/F3B	MB@10	38754.865
+Quasar F3B .mdl/F3B	PH@10	19.5034
+Quasar F3B .mdl/F3B	Steg@10	17.5742
+Quasar F3B .mdl/F3B	Gurt@10	0.1646
+Quasar F3B .mdl/F3B	Rov@10	2
+Quasar F3B .mdl/F3B	CFK@10	7.8538
+Quasar F3B .mdl/F3B	HB@11	16.4169
+Quasar F3B .mdl/F3B	MB@11	25621.065
+Quasar F3B .mdl/F3B	PH@11	18.9424
+Quasar F3B .mdl/F3B	Steg@11	17.1144
+Quasar F3B .mdl/F3B	Gurt@11	0.114
+Quasar F3B .mdl/F3B	Rov@11	1
+Quasar F3B .mdl/F3B	CFK@11	6.8418
+Quasar F3B .mdl/F3B	HB@12	16.0912
+Quasar F3B .mdl/F3B	MB@12	15195.265
+Quasar F3B .mdl/F3B	PH@12	18.3814
+Quasar F3B .mdl/F3B	Steg@12	16.6395
+Quasar F3B .mdl/F3B	Gurt@12	0.071
+Quasar F3B .mdl/F3B	Rov@12	1
+Quasar F3B .mdl/F3B	CFK@12	5.7483
+Quasar F3B .mdl/F3B	HB@13	15.7655
+Quasar F3B .mdl/F3B	MB@13	7477.465
+Quasar F3B .mdl/F3B	PH@13	17.8204
+Quasar F3B .mdl/F3B	Steg@13	16.147
+Quasar F3B .mdl/F3B	Gurt@13	0.0367
+Quasar F3B .mdl/F3B	Rov@13	0
+Quasar F3B .mdl/F3B	CFK@13	4.5382
+Quasar F3B .mdl/F3B	HB@14	15.4397
+Quasar F3B .mdl/F3B	MB@14	2467.665
+Quasar F3B .mdl/F3B	PH@14	17.2594
+Quasar F3B .mdl/F3B	Steg@14	15.6338
+Quasar F3B .mdl/F3B	Gurt@14	0.0128
+Quasar F3B .mdl/F3B	Rov@14	0
+Quasar F3B .mdl/F3B	CFK@14	3.1362
+Quasar F3B .mdl/F3B	HB@15	15.114
+Quasar F3B .mdl/F3B	MB@15	165.865
+Quasar F3B .mdl/F3B	PH@15	16.6984
+Quasar F3B .mdl/F3B	Steg@15	15.0966
+Quasar F3B .mdl/F3B	Gurt@15	0.0009
+Quasar F3B .mdl/F3B	Rov@15	0
+Quasar F3B .mdl/F3B	CFK@15	1.2751
+Quasar F3B .mdl/F3B	HB@16	14.7883
+Quasar F3B .mdl/F3B	MB@16	165.865
+Quasar F3B .mdl/F3B	PH@16	16.1373
+Quasar F3B .mdl/F3B	Steg@16	14.5354
+Quasar F3B .mdl/F3B	Gurt@16	0.0009
+Quasar F3B .mdl/F3B	Rov@16	0
+Quasar F3B .mdl/F3B	CFK@16	1.2751
+Quasar.mdl/Standard	alpha0	-3.3317
+Quasar.mdl/Standard	cm0i	-0.0793
+Quasar.mdl/Standard	F	69.28
+Quasar.mdl/Standard	TMF	235.5385
+Quasar.mdl/Standard	XTMF	713.434
+Quasar.mdl/Standard	T4	225.6678
+Quasar.mdl/Standard	L1	13.6041
+Quasar.mdl/Standard	G	2909.76
+Quasar.mdl/Standard	RH	9.06
+Quasar.mdl/Standard	cm0	-0.0793
+Quasar.mdl/Standard	NE	33.9175
+Quasar.mdl/Standard	DP	99.8564
+Quasar.mdl/Standard	NP	133.7739
+Quasar.mdl/Standard	NPNeu	15.1615
+Quasar.mdl/Standard	FH	10.9091
+Quasar.mdl/Standard	VH	15.7464
+Quasar.mdl/Standard	FAI	36.2862
+Quasar.mdl/Standard	BHLw	703.3688
+Quasar.mdl/Standard	TMH	155.0979
+Quasar.mdl/Standard	FS	4.2957
+Quasar.mdl/Standard	STFH	0.6057
+Quasar.mdl/Standard	STFS	27.3246
+Quasar.mdl/Standard	Z	0.8053
+Quasar.mdl/Standard	SPca	84.7167
+Quasar.mdl/Standard	V@1	25.923
+Quasar.mdl/Standard	Rei@1	453652.5
+Quasar.mdl/Standard	cwp@1	0.0091
+Quasar.mdl/Standard	cwi@1	0.0002
+Quasar.mdl/Standard	cwges@1	0.0102
+Quasar.mdl/Standard	E@1	9.8039
+Quasar.mdl/Standard	Vs@1	2.6442
+Quasar.mdl/Standard	EWD@1	-2.4889
+Quasar.mdl/Standard	SP@1	211.4872
+Quasar.mdl/Standard	V@2	18.3303
+Quasar.mdl/Standard	Rei@2	320780.25
+Quasar.mdl/Standard	cwp@2	0.0086
+Quasar.mdl/Standard	cwi@2	0.001
+Quasar.mdl/Standard	cwges@2	0.0113
+Quasar.mdl/Standard	E@2	17.6991
+Quasar.mdl/Standard	Vs@2	1.0357
+Quasar.mdl/Standard	EWD@2	-1.6462
+Quasar.mdl/Standard	SP@2	132.2556
+Quasar.mdl/Standard	V@3	14.9666
+Quasar.mdl/Standard	Rei@3	261915.5
+Quasar.mdl/Standard	cwp@3	0.0087
+Quasar.mdl/Standard	cwi@3	0.0022
+Quasar.mdl/Standard	cwges@3	0.0135
+Quasar.mdl/Standard	E@3	22.2222
+Quasar.mdl/Standard	Vs@3	0.6735
+Quasar.mdl/Standard	EWD@3	-0.8034
+Quasar.mdl/Standard	SP@3	105.8451
+Quasar.mdl/Standard	V@4	12.9615
+Quasar.mdl/Standard	Rei@4	226826.25
+Quasar.mdl/Standard	cwp@4	0.0098
+Quasar.mdl/Standard	cwi@4	0.0039
+Quasar.mdl/Standard	cwges@4	0.0171
+Quasar.mdl/Standard	E@4	23.3918
+Quasar.mdl/Standard	Vs@4	0.5541
+Quasar.mdl/Standard	EWD@4	0.0394
+Quasar.mdl/Standard	SP@4	92.6398
+Quasar.mdl/Standard	V@5	11.5931
+Quasar.mdl/Standard	Rei@5	202879.25
+Quasar.mdl/Standard	cwp@5	0.011
+Quasar.mdl/Standard	cwi@5	0.0061
+Quasar.mdl/Standard	cwges@5	0.0213
+Quasar.mdl/Standard	E@5	23.4742
+Quasar.mdl/Standard	Vs@5	0.4939
+Quasar.mdl/Standard	EWD@5	0.8821
+Quasar.mdl/Standard	SP@5	84.7167
+Quasar.mdl/Standard	V@6	10.583
+Quasar.mdl/Standard	Rei@6	185202.5
+Quasar.mdl/Standard	cwp@6	0.0123
+Quasar.mdl/Standard	cwi@6	0.0088
+Quasar.mdl/Standard	cwges@6	0.0261
+Quasar.mdl/Standard	E@6	22.9885
+Quasar.mdl/Standard	Vs@6	0.4604
+Quasar.mdl/Standard	EWD@6	1.7249
+Quasar.mdl/Standard	SP@6	79.4346
+Quasar.mdl/Standard	V@7	9.798
+Quasar.mdl/Standard	Rei@7	171465
+Quasar.mdl/Standard	cwp@7	0.0138
+Quasar.mdl/Standard	cwi@7	0.012
+Quasar.mdl/Standard	cwges@7	0.0316
+Quasar.mdl/Standard	E@7	22.1519
+Quasar.mdl/Standard	Vs@7	0.4423
+Quasar.mdl/Standard	EWD@7	2.5675
+Quasar.mdl/Standard	SP@7	75.6617
+Quasar.mdl/Standard	V@8	9.1652
+Quasar.mdl/Standard	Rei@8	160391
+Quasar.mdl/Standard	cwp@8	0.0152
+Quasar.mdl/Standard	cwi@8	0.0157
+Quasar.mdl/Standard	cwges@8	0.0375
+Quasar.mdl/Standard	E@8	21.3333
+Quasar.mdl/Standard	Vs@8	0.4296
+Quasar.mdl/Standard	EWD@8	3.4103
+Quasar.mdl/Standard	SP@8	72.832
+Quasar.mdl/Standard	V@9	8.641
+Quasar.mdl/Standard	Rei@9	151217.5
+Quasar.mdl/Standard	cwp@9	0.0164
+Quasar.mdl/Standard	cwi@9	0.0198
+Quasar.mdl/Standard	cwges@9	0.0436
+Quasar.mdl/Standard	E@9	20.6422
+Quasar.mdl/Standard	Vs@9	0.4186
+Quasar.mdl/Standard	EWD@9	4.2531
+Quasar.mdl/Standard	SP@9	70.6311
+Quasar.mdl/Standard	V@10	8.1976
+Quasar.mdl/Standard	Rei@10	143458
+Quasar.mdl/Standard	cwp@10	0.0176
+Quasar.mdl/Standard	cwi@10	0.0245
+Quasar.mdl/Standard	cwges@10	0.0503
+Quasar.mdl/Standard	E@10	19.8807
+Quasar.mdl/Standard	Vs@10	0.4123
+Quasar.mdl/Standard	EWD@10	5.0958
+Quasar.mdl/Standard	SP@10	68.8704
+Quasar.mdl/Standard	V@11	7.8161
+Quasar.mdl/Standard	Rei@11	136781.75
+Quasar.mdl/Standard	cwp@11	0.0179
+Quasar.mdl/Standard	cwi@11	0.0296
+Quasar.mdl/Standard	cwges@11	0.0565
+Quasar.mdl/Standard	E@11	19.469
+Quasar.mdl/Standard	Vs@11	0.4015
+Quasar.mdl/Standard	EWD@11	5.9386
+Quasar.mdl/Standard	SP@11	67.4298
+Quasar.mdl/Standard	LKZ	79.0253
+Quasar.mdl/Standard	LKZTH	86.9009
+Quasar.mdl/Standard	LKZSTR	59.9298
+Quasar.mdl/Standard	XN	56.8827
+Quasar.mdl/Standard	LM	227.4879
+Quasar.mdl/Standard	XNH	33.045
+Quasar.mdl/Standard	XNAlth	103.5404
+Quasar.mdl/Standard	XNPerseke	102.3123
+Quasar.mdl/Standard	XNSchenk	106.7768
+Quasar.mdl/Standard	Stab1@0	182.7659
+Quasar.mdl/Standard	Stab1@1	116.1639
+Quasar.mdl/Standard	Stab1@2	94.7042
+Quasar.mdl/Standard	Stab1@3	84.5302
+Quasar.mdl/Standard	Stab1@4	78.8703
+Quasar.mdl/Standard	Stab1@5	75.4676
+Quasar.mdl/Standard	Stab1@6	73.3546
+Quasar.mdl/Standard	Stab1@7	72.0477
+Quasar.mdl/Standard	Stab1@8	71.2783
+Quasar.mdl/Standard	Stab1@9	70.8851
+Quasar.mdl/Standard	Stab1@10	70.7654
+Quasar.mdl/Standard	Stab1@11	70.8509
+Quasar.mdl/Standard	HB@0	20
+Quasar.mdl/Standard	MB@0	38288.6562
+Quasar.mdl/Standard	PH@0	21.775
+Quasar.mdl/Standard	Steg@0	16.9864
+Quasar.mdl/Standard	Gurt@0	1.5943
+Quasar.mdl/Standard	Rov@0	23
+Quasar.mdl/Standard	CFK@0	7.8222
+Quasar.mdl/Standard	HB@1	19.3485
+Quasar.mdl/Standard	MB@1	33462.4062
+Quasar.mdl/Standard	PH@1	21.5984
+Quasar.mdl/Standard	Steg@1	17.1379
+Quasar.mdl/Standard	Gurt@1	1.4302
+Quasar.mdl/Standard	Rov@1	20
+Quasar.mdl/Standard	CFK@1	7.4786
+Quasar.mdl/Standard	HB@2	18.6971
+Quasar.mdl/Standard	MB@2	28961.1562
+Quasar.mdl/Standard	PH@2	21.4219
+Quasar.mdl/Standard	Steg@2	17.2763
+Quasar.mdl/Standard	Gurt@2	1.2728
+Quasar.mdl/Standard	Rov@2	17
+Quasar.mdl/Standard	CFK@2	7.127
+Quasar.mdl/Standard	HB@3	18.0456
+Quasar.mdl/Standard	MB@3	24784.9062
+Quasar.mdl/Standard	PH@3	21.2453
+Quasar.mdl/Standard	Steg@3	17.4012
+Quasar.mdl/Standard	Gurt@3	1.1221
+Quasar.mdl/Standard	Rov@3	14
+Quasar.mdl/Standard	CFK@3	6.7665
+Quasar.mdl/Standard	HB@4	17.3941
+Quasar.mdl/Standard	MB@4	20933.6562
+Quasar.mdl/Standard	PH@4	21.0688
+Quasar.mdl/Standard	Steg@4	17.5127
+Quasar.mdl/Standard	Gurt@4	0.9781
+Quasar.mdl/Standard	Rov@4	12
+Quasar.mdl/Standard	CFK@4	6.3961
+Quasar.mdl/Standard	HB@5	16.7427
+Quasar.mdl/Standard	MB@5	17407.4062
+Quasar.mdl/Standard	PH@5	20.8922
+Quasar.mdl/Standard	Steg@5	17.61
+Quasar.mdl/Standard	Gurt@5	0.8411
+Quasar.mdl/Standard	Rov@5	10
+Quasar.mdl/Standard	CFK@5	6.0147
+Quasar.mdl/Standard	HB@6	16.0912
+Quasar.mdl/Standard	MB@6	14206.1562
+Quasar.mdl/Standard	PH@6	20.7157
+Quasar.mdl/Standard	Steg@6	17.6929
+Quasar.mdl/Standard	Gurt@6	0.7114
+Quasar.mdl/Standard	Rov@6	8
+Quasar.mdl/Standard	CFK@6	5.6208
+Quasar.mdl/Standard	HB@7	15.4397
+Quasar.mdl/Standard	MB@7	11329.9062
+Quasar.mdl/Standard	PH@7	20.5391
+Quasar.mdl/Standard	Steg@7	17.7602
+Quasar.mdl/Standard	Gurt@7	0.5894
+Quasar.mdl/Standard	Rov@7	7
+Quasar.mdl/Standard	CFK@7	5.2125
+Quasar.mdl/Standard	HB@8	14.7883
+Quasar.mdl/Standard	MB@8	8778.6562
+Quasar.mdl/Standard	PH@8	20.0159
+Quasar.mdl/Standard	Steg@8	17.4446
+Quasar.mdl/Standard	Gurt@8	0.4857
+Quasar.mdl/Standard	Rov@8	5
+Quasar.mdl/Standard	CFK@8	4.7875
+Quasar.mdl/Standard	HB@9	14.1368
+Quasar.mdl/Standard	MB@9	6552.4062
+Quasar.mdl/Standard	PH@9	19.2706
+Quasar.mdl/Standard	Steg@9	16.8869
+Quasar.mdl/Standard	Gurt@9	0.3918
+Quasar.mdl/Standard	Rov@9	4
+Quasar.mdl/Standard	CFK@9	4.3428
+Quasar.mdl/Standard	HB@10	13.4853
+Quasar.mdl/Standard	MB@10	4651.1562
+Quasar.mdl/Standard	PH@10	18.5365
+Quasar.mdl/Standard	Steg@10	16.3334
+Quasar.mdl/Standard	Gurt@10	0.3016
+Quasar.mdl/Standard	Rov@10	3
+Quasar.mdl/Standard	CFK@10	3.874
+Quasar.mdl/Standard	HB@11	12.8339
+Quasar.mdl/Standard	MB@11	3074.9062
+Quasar.mdl/Standard	PH@11	17.8137
+Quasar.mdl/Standard	Steg@11	15.78
+Quasar.mdl/Standard	Gurt@11	0.2168
+Quasar.mdl/Standard	Rov@11	2
+Quasar.mdl/Standard	CFK@11	3.3748
+Quasar.mdl/Standard	HB@12	12.1824
+Quasar.mdl/Standard	MB@12	1823.6562
+Quasar.mdl/Standard	PH@12	17.1021
+Quasar.mdl/Standard	Steg@12	15.2211
+Quasar.mdl/Standard	Gurt@12	0.1405
+Quasar.mdl/Standard	Rov@12	1
+Quasar.mdl/Standard	CFK@12	2.8354
+Quasar.mdl/Standard	HB@13	11.5309
+Quasar.mdl/Standard	MB@13	897.4062
+Quasar.mdl/Standard	PH@13	16.4017
+Quasar.mdl/Standard	Steg@13	14.6499
+Quasar.mdl/Standard	Gurt@13	0.0759
+Quasar.mdl/Standard	Rov@13	1
+Quasar.mdl/Standard	CFK@13	2.2385
+Quasar.mdl/Standard	HB@14	10.8795
+Quasar.mdl/Standard	MB@14	296.1562
+Quasar.mdl/Standard	PH@14	15.7126
+Quasar.mdl/Standard	Steg@14	14.0573
+Quasar.mdl/Standard	Gurt@14	0.0276
+Quasar.mdl/Standard	Rov@14	0
+Quasar.mdl/Standard	CFK@14	1.547
+Quasar.mdl/Standard	HB@15	10.228
+Quasar.mdl/Standard	MB@15	19.9062
+Quasar.mdl/Standard	PH@15	15.0347
+Quasar.mdl/Standard	Steg@15	13.4306
+Quasar.mdl/Standard	Gurt@15	0.002
+Quasar.mdl/Standard	Rov@15	0
+Quasar.mdl/Standard	CFK@15	0.629
+Quasar.mdl/Standard	HB@16	9.5765
+Quasar.mdl/Standard	MB@16	19.9062
+Quasar.mdl/Standard	PH@16	14.3678
+Quasar.mdl/Standard	Steg@16	12.7631
+Quasar.mdl/Standard	Gurt@16	0.0024
+Quasar.mdl/Standard	Rov@16	0
+Quasar.mdl/Standard	CFK@16	0.629
+Smash 1.mdl/S-4083	alpha0	-4.2179
+Smash 1.mdl/S-4083	cm0i	-0.1043
+Smash 1.mdl/S-4083	F	26.8395
+Smash 1.mdl/S-4083	TMF	200.0255
+Smash 1.mdl/S-4083	XTMF	335.25
+Smash 1.mdl/S-4083	T4	182.5816
+Smash 1.mdl/S-4083	L1	8.0512
+Smash 1.mdl/S-4083	G	295.2345
+Smash 1.mdl/S-4083	RH	5.5
+Smash 1.mdl/S-4083	cm0	-0.1043
+Smash 1.mdl/S-4083	NE	33.3643
+Smash 1.mdl/S-4083	DP	84.7961
+Smash 1.mdl/S-4083	NP	118.1604
+Smash 1.mdl/S-4083	NPNeu	16.6843
+Smash 1.mdl/S-4083	FH	7.3921
+Smash 1.mdl/S-4083	VH	27.5419
+Smash 1.mdl/S-4083	FAI	8.6246
+Smash 1.mdl/S-4083	BHLw	525.4474
+Smash 1.mdl/S-4083	TMH	140.682
+Smash 1.mdl/S-4083	FS	1.0269
+Smash 1.mdl/S-4083	STFH	0.7573
+Smash 1.mdl/S-4083	STFS	34.9278
+Smash 1.mdl/S-4083	Z	0.8249
+Smash 1.mdl/S-4083	SPca	70.6485
+Smash 1.mdl/S-4083	V@1	13.2665
+Smash 1.mdl/S-4083	Rei@1	185823.8655
+Smash 1.mdl/S-4083	cwp@1	0.0143
+Smash 1.mdl/S-4083	cwi@1	0.0004
+Smash 1.mdl/S-4083	cwges@1	0.0157
+Smash 1.mdl/S-4083	E@1	6.3694
+Smash 1.mdl/S-4083	Vs@1	2.0828
+Smash 1.mdl/S-4083	EWD@1	-3.3936
+Smash 1.mdl/S-4083	SP@1	215.4974
+Smash 1.mdl/S-4083	V@2	9.3808
+Smash 1.mdl/S-4083	Rei@2	131396.8656
+Smash 1.mdl/S-4083	cwp@2	0.0116
+Smash 1.mdl/S-4083	cwi@2	0.0016
+Smash 1.mdl/S-4083	cwges@2	0.015
+Smash 1.mdl/S-4083	E@2	13.3333
+Smash 1.mdl/S-4083	Vs@2	0.7036
+Smash 1.mdl/S-4083	EWD@2	-2.5691
+Smash 1.mdl/S-4083	SP@2	128.588
+Smash 1.mdl/S-4083	V@3	7.6594
+Smash 1.mdl/S-4083	Rei@3	107285.2158
+Smash 1.mdl/S-4083	cwp@3	0.0126
+Smash 1.mdl/S-4083	cwi@3	0.0036
+Smash 1.mdl/S-4083	cwges@3	0.0188
+Smash 1.mdl/S-4083	E@3	15.9574
+Smash 1.mdl/S-4083	Vs@3	0.48
+Smash 1.mdl/S-4083	EWD@3	-1.7448
+Smash 1.mdl/S-4083	SP@3	99.6182
+Smash 1.mdl/S-4083	V@4	6.6332
+Smash 1.mdl/S-4083	Rei@4	92911.2324
+Smash 1.mdl/S-4083	cwp@4	0.0136
+Smash 1.mdl/S-4083	cwi@4	0.0064
+Smash 1.mdl/S-4083	cwges@4	0.0234
+Smash 1.mdl/S-4083	E@4	17.094
+Smash 1.mdl/S-4083	Vs@4	0.388
+Smash 1.mdl/S-4083	EWD@4	-0.9205
+Smash 1.mdl/S-4083	SP@4	85.1333
+Smash 1.mdl/S-4083	V@5	5.933
+Smash 1.mdl/S-4083	Rei@5	83103.531
+Smash 1.mdl/S-4083	cwp@5	0.0147
+Smash 1.mdl/S-4083	cwi@5	0.01
+Smash 1.mdl/S-4083	cwges@5	0.029
+Smash 1.mdl/S-4083	E@5	17.2414
+Smash 1.mdl/S-4083	Vs@5	0.3441
+Smash 1.mdl/S-4083	EWD@5	-0.0962
+Smash 1.mdl/S-4083	SP@5	76.4424
+Smash 1.mdl/S-4083	V@6	5.416
+Smash 1.mdl/S-4083	Rei@6	75861.912
+Smash 1.mdl/S-4083	cwp@6	0.0164
+Smash 1.mdl/S-4083	cwi@6	0.0145
+Smash 1.mdl/S-4083	cwges@6	0.036
+Smash 1.mdl/S-4083	E@6	16.6667
+Smash 1.mdl/S-4083	Vs@6	0.325
+Smash 1.mdl/S-4083	EWD@6	0.7283
+Smash 1.mdl/S-4083	SP@6	70.6485
+Smash 1.mdl/S-4083	V@7	5.0143
+Smash 1.mdl/S-4083	Rei@7	70235.3001
+Smash 1.mdl/S-4083	cwp@7	0.0188
+Smash 1.mdl/S-4083	cwi@7	0.0197
+Smash 1.mdl/S-4083	cwges@7	0.0444
+Smash 1.mdl/S-4083	E@7	15.7658
+Smash 1.mdl/S-4083	Vs@7	0.318
+Smash 1.mdl/S-4083	EWD@7	1.5526
+Smash 1.mdl/S-4083	SP@7	66.5099
+Smash 1.mdl/S-4083	V@8	4.6904
+Smash 1.mdl/S-4083	Rei@8	65698.4328
+Smash 1.mdl/S-4083	cwp@8	0.0222
+Smash 1.mdl/S-4083	cwi@8	0.0257
+Smash 1.mdl/S-4083	cwges@8	0.0546
+Smash 1.mdl/S-4083	E@8	14.652
+Smash 1.mdl/S-4083	Vs@8	0.3201
+Smash 1.mdl/S-4083	EWD@8	2.3769
+Smash 1.mdl/S-4083	SP@8	63.406
+Smash 1.mdl/S-4083	V@9	4.4222
+Smash 1.mdl/S-4083	Rei@9	61941.7554
+Smash 1.mdl/S-4083	cwp@9	0.0263
+Smash 1.mdl/S-4083	cwi@9	0.0325
+Smash 1.mdl/S-4083	cwges@9	0.0663
+Smash 1.mdl/S-4083	E@9	13.5747
+Smash 1.mdl/S-4083	Vs@9	0.3258
+Smash 1.mdl/S-4083	EWD@9	3.2012
+Smash 1.mdl/S-4083	SP@9	60.9918
+Smash 1.mdl/S-4083	V@10	4.1952
+Smash 1.mdl/S-4083	Rei@10	58762.1664
+Smash 1.mdl/S-4083	cwp@10	0.0313
+Smash 1.mdl/S-4083	cwi@10	0.0402
+Smash 1.mdl/S-4083	cwges@10	0.0798
+Smash 1.mdl/S-4083	E@10	12.5313
+Smash 1.mdl/S-4083	Vs@10	0.3348
+Smash 1.mdl/S-4083	EWD@10	4.0257
+Smash 1.mdl/S-4083	SP@10	59.0605
+Smash 1.mdl/S-4083	V@11	4
+Smash 1.mdl/S-4083	Rei@11	56028
+Smash 1.mdl/S-4083	cwp@11	0.0369
+Smash 1.mdl/S-4083	cwi@11	0.0486
+Smash 1.mdl/S-4083	cwges@11	0.0946
+Smash 1.mdl/S-4083	E@11	11.6279
+Smash 1.mdl/S-4083	Vs@11	0.344
+Smash 1.mdl/S-4083	EWD@11	4.85
+Smash 1.mdl/S-4083	SP@11	57.4803
+Smash 1.mdl/S-4083	LKZ	51.8393
+Smash 1.mdl/S-4083	LKZTH	52.6812
+Smash 1.mdl/S-4083	LKZSTR	41.8735
+Smash 1.mdl/S-4083	XN	60.0123
+Smash 1.mdl/S-4083	LM	186.6365
+Smash 1.mdl/S-4083	XNH	42.536
+Smash 1.mdl/S-4083	XNAlth	89.7808
+Smash 1.mdl/S-4083	XNPerseke	92.0125
+Smash 1.mdl/S-4083	XNSchenk	92.7873
+Smash 1.mdl/S-4083	Stab1@0	192.3744
+Smash 1.mdl/S-4083	Stab1@1	121.9276
+Smash 1.mdl/S-4083	Stab1@2	99.227
+Smash 1.mdl/S-4083	Stab1@3	88.4631
+Smash 1.mdl/S-4083	Stab1@4	82.4738
+Smash 1.mdl/S-4083	Stab1@5	78.8718
+Smash 1.mdl/S-4083	Stab1@6	76.634
+Smash 1.mdl/S-4083	Stab1@7	75.2489
+Smash 1.mdl/S-4083	Stab1@8	74.432
+Smash 1.mdl/S-4083	Stab1@9	74.0131
+Smash 1.mdl/S-4083	Stab1@10	73.8836
+Smash 1.mdl/MH-32	alpha0	-2.3767
+Smash 1.mdl/MH-32	cm0i	-0.0576
+Smash 1.mdl/MH-32	F	26.8395
+Smash 1.mdl/MH-32	TMF	200.0255
+Smash 1.mdl/MH-32	XTMF	335.25
+Smash 1.mdl/MH-32	T4	182.5816
+Smash 1.mdl/MH-32	L1	8.0512
+Smash 1.mdl/MH-32	G	697.827
+Smash 1.mdl/MH-32	RH	6.3
+Smash 1.mdl/MH-32	cm0	-0.0576
+Smash 1.mdl/MH-32	NE	27.0434
+Smash 1.mdl/MH-32	DP	78.8286
+Smash 1.mdl/MH-32	NP	105.872
+Smash 1.mdl/MH-32	NPNeu	13.5232
+Smash 1.mdl/MH-32	FH	5.2895
+Smash 1.mdl/MH-32	VH	19.7079
+Smash 1.mdl/MH-32	FAI	21.7195
+Smash 1.mdl/MH-32	BHLw	444.4804
+Smash 1.mdl/MH-32	TMH	119.0041
+Smash 1.mdl/MH-32	FS	0.8965
+Smash 1.mdl/MH-32	STFH	0.6207
+Smash 1.mdl/MH-32	STFS	34.9278
+Smash 1.mdl/MH-32	Z	0.8249
+Smash 1.mdl/MH-32	SPca	68.1685
+Smash 1.mdl/MH-32	V@1	20.3961
+Smash 1.mdl/MH-32	Rei@1	285688.1727
+Smash 1.mdl/MH-32	cwp@1	0.0086
+Smash 1.mdl/MH-32	cwi@1	0.0004
+Smash 1.mdl/MH-32	cwges@1	0.01
+Smash 1.mdl/MH-32	E@1	10
+Smash 1.mdl/MH-32	Vs@1	2.0396
+Smash 1.mdl/MH-32	EWD@1	-1.5354
+Smash 1.mdl/MH-32	SP@1	142.894
+Smash 1.mdl/MH-32	V@2	14.4222
+Smash 1.mdl/MH-32	Rei@2	202011.7554
+Smash 1.mdl/MH-32	cwp@2	0.0107
+Smash 1.mdl/MH-32	cwi@2	0.0016
+Smash 1.mdl/MH-32	cwges@2	0.0141
+Smash 1.mdl/MH-32	E@2	14.1844
+Smash 1.mdl/MH-32	Vs@2	1.0168
+Smash 1.mdl/MH-32	EWD@2	-0.6939
+Smash 1.mdl/MH-32	SP@2	93.077
+Smash 1.mdl/MH-32	V@3	11.7757
+Smash 1.mdl/MH-32	Rei@3	164942.2299
+Smash 1.mdl/MH-32	cwp@3	0.012
+Smash 1.mdl/MH-32	cwi@3	0.0036
+Smash 1.mdl/MH-32	cwges@3	0.0182
+Smash 1.mdl/MH-32	E@3	16.4835
+Smash 1.mdl/MH-32	Vs@3	0.7144
+Smash 1.mdl/MH-32	EWD@3	0.1474
+Smash 1.mdl/MH-32	SP@3	76.4713
+Smash 1.mdl/MH-32	V@4	10.198
+Smash 1.mdl/MH-32	Rei@4	142843.386
+Smash 1.mdl/MH-32	cwp@4	0.0131
+Smash 1.mdl/MH-32	cwi@4	0.0064
+Smash 1.mdl/MH-32	cwges@4	0.0229
+Smash 1.mdl/MH-32	E@4	17.4672
+Smash 1.mdl/MH-32	Vs@4	0.5838
+Smash 1.mdl/MH-32	EWD@4	0.9887
+Smash 1.mdl/MH-32	SP@4	68.1685
+Smash 1.mdl/MH-32	V@5	9.1214
+Smash 1.mdl/MH-32	Rei@5	127763.4498
+Smash 1.mdl/MH-32	cwp@5	0.014
+Smash 1.mdl/MH-32	cwi@5	0.01
+Smash 1.mdl/MH-32	cwges@5	0.0282
+Smash 1.mdl/MH-32	E@5	17.7305
+Smash 1.mdl/MH-32	Vs@5	0.5144
+Smash 1.mdl/MH-32	EWD@5	1.83
+Smash 1.mdl/MH-32	SP@5	63.1868
+Smash 1.mdl/MH-32	V@6	8.3267
+Smash 1.mdl/MH-32	Rei@6	116632.0869
+Smash 1.mdl/MH-32	cwp@6	0.0144
+Smash 1.mdl/MH-32	cwi@6	0.0145
+Smash 1.mdl/MH-32	cwges@6	0.0339
+Smash 1.mdl/MH-32	E@6	17.6991
+Smash 1.mdl/MH-32	Vs@6	0.4705
+Smash 1.mdl/MH-32	EWD@6	2.6715
+Smash 1.mdl/MH-32	SP@6	59.8656
+Smash 1.mdl/MH-32	V@7	7.709
+Smash 1.mdl/MH-32	Rei@7	107979.963
+Smash 1.mdl/MH-32	cwp@7	0.015
+Smash 1.mdl/MH-32	cwi@7	0.0197
+Smash 1.mdl/MH-32	cwges@7	0.0405
+Smash 1.mdl/MH-32	E@7	17.284
+Smash 1.mdl/MH-32	Vs@7	0.446
+Smash 1.mdl/MH-32	EWD@7	3.5128
+Smash 1.mdl/MH-32	SP@7	57.4934
+Smash 1.mdl/MH-32	V@8	7.2111
+Smash 1.mdl/MH-32	Rei@8	101005.8777
+Smash 1.mdl/MH-32	cwp@8	0.0158
+Smash 1.mdl/MH-32	cwi@8	0.0257
+Smash 1.mdl/MH-32	cwges@8	0.0481
+Smash 1.mdl/MH-32	E@8	16.632
+Smash 1.mdl/MH-32	Vs@8	0.4336
+Smash 1.mdl/MH-32	EWD@8	4.3541
+Smash 1.mdl/MH-32	SP@8	55.7142
+Smash 1.mdl/MH-32	V@9	6.7987
+Smash 1.mdl/MH-32	Rei@9	95229.3909
+Smash 1.mdl/MH-32	cwp@9	0.0182
+Smash 1.mdl/MH-32	cwi@9	0.0325
+Smash 1.mdl/MH-32	cwges@9	0.0581
+Smash 1.mdl/MH-32	E@9	15.4905
+Smash 1.mdl/MH-32	Vs@9	0.4389
+Smash 1.mdl/MH-32	EWD@9	5.1955
+Smash 1.mdl/MH-32	SP@9	54.3304
+Smash 1.mdl/MH-32	V@10	6.4498
+Smash 1.mdl/MH-32	Rei@10	90342.3486
+Smash 1.mdl/MH-32	cwp@10	0.0236
+Smash 1.mdl/MH-32	cwi@10	0.0402
+Smash 1.mdl/MH-32	cwges@10	0.072
+Smash 1.mdl/MH-32	E@10	13.8889
+Smash 1.mdl/MH-32	Vs@10	0.4644
+Smash 1.mdl/MH-32	EWD@10	6.0369
+Smash 1.mdl/MH-32	SP@10	53.2234
+Smash 1.mdl/MH-32	V@11	6.1496
+Smash 1.mdl/MH-32	Rei@11	86137.4472
+Smash 1.mdl/MH-32	cwp@11	0.0376
+Smash 1.mdl/MH-32	cwi@11	0.0486
+Smash 1.mdl/MH-32	cwges@11	0.0952
+Smash 1.mdl/MH-32	E@11	11.5546
+Smash 1.mdl/MH-32	Vs@11	0.5322
+Smash 1.mdl/MH-32	EWD@11	6.8782
+Smash 1.mdl/MH-32	SP@11	52.3176
+Smash 1.mdl/MH-32	LKZ	59.252
+Smash 1.mdl/MH-32	LKZTH	64.5881
+Smash 1.mdl/MH-32	LKZSTR	45.4891
+Smash 1.mdl/MH-32	XN	60.0123
+Smash 1.mdl/MH-32	LM	186.6365
+Smash 1.mdl/MH-32	XNH	42.536
+Smash 1.mdl/MH-32	XNAlth	93.5509
+Smash 1.mdl/MH-32	XNPerseke	96.0666
+Smash 1.mdl/MH-32	XNSchenk	98.1925
+Smash 1.mdl/MH-32	Stab1@0	131.71
+Smash 1.mdl/MH-32	Stab1@1	91.6705
+Smash 1.mdl/MH-32	Stab1@2	79.1058
+Smash 1.mdl/MH-32	Stab1@3	73.4098
+Smash 1.mdl/MH-32	Stab1@4	70.4612
+Smash 1.mdl/MH-32	Stab1@5	68.8863
+Smash 1.mdl/MH-32	Stab1@6	68.0965
+Smash 1.mdl/MH-32	Stab1@7	67.7974
+Smash 1.mdl/MH-32	Stab1@8	67.8252
+Smash 1.mdl/MH-32	Stab1@9	68.082
+Smash 1.mdl/MH-32	Stab1@10	68.5053
+Smash.mdl/S-4083/1	alpha0	-4.2179
+Smash.mdl/S-4083/1	cm0i	-0.1043
+Smash.mdl/S-4083/1	F	26.8395
+Smash.mdl/S-4083/1	TMF	200.0255
+Smash.mdl/S-4083/1	XTMF	335.25
+Smash.mdl/S-4083/1	T4	182.5816
+Smash.mdl/S-4083/1	L1	8.0512
+Smash.mdl/S-4083/1	G	322.074
+Smash.mdl/S-4083/1	RH	5.6
+Smash.mdl/S-4083/1	cm0	-0.1043
+Smash.mdl/S-4083/1	NE	33.2042
+Smash.mdl/S-4083/1	DP	76.1033
+Smash.mdl/S-4083/1	NP	109.3075
+Smash.mdl/S-4083/1	NPNeu	16.6843
+Smash.mdl/S-4083/1	FH	6.3167
+Smash.mdl/S-4083/1	VH	23.5351
+Smash.mdl/S-4083/1	FAI	9.7138
+Smash.mdl/S-4083/1	BHLw	485.725
+Smash.mdl/S-4083/1	TMH	130.0468
+Smash.mdl/S-4083/1	FS	1.0086
+Smash.mdl/S-4083/1	STFH	0.6589
+Smash.mdl/S-4083/1	STFS	34.9265
+Smash.mdl/S-4083/1	Z	0.8249
+Smash.mdl/S-4083/1	SPca	63.406
+Smash.mdl/S-4083/1	V@1	13.8564
+Smash.mdl/S-4083/1	Rei@1	194086.5948
+Smash.mdl/S-4083/1	cwp@1	0.0142
+Smash.mdl/S-4083/1	cwi@1	0.0004
+Smash.mdl/S-4083/1	cwges@1	0.0156
+Smash.mdl/S-4083/1	E@1	6.4103
+Smash.mdl/S-4083/1	Vs@1	2.1616
+Smash.mdl/S-4083/1	EWD@1	-3.3911
+Smash.mdl/S-4083/1	SP@1	215.4974
+Smash.mdl/S-4083/1	V@2	9.798
+Smash.mdl/S-4083/1	Rei@2	137240.586
+Smash.mdl/S-4083/1	cwp@2	0.0115
+Smash.mdl/S-4083/1	cwi@2	0.0016
+Smash.mdl/S-4083/1	cwges@2	0.0149
+Smash.mdl/S-4083/1	E@2	13.4228
+Smash.mdl/S-4083/1	Vs@2	0.73
+Smash.mdl/S-4083/1	EWD@2	-2.5643
+Smash.mdl/S-4083/1	SP@2	128.588
+Smash.mdl/S-4083/1	V@3	8
+Smash.mdl/S-4083/1	Rei@3	112056
+Smash.mdl/S-4083/1	cwp@3	0.0123
+Smash.mdl/S-4083/1	cwi@3	0.0036
+Smash.mdl/S-4083/1	cwges@3	0.0185
+Smash.mdl/S-4083/1	E@3	16.2162
+Smash.mdl/S-4083/1	Vs@3	0.4933
+Smash.mdl/S-4083/1	EWD@3	-1.7375
+Smash.mdl/S-4083/1	SP@3	99.6182
+Smash.mdl/S-4083/1	V@4	6.9282
+Smash.mdl/S-4083/1	Rei@4	97043.2974
+Smash.mdl/S-4083/1	cwp@4	0.0132
+Smash.mdl/S-4083/1	cwi@4	0.0064
+Smash.mdl/S-4083/1	cwges@4	0.023
+Smash.mdl/S-4083/1	E@4	17.3913
+Smash.mdl/S-4083/1	Vs@4	0.3984
+Smash.mdl/S-4083/1	EWD@4	-0.9107
+Smash.mdl/S-4083/1	SP@4	85.1333
+Smash.mdl/S-4083/1	V@5	6.1968
+Smash.mdl/S-4083/1	Rei@5	86798.5776
+Smash.mdl/S-4083/1	cwp@5	0.0143
+Smash.mdl/S-4083/1	cwi@5	0.01
+Smash.mdl/S-4083/1	cwges@5	0.0285
+Smash.mdl/S-4083/1	E@5	17.5439
+Smash.mdl/S-4083/1	Vs@5	0.3532
+Smash.mdl/S-4083/1	EWD@5	-0.084
+Smash.mdl/S-4083/1	SP@5	76.4424
+Smash.mdl/S-4083/1	V@6	5.6569
+Smash.mdl/S-4083/1	Rei@6	79236.1983
+Smash.mdl/S-4083/1	cwp@6	0.016
+Smash.mdl/S-4083/1	cwi@6	0.0145
+Smash.mdl/S-4083/1	cwges@6	0.0355
+Smash.mdl/S-4083/1	E@6	16.9014
+Smash.mdl/S-4083/1	Vs@6	0.3347
+Smash.mdl/S-4083/1	EWD@6	0.7429
+Smash.mdl/S-4083/1	SP@6	70.6485
+Smash.mdl/S-4083/1	V@7	5.2372
+Smash.mdl/S-4083/1	Rei@7	73357.4604
+Smash.mdl/S-4083/1	cwp@7	0.0184
+Smash.mdl/S-4083/1	cwi@7	0.0197
+Smash.mdl/S-4083/1	cwges@7	0.0439
+Smash.mdl/S-4083/1	E@7	15.9453
+Smash.mdl/S-4083/1	Vs@7	0.3284
+Smash.mdl/S-4083/1	EWD@7	1.5697
+Smash.mdl/S-4083/1	SP@7	66.5099
+Smash.mdl/S-4083/1	V@8	4.899
+Smash.mdl/S-4083/1	Rei@8	68620.293
+Smash.mdl/S-4083/1	cwp@8	0.0217
+Smash.mdl/S-4083/1	cwi@8	0.0257
+Smash.mdl/S-4083/1	cwges@8	0.0541
+Smash.mdl/S-4083/1	E@8	14.7874
+Smash.mdl/S-4083/1	Vs@8	0.3313
+Smash.mdl/S-4083/1	EWD@8	2.3964
+Smash.mdl/S-4083/1	SP@8	63.406
+Smash.mdl/S-4083/1	V@9	4.6188
+Smash.mdl/S-4083/1	Rei@9	64695.5316
+Smash.mdl/S-4083/1	cwp@9	0.0256
+Smash.mdl/S-4083/1	cwi@9	0.0325
+Smash.mdl/S-4083/1	cwges@9	0.0656
+Smash.mdl/S-4083/1	E@9	13.7195
+Smash.mdl/S-4083/1	Vs@9	0.3367
+Smash.mdl/S-4083/1	EWD@9	3.2232
+Smash.mdl/S-4083/1	SP@9	60.9918
+Smash.mdl/S-4083/1	V@10	4.3818
+Smash.mdl/S-4083/1	Rei@10	61375.8726
+Smash.mdl/S-4083/1	cwp@10	0.0297
+Smash.mdl/S-4083/1	cwi@10	0.0402
+Smash.mdl/S-4083/1	cwges@10	0.0782
+Smash.mdl/S-4083/1	E@10	12.7877
+Smash.mdl/S-4083/1	Vs@10	0.3427
+Smash.mdl/S-4083/1	EWD@10	4.05
+Smash.mdl/S-4083/1	SP@10	59.0605
+Smash.mdl/S-4083/1	V@11	4.1779
+Smash.mdl/S-4083/1	Rei@11	58519.8453
+Smash.mdl/S-4083/1	cwp@11	0.0355
+Smash.mdl/S-4083/1	cwi@11	0.0486
+Smash.mdl/S-4083/1	cwges@11	0.0932
+Smash.mdl/S-4083/1	E@11	11.8026
+Smash.mdl/S-4083/1	Vs@11	0.354
+Smash.mdl/S-4083/1	EWD@11	4.8768
+Smash.mdl/S-4083/1	SP@11	57.4803
+Smash.mdl/S-4083/1	LKZ	53.3188
+Smash.mdl/S-4083/1	LKZTH	54.0726
+Smash.mdl/S-4083/1	LKZSTR	43.0535
+Smash.mdl/MH-32	alpha0	-2.3767
+Smash.mdl/MH-32	cm0i	-0.0576
+Smash.mdl/MH-32	F	26.8395
+Smash.mdl/MH-32	TMF	200.0255
+Smash.mdl/MH-32	XTMF	335.25
+Smash.mdl/MH-32	T4	182.5816
+Smash.mdl/MH-32	L1	8.0512
+Smash.mdl/MH-32	G	644.148
+Smash.mdl/MH-32	RH	5.6
+Smash.mdl/MH-32	cm0	-0.0576
+Smash.mdl/MH-32	NE	27.0034
+Smash.mdl/MH-32	DP	64.4268
+Smash.mdl/MH-32	NP	91.4302
+Smash.mdl/MH-32	NPNeu	13.5232
+Smash.mdl/MH-32	FH	4.4119
+Smash.mdl/MH-32	VH	16.4381
+Smash.mdl/MH-32	FAI	20.6118
+Smash.mdl/MH-32	BHLw	405.9365
+Smash.mdl/MH-32	TMH	108.6845
+Smash.mdl/MH-32	FS	1.0086
+Smash.mdl/MH-32	STFH	0.4602
+Smash.mdl/MH-32	STFS	34.9265
+Smash.mdl/MH-32	Z	0.8249
+Smash.mdl/MH-32	SPca	55.7142
+Smash.mdl/MH-32	V@1	19.5959
+Smash.mdl/MH-32	Rei@1	274479.7713
+Smash.mdl/MH-32	cwp@1	0.0087
+Smash.mdl/MH-32	cwi@1	0.0004
+Smash.mdl/MH-32	cwges@1	0.0101
+Smash.mdl/MH-32	E@1	9.901
+Smash.mdl/MH-32	Vs@1	1.9792
+Smash.mdl/MH-32	EWD@1	-1.5499
+Smash.mdl/MH-32	SP@1	142.894
+Smash.mdl/MH-32	V@2	13.8564
+Smash.mdl/MH-32	Rei@2	194086.5948
+Smash.mdl/MH-32	cwp@2	0.0109
+Smash.mdl/MH-32	cwi@2	0.0016
+Smash.mdl/MH-32	cwges@2	0.0143
+Smash.mdl/MH-32	E@2	13.986
+Smash.mdl/MH-32	Vs@2	0.9907
+Smash.mdl/MH-32	EWD@2	-0.7231
+Smash.mdl/MH-32	SP@2	93.077
+Smash.mdl/MH-32	V@3	11.3137
+Smash.mdl/MH-32	Rei@3	158470.9959
+Smash.mdl/MH-32	cwp@3	0.0124
+Smash.mdl/MH-32	cwi@3	0.0036
+Smash.mdl/MH-32	cwges@3	0.0186
+Smash.mdl/MH-32	E@3	16.129
+Smash.mdl/MH-32	Vs@3	0.7015
+Smash.mdl/MH-32	EWD@3	0.1037
+Smash.mdl/MH-32	SP@3	76.4713
+Smash.mdl/MH-32	V@4	9.798
+Smash.mdl/MH-32	Rei@4	137240.586
+Smash.mdl/MH-32	cwp@4	0.0137
+Smash.mdl/MH-32	cwi@4	0.0064
+Smash.mdl/MH-32	cwges@4	0.0235
+Smash.mdl/MH-32	E@4	17.0213
+Smash.mdl/MH-32	Vs@4	0.5756
+Smash.mdl/MH-32	EWD@4	0.9305
+Smash.mdl/MH-32	SP@4	68.1685
+Smash.mdl/MH-32	V@5	8.7636
+Smash.mdl/MH-32	Rei@5	122751.7452
+Smash.mdl/MH-32	cwp@5	0.0145
+Smash.mdl/MH-32	cwi@5	0.01
+Smash.mdl/MH-32	cwges@5	0.0287
+Smash.mdl/MH-32	E@5	17.4216
+Smash.mdl/MH-32	Vs@5	0.503
+Smash.mdl/MH-32	EWD@5	1.7572
+Smash.mdl/MH-32	SP@5	63.1868
+Smash.mdl/MH-32	V@6	8
+Smash.mdl/MH-32	Rei@6	112056
+Smash.mdl/MH-32	cwp@6	0.0149
+Smash.mdl/MH-32	cwi@6	0.0145
+Smash.mdl/MH-32	cwges@6	0.0344
+Smash.mdl/MH-32	E@6	17.4419
+Smash.mdl/MH-32	Vs@6	0.4587
+Smash.mdl/MH-32	EWD@6	2.5841
+Smash.mdl/MH-32	SP@6	59.8656
+Smash.mdl/MH-32	V@7	7.4066
+Smash.mdl/MH-32	Rei@7	103744.2462
+Smash.mdl/MH-32	cwp@7	0.0154
+Smash.mdl/MH-32	cwi@7	0.0197
+Smash.mdl/MH-32	cwges@7	0.0409
+Smash.mdl/MH-32	E@7	17.1149
+Smash.mdl/MH-32	Vs@7	0.4328
+Smash.mdl/MH-32	EWD@7	3.4109
+Smash.mdl/MH-32	SP@7	57.4934
+Smash.mdl/MH-32	V@8	6.9282
+Smash.mdl/MH-32	Rei@8	97043.2974
+Smash.mdl/MH-32	cwp@8	0.0164
+Smash.mdl/MH-32	cwi@8	0.0257
+Smash.mdl/MH-32	cwges@8	0.0487
+Smash.mdl/MH-32	E@8	16.4271
+Smash.mdl/MH-32	Vs@8	0.4218
+Smash.mdl/MH-32	EWD@8	4.2376
+Smash.mdl/MH-32	SP@8	55.7142
+Smash.mdl/MH-32	V@9	6.532
+Smash.mdl/MH-32	Rei@9	91493.724
+Smash.mdl/MH-32	cwp@9	0.0186
+Smash.mdl/MH-32	cwi@9	0.0325
+Smash.mdl/MH-32	cwges@9	0.0585
+Smash.mdl/MH-32	E@9	15.3846
+Smash.mdl/MH-32	Vs@9	0.4246
+Smash.mdl/MH-32	EWD@9	5.0644
+Smash.mdl/MH-32	SP@9	54.3304
+Smash.mdl/MH-32	V@10	6.1968
+Smash.mdl/MH-32	Rei@10	86798.5776
+Smash.mdl/MH-32	cwp@10	0.024
+Smash.mdl/MH-32	cwi@10	0.0402
+Smash.mdl/MH-32	cwges@10	0.0724
+Smash.mdl/MH-32	E@10	13.8122
+Smash.mdl/MH-32	Vs@10	0.4486
+Smash.mdl/MH-32	EWD@10	5.8912
+Smash.mdl/MH-32	SP@10	53.2234
+Smash.mdl/MH-32	V@11	5.9084
+Smash.mdl/MH-32	Rei@11	82758.9588
+Smash.mdl/MH-32	cwp@11	0.0378
+Smash.mdl/MH-32	cwi@11	0.0486
+Smash.mdl/MH-32	cwges@11	0.0954
+Smash.mdl/MH-32	E@11	11.5304
+Smash.mdl/MH-32	Vs@11	0.5124
+Smash.mdl/MH-32	EWD@11	6.718
+Smash.mdl/MH-32	SP@11	52.3176
+Smash.mdl/MH-32	LKZ	57.3843
+Smash.mdl/MH-32	LKZTH	63.2979
+Smash.mdl/MH-32	LKZSTR	43.8314
+ASK 13.mdl/Scale	alpha0	-4.8538
+ASK 13.mdl/Scale	cm0i	-0.1251
+ASK 13.mdl/Scale	F	89.2463
+ASK 13.mdl/Scale	TMF	273.7694
+ASK 13.mdl/Scale	XTMF	704.0916
+ASK 13.mdl/Scale	T4	251.398
+ASK 13.mdl/Scale	L1	14.121
+ASK 13.mdl/Scale	G	6425.7336
+ASK 13.mdl/Scale	RH	9.5
+ASK 13.mdl/Scale	cm0	-0.1253
+ASK 13.mdl/Scale	NE	48.731
+ASK 13.mdl/Scale	DP	147.1721
+ASK 13.mdl/Scale	NP	195.9031
+ASK 13.mdl/Scale	NPNeu	17.7506
+ASK 13.mdl/Scale	FH	19.546
+ASK 13.mdl/Scale	VH	21.9012
+ASK 13.mdl/Scale	FAI	59.0642
+ASK 13.mdl/Scale	BHLw	966.0857
+ASK 13.mdl/Scale	TMH	202.3216
+ASK 13.mdl/Scale	FS	6.4053
+ASK 13.mdl/Scale	STFH	0.76
+ASK 13.mdl/Scale	STFS	26.0331
+ASK 13.mdl/Scale	Z	0.3967
+ASK 13.mdl/Scale	SPca	121.0327
+ASK 13.mdl/Scale	V@1	33.9411
+ASK 13.mdl/Scale	Rei@1	855315.72
+ASK 13.mdl/Scale	cwp@1	0.0089
+ASK 13.mdl/Scale	cwi@1	0.0002
+ASK 13.mdl/Scale	cwges@1	0.01
+ASK 13.mdl/Scale	E@1	9.9607
+ASK 13.mdl/Scale	Vs@1	3.4075
+ASK 13.mdl/Scale	EWD@1	-4.0303
+ASK 13.mdl/Scale	SP@1	356.074
+ASK 13.mdl/Scale	V@2	24
+ASK 13.mdl/Scale	Rei@2	604800
+ASK 13.mdl/Scale	cwp@2	0.0127
+ASK 13.mdl/Scale	cwi@2	0.0009
+ASK 13.mdl/Scale	cwges@2	0.0154
+ASK 13.mdl/Scale	E@2	12.9701
+ASK 13.mdl/Scale	Vs@2	1.8505
+ASK 13.mdl/Scale	EWD@2	-3.2003
+ASK 13.mdl/Scale	SP@2	215.0492
+ASK 13.mdl/Scale	V@3	19.5959
+ASK 13.mdl/Scale	Rei@3	493816.68
+ASK 13.mdl/Scale	cwp@3	0.0089
+ASK 13.mdl/Scale	cwi@3	0.0021
+ASK 13.mdl/Scale	cwges@3	0.0136
+ASK 13.mdl/Scale	E@3	22.0338
+ASK 13.mdl/Scale	Vs@3	0.8907
+ASK 13.mdl/Scale	EWD@3	-2.3702
+ASK 13.mdl/Scale	SP@3	168.041
+ASK 13.mdl/Scale	V@4	16.9706
+ASK 13.mdl/Scale	Rei@4	427659.12
+ASK 13.mdl/Scale	cwp@4	0.0095
+ASK 13.mdl/Scale	cwi@4	0.0037
+ASK 13.mdl/Scale	cwges@4	0.0166
+ASK 13.mdl/Scale	E@4	24.1599
+ASK 13.mdl/Scale	Vs@4	0.7025
+ASK 13.mdl/Scale	EWD@4	-1.5401
+ASK 13.mdl/Scale	SP@4	144.5368
+ASK 13.mdl/Scale	V@5	15.1789
+ASK 13.mdl/Scale	Rei@5	382508.28
+ASK 13.mdl/Scale	cwp@5	0.0109
+ASK 13.mdl/Scale	cwi@5	0.0057
+ASK 13.mdl/Scale	cwges@5	0.0208
+ASK 13.mdl/Scale	E@5	24.0884
+ASK 13.mdl/Scale	Vs@5	0.6302
+ASK 13.mdl/Scale	EWD@5	-0.71
+ASK 13.mdl/Scale	SP@5	130.4344
+ASK 13.mdl/Scale	V@6	13.8564
+ASK 13.mdl/Scale	Rei@6	349181.28
+ASK 13.mdl/Scale	cwp@6	0.0101
+ASK 13.mdl/Scale	cwi@6	0.0082
+ASK 13.mdl/Scale	cwges@6	0.0233
+ASK 13.mdl/Scale	E@6	25.7814
+ASK 13.mdl/Scale	Vs@6	0.5376
+ASK 13.mdl/Scale	EWD@6	0.12
+ASK 13.mdl/Scale	SP@6	121.0327
+ASK 13.mdl/Scale	V@7	12.8285
+ASK 13.mdl/Scale	Rei@7	323278.2
+ASK 13.mdl/Scale	cwp@7	0.0114
+ASK 13.mdl/Scale	cwi@7	0.0112
+ASK 13.mdl/Scale	cwges@7	0.0284
+ASK 13.mdl/Scale	E@7	24.6709
+ASK 13.mdl/Scale	Vs@7	0.5201
+ASK 13.mdl/Scale	EWD@7	0.9501
+ASK 13.mdl/Scale	SP@7	114.3172
+ASK 13.mdl/Scale	V@8	12
+ASK 13.mdl/Scale	Rei@8	302400
+ASK 13.mdl/Scale	cwp@8	0.0105
+ASK 13.mdl/Scale	cwi@8	0.0146
+ASK 13.mdl/Scale	cwges@8	0.0317
+ASK 13.mdl/Scale	E@8	25.2394
+ASK 13.mdl/Scale	Vs@8	0.4755
+ASK 13.mdl/Scale	EWD@8	1.7801
+ASK 13.mdl/Scale	SP@8	109.2806
+ASK 13.mdl/Scale	V@9	11.3137
+ASK 13.mdl/Scale	Rei@9	285105.24
+ASK 13.mdl/Scale	cwp@9	0.0113
+ASK 13.mdl/Scale	cwi@9	0.0185
+ASK 13.mdl/Scale	cwges@9	0.0372
+ASK 13.mdl/Scale	E@9	24.1816
+ASK 13.mdl/Scale	Vs@9	0.4679
+ASK 13.mdl/Scale	EWD@9	2.6102
+ASK 13.mdl/Scale	SP@9	105.3633
+ASK 13.mdl/Scale	V@10	10.7331
+ASK 13.mdl/Scale	Rei@10	270474.12
+ASK 13.mdl/Scale	cwp@10	0.0121
+ASK 13.mdl/Scale	cwi@10	0.0228
+ASK 13.mdl/Scale	cwges@10	0.0431
+ASK 13.mdl/Scale	E@10	23.2246
+ASK 13.mdl/Scale	Vs@10	0.4622
+ASK 13.mdl/Scale	EWD@10	3.4404
+ASK 13.mdl/Scale	SP@10	102.2293
+ASK 13.mdl/Scale	V@11	10.2336
+ASK 13.mdl/Scale	Rei@11	257886.72
+ASK 13.mdl/Scale	cwp@11	0.0152
+ASK 13.mdl/Scale	cwi@11	0.0276
+ASK 13.mdl/Scale	cwges@11	0.0518
+ASK 13.mdl/Scale	E@11	21.2279
+ASK 13.mdl/Scale	Vs@11	0.4821
+ASK 13.mdl/Scale	EWD@11	4.2704
+ASK 13.mdl/Scale	SP@11	99.6653
+ASK 13.mdl/Scale	LKZ	90.9022
+ASK 13.mdl/Scale	LKZTH	112.7861
+ASK 13.mdl/Scale	LKZSTR	53.387
+ASK 13.mdl/Scale	XN	4.138
+ASK 13.mdl/Scale	LM	267.0581
+ASK 13.mdl/Scale	XNH	66.4065
+ASK 13.mdl/Scale	XNAlth	64.2795
+ASK 13.mdl/Scale	XNPerseke	63.268
+ASK 13.mdl/Scale	XNSchenk	67.591
+ASK 13.mdl/Scale	Stab1@0	130.8688
+ASK 13.mdl/Scale	Stab1@1	90.5573
+ASK 13.mdl/Scale	Stab1@2	70.4418
+ASK 13.mdl/Scale	Stab1@3	58.4051
+ASK 13.mdl/Scale	Stab1@4	50.4074
+ASK 13.mdl/Scale	Stab1@5	44.7179
+ASK 13.mdl/Scale	Stab1@6	40.471
+ASK 13.mdl/Scale	Stab1@7	37.1859
+ASK 13.mdl/Scale	HB@0	10
+ASK 13.mdl/Scale	MB@0	171078.9375
+ASK 13.mdl/Scale	PH@0	43.2
+ASK 13.mdl/Scale	Steg@0	22.2327
+ASK 13.mdl/Scale	Gurt@0	9.6836
+ASK 13.mdl/Scale	Rov@0	69
+ASK 13.mdl/Scale	CFK@0	12.8835
+ASK 13.mdl/Scale	HB@1	10
+ASK 13.mdl/Scale	MB@1	152345.4375
+ASK 13.mdl/Scale	PH@1	41.7303
+ASK 13.mdl/Scale	Steg@1	23.0362
+ASK 13.mdl/Scale	Gurt@1	8.547
+ASK 13.mdl/Scale	Rov@1	61
+ASK 13.mdl/Scale	CFK@1	12.395
+ASK 13.mdl/Scale	HB@2	10
+ASK 13.mdl/Scale	MB@2	134697.9375
+ASK 13.mdl/Scale	PH@2	40.2607
+ASK 13.mdl/Scale	Steg@2	23.6024
+ASK 13.mdl/Scale	Gurt@2	7.5292
+ASK 13.mdl/Scale	Rov@2	54
+ASK 13.mdl/Scale	CFK@2	11.8966
+ASK 13.mdl/Scale	HB@3	10
+ASK 13.mdl/Scale	MB@3	118136.4375
+ASK 13.mdl/Scale	PH@3	38.7911
+ASK 13.mdl/Scale	Steg@3	23.9758
+ASK 13.mdl/Scale	Gurt@3	6.6076
+ASK 13.mdl/Scale	Rov@3	47
+ASK 13.mdl/Scale	CFK@3	11.3876
+ASK 13.mdl/Scale	HB@4	10
+ASK 13.mdl/Scale	MB@4	102660.9375
+ASK 13.mdl/Scale	PH@4	37.3214
+ASK 13.mdl/Scale	Steg@4	24.1861
+ASK 13.mdl/Scale	Gurt@4	5.7676
+ASK 13.mdl/Scale	Rov@4	41
+ASK 13.mdl/Scale	CFK@4	10.8669
+ASK 13.mdl/Scale	HB@5	10
+ASK 13.mdl/Scale	MB@5	88271.4375
+ASK 13.mdl/Scale	PH@5	35.8518
+ASK 13.mdl/Scale	Steg@5	24.2545
+ASK 13.mdl/Scale	Gurt@5	4.9986
+ASK 13.mdl/Scale	Rov@5	36
+ASK 13.mdl/Scale	CFK@5	10.3334
+ASK 13.mdl/Scale	HB@6	10
+ASK 13.mdl/Scale	MB@6	74967.9375
+ASK 13.mdl/Scale	PH@6	34.3821
+ASK 13.mdl/Scale	Steg@6	24.1955
+ASK 13.mdl/Scale	Gurt@6	4.2933
+ASK 13.mdl/Scale	Rov@6	31
+ASK 13.mdl/Scale	CFK@6	9.7858
+ASK 13.mdl/Scale	HB@7	10
+ASK 13.mdl/Scale	MB@7	62750.4375
+ASK 13.mdl/Scale	PH@7	32.9125
+ASK 13.mdl/Scale	Steg@7	24.0204
+ASK 13.mdl/Scale	Gurt@7	3.646
+ASK 13.mdl/Scale	Rov@7	26
+ASK 13.mdl/Scale	CFK@7	9.2224
+ASK 13.mdl/Scale	HB@8	10
+ASK 13.mdl/Scale	MB@8	51618.9375
+ASK 13.mdl/Scale	PH@8	31.4428
+ASK 13.mdl/Scale	Steg@8	23.7366
+ASK 13.mdl/Scale	Gurt@8	3.0531
+ASK 13.mdl/Scale	Rov@8	22
+ASK 13.mdl/Scale	CFK@8	8.6412
+ASK 13.mdl/Scale	HB@9	10
+ASK 13.mdl/Scale	MB@9	41573.4375
+ASK 13.mdl/Scale	PH@9	29.9732
+ASK 13.mdl/Scale	Steg@9	23.35
+ASK 13.mdl/Scale	Gurt@9	2.5116
+ASK 13.mdl/Scale	Rov@9	18
+ASK 13.mdl/Scale	CFK@9	8.0397
+ASK 13.mdl/Scale	HB@10	10
+ASK 13.mdl/Scale	MB@10	32613.9375
+ASK 13.mdl/Scale	PH@10	28.6803
+ASK 13.mdl/Scale	Steg@10	23.0766
+ASK 13.mdl/Scale	Gurt@10	2.0018
+ASK 13.mdl/Scale	Rov@10	14
+ASK 13.mdl/Scale	CFK@10	7.4149
+ASK 13.mdl/Scale	HB@11	10
+ASK 13.mdl/Scale	MB@11	24740.4375
+ASK 13.mdl/Scale	PH@11	27.4768
+ASK 13.mdl/Scale	Steg@11	22.792
+ASK 13.mdl/Scale	Gurt@11	1.5424
+ASK 13.mdl/Scale	Rov@11	11
+ASK 13.mdl/Scale	CFK@11	6.7625
+ASK 13.mdl/Scale	HB@12	10
+ASK 13.mdl/Scale	MB@12	17952.9375
+ASK 13.mdl/Scale	PH@12	26.2441
+ASK 13.mdl/Scale	Steg@12	22.357
+ASK 13.mdl/Scale	Gurt@12	1.1436
+ASK 13.mdl/Scale	Rov@12	8
+ASK 13.mdl/Scale	CFK@12	6.0769
+ASK 13.mdl/Scale	HB@13	10
+ASK 13.mdl/Scale	MB@13	12251.4375
+ASK 13.mdl/Scale	PH@13	24.9823
+ASK 13.mdl/Scale	Steg@13	21.7777
+ASK 13.mdl/Scale	Gurt@13	0.8023
+ASK 13.mdl/Scale	Rov@13	6
+ASK 13.mdl/Scale	CFK@13	5.3501
+ASK 13.mdl/Scale	HB@14	10
+ASK 13.mdl/Scale	MB@14	7635.9375
+ASK 13.mdl/Scale	PH@14	23.6912
+ASK 13.mdl/Scale	Steg@14	21.0558
+ASK 13.mdl/Scale	Gurt@14	0.5177
+ASK 13.mdl/Scale	Rov@14	4
+ASK 13.mdl/Scale	CFK@14	4.5701
+ASK 13.mdl/Scale	HB@15	10
+ASK 13.mdl/Scale	MB@15	4106.4375
+ASK 13.mdl/Scale	PH@15	22.3712
+ASK 13.mdl/Scale	Steg@15	20.1902
+ASK 13.mdl/Scale	Gurt@15	0.2905
+ASK 13.mdl/Scale	Rov@15	2
+ASK 13.mdl/Scale	CFK@15	3.7164
+ASK 13.mdl/Scale	HB@16	10
+ASK 13.mdl/Scale	MB@16	1662.9375
+ASK 13.mdl/Scale	PH@16	21.0217
+ASK 13.mdl/Scale	Steg@16	19.1739
+ASK 13.mdl/Scale	Gurt@16	0.1239
+ASK 13.mdl/Scale	Rov@16	1
+ASK 13.mdl/Scale	CFK@16	2.7496
+ASK 13.mdl/Scale	HB@17	10
+ASK 13.mdl/Scale	MB@17	305.4375
+ASK 13.mdl/Scale	PH@17	19.6431
+ASK 13.mdl/Scale	Steg@17	17.9946
+ASK 13.mdl/Scale	Gurt@17	0.0242
+ASK 13.mdl/Scale	Rov@17	0
+ASK 13.mdl/Scale	CFK@17	1.5629
+ASK 13.mdl/Scale	HB@18	10
+ASK 13.mdl/Scale	MB@18	33.9375
+ASK 13.mdl/Scale	PH@18	18.2353
+ASK 13.mdl/Scale	Steg@18	16.6295
+ASK 13.mdl/Scale	Gurt@18	0.0029
+ASK 13.mdl/Scale	Rov@18	0
+ASK 13.mdl/Scale	CFK@18	0.7514
+Pik 20D Carbon.mdl/Demo Standard	alpha0	-3.7177
+Pik 20D Carbon.mdl/Demo Standard	cm0i	-0.0967
+Pik 20D Carbon.mdl/Demo Standard	F	64.1175
+Pik 20D Carbon.mdl/Demo Standard	TMF	186.3868
+Pik 20D Carbon.mdl/Demo Standard	XTMF	779.2846
+Pik 20D Carbon.mdl/Demo Standard	T4	170.98
+Pik 20D Carbon.mdl/Demo Standard	L1	21.9324
+Pik 20D Carbon.mdl/Demo Standard	G	4424.1075
+Pik 20D Carbon.mdl/Demo Standard	RH	9.4
+Pik 20D Carbon.mdl/Demo Standard	cm0	-0.0967
+Pik 20D Carbon.mdl/Demo Standard	NE	30.381
+Pik 20D Carbon.mdl/Demo Standard	DP	86.2893
+Pik 20D Carbon.mdl/Demo Standard	NP	116.6703
+Pik 20D Carbon.mdl/Demo Standard	NPNeu	16.2543
+Pik 20D Carbon.mdl/Demo Standard	FH	7.9377
+Pik 20D Carbon.mdl/Demo Standard	VH	12.3799
+Pik 20D Carbon.mdl/Demo Standard	FAI	61.3989
+Pik 20D Carbon.mdl/Demo Standard	BHLw	622.0634
+Pik 20D Carbon.mdl/Demo Standard	TMH	127.6027
+Pik 20D Carbon.mdl/Demo Standard	FS	5.0033
+Pik 20D Carbon.mdl/Demo Standard	STFH	0.6244
+Pik 20D Carbon.mdl/Demo Standard	STFS	25.5619
+Pik 20D Carbon.mdl/Demo Standard	Z	0.5198
+Pik 20D Carbon.mdl/Demo Standard	SPca	72.2636
+Pik 20D Carbon.mdl/Demo Standard	V@1	33.2265
+Pik 20D Carbon.mdl/Demo Standard	Rei@1	523317.375
+Pik 20D Carbon.mdl/Demo Standard	cwp@1	0.0116
+Pik 20D Carbon.mdl/Demo Standard	cwi@1	0.0001
+Pik 20D Carbon.mdl/Demo Standard	cwges@1	0.0126
+Pik 20D Carbon.mdl/Demo Standard	E@1	7.9365
+Pik 20D Carbon.mdl/Demo Standard	Vs@1	4.1865
+Pik 20D Carbon.mdl/Demo Standard	EWD@1	-2.8637
+Pik 20D Carbon.mdl/Demo Standard	SP@1	198.0469
+Pik 20D Carbon.mdl/Demo Standard	V@2	23.4947
+Pik 20D Carbon.mdl/Demo Standard	Rei@2	370041.525
+Pik 20D Carbon.mdl/Demo Standard	cwp@2	0.012
+Pik 20D Carbon.mdl/Demo Standard	cwi@2	0.0006
+Pik 20D Carbon.mdl/Demo Standard	cwges@2	0.0143
+Pik 20D Carbon.mdl/Demo Standard	E@2	13.986
+Pik 20D Carbon.mdl/Demo Standard	Vs@2	1.6799
+Pik 20D Carbon.mdl/Demo Standard	EWD@2	-2.0098
+Pik 20D Carbon.mdl/Demo Standard	SP@2	122.5769
+Pik 20D Carbon.mdl/Demo Standard	V@3	19.1833
+Pik 20D Carbon.mdl/Demo Standard	Rei@3	302136.975
+Pik 20D Carbon.mdl/Demo Standard	cwp@3	0.0101
+Pik 20D Carbon.mdl/Demo Standard	cwi@3	0.0013
+Pik 20D Carbon.mdl/Demo Standard	cwges@3	0.0139
+Pik 20D Carbon.mdl/Demo Standard	E@3	21.5827
+Pik 20D Carbon.mdl/Demo Standard	Vs@3	0.8888
+Pik 20D Carbon.mdl/Demo Standard	EWD@3	-1.1558
+Pik 20D Carbon.mdl/Demo Standard	SP@3	97.4203
+Pik 20D Carbon.mdl/Demo Standard	V@4	16.6132
+Pik 20D Carbon.mdl/Demo Standard	Rei@4	261657.9
+Pik 20D Carbon.mdl/Demo Standard	cwp@4	0.011
+Pik 20D Carbon.mdl/Demo Standard	cwi@4	0.0024
+Pik 20D Carbon.mdl/Demo Standard	cwges@4	0.0167
+Pik 20D Carbon.mdl/Demo Standard	E@4	23.9521
+Pik 20D Carbon.mdl/Demo Standard	Vs@4	0.6936
+Pik 20D Carbon.mdl/Demo Standard	EWD@4	-0.3019
+Pik 20D Carbon.mdl/Demo Standard	SP@4	84.8419
+Pik 20D Carbon.mdl/Demo Standard	V@5	14.8593
+Pik 20D Carbon.mdl/Demo Standard	Rei@5	234033.975
+Pik 20D Carbon.mdl/Demo Standard	cwp@5	0.0128
+Pik 20D Carbon.mdl/Demo Standard	cwi@5	0.0037
+Pik 20D Carbon.mdl/Demo Standard	cwges@5	0.0206
+Pik 20D Carbon.mdl/Demo Standard	E@5	24.2718
+Pik 20D Carbon.mdl/Demo Standard	Vs@5	0.6122
+Pik 20D Carbon.mdl/Demo Standard	EWD@5	0.5522
+Pik 20D Carbon.mdl/Demo Standard	SP@5	77.2949
+Pik 20D Carbon.mdl/Demo Standard	V@6	13.5647
+Pik 20D Carbon.mdl/Demo Standard	Rei@6	213644.025
+Pik 20D Carbon.mdl/Demo Standard	cwp@6	0.0123
+Pik 20D Carbon.mdl/Demo Standard	cwi@6	0.0053
+Pik 20D Carbon.mdl/Demo Standard	cwges@6	0.0225
+Pik 20D Carbon.mdl/Demo Standard	E@6	26.6667
+Pik 20D Carbon.mdl/Demo Standard	Vs@6	0.5087
+Pik 20D Carbon.mdl/Demo Standard	EWD@6	1.4061
+Pik 20D Carbon.mdl/Demo Standard	SP@6	72.2636
+Pik 20D Carbon.mdl/Demo Standard	V@7	12.5584
+Pik 20D Carbon.mdl/Demo Standard	Rei@7	197794.8
+Pik 20D Carbon.mdl/Demo Standard	cwp@7	0.0131
+Pik 20D Carbon.mdl/Demo Standard	cwi@7	0.0073
+Pik 20D Carbon.mdl/Demo Standard	cwges@7	0.0261
+Pik 20D Carbon.mdl/Demo Standard	E@7	26.8199
+Pik 20D Carbon.mdl/Demo Standard	Vs@7	0.4682
+Pik 20D Carbon.mdl/Demo Standard	EWD@7	2.2601
+Pik 20D Carbon.mdl/Demo Standard	SP@7	68.6698
+Pik 20D Carbon.mdl/Demo Standard	V@8	11.7473
+Pik 20D Carbon.mdl/Demo Standard	Rei@8	185019.975
+Pik 20D Carbon.mdl/Demo Standard	cwp@8	0.0139
+Pik 20D Carbon.mdl/Demo Standard	cwi@8	0.0095
+Pik 20D Carbon.mdl/Demo Standard	cwges@8	0.03
+Pik 20D Carbon.mdl/Demo Standard	E@8	26.6667
+Pik 20D Carbon.mdl/Demo Standard	Vs@8	0.4405
+Pik 20D Carbon.mdl/Demo Standard	EWD@8	3.114
+Pik 20D Carbon.mdl/Demo Standard	SP@8	65.9744
+Pik 20D Carbon.mdl/Demo Standard	V@9	11.0755
+Pik 20D Carbon.mdl/Demo Standard	Rei@9	174439.125
+Pik 20D Carbon.mdl/Demo Standard	cwp@9	0.0154
+Pik 20D Carbon.mdl/Demo Standard	cwi@9	0.012
+Pik 20D Carbon.mdl/Demo Standard	cwges@9	0.0348
+Pik 20D Carbon.mdl/Demo Standard	E@9	25.8621
+Pik 20D Carbon.mdl/Demo Standard	Vs@9	0.4283
+Pik 20D Carbon.mdl/Demo Standard	EWD@9	3.968
+Pik 20D Carbon.mdl/Demo Standard	SP@9	63.878
+Pik 20D Carbon.mdl/Demo Standard	V@10	10.5071
+Pik 20D Carbon.mdl/Demo Standard	Rei@10	165486.825
+Pik 20D Carbon.mdl/Demo Standard	cwp@10	0.0175
+Pik 20D Carbon.mdl/Demo Standard	cwi@10	0.0148
+Pik 20D Carbon.mdl/Demo Standard	cwges@10	0.0405
+Pik 20D Carbon.mdl/Demo Standard	E@10	24.6914
+Pik 20D Carbon.mdl/Demo Standard	Vs@10	0.4255
+Pik 20D Carbon.mdl/Demo Standard	EWD@10	4.822
+Pik 20D Carbon.mdl/Demo Standard	SP@10	62.2009
+Pik 20D Carbon.mdl/Demo Standard	V@11	10.0182
+Pik 20D Carbon.mdl/Demo Standard	Rei@11	157786.65
+Pik 20D Carbon.mdl/Demo Standard	cwp@11	0.0206
+Pik 20D Carbon.mdl/Demo Standard	cwi@11	0.0179
+Pik 20D Carbon.mdl/Demo Standard	cwges@11	0.0475
+Pik 20D Carbon.mdl/Demo Standard	E@11	23.1579
+Pik 20D Carbon.mdl/Demo Standard	Vs@11	0.4326
+Pik 20D Carbon.mdl/Demo Standard	EWD@11	5.6759
+Pik 20D Carbon.mdl/Demo Standard	SP@11	60.8288
+Pik 20D Carbon.mdl/Demo Standard	LKZ	77.1562
+Pik 20D Carbon.mdl/Demo Standard	LKZTH	102.0324
+Pik 20D Carbon.mdl/Demo Standard	LKZSTR	44.6974
+Pik 20D Carbon.mdl/Demo Standard	XN	57.5419
+Pik 20D Carbon.mdl/Demo Standard	LM	178.94
+Pik 20D Carbon.mdl/Demo Standard	XNH	35
+Pik 20D Carbon.mdl/Demo Standard	XNAlth	118.8467
+Pik 20D Carbon.mdl/Demo Standard	XNPerseke	113.6595
+Pik 20D Carbon.mdl/Demo Standard	XNSchenk	120.583
+Pik 20D Carbon.mdl/Demo Standard	Stab1@0	112.2389
+Pik 20D Carbon.mdl/Demo Standard	Stab1@1	92.0212
+Pik 20D Carbon.mdl/Demo Standard	Stab1@2	82.4746
+Pik 20D Carbon.mdl/Demo Standard	Stab1@3	77.1964
+Pik 20D Carbon.mdl/Demo Standard	Stab1@4	74.0524
+Pik 20D Carbon.mdl/Demo Standard	Stab1@5	72.1279
+Pik 20D Carbon.mdl/Demo Standard	Stab1@6	70.9656
+Pik 20D Carbon.mdl/Demo Standard	Stab1@7	70.3115
+Pik 20D Carbon.mdl/Demo Standard	HB@0	20
+Pik 20D Carbon.mdl/Demo Standard	MB@0	230800.7813
+Pik 20D Carbon.mdl/Demo Standard	PH@0	29.25
+Pik 20D Carbon.mdl/Demo Standard	Steg@0	26.5645
+Pik 20D Carbon.mdl/Demo Standard	Gurt@0	0.5427
+Pik 20D Carbon.mdl/Demo Standard	Rov@0	8
+Pik 20D Carbon.mdl/Demo Standard	CFK@0	3.1173
+Pik 20D Carbon.mdl/Demo Standard	HB@1	19.4667
+Pik 20D Carbon.mdl/Demo Standard	MB@1	206838.5313
+Pik 20D Carbon.mdl/Demo Standard	PH@1	28.6058
+Pik 20D Carbon.mdl/Demo Standard	Steg@1	25.984
+Pik 20D Carbon.mdl/Demo Standard	Gurt@1	0.5109
+Pik 20D Carbon.mdl/Demo Standard	Rov@1	7
+Pik 20D Carbon.mdl/Demo Standard	CFK@1	2.9366
+Pik 20D Carbon.mdl/Demo Standard	HB@2	18.9333
+Pik 20D Carbon.mdl/Demo Standard	MB@2	184189.2812
+Pik 20D Carbon.mdl/Demo Standard	PH@2	27.9617
+Pik 20D Carbon.mdl/Demo Standard	Steg@2	25.4048
+Pik 20D Carbon.mdl/Demo Standard	Gurt@2	0.4785
+Pik 20D Carbon.mdl/Demo Standard	Rov@2	6
+Pik 20D Carbon.mdl/Demo Standard	CFK@2	2.752
+Pik 20D Carbon.mdl/Demo Standard	HB@3	18.4
+Pik 20D Carbon.mdl/Demo Standard	MB@3	162853.0312
+Pik 20D Carbon.mdl/Demo Standard	PH@3	27.3176
+Pik 20D Carbon.mdl/Demo Standard	Steg@3	24.8267
+Pik 20D Carbon.mdl/Demo Standard	Gurt@3	0.4454
+Pik 20D Carbon.mdl/Demo Standard	Rov@3	6
+Pik 20D Carbon.mdl/Demo Standard	CFK@3	2.5638
+Pik 20D Carbon.mdl/Demo Standard	HB@4	17.8667
+Pik 20D Carbon.mdl/Demo Standard	MB@4	142829.7813
+Pik 20D Carbon.mdl/Demo Standard	PH@4	26.6734
+Pik 20D Carbon.mdl/Demo Standard	Steg@4	24.2495
+Pik 20D Carbon.mdl/Demo Standard	Gurt@4	0.412
+Pik 20D Carbon.mdl/Demo Standard	Rov@4	5
+Pik 20D Carbon.mdl/Demo Standard	CFK@4	2.3724
+Pik 20D Carbon.mdl/Demo Standard	HB@5	17.3333
+Pik 20D Carbon.mdl/Demo Standard	MB@5	124119.5313
+Pik 20D Carbon.mdl/Demo Standard	PH@5	26.0293
+Pik 20D Carbon.mdl/Demo Standard	Steg@5	23.6733
+Pik 20D Carbon.mdl/Demo Standard	Gurt@5	0.378
+Pik 20D Carbon.mdl/Demo Standard	Rov@5	5
+Pik 20D Carbon.mdl/Demo Standard	CFK@5	2.1781
+Pik 20D Carbon.mdl/Demo Standard	HB@6	16.8
+Pik 20D Carbon.mdl/Demo Standard	MB@6	106722.2812
+Pik 20D Carbon.mdl/Demo Standard	PH@6	25.3851
+Pik 20D Carbon.mdl/Demo Standard	Steg@6	23.0977
+Pik 20D Carbon.mdl/Demo Standard	Gurt@6	0.3437
+Pik 20D Carbon.mdl/Demo Standard	Rov@6	4
+Pik 20D Carbon.mdl/Demo Standard	CFK@6	1.9816
+Pik 20D Carbon.mdl/Demo Standard	HB@7	16.2667
+Pik 20D Carbon.mdl/Demo Standard	MB@7	90638.0313
+Pik 20D Carbon.mdl/Demo Standard	PH@7	24.741
+Pik 20D Carbon.mdl/Demo Standard	Steg@7	22.5227
+Pik 20D Carbon.mdl/Demo Standard	Gurt@7	0.3092
+Pik 20D Carbon.mdl/Demo Standard	Rov@7	4
+Pik 20D Carbon.mdl/Demo Standard	CFK@7	1.7836
+Pik 20D Carbon.mdl/Demo Standard	HB@8	15.7333
+Pik 20D Carbon.mdl/Demo Standard	MB@8	75866.7812
+Pik 20D Carbon.mdl/Demo Standard	PH@8	24.0969
+Pik 20D Carbon.mdl/Demo Standard	Steg@8	21.9477
+Pik 20D Carbon.mdl/Demo Standard	Gurt@8	0.2746
+Pik 20D Carbon.mdl/Demo Standard	Rov@8	3
+Pik 20D Carbon.mdl/Demo Standard	CFK@8	1.5849
+Pik 20D Carbon.mdl/Demo Standard	HB@9	15.2
+Pik 20D Carbon.mdl/Demo Standard	MB@9	62408.5312
+Pik 20D Carbon.mdl/Demo Standard	PH@9	23.4527
+Pik 20D Carbon.mdl/Demo Standard	Steg@9	21.3725
+Pik 20D Carbon.mdl/Demo Standard	Gurt@9	0.2401
+Pik 20D Carbon.mdl/Demo Standard	Rov@9	3
+Pik 20D Carbon.mdl/Demo Standard	CFK@9	1.3867
+Pik 20D Carbon.mdl/Demo Standard	HB@10	14.6667
+Pik 20D Carbon.mdl/Demo Standard	MB@10	50263.2813
+Pik 20D Carbon.mdl/Demo Standard	PH@10	22.8086
+Pik 20D Carbon.mdl/Demo Standard	Steg@10	20.7967
+Pik 20D Carbon.mdl/Demo Standard	Gurt@10	0.206
+Pik 20D Carbon.mdl/Demo Standard	Rov@10	2
+Pik 20D Carbon.mdl/Demo Standard	CFK@10	1.1902
+Pik 20D Carbon.mdl/Demo Standard	HB@11	14.1333
+Pik 20D Carbon.mdl/Demo Standard	MB@11	39431.0312
+Pik 20D Carbon.mdl/Demo Standard	PH@11	22.1644
+Pik 20D Carbon.mdl/Demo Standard	Steg@11	20.2195
+Pik 20D Carbon.mdl/Demo Standard	Gurt@11	0.1724
+Pik 20D Carbon.mdl/Demo Standard	Rov@11	2
+Pik 20D Carbon.mdl/Demo Standard	CFK@11	0.9974
+Pik 20D Carbon.mdl/Demo Standard	HB@12	13.6
+Pik 20D Carbon.mdl/Demo Standard	MB@12	29911.7812
+Pik 20D Carbon.mdl/Demo Standard	PH@12	20.9529
+Pik 20D Carbon.mdl/Demo Standard	Steg@12	19.0645
+Pik 20D Carbon.mdl/Demo Standard	Gurt@12	0.1442
+Pik 20D Carbon.mdl/Demo Standard	Rov@12	1
+Pik 20D Carbon.mdl/Demo Standard	CFK@12	0.8693
+Pik 20D Carbon.mdl/Demo Standard	HB@13	13.0667
+Pik 20D Carbon.mdl/Demo Standard	MB@13	21705.5313
+Pik 20D Carbon.mdl/Demo Standard	PH@13	19.6784
+Pik 20D Carbon.mdl/Demo Standard	Steg@13	17.8457
+Pik 20D Carbon.mdl/Demo Standard	Gurt@13	0.1163
+Pik 20D Carbon.mdl/Demo Standard	Rov@13	1
+Pik 20D Carbon.mdl/Demo Standard	CFK@13	0.7386
+Pik 20D Carbon.mdl/Demo Standard	HB@14	12.5333
+Pik 20D Carbon.mdl/Demo Standard	MB@14	14812.2812
+Pik 20D Carbon.mdl/Demo Standard	PH@14	18.4039
+Pik 20D Carbon.mdl/Demo Standard	Steg@14	16.6262
+Pik 20D Carbon.mdl/Demo Standard	Gurt@14	0.0889
+Pik 20D Carbon.mdl/Demo Standard	Rov@14	1
+Pik 20D Carbon.mdl/Demo Standard	CFK@14	0.5983
+Pik 20D Carbon.mdl/Demo Standard	HB@15	12
+Pik 20D Carbon.mdl/Demo Standard	MB@15	9232.0313
+Pik 20D Carbon.mdl/Demo Standard	PH@15	17.1294
+Pik 20D Carbon.mdl/Demo Standard	Steg@15	15.4045
+Pik 20D Carbon.mdl/Demo Standard	Gurt@15	0.0624
+Pik 20D Carbon.mdl/Demo Standard	Rov@15	1
+Pik 20D Carbon.mdl/Demo Standard	CFK@15	0.45
+Pik 20D Carbon.mdl/Demo Standard	HB@16	11.4667
+Pik 20D Carbon.mdl/Demo Standard	MB@16	4964.7813
+Pik 20D Carbon.mdl/Demo Standard	PH@16	15.8549
+Pik 20D Carbon.mdl/Demo Standard	Steg@16	14.1786
+Pik 20D Carbon.mdl/Demo Standard	Gurt@16	0.0381
+Pik 20D Carbon.mdl/Demo Standard	Rov@16	0
+Pik 20D Carbon.mdl/Demo Standard	CFK@16	0.298
+Pik 20D Carbon.mdl/Demo Standard	HB@17	10.9333
+Pik 20D Carbon.mdl/Demo Standard	MB@17	2010.5313
+Pik 20D Carbon.mdl/Demo Standard	PH@17	14.5804
+Pik 20D Carbon.mdl/Demo Standard	Steg@17	12.9449
+Pik 20D Carbon.mdl/Demo Standard	Gurt@17	0.0177
+Pik 20D Carbon.mdl/Demo Standard	Rov@17	0
+Pik 20D Carbon.mdl/Demo Standard	CFK@17	0.1525
+Pik 20D Carbon.mdl/Demo Standard	HB@18	10.4
+Pik 20D Carbon.mdl/Demo Standard	MB@18	369.2812
+Pik 20D Carbon.mdl/Demo Standard	PH@18	13.3059
+Pik 20D Carbon.mdl/Demo Standard	Steg@18	11.6983
+Pik 20D Carbon.mdl/Demo Standard	Gurt@18	0.0038
+Pik 20D Carbon.mdl/Demo Standard	Rov@18	0
+Pik 20D Carbon.mdl/Demo Standard	CFK@18	0.0366
+Pik 20D Carbon.mdl/Demo Standard	HB@19	9.8667
+Pik 20D Carbon.mdl/Demo Standard	MB@19	41.0312
+Pik 20D Carbon.mdl/Demo Standard	PH@19	12.0314
+Pik 20D Carbon.mdl/Demo Standard	Steg@19	10.4304
+Pik 20D Carbon.mdl/Demo Standard	Gurt@19	0.0005
+Pik 20D Carbon.mdl/Demo Standard	Rov@19	0
+Pik 20D Carbon.mdl/Demo Standard	CFK@19	0.0056

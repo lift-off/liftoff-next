@@ -57,3 +57,9 @@ unit!(
     /// 100 is the whole.
     Percent
 );
+unit!(SquareDecimeters);
+unit!(Grams);
+unit!(Degrees);
+unit!(Newtons);
+unit!(NewtonMillimeters);
+unit!(CubicMillimeters);

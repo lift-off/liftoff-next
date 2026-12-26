@@ -4,5 +4,13 @@
 //! folder and the dependency check in CI enforce this.
 
 pub mod airfoil;
+pub mod airfoil_characteristics;
+mod classic;
+pub mod design;
+pub mod error;
 pub mod model;
+pub mod neutral_point;
+pub mod performance;
+mod planform;
+pub mod spar;
 pub mod units;
