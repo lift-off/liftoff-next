@@ -10,6 +10,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "liftoff-airfoil-analysis"
+version = "0.1.0"
+
+[[package]]
 name = "liftoff-cli"
 version = "0.1.0"
 dependencies = [

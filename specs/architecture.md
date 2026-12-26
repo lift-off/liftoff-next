@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Noch nicht entschieden ist die Hülle für den Desktop, empfohlen ist Tauri.
 
-Status: 26 December 2026. Nothing is implemented yet.
+Status: 26 December 2026. Implementation has started.
 
 ## Decisions
 
@@ -15,7 +15,7 @@ Status: 26 December 2026. Nothing is implemented yet.
 | Desktop shell | Tauri. Try the wing editor on macOS first. Check early that it runs smoothly on Linux too | Proposed |
 | Manual tests by Marc | On macOS | Decided |
 | Electron | Not used. It ships its own Chromium, which needs regular security releases | Decided |
-| Polar calculation | NeuralFoil, ported into the core | Decided |
+| Polar calculation | NeuralFoil, ported to Rust in its own crate `airfoil-analysis` | Decided |
 | File format | New, clean, English names, documented. Formats are adapters outside the core | Decided |
 | File format details | JSON, `.liftoff`, airfoils embedded | Proposed |
 | Command line | Yes, for tests, agents and own workflows | Decided |
@@ -56,6 +56,7 @@ Proposed. One repository for everything. Only `assets`, `data`, `docs`, `specs` 
 | Folder | Content |
 |---|---|
 | `core` | Domain model, calculation, use cases |
+| `airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
 | `adapters` | File formats, storage, export |
 | `cli` | Command line |
 | `apps/desktop`, `apps/ios`, `apps/android` | User interfaces |
@@ -95,9 +96,23 @@ Proposed:
 
 ## Polar calculation
 
-NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. It is written in Python, so we port it to Rust and ship its license notice. XFOIL is not integrated because it is GPL. XFOIL polars can be imported.
+NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. The original is written in Python. `airfoil-analysis` is our port of version 0.4.3 to Rust. It has its own crate because the network adds 5 MB, and the core does not depend on it. Every app that contains it must show the license notice in `airfoil-analysis/LICENSE-NeuralFoil.txt`. XFOIL is not integrated because it is GPL. XFOIL polars can be imported.
 
-Before we ship it: compare it with XFOIL and wind tunnel data at low Reynolds numbers. The app warns when the confidence is low.
+The port uses the largest network (`xlarge`), the same as the JX polars. It leaves out what Liftoff does not need: Mach numbers above 0 and the boundary layer outputs. Flaps are not covered.
+
+Checked on 26 December 2026:
+
+| Compared with | Extent | Largest or typical difference |
+|---|---|---|
+| NeuralFoil 0.4.3 in Python | 2239 airfoils, Re 20,000 to 2,000,000, -12 to 18 degrees, 3 flow conditions | Lift at most 0.00003, drag at most 0.01 % |
+| Polars of the old Liftoff, typical glider airfoils (AG, HQ, HQ/W, MH, SD and others) | 87 airfoils, cl 0.1 to 0.8 | Median drag difference 1.7 % at Re 60,000, 0.7 to 1.1 % from 100,000 to 500,000 |
+| Polars of the old Liftoff, all usable ones | 1915 airfoils, same range | Median 1.1 to 2.4 %. One airfoil in ten is off by more than 5 to 10 % |
+
+The old polars most likely come from XFOIL. So this shows that we match XFOIL, not that we match reality.
+
+Tests repeat a small part of the first check, and compare with the stored JX polars. The airfoils of the other checks are not in this repository because of their rights.
+
+Still open before we ship it: compare with wind tunnel data at low Reynolds numbers. The app warns when the confidence is low.
 
 ## Security and dependencies
 

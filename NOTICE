@@ -13,6 +13,12 @@ Credits from the original Lift-Off:
   point for Lift-Off
 - Christian Baron: proof of concept of the spar calculations
 
+This repository contains a Rust port of NeuralFoil 0.4.3 and its trained network:
+
+- airfoil-analysis: Copyright (c) 2023-2023 Peter Sharpe, MIT License
+  (https://github.com/peterdsharpe/NeuralFoil).
+  See airfoil-analysis/LICENSE-NeuralFoil.txt.
+
 This repository also contains data under a different license:
 
 - data/airfoils/jx: JX airfoils by Jochen Guenzel, licensed under CC BY-SA 4.0
