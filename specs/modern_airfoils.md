@@ -56,8 +56,8 @@ The JX data is CC BY-SA 4.0. The app must show the author and the license.
 
 ## Open
 
-- The rights to the old database are unclear. Only HQ, MH and AG were looked at. At least a part of the data, including polars, most likely comes from a database of the program Profili.
-- Replace the old polars with our own from the wind tunnel? This would remove the dependency on Profili for the polars. The classic mode would then give other results than the old Liftoff.
+- The rights to the old database are unclear. Only HQ, MH and AG were looked at. One part of the data comes from the older programs AEROCALC and AERODESIGN, another part was recalculated for Liftoff with the program Profili.
+- Replace the old polars with our own from the wind tunnel? Then all polars would come from one known method. The classic mode would then give other results than the old Liftoff.
 - Check the 38 airfoils with a damaged outline.
 - No freely licensed modern airfoil was found for F5J.
 - Look at powered models.

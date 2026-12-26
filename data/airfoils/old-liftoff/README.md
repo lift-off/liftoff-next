@@ -7,7 +7,7 @@ All 2242 airfoils of the [old Liftoff](https://github.com/lift-off/liftoff) (`sr
 **These files are not under the Apache License of this repository, and we do not claim any other license.** The rights belong to the authors of the airfoils. They are unclear for most of them.
 
 - Marc Dürst decided on 26 December 2026 to ship them, because the old Liftoff has shipped them for many years without a complaint.
-- The old repository contains a tool, `src/profili_import`, that reads coordinates and polars from a database of the program Profili. Some descriptions also name Profili. So at least a part of the data most likely comes from there, including polars.
+- According to Marc Dürst, one part of the data comes from the older programs AEROCALC and AERODESIGN. Another part was recalculated for Liftoff with the program Profili. Which airfoil belongs to which part is not recorded.
 - Some descriptions contain a copyright notice, such as those of Hartmut Siegmann and some of Norbert Habbe. They are kept.
 - What we know about HQ, MH and AG is in [modern_airfoils.md](../../../specs/modern_airfoils.md).
 
