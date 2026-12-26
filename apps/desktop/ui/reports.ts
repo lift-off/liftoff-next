@@ -1,4 +1,5 @@
 import { element } from "./dom.ts";
+import { helpButton } from "./help.ts";
 import { REPORTS, reportSheets } from "./sheets.ts";
 import { lookButtons } from "./modelview.ts";
 import type { Report, ReportInput } from "./sheets.ts";
@@ -48,7 +49,7 @@ export class ReportPage {
     back.addEventListener("click", () => this.#events.close());
     const print = element("button", { type: "button", className: "primary", textContent: t.reports.print });
     print.addEventListener("click", () => this.print());
-    this.#toolbar.replaceChildren(element("h1", { textContent: t.reports.title }), element("span", { className: "spacer" }), print, back);
+    this.#toolbar.replaceChildren(element("h1", { textContent: t.reports.title }), element("span", { className: "spacer" }), print, back, helpButton(t, "reports"));
     this.#list.ariaLabel = t.reports.title;
     this.#render();
   }
@@ -77,7 +78,7 @@ export class ReportPage {
       look.is3d = is3d;
       this.#render();
     }));
-    const lookOfModel = [element("h2", { textContent: t.look }), switchLook, ...(look.is3d ? [element("p", { className: "note", textContent: t.turnHint })] : [])];
+    const lookOfModel = [element("h2", { textContent: t.look }), switchLook, ...(look.is3d ? [element("p", { className: "note", textContent: t.reports.turnHint })] : [])];
     const hadFocus = this.#list.contains(document.activeElement);
     this.#list.replaceChildren(...buttons, ...(showsModel ? lookOfModel : []), element("p", { className: "note", textContent: t.reports.pdfHint }));
     if (hadFocus) this.#list.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();

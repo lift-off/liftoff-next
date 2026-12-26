@@ -1,0 +1,37 @@
+# Statements in the help that need a check
+
+> Diese Liste ist absichtlich auf Deutsch, damit ein erfahrener Modellbauer sie prüfen kann. Alles andere in der Hilfe beschreibt nur, was das Programm tut, und ist am Code geprüft.
+
+Status: 26 December 2026. Nothing on this list has been checked by a model builder yet.
+
+## Wichtig für die Sicherheit
+
+| Nr. | Seite | Aussage | Frage |
+|---|---|---|---|
+| 1 | Holm | Zulässige Spannung im Gurt: 800 N/mm² für CFK, 70 N/mm² für Kiefer | Stimmen die Werte aus dem alten Liftoff für heutiges Material? Ist eine Sicherheit schon enthalten? |
+| 2 | Holm | Der Holm trägt die Last bei Ca max. und V max. | Fehlt ein Zuschlag, zum Beispiel für Windenstart, Böen und Alterung? |
+| 3 | Holm | Für Rovings mit 12 000 Filamenten braucht es die doppelte Anzahl | Stimmt das auch mit 1,4 mm² pro 24k-Roving, je nach Faseranteil? |
+| 4 | Holm | V max. ist das Tempo, bis zu dem man voll ziehen darf | Versteht ein Modellbauer das so? |
+| 5 | Steckung | Zulässige Spannung: CFK 800, GFK 750, Stahl 1200 N/mm² | Realistisch für Stäbe, die man kaufen kann? GFK und CFK fast gleich? |
+| 6 | Steckung | Die Länge von Stab und Hülse rechnet Liftoff nicht | Gibt es eine Faustregel, die in die Hilfe gehört? |
+| 7 | Schwerpunkt | «Sicher» passt für alle Modelle und den Erstflug | Gilt das wirklich für alle? |
+
+## Fachlich
+
+| Nr. | Seite | Aussage | Frage |
+|---|---|---|---|
+| 8 | Schwerpunkt | «Gleitflug» nur für Geübte, «Schnellflug» nur für Experten | Sind die drei Stufen heute noch üblich? |
+| 9 | Schwerpunkt | Der vorderste der drei Neutralpunkte ist der vorsichtigste Wert | Einverstanden? |
+| 10 | Schwerpunkt | Wer den Schwerpunkt verschiebt, muss auch die EWD anpassen | Oder reicht im Alltag das Trimmen? |
+| 11 | Leistung | Ca 0,1 bis 0,3 Schnellflug, 0,4 bis 0,7 Gleiten, 0,7 bis 1,0 Thermik | Passen die Bereiche? |
+| 12 | Leistung | Leistungsindex: Allround, Thermik, Speed | Benutzt den heute jemand? |
+| 13 | Profile | Der Windkanal rechnet mit einem sauber gebauten Profil | Wie stark weichen gebaute Flügel ab? |
+| 14 | So rechnet Liftoff | V-Form, Verwindung und Klappen sind nicht gerechnet | Reicht das für die erste Version? |
+
+## Begriffe
+
+| Nr. | Begriff | Frage |
+|---|---|---|
+| 15 | Randbogen für den äussersten Schnitt | Verständlich, auch wenn der Flügel gerade endet? |
+| 16 | Tiefe statt Flügeltiefe | Verständlich ohne Zusatz? |
+| 17 | Pfeilung als Abstand in mm | Oder erwartet man einen Winkel? |

@@ -1,7 +1,8 @@
 import { airfoilDetails, computePolars, searchAirfoils } from "./backend.ts";
 import type { AirfoilDetails, AirfoilHit, AirfoilSearch, PolarCurve } from "./backend.ts";
 import { nearestPolarPoint, polarChart } from "./charts.ts";
-import { element, infoButton } from "./dom.ts";
+import { element } from "./dom.ts";
+import { helpButton, infoButton } from "./help.ts";
 import type { Variant } from "./model.ts";
 import { parseNumber } from "./texts.ts";
 import type { Texts } from "./texts.ts";
@@ -269,6 +270,7 @@ export class AirfoilPage {
       blend,
       choose,
       button(t.backTo(documentName), () => this.#events.close()),
+      helpButton(t, "airfoils"),
     );
   }
 
@@ -381,10 +383,9 @@ export class AirfoilPage {
     if (options.compared) legend.append(element("span", { className: "compared", textContent: compared!.name }));
     if (options.others.length > 0) legend.append(element("span", { textContent: t.otherReynolds }));
 
-    const [name, explanation] = t.terms.reynoldsNumber as [string, string];
-    const table = element("div", { className: "reynolds", role: "group", ariaLabel: name });
+    const table = element("div", { className: "reynolds", role: "group", ariaLabel: t.terms.reynoldsNumber[0]! });
     table.append(
-      element("div", {}, element("span", {}, "Re", infoButton(name, explanation, t.explain(name))), element("span", { textContent: t.typicalFor }), element("span", { textContent: t.speedAtChord(format(place.chordMm, 0)) })),
+      element("div", {}, element("span", {}, "Re", infoButton(t, "reynoldsNumber")), element("span", { textContent: t.typicalFor }), element("span", { textContent: t.speedAtChord(format(place.chordMm, 0)) })),
       ...rows.map(({ polar, use }) => {
         const button = element(
           "button",

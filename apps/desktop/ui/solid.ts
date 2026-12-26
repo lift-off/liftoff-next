@@ -1,6 +1,8 @@
 import { sectionsOf, valueAt } from "./model.ts";
 import type { Section, Surface, Variant } from "./model.ts";
 import { surfaceOffsetMm } from "./viewport.ts";
+import { NO_ZOOM } from "./zoom.ts";
+import type { Zoom } from "./zoom.ts";
 
 /** Spanwise to the right, back and up from the leading edge of the wing root. */
 type Vector = readonly [number, number, number];
@@ -40,6 +42,7 @@ export interface Frame {
   width: number;
   height: number;
   margin: number;
+  zoom?: Zoom;
 }
 
 export const FROM_ABOVE: Camera = { turn: 0, tilt: Math.PI / 2, isPerspective: false };
@@ -198,11 +201,15 @@ function turner({ pivotMm }: Solid, { turn, tilt, isPerspective }: Camera): (v: 
   };
 }
 
-function placementIn({ width, height, margin }: Frame, points: [number, number][]): Placement {
+function placementIn({ width, height, margin, zoom = NO_ZOOM }: Frame, points: [number, number][]): Placement {
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const pxPerMm = Math.min((width - 2 * margin) / (right - left), (height - 2 * margin) / (bottom - top));
-  return { x: width / 2 - ((left + right) / 2) * pxPerMm, y: height / 2 - ((top + bottom) / 2) * pxPerMm, pxPerMm };
+  return {
+    x: zoom.x + (width / 2 - ((left + right) / 2) * pxPerMm) * zoom.scale,
+    y: zoom.y + (height / 2 - ((top + bottom) / 2) * pxPerMm) * zoom.scale,
+    pxPerMm: pxPerMm * zoom.scale,
+  };
 }
 
 function meanDepth(faces: Face[]): number {

@@ -1,0 +1,30 @@
+# Erste Schritte
+
+Mit Liftoff legst du ein Segelflugmodell aus: Du zeichnest den Flügel, und Liftoff rechnet Schwerpunkt, Leistung, Holm und Steckung.
+
+## Zum Ausprobieren
+
+1. Wähle links ein Beispiel, zum Beispiel die Quasar E.
+2. Ziehe in der Zeichnung an einem Punkt. Unten ändern sich die Werte sofort mit.
+3. Wechsle oben die Ansicht: Form, Schwerpunkt, Leistung, Holm und Steckung zeigen immer denselben Flügel.
+4. Mit «Widerrufen» kommst du jederzeit zurück.
+
+Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
+
+## Dein eigenes Modell
+
+1. Öffne ein Beispiel, das deinem Modell ähnlich ist, oder [übernimm ein altes Modell](files.md#old-models).
+2. Bringe den Flügel in [Form](shape.md): Spannweite, Tiefen, Knicke und Pfeilung.
+3. Wähle für Wurzel und Randbogen ein [Profil](airfoils.md).
+4. Trage die [Flächenbelastung](performance.md#wing-loading) ein.
+5. Lies den [Schwerpunkt](center-of-gravity.md) ab und wähle die Stufe «Sicher» für den Erstflug.
+6. Lege den [Holm](spar.md) und die [Steckung](wing-joiner.md) aus.
+7. Drucke die [Berichte](reports.md) für die Werkstatt.
+
+Das Beispiel bleibt unverändert. Beim ersten Sichern fragt Liftoff nach einem Ort für dein Modell.
+
+## Hilfe
+
+Der kleine Knopf «i» erklärt einen Wert kurz. «Mehr dazu» öffnet die passende Stelle in dieser Hilfe. Der Knopf «?» oben rechts öffnet die Seite zur aktuellen Ansicht.
+
+> Liftoff ersetzt keine Erfahrung beim Bauen und Einfliegen. Was die Rechnung annimmt, steht unter [So rechnet Liftoff](calculation.md).

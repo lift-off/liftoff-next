@@ -1,5 +1,6 @@
 import type { DesignResult } from "./backend.ts";
-import { element, infoButton } from "./dom.ts";
+import { element } from "./dom.ts";
+import { infoButton } from "./help.ts";
 import {
   LOAD_CASES,
   generalField,
@@ -203,8 +204,7 @@ export class Inspector {
   }
 
   #levelTitle(t: Texts): HTMLElement {
-    const [name, explanation] = t.terms.stabilityLevel as [string, string];
-    return element("h2", {}, name, infoButton(name, explanation, t.explain(name)));
+    return element("h2", {}, t.terms.stabilityLevel[0]!, infoButton(t, "stabilityLevel"));
   }
 
   #levels(): HTMLElement {
@@ -245,7 +245,7 @@ export class Inspector {
 
   #airfoilRow(): HTMLElement {
     const { t } = this.#state!;
-    const [name, explanation] = t.terms.airfoil as [string, string];
+    const name = t.terms.airfoil[0]!;
     const button = element("button", { type: "button", className: "choose" });
     button.addEventListener("click", () => this.#events.chooseAirfoil());
     this.#refreshers.push(() => {
@@ -258,7 +258,7 @@ export class Inspector {
       button.ariaLabel = `${name}: ${button.textContent}`;
       button.classList.toggle("problem", isMissing);
     });
-    const caption = element("span", {}, name, infoButton(name, explanation, t.explain(name)));
+    const caption = element("span", {}, name, infoButton(t, "airfoil"));
     return element("div", { className: "row" }, caption, button);
   }
 
@@ -268,7 +268,7 @@ export class Inspector {
 
   #row(field: Field): HTMLElement {
     const { t } = this.#state!;
-    const [name, explanation] = t.terms[field.term] as [string, string];
+    const name = t.terms[field.term][0]!;
     const input = element("input", { type: "text", inputMode: "decimal", autocomplete: "off", ariaLabel: field.unit ? `${name}, ${field.unit}` : name });
     const problem = element("small", { hidden: true });
     let session = "";
@@ -329,7 +329,7 @@ export class Inspector {
     this.#leavers.push(leave);
     this.#refreshers.push(refresh);
 
-    const caption = element("span", {}, name, infoButton(name, explanation, t.explain(name)));
+    const caption = element("span", {}, name, infoButton(t, field.term));
     const box = element("span", { className: "field" }, input, element("i", { textContent: field.unit }));
     return element("div", { className: "row" }, caption, box, problem);
   }

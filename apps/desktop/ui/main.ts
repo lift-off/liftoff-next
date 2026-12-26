@@ -19,8 +19,10 @@ import {
 } from "./backend.ts";
 import type { AirfoilImport, DesignResult, FileProblem } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
-import { ask, byId, element, infoButton, showTexts } from "./dom.ts";
+import { ask, byId, element, showTexts } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
+import { HelpPane, VIEW_HELP, helpButton, infoButton, openHelp } from "./help.ts";
+import type { HelpTarget } from "./help.ts";
 import { Inspector } from "./inspector.ts";
 import {
   VIEWS,
@@ -38,6 +40,7 @@ import { Panel } from "./panel.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Language, Term } from "./texts.ts";
+import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
 
@@ -93,6 +96,19 @@ let missingToReplace: string | undefined;
 
 const reportLook = newLook(true);
 const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
+
+const helpPane = new HelpPane(byId("help"), language, texts[language]);
+
+function currentHelp(): HelpTarget {
+  if (airfoilPage.isOpen) return "airfoils";
+  return reportPage.isOpen ? "reports" : VIEW_HELP[view];
+}
+
+function zoom(factor: number | "reset"): void {
+  const target = look.is3d ? modelView : drawing;
+  if (factor === "reset") target.resetZoom();
+  else target.zoom(factor);
+}
 
 /** Another page covers the drawing. */
 function isCovered(): boolean {
@@ -354,6 +370,8 @@ function show(doc: ModelDocument, history = doc.history): void {
   byId("model").hidden = false;
   current = doc;
   current.history = history;
+  drawing.resetZoom();
+  modelView.resetZoom();
   result = undefined;
   renderFrame();
   update();
@@ -539,6 +557,7 @@ function toggleLanguage(): void {
   language = language === "de" ? "en" : "de";
   localStorage.setItem("language", language);
   airfoilPage.translate(texts[language], wingSectionName());
+  helpPane.translate(language, texts[language]);
   if (reportPage.isOpen) void openReports();
   renderFrame();
   render();
@@ -607,17 +626,22 @@ function renderFrame(): void {
   byId("model-3d").ariaLabel = t.model3d;
   byId("model-hint").hidden = !look.is3d;
   byId("model-hint").textContent = `${t.turnHint}\n${t.assumedParts}`;
+  byId("help-place").replaceChildren(helpButton(t, VIEW_HELP[view]));
+  for (const [id, label] of [["zoom-in", t.menu.zoomIn], ["zoom-out", t.menu.zoomOut], ["zoom-reset", t.menu.zoomReset]] as const) {
+    byId(id).title = label;
+    byId(id).ariaLabel = label;
+  }
+  byId("zoom-reset").textContent = t.zoomReset;
   byId("looks").ariaLabel = t.look;
   byId("looks").replaceChildren(...lookButtons(t, look.is3d, showLook));
 
   resultCells = [];
   byId("results").replaceChildren(
     ...RESULTS.map(({ term }) => {
-      const [name, explanation] = t.terms[term] as [string, string];
-      const value = element("b");
+            const value = element("b");
       const note = element("small");
       resultCells.push({ value, note });
-      const caption = element("span", {}, name, infoButton(name, explanation, t.explain(name)));
+      const caption = element("span", {}, t.terms[term][0]!, infoButton(t, term));
       return element("div", {}, caption, value, note);
     }),
   );
@@ -634,6 +658,9 @@ if (navigator.platform.startsWith("Mac")) document.documentElement.dataset["os"]
 
 byId("show-airfoils").addEventListener("click", () => menuActions["airfoils"]!());
 byId("show-reports").addEventListener("click", () => void openReports());
+byId("zoom-in").addEventListener("click", () => zoom(ZOOM_STEP));
+byId("zoom-out").addEventListener("click", () => zoom(1 / ZOOM_STEP));
+byId("zoom-reset").addEventListener("click", () => zoom("reset"));
 byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
@@ -666,6 +693,11 @@ const menuActions: Record<string, () => void> = {
   airfoils: () => {
     if (!airfoilPage.isOpen) openAirfoils();
   },
+  zoomIn: inDrawing(() => zoom(ZOOM_STEP)),
+  zoomOut: inDrawing(() => zoom(1 / ZOOM_STEP)),
+  zoomReset: inDrawing(() => zoom("reset")),
+  help: () => openHelp(currentHelp()),
+  firstSteps: () => openHelp("first-steps"),
   insertBreak: inDrawing(insertBreakInWidestPanel),
   deleteBreak: inDrawing(deleteBreak),
 };

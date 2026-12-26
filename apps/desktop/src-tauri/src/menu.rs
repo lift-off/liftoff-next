@@ -32,6 +32,9 @@ pub struct Labels {
     spar: String,
     wing_joiner: String,
     airfoils: String,
+    zoom_in: String,
+    zoom_out: String,
+    zoom_reset: String,
     theme: String,
     language: String,
     model: String,
@@ -40,7 +43,16 @@ pub struct Labels {
     window: String,
     minimize: String,
     fullscreen: String,
+    help: String,
+    help_here: String,
+    first_steps: String,
 }
+
+/// macOS compares the typed character, so this works on every keyboard layout.
+#[cfg(target_os = "macos")]
+const ZOOM_IN_KEYS: &str = "Cmd+NumpadAdd";
+#[cfg(not(target_os = "macos"))]
+const ZOOM_IN_KEYS: &str = "Ctrl+=";
 
 /// Builds the native menu. Own entries reach the UI as a `menu` event with their id.
 pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
@@ -104,6 +116,10 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .separator()
         .item(&item("airfoils", &labels.airfoils, Some("CmdOrCtrl+6"))?)
         .separator()
+        .item(&item("zoomIn", &labels.zoom_in, Some(ZOOM_IN_KEYS))?)
+        .item(&item("zoomOut", &labels.zoom_out, Some("CmdOrCtrl+-"))?)
+        .item(&item("zoomReset", &labels.zoom_reset, Some("CmdOrCtrl+0"))?)
+        .separator()
         .item(&item("theme", &labels.theme, None)?)
         .item(&item("language", &labels.language, None)?)
         .separator()
@@ -121,7 +137,12 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .minimize_with_text(&labels.minimize)
         .build()?;
 
+    let help = SubmenuBuilder::new(app, &labels.help)
+        .item(&item("help", &labels.help_here, Some("F1"))?)
+        .item(&item("firstSteps", &labels.first_steps, None)?)
+        .build()?;
+
     MenuBuilder::new(app)
-        .items(&[&application, &file, &edit, &view, &model, &window])
+        .items(&[&application, &file, &edit, &view, &model, &window, &help])
         .build()
 }

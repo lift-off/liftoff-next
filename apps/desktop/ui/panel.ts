@@ -1,7 +1,8 @@
 import type { DesignResult, JoinerMaterial, Performance, Problem, SparStation, Stability } from "./backend.ts";
 import { lineChart, nearestPoint } from "./charts.ts";
-import { element, infoButton } from "./dom.ts";
+import { element } from "./dom.ts";
 import { crossSection, rootProfile } from "./figures.ts";
+import { infoButton } from "./help.ts";
 import type { RootMark } from "./figures.ts";
 import { joinerShape, sparConstruction } from "./model.ts";
 import type { StabilityLevel, Variant, View } from "./model.ts";
@@ -262,9 +263,7 @@ export class Panel {
   }
 
   #info(term: Term): HTMLElement {
-    const { t } = this.#state!;
-    const [name, explanation] = t.terms[term] as [string, string];
-    return infoButton(name, explanation, t.explain(name));
+    return infoButton(this.#state!.t, term);
   }
 
   #facts(facts: [(Node | string)[], string][]): HTMLElement {
