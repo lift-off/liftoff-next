@@ -1,0 +1,35 @@
+{
+  "format": "liftoff-airfoil",
+  "formatVersion": 1,
+  "name": "JPM3-07",
+  "outlineUnclear": true,
+  "coordinates": [
+    [0.9, 0.02], [0.8, 0.0375], [0.7, 0.0539], [0.6, 0.06473], [0.5, 0.0735], [0.4, 0.0775],
+    [0.3, 0.0743], [0.25, 0.071], [0.2, 0.066], [0.15, 0.059], [0.1, 0.0485], [0.07, 0.0408],
+    [0.04, 0.03], [0.02, 0.0195], [0.005, 0.009], [0, 0], [0.005, -0.0061], [0.025, -0.0117],
+    [0.05, -0.0156], [0.1, -0.0206], [0.2, -0.0244], [0.3, -0.025], [0.4, -0.0238], [0.5, -0.0208],
+    [0.6, -0.0166], [0.7, -0.0125], [0.8, -0.0083], [0.9, -0.0042], [0.95, -0.0021]
+  ],
+  "polars": [
+    { "reynolds": 30000, "points": [] },
+    { "reynolds": 40000, "points": [] },
+    { "reynolds": 50000, "points": [] },
+    { "reynolds": 60000, "points": [] },
+    { "reynolds": 70000, "points": [] },
+    { "reynolds": 80000, "points": [] },
+    { "reynolds": 90000, "points": [] },
+    { "reynolds": 100000, "points": [] },
+    { "reynolds": 110000, "points": [] },
+    { "reynolds": 120000, "points": [] },
+    { "reynolds": 130000, "points": [] },
+    { "reynolds": 140000, "points": [] },
+    { "reynolds": 150000, "points": [] },
+    { "reynolds": 170000, "points": [] },
+    { "reynolds": 200000, "points": [] },
+    { "reynolds": 250000, "points": [] },
+    { "reynolds": 300000, "points": [] },
+    { "reynolds": 350000, "points": [] },
+    { "reynolds": 400000, "points": [] },
+    { "reynolds": 500000, "points": [] }
+  ]
+}

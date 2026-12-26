@@ -10,8 +10,9 @@ pub enum AirfoilNameMatch<'a> {
 /// Looks up an airfoil name from an old model file.
 ///
 /// Upper and lower case do not matter, because the old Liftoff used the name as a file name on
-/// Windows.
+/// Windows. Neither do spaces at the ends, because some old names end with one.
 pub fn find_airfoil_name<'a>(name: &str, available: &[&'a str]) -> AirfoilNameMatch<'a> {
+    let name = name.trim();
     let exact = available.iter().find(|a| **a == name);
     let lowercase = name.to_lowercase();
     if let Some(found) = exact.or_else(|| available.iter().find(|a| a.to_lowercase() == lowercase))
@@ -40,7 +41,7 @@ fn starts_with_name(candidate: &str, wanted: &str) -> bool {
     !wanted.is_empty() && !rest.next().is_some_and(char::is_alphanumeric)
 }
 
-fn letters_and_digits(name: &str) -> String {
+pub(crate) fn letters_and_digits(name: &str) -> String {
     name.to_lowercase()
         .chars()
         .filter(|c| c.is_alphanumeric())

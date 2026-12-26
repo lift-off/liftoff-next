@@ -103,6 +103,8 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 |---|---|---|---|---|
 | Profil | airfoil | `Airfoil` | Querschnitt des Flügels. In britischem Englisch «aerofoil» | Profil |
 | Profilkoordinaten | airfoil coordinates | `coordinates` | Punkte der Kontur als Anteil der Tiefe | Koordinaten |
+| Unklare Kontur | unclear outline | `outlineUnclear` | Die Kontur ist wahrscheinlich beschädigt, jemand muss sie prüfen | fehlt |
+| Profilbibliothek | airfoil library | `AirfoilLibrary` | Alle Profile, die der Nutzer wählen kann: mitgelieferte und eigene | Profildatenbank |
 | Profildicke | airfoil thickness | `thicknessPercent` | Grösste Dicke in Prozent der Tiefe | Profildicke, PH |
 | Profilpolare | airfoil polar | `Polar` | Ca und Cw bei einer Re-Zahl | TRESet |
 | Re-Zahl | Reynolds number | `reynolds` | Kennzahl aus Tempo und Tiefe | Rei, Rem, Rea |

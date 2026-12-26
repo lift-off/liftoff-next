@@ -5,8 +5,7 @@ use liftoff_adapters::legacy::{
     import_airfoil, import_model,
 };
 use liftoff_adapters::liftoff_file::{
-    AirfoilFile, AirfoilFormat, FORMAT_VERSION, JoinerShape, LiftoffFile, PanelBreak,
-    SparConstruction, read, write_airfoil, write_model,
+    JoinerShape, LiftoffFile, PanelBreak, SparConstruction, read, write_model,
 };
 
 fn model_folder() -> PathBuf {
@@ -270,10 +269,9 @@ fn other_point_orders_give_the_same_outline() {
 fn an_airfoil_without_a_nose_is_unclear() {
     let [upper, lower] = SIDES;
     let xml = airfoil_xml(upper.into_iter().skip(1).chain(lower.into_iter().skip(1)));
-    assert_eq!(
-        import_airfoil(xml.as_bytes()).unwrap().order,
-        CoordinateOrder::Unclear
-    );
+    let imported = import_airfoil(xml.as_bytes()).unwrap();
+    assert_eq!(imported.order, CoordinateOrder::Unclear);
+    assert!(imported.airfoil.outline_unclear);
 }
 
 #[test]
@@ -281,6 +279,7 @@ fn airfoil_names_are_found_or_suggested() {
     let available = ["S3021-095-84", "S3021", "S4083 (8%)", "RG 15", "MH 32"];
     let find = |name| find_airfoil_name(name, &available);
     assert_eq!(find("mh 32"), AirfoilNameMatch::Found("MH 32"));
+    assert_eq!(find(" MH 32 "), AirfoilNameMatch::Found("MH 32"));
     assert_eq!(
         find("S 3021"),
         AirfoilNameMatch::Similar(vec!["S3021", "S3021-095-84"])
@@ -290,26 +289,4 @@ fn airfoil_names_are_found_or_suggested() {
         AirfoilNameMatch::Similar(vec!["S4083 (8%)"])
     );
     assert_eq!(find("S 302"), AirfoilNameMatch::Similar(vec![]));
-}
-
-/// The old airfoils are not in this repository, because many have no clear license.
-#[test]
-#[ignore = "needs LIFTOFF_LEGACY_AIRFOILS, the folder src/airfoils of lift-off/liftoff"]
-fn all_old_airfoils_can_be_imported_and_written() {
-    let folder = std::env::var("LIFTOFF_LEGACY_AIRFOILS").expect("LIFTOFF_LEGACY_AIRFOILS is set");
-    let mut orders = [0; 3];
-    for path in files_in(Path::new(&folder)) {
-        let name = path.file_stem().unwrap().to_str().unwrap().to_owned();
-        let imported = import_airfoil(&std::fs::read(&path).unwrap()).unwrap();
-        orders[imported.order as usize] += 1;
-        let file = AirfoilFile {
-            format: AirfoilFormat::LiftoffAirfoil,
-            format_version: FORMAT_VERSION,
-            name,
-            airfoil: imported.airfoil,
-        };
-        let text = write_airfoil(&file).unwrap();
-        assert_eq!(read(text.as_bytes()).unwrap(), LiftoffFile::Airfoil(file));
-    }
-    assert_eq!(orders, [2191, 13, 38], "usual, sorted, unclear");
 }

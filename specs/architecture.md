@@ -85,7 +85,7 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 - Panel breaks outside the tip are kept and reported, because the old Liftoff calculated with them. This happens in Nimbus4_neu.
 - Variants without wingspan, root chord or tip chord are skipped.
 - An airfoil name must match except for upper and lower case. Otherwise the import only suggests similar names, such as `S4083 (8%)` for `S 4083`.
-- Airfoil points are put in one order. If the outline looks damaged, the user has to check it. This affects 38 of the 2242 old airfoils.
+- Airfoil points are put in one order. If the outline looks damaged, the user has to check it. This affects 38 of the 2242 old airfoils. They have `outlineUnclear` in the file.
 
 ### Open and save in the desktop app
 
@@ -103,6 +103,17 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 |---|---|
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
+
+### Airfoil library
+
+Proposed. The code is in `adapters/src/airfoil_library.rs`.
+
+- A library is one or more folders with one `.liftoff` file per airfoil: the shipped ones in `data/airfoils` and a folder of the user. If a name is in both, the airfoil of the user wins.
+- Opening reads only names and descriptions. An airfoil is loaded when it is needed.
+- The search ignores spaces, punctuation, upper and lower case. `hq w 2.5 12` finds `HQ-W-2.5-12`.
+- A user can import the whole airfoil folder of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced.
+- The shipped airfoils take 31 MB, or about 6 to 8 MB compressed. An app should ship them as files next to the program, not inside it.
+- On the command line: `liftoff airfoils import` and `liftoff airfoils search`.
 
 ### Packages for file formats
 
@@ -147,7 +158,7 @@ Checked on 26 December 2026:
 
 The old polars most likely come from XFOIL. So this shows that we match XFOIL, not that we match reality.
 
-Tests repeat a small part of the first check, and compare with the stored JX polars. The airfoils of the other checks are not in this repository because of their rights.
+Tests repeat a small part of the first check, and compare with the stored JX polars. The other checks are not automated.
 
 Still open before we ship it: compare with wind tunnel data at low Reynolds numbers. The app warns when the confidence is low.
 

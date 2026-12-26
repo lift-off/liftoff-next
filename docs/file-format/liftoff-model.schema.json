@@ -259,6 +259,10 @@
           "type": "string",
           "description": "Where the coordinates come from."
         },
+        "outlineUnclear": {
+          "type": "boolean",
+          "description": "True if the outline is probably damaged and a person has to check it."
+        },
         "coordinates": {
           "type": "array",
           "minItems": 10,

@@ -59,7 +59,7 @@ Classic mode cannot copy the errors that depend on memory content or on the orde
 The calculation is in `core`. Classic mode was compared with the old code in `adapters/tests/old_liftoff.rs`:
 
 - All dimensions are within 0.2 mm. Exceptions are the mean aerodynamic chord, the neutral point and the center of gravity per lift coefficient. They differ by up to 0.45 mm, because the old code rounds the slopes of the panels to four decimals.
-- Drag, glide ratio and sink rate are within 1.5 %. This check needs the old airfoils. They are not in this repository because of their rights, so it only runs locally: `LIFTOFF_LEGACY_AIRFOILS=<folder> cargo test -p liftoff-adapters --test old_liftoff -- --include-ignored`
+- Drag, glide ratio and sink rate are within 1.5 %. The airfoils come from `data/airfoils/old-liftoff`.
 
 Classic mode repeats the errors above, except those that depend on memory content or on the order of clicks.
 

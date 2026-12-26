@@ -1,18 +1,18 @@
 # Modern airfoils
 
-> **Kurzfassung (Deutsch):** Die alte Datenbank kennt kaum neuere Profile. Zum Start liefern wir die JX-Familie mit vorgerechneten Polaren mit, weil sie frei lizenziert ist. Für alle anderen gefragten Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, soll der Nutzer selbst importieren können.
+> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, soll der Nutzer selbst importieren können.
 
 Status: 26 December 2026.
 
 ## Decided
 
+- All airfoils of the old Liftoff ship again, in [`data/airfoils/old-liftoff`](../data/airfoils/old-liftoff/README.md). Marc decided this on 26 December 2026, because the old version has shipped them for many years without a complaint. This does not clear the rights. Each family has its own folder, so that it can be removed on request.
 - The JX family ships with the first release, with polars already computed.
 - Polars are computed with [NeuralFoil](https://pypi.org/project/NeuralFoil/) (MIT). XFOIL is GPL and is not integrated.
 - Code is Apache 2.0. Airfoil data keeps its own license.
 
 ## Proposed, not decided
 
-- HQ and MH airfoils from the old database do not go into the new library without permission.
 - Users import airfoils we cannot ship, and the app computes the polars.
 
 ## Starting point
@@ -43,9 +43,9 @@ Main sources:
 
 ## What ships today
 
-62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. The files use the draft airfoil format, which is not final. [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
+The 2242 airfoils of the old Liftoff, see above, and 62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. The files use the draft airfoil format, which is not final. [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
 
-The data is CC BY-SA 4.0. The app must show the author and the license.
+The JX data is CC BY-SA 4.0. The app must show the author and the license.
 
 ## Adding an airfoil
 
@@ -56,7 +56,9 @@ The data is CC BY-SA 4.0. The app must show the author and the license.
 
 ## Open
 
-- Clear the rights for the rest of the old database. Only HQ, MH and AG were looked at.
+- The rights to the old database are unclear. Only HQ, MH and AG were looked at. At least a part of the data, including polars, most likely comes from a database of the program Profili.
+- Replace the old polars with our own from the wind tunnel? This would remove the dependency on Profili for the polars. The classic mode would then give other results than the old Liftoff.
+- Check the 38 airfoils with a damaged outline.
 - No freely licensed modern airfoil was found for F5J.
 - Look at powered models.
 - Confirm the airfoil file format.

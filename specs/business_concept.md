@@ -97,5 +97,5 @@ The [UI concept](https://claude.ai/artifact/GAe2s6dceHHPcYQ5rKJpRj) shows the sc
 | Wrong spar values can break a wing | Check twice, print the assumptions on the report |
 | Five platforms at once take long | Previews per platform as soon as they are usable |
 | Convincing but wrong help texts | A source for each statement, review by a model builder |
-| Unclear rights to old airfoil data | Ship only what is cleared, see [modern_airfoils.md](modern_airfoils.md) |
+| Unclear rights to old airfoil data | Ship the old database as before, one folder per family, so that a family can be removed on request. New airfoils only when cleared. See [modern_airfoils.md](modern_airfoils.md) |
 | Third-party code in the old repository | Never copy from `externals` |

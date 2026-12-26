@@ -23,3 +23,6 @@ This repository also contains data under a different license:
 
 - data/airfoils/jx: JX airfoils by Jochen Guenzel, licensed under CC BY-SA 4.0
   (https://github.com/jxjo/Airfoils). See data/airfoils/jx/README.md.
+- data/airfoils/old-liftoff: airfoils of the original Lift-Off by many authors,
+  who keep their rights. Not licensed under the Apache License. See
+  data/airfoils/old-liftoff/README.md.

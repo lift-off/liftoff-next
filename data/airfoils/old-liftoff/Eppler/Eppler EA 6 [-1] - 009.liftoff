@@ -1,0 +1,35 @@
+{
+  "format": "liftoff-airfoil",
+  "formatVersion": 1,
+  "name": "Eppler EA 6 [-1] - 009",
+  "description": "R. Eppler (Germany)",
+  "coordinates": [
+    [1, 0], [0.95, 0.0021], [0.9, 0.005], [0.8, 0.0145], [0.7, 0.0255], [0.6, 0.0344],
+    [0.5, 0.0408], [0.4, 0.0438], [0.3, 0.045], [0.2, 0.042], [0.1, 0.0348], [0.05, 0.0234],
+    [0.01, 0.0136], [0, 0], [0.01, -0.0136], [0.05, -0.0234], [0.1, -0.0348], [0.2, -0.042],
+    [0.3, -0.045], [0.4, -0.0438], [0.5, -0.0408], [0.6, -0.0344], [0.7, -0.0255], [0.8, -0.0145],
+    [0.9, -0.005], [0.95, 0], [1, 0]
+  ],
+  "polars": [
+    { "reynolds": 30000, "points": [] },
+    { "reynolds": 40000, "points": [] },
+    { "reynolds": 50000, "points": [] },
+    { "reynolds": 60000, "points": [] },
+    { "reynolds": 70000, "points": [] },
+    { "reynolds": 80000, "points": [] },
+    { "reynolds": 90000, "points": [] },
+    { "reynolds": 100000, "points": [] },
+    { "reynolds": 110000, "points": [] },
+    { "reynolds": 120000, "points": [] },
+    { "reynolds": 130000, "points": [] },
+    { "reynolds": 140000, "points": [] },
+    { "reynolds": 150000, "points": [] },
+    { "reynolds": 170000, "points": [] },
+    { "reynolds": 200000, "points": [] },
+    { "reynolds": 250000, "points": [] },
+    { "reynolds": 300000, "points": [] },
+    { "reynolds": 350000, "points": [] },
+    { "reynolds": 400000, "points": [] },
+    { "reynolds": 500000, "points": [] }
+  ]
+}
