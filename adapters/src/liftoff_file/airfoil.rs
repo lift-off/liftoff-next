@@ -46,6 +46,9 @@ pub struct Polar {
     /// Program and version that computed the polar.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub method: Option<String>,
+    /// How reliable the airfoil analysis is, from 0 to 1. The median over the points.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<f64>,
     /// `[lift coefficient, drag coefficient]`
     pub points: Vec<[f64; 2]>,
     #[serde(flatten)]

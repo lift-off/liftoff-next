@@ -6,17 +6,19 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-use liftoff_adapters::airfoil_library::AirfoilLibrary;
+use liftoff_adapters::airfoil_library::{
+    AirfoilLibrary, ImportFailure, ImportReport, import_files, import_folder,
+};
 use liftoff_adapters::legacy::{
     AirfoilNameMatch, ImportError, ImportNote, find_airfoil_name, import_airfoil, import_model,
 };
 use liftoff_adapters::liftoff_file::{
-    self, Airfoil, LiftoffFile, ModelFile, ReadError, Variant, WriteError,
+    self, Airfoil, LiftoffFile, ModelFile, Polar, ReadError, Variant, WriteError,
 };
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use serde::Serialize;
 
-use crate::airfoils::{self, AirfoilSearch};
+use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
 use crate::calculation::MODE;
 use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
 
@@ -27,8 +29,16 @@ pub type DocumentId = u32;
 
 pub struct Documents {
     library: AirfoilLibrary,
+    airfoil_folders: AirfoilFolders,
     open: BTreeMap<DocumentId, Document>,
     last_id: DocumentId,
+}
+
+/// Where the airfoils of the library are.
+pub struct AirfoilFolders {
+    pub shipped: PathBuf,
+    /// Airfoils that the user imported.
+    pub own: PathBuf,
 }
 
 struct Document {
@@ -58,6 +68,12 @@ pub struct OpenModel {
     pub missing_airfoils: Vec<String>,
     pub is_saved: bool,
     pub notes: Vec<Note>,
+}
+
+/// What the user chose to import.
+pub enum AirfoilSource {
+    Files(Vec<PathBuf>),
+    Folder(PathBuf),
 }
 
 /// What the user should know after an import.
@@ -114,9 +130,15 @@ impl From<io::Error> for FileProblem {
 }
 
 impl Documents {
-    pub fn new(library: AirfoilLibrary) -> Self {
+    pub fn new(airfoil_folders: AirfoilFolders) -> io::Result<Self> {
+        let library = open_library(&airfoil_folders)?;
+        Ok(Self::with_library(library, airfoil_folders))
+    }
+
+    fn with_library(library: AirfoilLibrary, airfoil_folders: AirfoilFolders) -> Self {
         Self {
             library,
+            airfoil_folders,
             open: BTreeMap::new(),
             last_id: 0,
         }
@@ -252,6 +274,7 @@ impl Documents {
         id: DocumentId,
         variants: &[Variant],
         text: &str,
+        thickness: ThicknessRange,
     ) -> Option<AirfoilSearch> {
         let mut in_model = self.open.get(&id)?.file.airfoils.clone();
         for name in airfoil_names(variants) {
@@ -259,12 +282,50 @@ impl Documents {
                 in_model.insert(name, airfoil);
             }
         }
-        Some(airfoils::search(&in_model, &self.library, text))
+        let own_folder = &self.airfoil_folders.own;
+        let found = airfoils::search(&in_model, &self.library, own_folder, text, thickness);
+        Some(found)
+    }
+
+    /// Imports `.airfoil` and `.dat` files into the library.
+    pub fn import_airfoils(&mut self, source: &AirfoilSource) -> io::Result<ImportReport> {
+        let own = &self.airfoil_folders.own;
+        let report = match source {
+            AirfoilSource::Files(paths) => import_files(paths, &self.library, own)?,
+            AirfoilSource::Folder(folder) => import_folder(folder, &self.library, own)?,
+        };
+        self.library = open_library(&self.airfoil_folders)?;
+        Ok(report)
+    }
+
+    /// Adds polars to an airfoil that has none, in the library and in all open models.
+    pub fn add_polars(&mut self, name: &str, polars: &[Polar]) -> Result<(), ImportFailure> {
+        if let Ok(mut airfoil) = self.library.load(name)
+            && airfoil.polars.is_empty()
+        {
+            airfoil.polars = polars.to_vec();
+            let AirfoilNameMatch::Found(name) = self.library.find(name) else {
+                return Ok(());
+            };
+            let name = name.to_owned();
+            self.library
+                .save(&self.airfoil_folders.own, &name, airfoil)?;
+        }
+        for document in self.open.values_mut() {
+            document.characteristics.remove(name);
+            if let Some(airfoil) = document.file.airfoils.get_mut(name)
+                && airfoil.polars.is_empty()
+            {
+                airfoil.polars = polars.to_vec();
+            }
+        }
+        Ok(())
     }
 
     /// From the model or, if the model does not have it, from the library.
     pub fn airfoil(&self, id: DocumentId, name: &str) -> Option<Airfoil> {
-        let in_model = self.open.get(&id)?.file.airfoils.get(name);
+        let document = self.open.get(&id);
+        let in_model = document.and_then(|d| d.file.airfoils.get(name));
         in_model.cloned().or_else(|| self.library.load(name).ok())
     }
 
@@ -313,7 +374,7 @@ impl Documents {
         view
     }
 
-    fn view(&self, id: DocumentId) -> Option<OpenModel> {
+    pub fn view(&self, id: DocumentId) -> Option<OpenModel> {
         Some(view(id, self.open.get(&id)?, &self.library))
     }
 
@@ -324,6 +385,10 @@ impl Documents {
             .find(|(_, d)| is_path(d))
             .map(|(id, _)| *id)
     }
+}
+
+fn open_library(folders: &AirfoilFolders) -> io::Result<AirfoilLibrary> {
+    AirfoilLibrary::open(&[&folders.shipped, &folders.own])
 }
 
 fn view(id: DocumentId, document: &Document, library: &AirfoilLibrary) -> OpenModel {
@@ -488,14 +553,20 @@ pub mod tests {
         }
     }
 
-    static LIBRARY: LazyLock<AirfoilLibrary> = LazyLock::new(|| {
-        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/airfoils");
-        AirfoilLibrary::open(&[&folder]).unwrap()
-    });
+    fn folders(own: PathBuf) -> AirfoilFolders {
+        let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/airfoils");
+        AirfoilFolders { shipped, own }
+    }
 
-    /// With the airfoils that the app ships.
+    /// The airfoils that the app ships.
+    pub fn library() -> &'static AirfoilLibrary {
+        static LIBRARY: LazyLock<AirfoilLibrary> =
+            LazyLock::new(|| open_library(&folders(PathBuf::from("no own airfoils"))).unwrap());
+        &LIBRARY
+    }
+
     pub fn test_documents() -> Documents {
-        Documents::new(LIBRARY.clone())
+        Documents::with_library(library().clone(), folders(PathBuf::from("no own airfoils")))
     }
 
     fn old_models() -> Vec<PathBuf> {
@@ -584,13 +655,49 @@ pub mod tests {
     }
 
     #[test]
+    fn an_imported_airfoil_fills_a_gap_and_gets_polars() {
+        let folder = TestFolder::new();
+        let mut documents = Documents::new(folders(folder.file("own"))).unwrap();
+        let mut model = sample(&mut documents);
+        for section in &mut model.variants[0].wing.sections {
+            section.airfoil = section.airfoil.take().map(|_| "My airfoil".to_owned());
+        }
+        let place = folder.file("model.liftoff");
+        documents
+            .save(model.id, model.variants.clone(), &place, false)
+            .unwrap();
+        let missing = |documents: &Documents| documents.view(model.id).unwrap().missing_airfoils;
+        assert_eq!(missing(&documents), ["My airfoil"]);
+
+        let coordinates = library().load("MH 32").unwrap().coordinates;
+        let lines = coordinates.iter().map(|[x, y]| format!("{x} {y}\n"));
+        let dat = folder.file("mine.dat");
+        fs::write(&dat, format!("My airfoil\n{}", lines.collect::<String>())).unwrap();
+        let report = documents
+            .import_airfoils(&AirfoilSource::Files(vec![dat]))
+            .unwrap();
+        assert_eq!(report.imported, ["My airfoil"]);
+        assert!(missing(&documents).is_empty());
+
+        let polar_count = |documents: &mut Documents| {
+            let airfoils = documents.characteristics(model.id, &model.variants[0]);
+            airfoils.unwrap()["My airfoil"].polars.len()
+        };
+        assert_eq!(polar_count(&mut documents), 0);
+        let polars = crate::wind_tunnel::polars(&coordinates);
+        documents.add_polars("My airfoil", &polars).unwrap();
+        assert_eq!(polar_count(&mut documents), polars.len());
+    }
+
+    #[test]
     fn missing_airfoils_are_found_in_a_folder() {
         let folder = TestFolder::new();
         let old = old_models()
             .into_iter()
             .find(|p| p.ends_with("Quasar E.mdl"))
             .unwrap();
-        let mut documents = Documents::new(AirfoilLibrary::default());
+        let mut documents =
+            Documents::with_library(AirfoilLibrary::default(), folders(PathBuf::new()));
         let model = documents.open(&old, &[]).unwrap();
         assert_eq!(model.missing_airfoils, ["MH 32"]);
 

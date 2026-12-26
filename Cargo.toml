@@ -11,6 +11,7 @@ publish = false
 [workspace.dependencies]
 liftoff-core = { path = "core" }
 liftoff-adapters = { path = "adapters" }
+liftoff-airfoil-analysis = { path = "airfoil-analysis" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

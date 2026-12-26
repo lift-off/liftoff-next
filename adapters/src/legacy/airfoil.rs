@@ -49,6 +49,7 @@ pub fn import_airfoil(content: &[u8]) -> Result<ImportedAirfoil, ImportError> {
             Ok(Polar {
                 reynolds: attribute_number(set, "value")?,
                 method: None,
+                confidence: None,
                 points,
                 unknown: UnknownFields::new(),
             })
@@ -67,8 +68,8 @@ pub fn import_airfoil(content: &[u8]) -> Result<ImportedAirfoil, ImportError> {
 }
 
 /// Orders the points in one line: trailing edge, upper side, leading edge, lower side, trailing
-/// edge.
-fn outline(points: &[Point]) -> Result<(Vec<Point>, CoordinateOrder), ImportError> {
+/// edge. The points are in percent of the chord.
+pub(crate) fn outline(points: &[Point]) -> Result<(Vec<Point>, CoordinateOrder), ImportError> {
     let mut runs = split_into_runs(points);
     runs.sort_by_key(|run| run.len());
     let (Some(a), Some(b)) = (runs.pop(), runs.pop()) else {

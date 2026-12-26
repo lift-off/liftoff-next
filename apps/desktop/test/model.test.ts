@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { OpenModel } from "../ui/backend.ts";
+import { polarChart } from "../ui/charts.ts";
 import { ModelDocument, VariantHistory, replaceAirfoil } from "../ui/document.ts";
 import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanelBreak } from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
@@ -182,4 +183,12 @@ test("a missing airfoil counts only while a section uses it", () => {
   assert.deepEqual(doc.missingAirfoils, ["MH 32"]);
   doc.history.change(withAirfoil(doc.history.variant, 0, "JX"));
   assert.deepEqual(doc.missingAirfoils, []);
+});
+
+test("the drag axis grows for an airfoil with much drag", () => {
+  const chart = (drag: number) =>
+    polarChart({ selected: [[0.5, drag], [0.8, drag * 1.2]], others: [], compared: undefined, axes: { lift: "", drag: "" }, format: (value) => value.toFixed(2) });
+  assert.match(chart(0.02), />0\.05</);
+  assert.doesNotMatch(chart(0.02), />0\.10</);
+  assert.match(chart(0.06), />0\.10</);
 });

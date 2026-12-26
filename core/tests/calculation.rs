@@ -139,6 +139,26 @@ fn zero_lift_values_agree_with_thin_airfoil_theory() {
 }
 
 #[test]
+fn a_tilted_outline_gives_the_same_zero_lift_values_and_camber() {
+    let straight = naca_2412();
+    let mut tilted = straight.clone();
+    for point in &mut tilted.coordinates {
+        point.y += 0.01 - 0.03 * point.x;
+    }
+    let values = |airfoil: &Airfoil| {
+        let characteristics = AirfoilCharacteristics::new(airfoil, MODERN).unwrap();
+        [
+            characteristics.zero_lift_angle_degrees.0,
+            characteristics.zero_lift_moment_coefficient,
+            airfoil.camber_percent().unwrap().0,
+        ]
+    };
+    for (actual, expected) in values(&tilted).into_iter().zip(values(&straight)) {
+        assert_close(actual, expected, 1e-9);
+    }
+}
+
+#[test]
 fn an_airfoil_without_two_sides_is_an_error() {
     let mut airfoil = naca_2412();
     airfoil.coordinates.truncate(3);

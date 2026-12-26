@@ -88,14 +88,14 @@ export interface PolarChart {
 
 const POLAR_SIZE = { width: 520, height: 300 };
 const POLAR_PLOT = { left: 40, right: 508, top: 10, bottom: 272 };
-/** Above this drag no model flies on purpose. */
-const MAX_DRAG = 0.05;
+/** Above this drag hardly any model flies on purpose. */
+const USUAL_MAX_DRAG = 0.05;
 
-/** Lift over drag as SVG text. The drag axis is always the same, so that airfoils are easy to compare. */
+/** Lift over drag as SVG text. The drag axis is the same for all usual airfoils, so that airfoils are easy to compare. */
 export function polarChart({ selected, others, compared, hovered, label, axes, format }: PolarChart): string {
   const { left, right, top, bottom } = POLAR_PLOT;
-  const { x, y, lifts } = polarScale({ selected, compared });
-  const drags = [0, 1, 2, 3, 4, 5].map((n) => n / 100);
+  const { x, y, lifts, maxDrag } = polarScale({ selected, compared });
+  const drags = [0, 1, 2, 3, 4, 5].map((n) => (n / 5) * maxDrag);
   const line = (points: PolarPoints, name: string) =>
     `<path class="chart-line ${name}" d="M${points.map(([lift, drag]) => `${x(drag)} ${y(lift)}`).join("L")}"/>`;
   const grid = lifts.map((lift) => `M${left} ${y(lift)}H${right}`).join("") + drags.map((drag) => `M${x(drag)} ${top}V${bottom}`).join("");
@@ -123,21 +123,25 @@ export function polarChart({ selected, others, compared, hovered, label, axes, f
 
 /** The index of the selected polar's point closest to a place in the chart, given as shares of its size. */
 export function nearestPolarPoint(chart: Pick<PolarChart, "selected" | "compared">, shareX: number, shareY: number): number {
-  const { x, y } = polarScale(chart);
+  const { x, y, maxDrag } = polarScale(chart);
   const distance = ([lift, drag]: PolarPoints[number]) =>
     Math.hypot(x(drag) - shareX * POLAR_SIZE.width, y(lift) - shareY * POLAR_SIZE.height);
-  const visible = chart.selected.map((point, i) => ({ i, distance: point[1] > MAX_DRAG ? Infinity : distance(point) }));
+  const visible = chart.selected.map((point, i) => ({ i, distance: point[1] > maxDrag ? Infinity : distance(point) }));
   return visible.reduce((best, point) => (point.distance < best.distance ? point : best)).i;
 }
 
 function polarScale({ selected, compared }: Pick<PolarChart, "selected" | "compared">) {
   const { left, right, top, bottom } = POLAR_PLOT;
-  const values = [...selected, ...(compared ?? [])].filter(([, drag]) => drag <= MAX_DRAG).map(([lift]) => lift);
+  const leastDrag = Math.min(...selected.map(([, drag]) => drag));
+  let maxDrag = USUAL_MAX_DRAG;
+  while (leastDrag > 0.7 * maxDrag) maxDrag *= 2;
+  const values = [...selected, ...(compared ?? [])].filter(([, drag]) => drag <= maxDrag).map(([lift]) => lift);
   const lifts = ticks(Math.min(-0.2, ...values), Math.max(1.2, ...values), 6);
   const [min, max] = [lifts[0]!, lifts.at(-1)!];
   return {
     lifts,
-    x: (drag: number) => round(left + (drag / MAX_DRAG) * (right - left)),
+    maxDrag,
+    x: (drag: number) => round(left + (drag / maxDrag) * (right - left)),
     y: (lift: number) => round(bottom - ((lift - min) / (max - min)) * (bottom - top)),
   };
 }

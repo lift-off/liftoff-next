@@ -4,19 +4,19 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use liftoff_adapters::airfoil_library::AirfoilLibrary;
 use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
 use liftoff_core::units::Millimeters;
 use serde::Serialize;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
-use crate::airfoils::{self, AirfoilDetails, AirfoilSearch};
+use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
-    DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION, OpenModel,
+    AirfoilSource, DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION,
+    OpenModel,
 };
-use crate::{menu, panel_break, samples};
+use crate::{menu, panel_break, samples, wind_tunnel};
 
 pub struct AppState {
     documents: Mutex<Documents>,
@@ -25,9 +25,9 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new(library: AirfoilLibrary) -> Self {
+    pub fn new(documents: Documents) -> Self {
         Self {
-            documents: Mutex::new(Documents::new(library)),
+            documents: Mutex::new(documents),
             airfoil_folders: Mutex::default(),
         }
     }
@@ -70,9 +70,10 @@ pub fn search_airfoils(
     id: DocumentId,
     variants: Vec<Variant>,
     text: String,
+    thickness: ThicknessRange,
 ) -> Option<AirfoilSearch> {
     let documents = state.documents();
-    documents.search_airfoils(id, &variants, &text)
+    documents.search_airfoils(id, &variants, &text, thickness)
 }
 
 /// `chord_mm` is for the speeds that belong to the Reynolds numbers.
@@ -85,6 +86,92 @@ pub fn airfoil_details(
 ) -> Option<AirfoilDetails> {
     let airfoil = state.documents().airfoil(id, &name)?;
     Some(airfoils::details(&name, &airfoil, Millimeters(chord_mm)))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AirfoilImport {
+    imported: Vec<String>,
+    already_there: Vec<String>,
+    /// The library has another airfoil with this name.
+    name_taken: Vec<String>,
+    outline_unclear: Vec<String>,
+    /// File names.
+    failed: Vec<String>,
+}
+
+/// Lets the user choose `.airfoil` and `.dat` files, or a folder with such files. `None` if the
+/// user cancels.
+#[tauri::command(async)]
+pub fn import_airfoils(
+    app: AppHandle,
+    state: State<AppState>,
+    from_folder: bool,
+) -> Result<Option<AirfoilImport>, FileProblem> {
+    let dialog = app.dialog().file();
+    let source = if from_folder {
+        let folder = dialog.blocking_pick_folder().and_then(to_path);
+        folder.map(AirfoilSource::Folder)
+    } else {
+        // Some systems tell upper and lower case apart.
+        let extensions = ["dat", "airfoil", "DAT", "AIRFOIL"];
+        let paths = dialog.add_filter("Airfoil", &extensions);
+        let paths = paths.blocking_pick_files();
+        paths.map(|p| AirfoilSource::Files(p.into_iter().filter_map(to_path).collect()))
+    };
+    let Some(source) = source else {
+        return Ok(None);
+    };
+    let report = state.documents().import_airfoils(&source)?;
+    let failed = report.failed.iter().map(|(path, _)| file_name(path));
+    Ok(Some(AirfoilImport {
+        failed: failed.collect(),
+        imported: report.imported,
+        already_there: report.already_there,
+        name_taken: report.name_taken,
+        outline_unclear: report.outline_unclear,
+    }))
+}
+
+/// Computes the polars of an airfoil that has none and stores them. False if there is no useful
+/// result.
+#[tauri::command(async)]
+pub fn compute_polars(
+    state: State<AppState>,
+    id: DocumentId,
+    name: String,
+) -> Result<bool, FileProblem> {
+    let Some(airfoil) = state.documents().airfoil(id, &name) else {
+        return Ok(false);
+    };
+    if !airfoil.polars.is_empty() {
+        return Ok(true);
+    }
+    // Without the lock, so that the rest of the app stays usable.
+    let polars = wind_tunnel::polars(&airfoil.coordinates);
+    if polars.is_empty() {
+        return Ok(false);
+    }
+    let stored = state.documents().add_polars(&name, &polars);
+    stored.map(|()| true).map_err(|_| FileProblem::Inaccessible)
+}
+
+/// The open models after a change of the library.
+#[tauri::command]
+pub fn reload_models(state: State<AppState>, ids: Vec<DocumentId>) -> Vec<OpenModel> {
+    let documents = state.documents();
+    ids.into_iter()
+        .filter_map(|id| documents.view(id))
+        .collect()
+}
+
+/// Copyright notices and licenses that the app has to show.
+#[tauri::command]
+pub fn notices() -> [&'static str; 2] {
+    [
+        include_str!("../../../../NOTICE"),
+        include_str!("../../../../airfoil-analysis/LICENSE-NeuralFoil.txt"),
+    ]
 }
 
 /// Lets the user choose models. Empty if the user cancels.

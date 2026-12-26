@@ -1185,3 +1185,54 @@ span.compared {
 .reynolds b {
   font-weight: 600;
 }
+
+.thickness {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 4px 0;
+}
+
+.airfoil-search .thickness input {
+  width: 52px;
+  height: 26px;
+  padding: 0 6px;
+  text-align: right;
+}
+
+.airfoil-search > .buttons {
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--border);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.reynolds small {
+  margin-left: 6px;
+}
+
+dialog.wide {
+  width: 640px;
+}
+
+.texts {
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 12px 0 18px;
+}
+
+.texts pre {
+  margin: 0 0 24px;
+  font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}

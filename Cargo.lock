@@ -1580,6 +1580,7 @@ name = "liftoff-desktop"
 version = "0.1.0"
 dependencies = [
  "liftoff-adapters",
+ "liftoff-airfoil-analysis",
  "liftoff-core",
  "serde",
  "tauri",
