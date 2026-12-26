@@ -1,0 +1,13 @@
+{
+  "name": "liftoff-desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node copy-static.mjs",
+    "test": "node --test --experimental-strip-types \"test/*.test.ts\"",
+    "start": "npm install --no-audit --no-fund && npm run build && cargo run --release -p liftoff-desktop"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

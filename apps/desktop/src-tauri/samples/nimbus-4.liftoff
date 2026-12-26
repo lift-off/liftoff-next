@@ -1,0 +1,98 @@
+{
+  "format": "liftoff-model",
+  "formatVersion": 1,
+  "id": "367e8796-30a9-54bb-8324-563148e7b968",
+  "name": "Nimbus 4",
+  "variants": [
+    {
+      "id": "fbc554bf-eab3-50aa-aefa-03811d916bbc",
+      "name": "Nimbus4_neu_V1",
+      "wing": {
+        "sections": [
+          {
+            "positionMm": 0,
+            "chordMm": 200,
+            "airfoil": "HQ 3.0-13",
+            "thicknessPercent": 13,
+            "sparWidthMm": 25
+          },
+          {
+            "positionMm": 1620,
+            "chordMm": 168,
+            "sweepOffsetMm": 11,
+            "thicknessPercent": 11.5
+          },
+          {
+            "positionMm": 2160,
+            "chordMm": 140,
+            "sweepOffsetMm": 26,
+            "thicknessPercent": 9.9
+          },
+          {
+            "positionMm": 2615,
+            "chordMm": 107,
+            "sweepOffsetMm": 39,
+            "thicknessPercent": 12.9
+          },
+          {
+            "positionMm": 2780,
+            "chordMm": 83,
+            "sweepOffsetMm": 28,
+            "thicknessPercent": 12.9
+          },
+          {
+            "positionMm": 2995,
+            "chordMm": 59,
+            "sweepOffsetMm": 47,
+            "thicknessPercent": 13.9
+          },
+          {
+            "positionMm": 3000,
+            "chordMm": 59,
+            "sweepOffsetMm": 157,
+            "airfoil": "HQ 3.0-14",
+            "thicknessPercent": 14,
+            "sparWidthMm": 13
+          }
+        ]
+      },
+      "horizontalTail": {
+        "distanceFromWingMm": 1250,
+        "sections": [
+          {
+            "positionMm": 0,
+            "chordMm": 142
+          },
+          {
+            "positionMm": 200,
+            "chordMm": 104,
+            "sweepOffsetMm": 24
+          },
+          {
+            "positionMm": 370,
+            "chordMm": 60,
+            "sweepOffsetMm": 57
+          }
+        ]
+      },
+      "design": {
+        "wingLoadingGPerDm2": 90,
+        "staticMarginPercent": 13,
+        "liftCoefficient": 0.8,
+        "tailArmMm": 1250
+      },
+      "neutralPoint": {
+        "minLiftCoefficient": 0.2,
+        "maxLiftCoefficient": 0.9
+      },
+      "spar": {
+        "construction": "carbon",
+        "maxLiftCoefficient": 0.8,
+        "maxSpeedMPerS": 50
+      },
+      "wingJoiner": {
+        "shape": "rectangular"
+      }
+    }
+  ]
+}

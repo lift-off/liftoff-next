@@ -12,7 +12,7 @@ Status: 26 December 2026. Implementation has started.
 | iOS, iPadOS | SwiftUI | Decided |
 | Android | Jetpack Compose | Decided |
 | Windows, macOS, Linux | One web UI for all three | Decided |
-| Desktop shell | Tauri. Try the wing editor on macOS first. Check early that it runs smoothly on Linux too | Proposed |
+| Desktop shell | Tauri. A first wing editor is in `apps/desktop`. Marc tries it on macOS, then we decide. Check early that it runs smoothly on Linux too | Proposed |
 | Manual tests by Marc | On macOS | Decided |
 | Electron | Not used. It ships its own Chromium, which needs regular security releases | Decided |
 | Polar calculation | NeuralFoil, ported to Rust in its own crate `airfoil-analysis` | Decided |
@@ -51,7 +51,7 @@ An arrow means "depends on". All arrows point to the core.
 
 ## Repository layout
 
-Proposed. One repository for everything. Only `assets`, `data`, `docs`, `specs` and `tools` exist today.
+Proposed. One repository for everything. `apps/ios`, `apps/android` and `help` do not exist yet.
 
 | Folder | Content |
 |---|---|

@@ -25,8 +25,12 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
+      # The desktop app needs a web view and takes minutes to build, so it is built only by hand, see below.
+      - run: cargo clippy --workspace --exclude liftoff-desktop --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --exclude liftoff-desktop --locked
+      - name: Desktop UI
+        run: npm ci && npm run build && npm test
+        working-directory: apps/desktop
       - name: The core and the airfoil analysis have no dependencies
         run: |
           test "$(cargo tree -p liftoff-core -e normal,build --locked | wc -l)" -eq 1
@@ -44,4 +48,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: npm ci && npm run build && npm test
+        working-directory: apps/desktop
       - run: cargo test --workspace --locked
