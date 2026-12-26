@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Liftoff model",
+  "description": "Model glider design with one or more variants. Holds inputs only, never calculated results. Lengths in mm. Unknown properties are allowed and must be preserved on save.",
+  "type": "object",
+  "required": [
+    "format",
+    "formatVersion",
+    "id",
+    "name",
+    "variants"
+  ],
+  "properties": {
+    "format": {
+      "const": "liftoff-model"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Stays the same when the file is renamed, synced or shared. A copy made as a new model gets a new id."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "modifiedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC. For display only. Conflicts are detected by comparing contents, not clocks."
+    },
+    "calculationMode": {
+      "enum": [
+        "modern",
+        "classic"
+      ],
+      "description": "Overrides the app setting for this model. Missing means: use the app setting."
+    },
+    "airfoilDatabaseVersion": {
+      "type": "string",
+      "description": "State of the airfoil database the embedded airfoils were taken from."
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "airfoils": {
+      "type": "object",
+      "description": "Every airfoil used by the variants, keyed by the name used in the sections.",
+      "additionalProperties": {
+        "$ref": "#/$defs/airfoil"
+      }
+    }
+  },
+  "$defs": {
+    "variant": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "wing",
+        "design"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "wing": {
+          "type": "object",
+          "required": [
+            "sections"
+          ],
+          "properties": {
+            "sections": {
+              "$ref": "#/$defs/sections"
+            }
+          }
+        },
+        "horizontalTail": {
+          "type": "object",
+          "required": [
+            "distanceFromWingMm",
+            "sections"
+          ],
+          "properties": {
+            "distanceFromWingMm": {
+              "type": "number",
+              "description": "From the leading edge of the wing root to the leading edge of the tail root."
+            },
+            "sections": {
+              "$ref": "#/$defs/sections"
+            }
+          }
+        },
+        "design": {
+          "type": "object",
+          "properties": {
+            "wingLoadingGPerDm2": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "staticMarginPercent": {
+              "type": "number",
+              "description": "Percent of the reference chord."
+            },
+            "liftCoefficient": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Lift coefficient the center of gravity is designed for."
+            },
+            "tailArmMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Missing means: Liftoff suggests a value."
+            }
+          }
+        },
+        "neutralPoint": {
+          "type": "object",
+          "properties": {
+            "minLiftCoefficient": {
+              "type": "number"
+            },
+            "maxLiftCoefficient": {
+              "type": "number"
+            }
+          }
+        },
+        "spar": {
+          "type": "object",
+          "properties": {
+            "construction": {
+              "enum": [
+                "carbon",
+                "pine"
+              ]
+            },
+            "maxLiftCoefficient": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "maxSpeedMPerS": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "wingJoiner": {
+          "type": "object",
+          "properties": {
+            "shape": {
+              "enum": [
+                "rectangular",
+                "round"
+              ]
+            }
+          }
+        },
+        "legacy": {
+          "type": "object",
+          "description": "Only written by the .mdl import, and only if the old file contradicts itself. Used by the classic mode.",
+          "properties": {
+            "simplifiedPanelBreak": {
+              "type": "object",
+              "required": [
+                "positionMm",
+                "chordMm"
+              ],
+              "properties": {
+                "positionMm": {
+                  "type": "number"
+                },
+                "chordMm": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 2,
+      "description": "Right half from the center line outwards: root first, tip last. The left half is mirrored.",
+      "prefixItems": [
+        {
+          "properties": {
+            "positionMm": {
+              "const": 0
+            }
+          }
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": [
+        "positionMm",
+        "chordMm"
+      ],
+      "properties": {
+        "positionMm": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Distance from the center line."
+        },
+        "chordMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sweepOffsetMm": {
+          "type": "number",
+          "description": "Leading edge behind (+) or ahead of (-) the leading edge of the root. Missing means: not entered, the quarter chord line is straight."
+        },
+        "airfoil": {
+          "type": "string",
+          "description": "Key in airfoils. Missing means: blended between the neighbours."
+        },
+        "thicknessPercent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Built thickness for the spar calculation."
+        },
+        "sparWidthMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "airfoil": {
+      "type": "object",
+      "required": [
+        "coordinates"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the coordinates come from."
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 10,
+          "description": "[x, y] as fraction of the chord. Order as in Selig .dat files: trailing edge, upper side, leading edge, lower side, trailing edge.",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "polars": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reynolds",
+              "points"
+            ],
+            "properties": {
+              "reynolds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "method": {
+                "type": "string",
+                "description": "Program and version that computed the polar."
+              },
+              "points": {
+                "type": "array",
+                "description": "[lift coefficient, drag coefficient]",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
