@@ -46,6 +46,21 @@ fn old_airfoil(top_percent: f64) -> String {
     )
 }
 
+/// The Finder writes accents in another form. For macOS the installed app is then damaged.
+#[test]
+fn shipped_files_have_ascii_names() {
+    let mut folders = vec![shipped_folder()];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            assert!(path.to_str().unwrap().is_ascii(), "{}", path.display());
+            if path.is_dir() {
+                folders.push(path);
+            }
+        }
+    }
+}
+
 #[test]
 fn all_shipped_airfoils_can_be_read() {
     let library = shipped();
