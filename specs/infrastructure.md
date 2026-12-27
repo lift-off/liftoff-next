@@ -1,6 +1,6 @@
 # Infrastructure
 
-> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Die Desktop-App aktualisiert sich selbst über GitHub Releases, das ist entschieden. Die Releases liegen im Repository liftoff-next, das kurz vor dem ersten Release öffentlich wird. Die Skripte für ein Release sind da, veröffentlicht ist noch nichts. Der Rest dieses Dokuments ist grösstenteils ein Vorschlag.
+> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Die Desktop-App aktualisiert sich selbst über GitHub Releases, das ist entschieden. Die Releases liegen im Repository liftoff-next, das seit dem 27. Dezember 2026 öffentlich ist. Die Skripte für ein Release sind da, veröffentlicht ist noch nichts. Der Rest dieses Dokuments ist grösstenteils ein Vorschlag.
 
 Status: 27 December 2026. The tools for releases of the desktop app exist. Nothing is released yet.
 
@@ -8,12 +8,12 @@ Status: 27 December 2026. The tools for releases of the desktop app exist. Nothi
 
 - No server and no platform run by Marc.
 - No new running costs.
-- The code is open source. The repository is private for now.
+- The code is open source and the repository is public.
 - The desktop app comes first, as a public beta for macOS, Windows and Linux. The apps for iOS and Android follow.
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
 - The desktop app updates itself from GitHub Releases, like Sylvra, Runa and Mina.
-- The releases are in liftoff-next. The repository becomes public shortly before the first release. Until then, installed apps cannot read the releases.
+- The releases are in liftoff-next.
 - The website is on Hostpoint, like the one of Solar Lens.
 
 ## Accounts
@@ -43,7 +43,7 @@ Proposed: GitHub Actions for tests and for the packages for Windows and Linux. T
 - `gh workflow run release-builds.yml -f windows_only=true` builds only the setup, for tests. It also works without the update key.
 - The Linux packages are built on Ubuntu 22.04, because they need at least the system libraries of the build.
 - Without a paid certificate, Windows shows a warning at the first start.
-- Builds in GitHub Actions are free for public repositories. While the repository is private, a monthly limit applies.
+- Builds in GitHub Actions are free, because the repository is public.
 - Google Play asks new private accounts for a test with 12 testers over 14 days. Check the current rule before the release.
 
 ### Beta
@@ -64,13 +64,20 @@ Once:
 2. Put the content of `liftoff.key.pub` into `plugins.updater.pubkey` in `tauri.conf.json`. Done for the key `ECF2B16A6694EE68`.
 3. Set the GitHub secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 4. `rustup target add x86_64-apple-darwin`
+5. Put the password of the update key into the keychain of the Mac, see the top of `tools/release/build_macos.sh`. macOS asks before it hands it out, so no tool reads it unnoticed.
+
+The skill `/release` in `.claude/skills/release` leads through the steps in Claude Code. It stops at the draft. Only Marc publishes.
 
 For each version:
 
 1. Set the version in `Cargo.toml`. Write what changed for users to `docs/releases/<version>.de.md` and `<version>.en.md`. Push to `main`.
-2. `tools/release/build_macos.sh` builds, signs and notarizes the macOS app. It needs the update key, see the top of the script.
-3. `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release.
-4. `tools/release/publish.sh` checks that all files belong to this commit and creates a draft. Installed apps see the version as soon as the draft is published.
+2. `tools/release/release.sh` runs these steps:
+   - `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release.
+   - `tools/release/build_macos.sh` builds, signs and notarizes the macOS app. At the end it installs the app from the DMG like a user and checks it.
+   - `tools/release/publish.sh` checks that all files belong to this commit and creates a draft.
+3. Install the files of the draft and start them. Then publish the draft. Installed apps see the version from then on.
+
+All files in the app need plain ASCII names. The Finder writes accents in another form when it copies the app, and macOS then calls it damaged.
 
 ## Website
 

@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -51,8 +52,13 @@ def main(old_repository: Path) -> None:
         for file in sorted(flat.glob("*.liftoff")):
             target = OUTPUT / family_of(file.stem)
             target.mkdir(parents=True, exist_ok=True)
-            shutil.move(file, target / file.name)
+            shutil.move(file, target / ascii_name(file.name))
     print_table()
+
+
+def ascii_name(name: str) -> str:
+    """The Finder writes accents in another form, which breaks the signature of the app."""
+    return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
 
 
 def family_of(name: str) -> str:
