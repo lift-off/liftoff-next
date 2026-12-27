@@ -57,6 +57,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 
 - The drawing is the workspace. It looks like a building plan on grid paper and is always up to date.
 - Each platform feels native.
+- On the desktop, the user opens one model and then works only on that one. The sidebar shows the views of this model, not the other models.
 - On the desktop, the sidebar always uses the full height. The input area on the right is always visible.
 - Sample models stand out only while the user has no own models.
 - Technical functions are explained in everyday language.

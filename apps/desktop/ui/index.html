@@ -7,29 +7,21 @@
     <script type="module" src="main.js"></script>
   </head>
   <body>
-    <nav class="sidebar" data-tauri-drag-region>
-      <h2 id="models-title"></h2>
-      <div id="models" class="models"></div>
-      <div class="models actions">
-        <button id="open" type="button"></button>
-        <button id="import" type="button"></button>
-      </div>
-      <h2 id="samples-title"></h2>
-      <div id="samples" class="models"></div>
-      <h2 id="library-title"></h2>
-      <div class="models"><button id="show-airfoils" type="button"></button></div>
+    <nav id="sidebar" class="sidebar" data-tauri-drag-region>
+      <button id="show-models" type="button"></button>
+      <h1 id="title" data-tauri-drag-region></h1>
+      <select id="variants"></select>
+      <div id="views" class="sidebar-group" role="group"></div>
+      <div id="pages" class="sidebar-group"></div>
       <div class="sidebar-end">
         <button id="mode-note" type="button" hidden></button>
-        <p id="about-samples"></p>
       </div>
     </nav>
     <aside id="help" class="help" hidden></aside>
     <div id="model" class="content">
       <header class="toolbar" data-tauri-drag-region>
-        <h1 id="title" data-tauri-drag-region></h1>
-        <select id="variants"></select>
-        <div id="views" class="segments" role="group"></div>
-        <button id="show-reports" type="button"></button>
+        <h1 id="view-title" data-tauri-drag-region></h1>
+        <span class="spacer" data-tauri-drag-region></span>
         <button id="save" type="button"></button>
         <button id="undo" type="button" class="icon">
           <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M8 5L3 10L8 15M3 10H13A5 5 0 0 1 13 20H9" /></svg>
@@ -61,6 +53,7 @@
         <aside id="inspector" class="inspector"></aside>
       </div>
     </div>
+    <section id="models" class="content" hidden></section>
     <section id="airfoils" class="content" hidden></section>
     <section id="reports" class="content" hidden></section>
     <div id="explanation" popover></div>
