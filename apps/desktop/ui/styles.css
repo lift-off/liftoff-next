@@ -229,6 +229,46 @@ button:disabled {
   margin-top: 24px;
 }
 
+.recent-models {
+  max-width: 718px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.recent-models button {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 14px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.recent-models button + button {
+  border-top: 1px solid var(--border);
+}
+
+.recent-models button:focus-visible {
+  outline-offset: -2px;
+}
+
+.recent-models :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-models b {
+  font-weight: 600;
+}
+
+.recent-models small {
+  color: var(--muted);
+}
+
 .model-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

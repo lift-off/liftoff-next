@@ -5,6 +5,7 @@ export type Language = "de" | "en";
 const de = {
   models: "Modelle",
   openModels: "Geöffnet",
+  recentModels: "Zuletzt geöffnet",
   noOwnModels: "Öffne ein eigenes Modell oder beginne mit einem Beispiel.",
   unsaved: "nicht gesichert",
   variantCount: (count: number) => `${count} Varianten`,
@@ -469,6 +470,7 @@ export type Term = keyof Texts["terms"];
 const en: Texts = {
   models: "Models",
   openModels: "Open",
+  recentModels: "Recently opened",
   noOwnModels: "Open a model of your own or start with a sample.",
   unsaved: "not saved",
   variantCount: (count) => `${count} variants`,

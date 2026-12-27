@@ -6,6 +6,7 @@ mod commands;
 mod documents;
 mod menu;
 mod panel_break;
+mod recent;
 mod samples;
 mod settings;
 mod sweep;
@@ -16,6 +17,7 @@ use tauri::path::BaseDirectory;
 use tauri::{Emitter, Manager, WindowEvent};
 
 use documents::{AirfoilFolders, Documents};
+use recent::RecentModels;
 use settings::SettingsStore;
 
 fn main() {
@@ -30,7 +32,8 @@ fn main() {
                 own: settings.airfoil_folder().to_owned(),
             })?;
             documents.set_mode(settings.settings().preferences.calculation_mode.into());
-            app.manage(commands::AppState::new(documents, settings));
+            let recent = RecentModels::open(data.join("recent.json"));
+            app.manage(commands::AppState::new(documents, settings, recent));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -42,6 +45,8 @@ fn main() {
             commands::reload_models,
             commands::about,
             commands::open_files,
+            commands::recent_models,
+            commands::open_recent,
             commands::find_airfoils,
             commands::save_model,
             commands::close_model,
