@@ -514,6 +514,14 @@ pub fn show_model_file(state: State<AppState>, id: DocumentId) -> Result<(), Fil
     Ok(show_in_folder(&path.ok_or(FileProblem::Inaccessible)?)?)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedShape {
+    variant: Variant,
+    /// Not taken over.
+    unknown_airfoils: Vec<String>,
+}
+
 /// Lets the user choose a Wing Designer file and takes over its shape. `None` if the user cancels.
 #[tauri::command(async)]
 pub fn import_from_wing_designer(
@@ -522,7 +530,7 @@ pub fn import_from_wing_designer(
     id: DocumentId,
     mut variant: Variant,
     surface: Surface,
-) -> Result<Option<Variant>, FileProblem> {
+) -> Result<Option<ImportedShape>, FileProblem> {
     let dialog = app.dialog().file();
     let dialog = dialog.add_filter("Wing Designer", &["s4w", "S4W"]);
     let Some(path) = dialog.blocking_pick_file().and_then(to_path) else {
@@ -531,8 +539,11 @@ pub fn import_from_wing_designer(
     let sections = import_wing_designer(&fs::read(path)?).map_err(|_| FileProblem::Unreadable)?;
     let documents = state.documents();
     let is_known = |name: &str| documents.airfoil(id, name).is_some();
-    wing_designer::replace(&mut variant, surface, sections, is_known);
-    Ok(Some(variant))
+    let unknown_airfoils = wing_designer::replace(&mut variant, surface, sections, is_known);
+    Ok(Some(ImportedShape {
+        variant,
+        unknown_airfoils,
+    }))
 }
 
 /// Writes the wing or the tail for Wing Designer. False if the user cancels.

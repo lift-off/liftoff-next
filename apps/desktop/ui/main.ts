@@ -736,12 +736,14 @@ async function sendModel(): Promise<void> {
 async function importShape(surface: Surface): Promise<void> {
   const doc = current;
   try {
-    const variant = await importFromWingDesigner(doc.id, doc.history.variant, surface);
-    if (!variant) return;
+    const imported = await importFromWingDesigner(doc.id, doc.history.variant, surface);
+    if (!imported) return;
+    const { variant, unknownAirfoils } = imported;
     showView("form");
     change(variant);
     select({ surface, index: 0 });
     if (surface === "horizontalTail") await tell(texts[language].checkTailDistance);
+    if (unknownAirfoils.length > 0) await tell(texts[language].airfoilNotTaken(unknownAirfoils.join(", ")));
   } catch (error) {
     await tell(problemOf(error));
   }
