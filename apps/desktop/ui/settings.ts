@@ -67,8 +67,8 @@ function general(): HTMLElement[] {
   const s = t.settings;
   return [
     group(
-      choice(s.language, [[null, s.system], ["de", "Deutsch"], ["en", "English"]], settings.language, (language) => change({ language })),
-      choice(s.theme, [[null, s.system], ["paper", s.paper], ["blueprint", s.blueprint]], settings.theme, (theme) => change({ theme })),
+      choice(s.language, [[null, s.automatic], ["de", "Deutsch"], ["en", "English"]], settings.language, (language) => change({ language })),
+      choice(s.theme, [[null, s.automatic], ["paper", s.light], ["blueprint", s.dark]], settings.theme, (theme) => change({ theme })),
     ),
     footnote(s.generalNote),
   ];
