@@ -32,10 +32,24 @@ Work in the main folder of the repository, on `main`.
 Skip what is already there.
 
 1. Set `version` under `[workspace.package]` in `Cargo.toml`, then run `cargo update --workspace --offline` for `Cargo.lock`.
-2. Read `git log v<last version>..HEAD`. Write what changed for users to `docs/releases/<version>.de.md` and `<version>.en.md`: a few short points, no internals, German with `ss`. The app shows this text in the update card.
+2. Write the release notes to `docs/releases/<version>.de.md` and `<version>.en.md`, see below.
 3. For 1.0, read "Beta" in the spec first.
 4. Show Marc both texts. Go on when he agrees.
 5. Run `cargo test --workspace`, commit as "Release <version>" and push to `main`.
+
+### Release notes
+
+The readers are model builders, not developers. The same text is on GitHub and in the update card of the app.
+
+- Read all changes since the last release: `git log v<last version>..HEAD`, and the diff where a title does not show the effect.
+- Describe only what a user notices, and what it is good for. Leave out code, tests, builds, tools and the website.
+- Always name a change that affects calculated results, first in the list. Say which values change, in which direction if known, and what this means for existing models: whether saved models now show other values, and whether the classic mode stays the same. `specs/calculation.md` has the reasons.
+- Also name what users have to do, and known problems.
+- Everyday language, short sentences, at most about six points. Use the names from the UI and from `specs/ubiquitous_language.md`. No commit numbers and no names of files or libraries.
+- German and English say the same. German with `ss` and "du".
+- Promise nothing that is not tested. If nothing changed for users, say so in one sentence.
+
+Example: not "Refactor neutral point calculation", but "Der Schwerpunkt bei stark gepfeilten Flügeln ist genauer. Bestehende Modelle zeigen dort neue Werte. Im Modus «Klassisch» bleibt alles gleich."
 
 ## 3. Build
 
