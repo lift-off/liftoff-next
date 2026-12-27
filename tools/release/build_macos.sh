@@ -40,7 +40,8 @@ fi
 # The build runs code of all dependencies, so it must not see the update key.
 unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PATH TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
-IDENTITY="${SIGNING_IDENTITY:-$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .*($TEAM_ID)\)\"/\1/p" | head -1)}"
+# The SHA-1 of the certificate, because codesign does not find the name with its "ü".
+IDENTITY="${SIGNING_IDENTITY:-$(security find-identity -v -p codesigning | sed -n "s/^.* \([0-9A-F]\{40\}\) \"Developer ID Application: .*($TEAM_ID)\".*/\1/p" | head -1)}"
 [[ -n "$IDENTITY" ]] || { echo "No Developer ID Application certificate of team $TEAM_ID in the keychain." >&2; exit 1; }
 
 if [[ "${SKIP_NOTARIZE:-0}" != "1" ]]; then
