@@ -5,6 +5,7 @@ mod calculation;
 mod commands;
 mod documents;
 mod menu;
+mod old_liftoff;
 mod panel_break;
 mod recent;
 mod samples;
@@ -30,7 +31,9 @@ fn main() {
         .setup(|app| {
             let airfoils = app.path().resolve("airfoils", BaseDirectory::Resource)?;
             let data = app.path().app_data_dir()?;
-            let settings = SettingsStore::open(data.join("settings.json"), data.join("airfoils"));
+            let models = app.path().document_dir()?.join("Liftoff");
+            let settings =
+                SettingsStore::open(data.join("settings.json"), data.join("airfoils"), models);
             let mut documents = Documents::new(AirfoilFolders {
                 shipped: airfoils,
                 own: settings.airfoil_folder().to_owned(),
@@ -51,6 +54,10 @@ fn main() {
             commands::reload_models,
             commands::about,
             commands::open_files,
+            commands::find_old_liftoff,
+            commands::choose_old_liftoff,
+            commands::copy_old_liftoff,
+            commands::end_welcome,
             commands::recent_models,
             commands::open_recent,
             commands::find_airfoils,

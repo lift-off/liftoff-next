@@ -26,7 +26,11 @@ If both folders are in your cloud, you have everything on several computers. New
 <a id="old-models"></a>
 ## Import old models
 
-"Import old models…" opens .mdl files of the old Liftoff. The old file stays as it is, you get a new model.
+"Import old models…" brings over models and your own airfoils from the old Liftoff. On Windows, Liftoff finds them itself. On another computer, you choose a folder with copies of the old files.
+
+Liftoff only copies. The old files stay as they are, and you can keep using the old Liftoff. Samples and included airfoils stay there. If you changed an included airfoil, it comes as your "own version", and your models use it.
+
+To open a single .mdl file, use "Open…".
 
 If something in the old file is incomplete or contradicts itself, you see a note above the drawing. Check the shape then. If an airfoil is missing, see [Missing airfoils](airfoils.md#missing).
 

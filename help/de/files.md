@@ -26,7 +26,11 @@ Liegen beide Ordner in deiner Cloud, hast du alles auf mehreren Computern. Neue 
 <a id="old-models"></a>
 ## Alte Modelle übernehmen
 
-Mit «Alte übernehmen…» öffnest du .mdl-Dateien des alten Liftoff. Die alte Datei bleibt unverändert, es entsteht ein neues Modell.
+Mit «Alte übernehmen…» holst du Modelle und eigene Profile aus dem alten Liftoff. Unter Windows findet Liftoff sie selbst. Auf einem anderen Computer wählst du einen Ordner mit Kopien der alten Dateien.
+
+Liftoff kopiert nur. Die alten Dateien bleiben unverändert, und das alte Liftoff kannst du weiter benutzen. Beispiele und mitgelieferte Profile bleiben dort. Hast du ein mitgeliefertes Profil geändert, kommt es als «eigene Version» dazu, und deine Modelle verwenden sie.
+
+Eine einzelne .mdl-Datei öffnest du mit «Öffnen…».
 
 Sind in der alten Datei Angaben unvollständig oder widersprüchlich, steht das über der Zeichnung. Prüfe dann die Form. Fehlt ein Profil, hilft [Fehlende Profile](airfoils.md#missing).
 

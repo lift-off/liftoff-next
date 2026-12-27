@@ -4,10 +4,15 @@ import {
   airfoilOutline,
   changePreferences,
   closeModel,
+  chooseFolder,
+  chooseOldLiftoff,
   closeWindow,
+  copyOldLiftoff,
   createModel,
   designModel,
+  endWelcome,
   findAirfoils,
+  findOldLiftoff,
   followInHelp,
   importAirfoils,
   insertPanelBreak,
@@ -25,7 +30,7 @@ import {
   showHelp,
   showWindow,
 } from "./backend.ts";
-import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
+import type { AirfoilImport, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
@@ -55,7 +60,9 @@ import { QuickDesign } from "./quickdesign.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
+import { Tour } from "./tour.ts";
 import { UpdateCard } from "./updates.ts";
+import { Welcome } from "./welcome.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
@@ -133,7 +140,31 @@ const modelsPage = new ModelsPage(byId("models"), {
   create: () => void fileActions.newModel(),
   open: () => void fileActions.open(),
   openRecent: ({ path }) => void exclusively(() => open(openRecent(path))),
-  importOld: () => void fileActions.import(),
+  importOld: () => openWelcome(true),
+});
+
+const tour = new Tour();
+
+const hero = documents.find(({ name }) => name.startsWith("Nimbus")) ?? current;
+const welcome = new Welcome(byId("welcome"), hero.history.variant, {
+  create: () =>
+    void exclusively(async () => {
+      await startModel();
+      tour.start(language);
+    }),
+  sample: startTour,
+  finish: showModels,
+  closed: () => void endWelcome().catch((error: unknown) => console.error("endWelcome failed", error)),
+  chooseTarget: () => void exclusively(() => chooseFolder("models")),
+  chooseMode: (isClassic) => {
+    const { language, theme } = settings;
+    const calculationMode = isClassic ? "classic" : "modern";
+    changePreferences({ language, theme, calculationMode }).catch((error: unknown) => console.error("changePreferences failed", error));
+  },
+  find: findOldLiftoff,
+  choose: chooseOldLiftoff,
+  copy: copyOldModels,
+  format,
 });
 
 const reportLook = newLook(true);
@@ -146,7 +177,7 @@ onOpenHelp((target) => {
 });
 
 function currentHelp(): HelpTarget {
-  if (modelsPage.isOpen) return "first-steps";
+  if (modelsPage.isOpen || welcome.isOpen) return "first-steps";
   if (airfoilPage.isOpen) return "airfoils";
   return reportPage.isOpen ? "reports" : VIEW_HELP[view];
 }
@@ -157,9 +188,14 @@ function zoom(factor: number | "reset"): void {
   else target.zoom(factor);
 }
 
+/** The other pages are about no single model. */
+function isInModel(): boolean {
+  return !modelsPage.isOpen && !welcome.isOpen;
+}
+
 /** Another page covers the drawing. */
 function isCovered(): boolean {
-  return modelsPage.isOpen || airfoilPage.isOpen || reportPage.isOpen;
+  return !isInModel() || airfoilPage.isOpen || reportPage.isOpen;
 }
 
 async function openReports(): Promise<void> {
@@ -174,7 +210,7 @@ async function openReports(): Promise<void> {
   );
   const shown = variants[doc.variants.indexOf(variant)]!;
   const rootOutline = await loadOutline(doc.id, variant.wing.sections[0]!.airfoil);
-  if (doc !== current || variant !== doc.history.variant || modelsPage.isOpen) return;
+  if (doc !== current || variant !== doc.history.variant || !isInModel()) return;
   airfoilPage.close();
   byId("model").hidden = true;
   const t = texts[language];
@@ -317,6 +353,7 @@ function render(): void {
   // Last, because the texts above decide how much room is left for the drawing.
   if (look.is3d) modelView.update(variant);
   else drawing.update(state);
+  tour.follow();
 }
 
 /** Shows what is left to do after an import. */
@@ -447,6 +484,8 @@ async function startModel(): Promise<void> {
 
 function show(doc: ModelDocument, history = doc.history): void {
   finishInput();
+  tour.stop();
+  welcome.close();
   modelsPage.close();
   airfoilPage.close();
   reportPage.close();
@@ -462,15 +501,50 @@ function show(doc: ModelDocument, history = doc.history): void {
 }
 
 /** Leaves the model. It stays open, together with its unsaved changes. */
-function showModels(): void {
+function leaveModel(): void {
   finishInput();
+  tour.stop();
   airfoilPage.close();
   reportPage.close();
   byId("sidebar").hidden = true;
   byId("model").hidden = true;
+}
+
+function showModels(): void {
+  leaveModel();
+  welcome.close();
   modelsPage.open();
   renderFrame();
   void updateRecent();
+}
+
+/** `isLater` starts with the import from the old Liftoff. */
+function openWelcome(isLater: boolean): void {
+  if (isBusy) return;
+  leaveModel();
+  modelsPage.close();
+  void welcome.open(isLater);
+  renderFrame();
+}
+
+/** In the shown model or, without one, in a sample. */
+function startTour(): void {
+  if (isInModel()) showView("design");
+  else showFromStart(documents.find(({ origin, name }) => origin === "sample" && name.startsWith("Quasar")) ?? documents[0]!);
+  tour.start(language);
+}
+
+async function copyOldModels(models: number[], withAirfoils: boolean, ownVersion: string): Promise<CopiedFiles | undefined> {
+  try {
+    const copied = await copyOldLiftoff(models, withAirfoils, ownVersion);
+    documents = [...documents, ...copied.models.map((model) => new ModelDocument(model, "file"))];
+    if (copied.airfoils.length > 0) await reloadAirfoils();
+    await tellFailed(copied.failed);
+    return copied;
+  } catch (error) {
+    await tell(texts[language].fileProblems[error as FileProblem] ?? String(error));
+    return undefined;
+  }
 }
 
 async function updateRecent(): Promise<void> {
@@ -504,9 +578,19 @@ async function open(files: Promise<OpenedFiles>): Promise<void> {
   });
   documents = [...new Set([...documents, ...opened])];
   if (opened[0]) showFromStart(opened[0]);
-  if (failed.length > 0) {
-    const { fileProblems } = texts[language];
-    await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
+  await tellFailed(failed);
+}
+
+async function tellFailed(failed: FailedFile[]): Promise<void> {
+  if (failed.length === 0) return;
+  const { fileProblems } = texts[language];
+  await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
+}
+
+/** After a change of the library. */
+async function reloadAirfoils(): Promise<void> {
+  for (const model of await reloadModels(documents.map(({ id }) => id))) {
+    documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
   }
 }
 
@@ -534,9 +618,7 @@ async function importOwnAirfoils(fromFolder: boolean): Promise<void> {
     return;
   }
   if (!report) return;
-  for (const model of await reloadModels(documents.map(({ id }) => id))) {
-    documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
-  }
+  await reloadAirfoils();
   const { imported, alreadyThere, nameTaken, outlineUnclear, failed } = report;
   const shown = imported[0] ?? alreadyThere[0];
   if (shown !== undefined) airfoilPage.showImported(shown);
@@ -644,7 +726,7 @@ function showLook(is3d: boolean): void {
 /** Commands for a model do nothing while the user chooses one. */
 function inModel(action: () => void): () => void {
   return () => {
-    if (!modelsPage.isOpen) action();
+    if (isInModel()) action();
   };
 }
 
@@ -672,12 +754,12 @@ async function applySettings(changed: Settings): Promise<void> {
   if (languageOf(settings) !== language) {
     language = languageOf(settings);
     airfoilPage.translate(texts[language], wingSectionName());
+    tour.translate(language);
   }
+  welcome.update(language, settings);
   if (settings.airfoilFolder !== before.airfoilFolder) {
     outlines.clear();
-    for (const model of await reloadModels(documents.map(({ id }) => id))) {
-      documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
-    }
+    await reloadAirfoils();
   }
   renderFrame();
   update();
@@ -800,14 +882,16 @@ byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
 
 const fileActions = {
   newModel: () => exclusively(startModel),
-  open: () => exclusively(() => open(openFiles(false))),
-  import: () => exclusively(() => open(openFiles(true))),
+  open: () => exclusively(() => open(openFiles())),
   save: () => exclusively(() => save(current)),
 };
 byId("save").addEventListener("click", () => void fileActions.save());
 
 const menuActions: Record<string, () => void> = {
   ...fileActions,
+  import: () => openWelcome(true),
+  welcome: () => openWelcome(false),
+  tour: startTour,
   models: () => {
     if (!modelsPage.isOpen) showModels();
   },
@@ -841,4 +925,6 @@ void onCloseRequested(() => void exclusively(quit));
 void onMenu((id) => menuActions[id]?.());
 void onSettings((changed) => void applySettings(changed));
 
-showModels();
+welcome.update(language, settings);
+if (settings.isWelcomed) showModels();
+else openWelcome(false);

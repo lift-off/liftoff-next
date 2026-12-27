@@ -256,9 +256,26 @@ pub struct ImportReport {
     pub already_there: Vec<String>,
     /// The library has another airfoil with this name. It was not replaced.
     pub name_taken: Vec<String>,
+    /// The library has another airfoil with this name, so this one has a name of its own.
+    pub renamed: Vec<Renamed>,
     /// Imported, but the outline is probably damaged. A person has to check it.
     pub outline_unclear: Vec<String>,
     pub failed: Vec<(PathBuf, ImportFailure)>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Renamed {
+    pub from: String,
+    pub to: String,
+}
+
+/// An airfoil of the old Liftoff that the library does not have.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OwnAirfoil {
+    pub path: PathBuf,
+    pub name: String,
+    /// The library has another airfoil with this name.
+    pub is_changed: bool,
 }
 
 #[derive(Debug)]
@@ -301,6 +318,51 @@ pub fn import_files(
     library: &AirfoilLibrary,
     target: &Path,
 ) -> io::Result<ImportReport> {
+    import(paths, library, target, None)
+}
+
+/// Like [`import_files`], but an airfoil whose name is taken gets a name of its own, such as
+/// "RG 15 (own version)" with the `label` "own version".
+pub fn import_own_versions(
+    paths: &[PathBuf],
+    library: &AirfoilLibrary,
+    target: &Path,
+    label: &str,
+) -> io::Result<ImportReport> {
+    import(paths, library, target, Some(label))
+}
+
+/// What [`import_own_versions`] would import. Leaves out files that cannot be read.
+pub fn own_airfoils(paths: &[PathBuf], library: &AirfoilLibrary, label: &str) -> Vec<OwnAirfoil> {
+    let own = paths.iter().filter_map(|path| {
+        let (names, airfoil) = read_foreign_airfoil(path).ok()?;
+        if names
+            .iter()
+            .any(|name| has_airfoil(library, name, &airfoil))
+        {
+            return None;
+        }
+        let free = names.iter().find(|name| is_unknown(library, name));
+        let mut versions =
+            own_version_names(&names[0], label).take_while(|name| !is_unknown(library, name));
+        if free.is_none() && versions.any(|name| has_airfoil(library, &name, &airfoil)) {
+            return None;
+        }
+        Some(OwnAirfoil {
+            path: path.clone(),
+            name: free.unwrap_or(&names[0]).clone(),
+            is_changed: free.is_none(),
+        })
+    });
+    own.collect()
+}
+
+fn import(
+    paths: &[PathBuf],
+    library: &AirfoilLibrary,
+    target: &Path,
+    own_version_label: Option<&str>,
+) -> io::Result<ImportReport> {
     fs::create_dir_all(target)?;
     let mut report = ImportReport::default();
     for path in paths {
@@ -311,19 +373,30 @@ pub fn import_files(
                 continue;
             }
         };
-        let is_present = |name: &String| match library.load(name) {
-            Ok(existing) => has_same_data(&existing, &airfoil),
-            Err(_) => false,
-        };
-        if let Some(name) = names.iter().find(|name| is_present(name)) {
+        if let Some(name) = names
+            .iter()
+            .find(|name| has_airfoil(library, name, &airfoil))
+        {
             report.already_there.push(name.clone());
             continue;
         }
-        let is_free = |name: &&String| {
-            let is_unknown = matches!(library.load(name), Err(LoadError::NotFound));
-            is_unknown && !own_path(target, name).exists()
-        };
-        let Some(name) = names.iter().find(is_free).cloned() else {
+        let is_free = |name: &str| is_unknown(library, name) && !own_path(target, name).exists();
+        let name = if let Some(name) = names.iter().find(|name| is_free(name)) {
+            name.clone()
+        } else if let Some(label) = own_version_label {
+            let to = own_version_names(&names[0], label)
+                .find(|name| is_free(name) || has_airfoil(library, name, &airfoil))
+                .expect("there is always another number");
+            report.renamed.push(Renamed {
+                from: names[0].clone(),
+                to: to.clone(),
+            });
+            if !is_free(&to) {
+                report.already_there.push(to);
+                continue;
+            }
+            to
+        } else {
             report.name_taken.push(names[0].clone());
             continue;
         };
@@ -335,10 +408,30 @@ pub fn import_files(
                 }
                 report.imported.push(name);
             }
-            Err(failure) => report.failed.push((path.clone(), failure)),
+            Err(failure) => {
+                report.renamed.retain(|renamed| renamed.to != name);
+                report.failed.push((path.clone(), failure));
+            }
         }
     }
     Ok(report)
+}
+
+/// "RG 15 (own version)", "RG 15 (own version 2)" and so on.
+fn own_version_names(name: &str, label: &str) -> impl Iterator<Item = String> {
+    (1..).map(move |number| match number {
+        1 => format!("{name} ({label})"),
+        _ => format!("{name} ({label} {number})"),
+    })
+}
+
+fn has_airfoil(library: &AirfoilLibrary, name: &str, airfoil: &Airfoil) -> bool {
+    let present = library.load(name);
+    present.is_ok_and(|present| has_same_data(&present, airfoil))
+}
+
+fn is_unknown(library: &AirfoilLibrary, name: &str) -> bool {
+    matches!(library.load(name), Err(LoadError::NotFound))
 }
 
 /// The names begin with the best one. There is always one.

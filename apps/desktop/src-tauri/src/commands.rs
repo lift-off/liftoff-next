@@ -17,9 +17,10 @@ use tauri_plugin_dialog::{DialogExt, FilePath};
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
-    AirfoilSource, DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION,
-    OpenModel,
+    AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, MODEL_EXTENSION,
+    OLD_MODEL_EXTENSION, OpenModel, file_name,
 };
+use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
@@ -34,6 +35,8 @@ pub struct AppState {
     help_target: Mutex<String>,
     /// Chosen by the user since the start.
     airfoil_folders: Mutex<Vec<PathBuf>>,
+    /// What the welcome page shows.
+    old_liftoff: Mutex<OldLiftoff>,
 }
 
 impl AppState {
@@ -44,6 +47,7 @@ impl AppState {
             recent: Mutex::new(recent),
             help_target: Mutex::default(),
             airfoil_folders: Mutex::default(),
+            old_liftoff: Mutex::default(),
         }
     }
 
@@ -69,13 +73,6 @@ impl AppState {
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FailedFile {
-    file_name: String,
-    problem: FileProblem,
 }
 
 #[derive(Default, Serialize)]
@@ -224,13 +221,9 @@ pub fn about() -> About {
 
 /// Lets the user choose models. Empty if the user cancels.
 #[tauri::command(async)]
-pub fn open_files(app: AppHandle, state: State<AppState>, only_old: bool) -> OpenedFiles {
-    let extensions: &[&str] = if only_old {
-        &[OLD_MODEL_EXTENSION]
-    } else {
-        &[MODEL_EXTENSION, OLD_MODEL_EXTENSION]
-    };
-    let mut dialog = app.dialog().file().add_filter("Liftoff", extensions);
+pub fn open_files(app: AppHandle, state: State<AppState>) -> OpenedFiles {
+    let extensions = [MODEL_EXTENSION, OLD_MODEL_EXTENSION];
+    let mut dialog = app.dialog().file().add_filter("Liftoff", &extensions);
     if let Some(folder) = &state.settings().settings().model_folder {
         dialog = dialog.set_directory(folder);
     }
@@ -249,13 +242,108 @@ fn open_paths(state: &AppState, paths: impl Iterator<Item = PathBuf>) -> OpenedF
                 state.remember(model.id);
                 opened.models.push(model);
             }
-            Err(problem) => opened.failed.push(FailedFile {
-                file_name: file_name(&path),
-                problem,
-            }),
+            Err(problem) => opened.failed.push(FailedFile::new(&path, problem)),
         }
     }
     opened
+}
+
+/// Looks where the old Liftoff keeps its files on this computer. `None` if there is nothing to
+/// copy. `own_version` marks the name of a changed airfoil.
+#[tauri::command(async)]
+pub fn find_old_liftoff(state: State<AppState>, own_version: String) -> Option<OldLiftoffView> {
+    let found = old_liftoff::installed_files()?;
+    let view = look_at(&state, found, &own_version);
+    (!view.is_empty()).then_some(view)
+}
+
+/// Lets the user choose a folder with files of the old Liftoff. `None` if the user cancels.
+#[tauri::command(async)]
+pub fn choose_old_liftoff(
+    app: AppHandle,
+    state: State<AppState>,
+    own_version: String,
+) -> Option<OldLiftoffView> {
+    let folder = to_path(app.dialog().file().blocking_pick_folder()?)?;
+    Some(look_at(
+        &state,
+        old_liftoff::files_in(&folder),
+        &own_version,
+    ))
+}
+
+fn look_at(state: &AppState, files: old_liftoff::Files, own_version: &str) -> OldLiftoffView {
+    // Without the locks, so that the rest of the app stays usable.
+    let library = state.documents().library().clone();
+    let target = state.settings().model_folder().to_owned();
+    let (old, view) = OldLiftoff::read(files, &library, own_version, &target);
+    *lock(&state.old_liftoff) = old;
+    view
+}
+
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopiedFiles {
+    #[serde(flatten)]
+    files: OpenedFiles,
+    /// Positions of the models that are not in `files`.
+    failed_models: Vec<usize>,
+    /// Names in the library.
+    airfoils: Vec<String>,
+}
+
+/// Copies the chosen models and maybe the own airfoils of the old Liftoff. `models` are positions
+/// in the list of the last look.
+#[tauri::command(async)]
+pub fn copy_old_liftoff(
+    state: State<AppState>,
+    models: Vec<usize>,
+    with_airfoils: bool,
+    own_version: String,
+) -> Result<CopiedFiles, FileProblem> {
+    let old = lock(&state.old_liftoff);
+    let target = state.settings().model_folder().to_owned();
+    let mut copied = CopiedFiles::default();
+    let mut renamed = Vec::new();
+    if with_airfoils {
+        let own = old.own_airfoils();
+        let report = state.documents().import_own_airfoils(own, &own_version)?;
+        renamed = report.renamed;
+        copied.airfoils = report.imported;
+        let failed = report.failed.iter();
+        let failed = failed.map(|(path, _)| FailedFile::new(path, FileProblem::Unreadable));
+        copied.files.failed.extend(failed);
+    }
+    for index in models {
+        let Some(path) = old.model(index) else {
+            continue;
+        };
+        let result = state
+            .documents()
+            .copy_old_model(path, old.airfoils(), &renamed, &target);
+        match result {
+            Ok(model) => {
+                state.remember(model.id);
+                copied.files.models.push(model);
+            }
+            Err(problem) => {
+                copied.files.failed.push(FailedFile::new(path, problem));
+                copied.failed_models.push(index);
+            }
+        }
+    }
+    Ok(copied)
+}
+
+/// The welcome page does not appear again by itself.
+#[tauri::command(async)]
+pub fn end_welcome(state: State<AppState>) -> Result<(), FileProblem> {
+    if state.settings().settings().is_welcomed {
+        return Ok(());
+    }
+    Ok(change_settings(&state, |settings| {
+        settings.is_welcomed = true;
+    })?)
 }
 
 #[derive(Serialize)]
@@ -411,9 +499,12 @@ pub struct SettingsView {
     #[serde(flatten)]
     preferences: Preferences,
     model_folder: Option<PathBuf>,
+    /// Where models go without a dialog.
+    model_target: PathBuf,
     airfoil_folder: PathBuf,
     is_default_airfoil_folder: bool,
     automatic_updates: bool,
+    is_welcomed: bool,
 }
 
 impl SettingsView {
@@ -422,9 +513,11 @@ impl SettingsView {
         Self {
             preferences: settings.preferences.clone(),
             model_folder: settings.model_folder.clone(),
+            model_target: store.model_folder().to_owned(),
             airfoil_folder: store.airfoil_folder().to_owned(),
             is_default_airfoil_folder: settings.airfoil_folder.is_none(),
             automatic_updates: settings.updates.automatic,
+            is_welcomed: settings.is_welcomed,
         }
     }
 }
@@ -640,11 +733,6 @@ fn open_in_system(target: &OsStr) -> io::Result<()> {
 
 fn to_path(path: FilePath) -> Option<PathBuf> {
     path.into_path().ok()
-}
-
-fn file_name(path: &Path) -> String {
-    let name = path.file_name().unwrap_or_default();
-    name.to_string_lossy().into_owned()
 }
 
 #[cfg(test)]

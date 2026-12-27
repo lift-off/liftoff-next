@@ -23,6 +23,8 @@ pub struct Settings {
     /// Airfoils that the user imported. `None` means: in the data folder of the app.
     pub airfoil_folder: Option<PathBuf>,
     pub updates: UpdateSettings,
+    /// The user has left the welcome page.
+    pub is_welcomed: bool,
 }
 
 /// What the UI can change without a dialog.
@@ -53,17 +55,23 @@ pub enum Theme {
 pub struct SettingsStore {
     path: PathBuf,
     default_airfoil_folder: PathBuf,
+    default_model_folder: PathBuf,
     settings: Settings,
 }
 
 impl SettingsStore {
     /// Starts with the default settings if there is no readable file.
-    pub fn open(path: PathBuf, default_airfoil_folder: PathBuf) -> Self {
+    pub fn open(
+        path: PathBuf,
+        default_airfoil_folder: PathBuf,
+        default_model_folder: PathBuf,
+    ) -> Self {
         let content = fs::read(&path).unwrap_or_default();
         Self {
             settings: serde_json::from_slice(&content).unwrap_or_default(),
             path,
             default_airfoil_folder,
+            default_model_folder,
         }
     }
 
@@ -78,6 +86,12 @@ impl SettingsStore {
     pub fn airfoil_folder(&self) -> &Path {
         let chosen = self.settings.airfoil_folder.as_deref();
         chosen.unwrap_or(&self.default_airfoil_folder)
+    }
+
+    /// Where models go without a dialog.
+    pub fn model_folder(&self) -> &Path {
+        let chosen = self.settings.model_folder.as_deref();
+        chosen.unwrap_or(&self.default_model_folder)
     }
 
     pub fn change(&mut self, settings: Settings) -> io::Result<()> {
@@ -107,10 +121,12 @@ mod tests {
     #[test]
     fn changed_settings_are_there_after_a_restart() {
         let folder = TestFolder::new();
-        let open = || SettingsStore::open(folder.file("new/settings.json"), PathBuf::from("own"));
+        let path = folder.file("new/settings.json");
+        let open = || SettingsStore::open(path.clone(), "own".into(), "Liftoff".into());
         let mut store = open();
         assert_eq!(*store.settings(), Settings::default());
         assert_eq!(store.airfoil_folder(), Path::new("own"));
+        assert_eq!(store.model_folder(), Path::new("Liftoff"));
 
         let settings = Settings {
             preferences: Preferences {
@@ -125,11 +141,13 @@ mod tests {
                 last_check_unix_s: Some(1_800_000_000),
                 skipped_version: Some("0.2.0".to_owned()),
             },
+            is_welcomed: true,
         };
         store.change(settings.clone()).unwrap();
         store.change(settings.clone()).unwrap();
         assert_eq!(*open().settings(), settings);
         assert_eq!(open().airfoil_folder(), Path::new("airfoils"));
+        assert_eq!(open().model_folder(), Path::new("models"));
     }
 
     #[test]
@@ -137,7 +155,7 @@ mod tests {
         let folder = TestFolder::new();
         let path = folder.file("settings.json");
         fs::write(&path, "{ no settings").unwrap();
-        let store = SettingsStore::open(path, PathBuf::new());
+        let store = SettingsStore::open(path, PathBuf::new(), PathBuf::new());
         assert_eq!(*store.settings(), Settings::default());
     }
 
@@ -148,7 +166,7 @@ mod tests {
         let old = r#"{ "language": "en", "theme": null, "calculationMode": "classic",
             "modelFolder": "models", "airfoilFolder": null }"#;
         fs::write(&path, old).unwrap();
-        let store = SettingsStore::open(path, PathBuf::new());
+        let store = SettingsStore::open(path, PathBuf::new(), PathBuf::new());
         let settings = store.settings();
         assert_eq!(settings.preferences.language, Some(Language::En));
         assert_eq!(settings.model_folder, Some(PathBuf::from("models")));
