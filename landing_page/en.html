@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liftoff – design model gliders</title>
+    <meta name="description" content="Draw the wing, and Liftoff calculates center of gravity, performance, spar and joiner of your model glider. Free, offline and without an account." />
+    <meta name="theme-color" content="#0b3c90" />
+    <link rel="icon" type="image/svg+xml" href="img/icon-small.svg" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="canonical" href="https://www.idev.ch/en.html" />
+    <link rel="alternate" hreflang="de" href="https://www.idev.ch/" />
+    <link rel="alternate" hreflang="en" href="https://www.idev.ch/en.html" />
+    <link rel="alternate" hreflang="x-default" href="https://www.idev.ch/en.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Liftoff" />
+    <meta property="og:title" content="Liftoff – design model gliders" />
+    <meta property="og:description" content="Draw the wing, and Liftoff calculates center of gravity, performance, spar and joiner of your model glider. Free, offline and without an account." />
+    <meta property="og:url" content="https://www.idev.ch/en.html" />
+    <meta property="og:image" content="https://www.idev.ch/img/og-en.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="de_CH" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div class="blueprint">
+      <header class="container site-header">
+        <a class="brand" href="en.html"><img src="img/icon.svg" alt="" width="40" height="40" />Liftoff</a>
+        <nav class="languages" aria-label="Language">
+          <a href="index.html" lang="de">Deutsch</a>
+          <a href="en.html" lang="en" aria-current="page">English</a>
+        </nav>
+      </header>
+      <div class="hero">
+        <div class="container">
+          <h1>Draw the wing. Liftoff does the math.</h1>
+          <p>Liftoff designs model gliders: center of gravity, performance, spar and joiner. Free, offline and without an account.</p>
+          <div class="actions">
+            <a class="button" href="#app">See the new version</a>
+            <a class="button quiet" href="#classic">Get the Classic version</a>
+          </div>
+          <p class="status">The new version is in development and not ready to download yet.</p>
+        </div>
+        <picture class="plan">
+          <source media="(max-width: 700px)" srcset="img/plan-half.svg" width="910" height="630" />
+          <img src="img/plan.svg" width="1240" height="475" alt="Plan of the glider Nimbus 4 from above with dimensions" />
+        </picture>
+        <p class="container plan-note">Nimbus 4, one of the sample models. Dimensions in millimeters. Fuselage and vertical tail are assumed.</p>
+      </div>
+    </div>
+
+    <main>
+      <section id="app">
+        <div class="container views">
+          <h2>One model, everything in view</h2>
+          <p class="intro">Drag a point and all values change at once. There is no button to calculate.</p>
+          <input type="radio" name="view" id="view-shape" checked />
+          <input type="radio" name="view" id="view-cg" />
+          <input type="radio" name="view" id="view-perf" />
+          <input type="radio" name="view" id="view-spar" />
+          <input type="radio" name="view" id="view-airfoils" />
+          <input type="radio" name="view" id="view-reports" />
+          <input type="radio" name="view" id="view-blueprint3d" />
+          <div class="tabs">
+            <label for="view-shape">Shape</label>
+            <label for="view-cg">Center of gravity</label>
+            <label for="view-perf">Performance</label>
+            <label for="view-spar">Spar</label>
+            <label for="view-airfoils">Airfoils</label>
+            <label for="view-reports">Reports</label>
+            <label for="view-blueprint3d">3D</label>
+          </div>
+          <div class="view view-shape">
+            <figure>
+              <a href="img/screenshots/en/shape.webp" title="Open the picture in full size"><img src="img/screenshots/en/shape.webp" width="2000" height="1250" alt="Liftoff, Shape" loading="lazy" /></a>
+              <figcaption>Drag panel breaks, chords and sweep right in the drawing, or type the dimensions on the right. Center of gravity, neutral point and glide ratio are always below.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-cg">
+            <figure>
+              <a href="img/screenshots/en/cg.webp" title="Open the picture in full size"><img src="img/screenshots/en/cg.webp" width="2000" height="1250" alt="Liftoff, Center of gravity" loading="lazy" /></a>
+              <figcaption>Three levels for the center of gravity: safe for the first flight, plus glide and speed. Liftoff calculates the neutral point by Althaus, Perseke and Schenk.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-perf">
+            <figure>
+              <a href="img/screenshots/en/perf.webp" title="Open the picture in full size"><img src="img/screenshots/en/perf.webp" width="2000" height="1250" alt="Liftoff, Performance" loading="lazy" /></a>
+              <figcaption>Glide ratio and sink rate over the speed, and the decalage for every lift coefficient.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-spar">
+            <figure>
+              <a href="img/screenshots/en/spar.webp" title="Open the picture in full size"><img src="img/screenshots/en/spar.webp" width="2000" height="1250" alt="Liftoff, Spar" loading="lazy" /></a>
+              <figcaption>Rovings per cap, shear web and bending moment every 100 mm. No experienced model builder has checked this calculation yet, so the app warns you not to build by it alone.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-airfoils">
+            <figure>
+              <a href="img/screenshots/en/airfoils.webp" title="Open the picture in full size"><img src="img/screenshots/en/airfoils.webp" width="2000" height="1250" alt="Liftoff, Airfoils" loading="lazy" /></a>
+              <figcaption>More than 2300 airfoils with outline and polars. The table shows which Reynolds number fits which speed.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-reports">
+            <figure>
+              <a href="img/screenshots/en/reports.webp" title="Open the picture in full size"><img src="img/screenshots/en/reports.webp" width="2000" height="1250" alt="Liftoff, Reports" loading="lazy" /></a>
+              <figcaption>Reports for the workshop, from the design to the plan to scale. To print or as PDF.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-blueprint3d">
+            <figure>
+              <a href="img/screenshots/en/blueprint3d.webp" title="Open the picture in full size"><img src="img/screenshots/en/blueprint3d.webp" width="2000" height="1250" alt="Liftoff, 3D" loading="lazy" /></a>
+              <figcaption>Turn your model, on paper or as a blueprint. This is the Nimbus 4 with a wingspan of 6 m.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="functions">
+        <div class="container">
+          <h2>What the new version can do</h2>
+          <dl class="title-block">
+          <div>
+            <dt>Center of gravity and neutral point</dt>
+            <dd>From the complete shape of wing and horizontal tail, including the sweep.</dd>
+          </div>
+          <div>
+            <dt>Glide and sink polars</dt>
+            <dd>For every lift coefficient, with the polars of your airfoils.</dd>
+          </div>
+          <div>
+            <dt>Spar and joiner</dt>
+            <dd>Caps made of carbon or pine, round and rectangular rods made of carbon, glass or steel.</dd>
+          </div>
+          <div>
+            <dt>Your own airfoils</dt>
+            <dd>Import .dat files. Liftoff computes the polars itself.</dd>
+          </div>
+          <div>
+            <dt>Old models</dt>
+            <dd>Opens .mdl files of the Classic version. The old file stays as it is.</dd>
+          </div>
+          <div>
+            <dt>Your data</dt>
+            <dd>Everything is calculated on your device. Models are files that you keep where you want.</dd>
+          </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="download">
+        <div class="container">
+          <h2>Which version?</h2>
+          <div class="versions">
+            <article>
+              <h3>New version</h3>
+              <p>Written from scratch and in development. There is no download yet.</p>
+              <p>Planned for macOS, Windows, Linux, iPhone, iPad and Android, in German and English. It stays free and will be open source.</p>
+            </article>
+            <article id="classic">
+              <h3>Classic version</h3>
+              <p>Lift-Off 1.7.0 from 2018, the original program for Windows. Free and open source (GPL&nbsp;3).</p>
+              <a class="button" href="https://www.idev.ch/sites/default/files/downloads/liftoff/liftoffsetup.exe">Download Classic version</a>
+              <p class="links">Windows installer, 11 MB</p>
+              <p class="links">
+              <a href="https://www.idev.ch/sites/default/files/downloads/liftoff/LiftOffManualEN.pdf">Manual (PDF)</a>
+              <a href="https://www.idev.ch/sites/default/files/downloads/liftoff/history.htm">Changes (German)</a>
+              <a href="https://github.com/lift-off/liftoff">Source code</a>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>Developed by Marc Dürst. The original Lift-Off was made with Hans Dürst and builds on AEROCALC by H.-W. Bender and AERODESIGN by Ludwig Wiechers. The spar calculation goes back to Christian Baron.</p>
+        <p>This site sets no cookies and loads nothing from other servers. Questions? <a href="https://github.com/lift-off/liftoff/issues">Write on GitHub</a>.</p>
+      </div>
+    </footer>
+  </body>
+</html>

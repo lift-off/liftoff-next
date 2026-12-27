@@ -17,6 +17,7 @@ This is the new version of [Lift-Off for Windows](https://github.com/lift-off/li
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
 | [`tools`](tools) | Scripts that build the data |
 | [`assets`](assets) | App icon |
+| [`landing_page`](landing_page) | Website, static files without a build |
 
 ## Start the desktop app
 
