@@ -131,8 +131,14 @@ impl From<io::Error> for FileProblem {
 }
 
 impl Documents {
+    /// Starts without the airfoils of the user if their folder cannot be read, for example because
+    /// macOS denies the access.
     pub fn new(airfoil_folders: AirfoilFolders) -> io::Result<Self> {
-        let library = open_library(&airfoil_folders)?;
+        let library = open_library(&airfoil_folders).or_else(|error| {
+            let folder = airfoil_folders.own.display();
+            eprintln!("cannot read the airfoils in {folder}: {error}");
+            AirfoilLibrary::open(&[&airfoil_folders.shipped])
+        })?;
         Ok(Self::with_library(library, airfoil_folders))
     }
 
@@ -615,6 +621,16 @@ pub mod tests {
 
     fn sample(documents: &mut Documents) -> OpenModel {
         documents.open_sample(samples::files().swap_remove(0))
+    }
+
+    #[test]
+    fn an_unreadable_folder_with_own_airfoils_does_not_stop_the_start() {
+        let folder = TestFolder::new();
+        let own = folder.file("not a folder");
+        fs::write(&own, "").unwrap();
+        assert!(open_library(&folders(own.clone())).is_err());
+        let documents = Documents::new(folders(own)).unwrap();
+        assert_eq!(documents.library.entries(), library().entries());
     }
 
     #[test]
