@@ -40,6 +40,18 @@ fi
 # The build runs code of all dependencies, so it must not see the update key.
 unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PATH TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
+# sign_update <file> <version>
+sign_update() {
+  TAURI_SIGNING_PRIVATE_KEY_PATH="$UPDATE_KEY" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$UPDATE_KEY_PASSWORD" \
+    "$TAURI" signer sign --app-version "$2" "$1" >/dev/null
+}
+
+echo "▸ Testing the update key…"
+TEST_FOLDER="$(mktemp -d)"
+trap 'rm -rf "$TEST_FOLDER"' EXIT
+echo test > "$TEST_FOLDER/test"
+sign_update "$TEST_FOLDER/test" 0.0.0 || { echo "The update key does not open with this password." >&2; exit 1; }
+
 # The SHA-1 of the certificate, because codesign does not find the name with its "ü".
 IDENTITY="${SIGNING_IDENTITY:-$(security find-identity -v -p codesigning | sed -n "s/^.* \([0-9A-F]\{40\}\) \"Developer ID Application: .*($TEAM_ID)\".*/\1/p" | head -1)}"
 [[ -n "$IDENTITY" ]] || { echo "No Developer ID Application certificate of team $TEAM_ID in the keychain." >&2; exit 1; }
@@ -90,8 +102,7 @@ fi
 
 echo "▸ Packing the update…"
 COPYFILE_DISABLE=1 tar -czf "$ARCHIVE" -C "$(dirname "$APP")" Liftoff.app
-TAURI_SIGNING_PRIVATE_KEY_PATH="$UPDATE_KEY" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$UPDATE_KEY_PASSWORD" \
-  "$TAURI" signer sign --app-version "$VERSION" "$ARCHIVE" >/dev/null
+sign_update "$ARCHIVE" "$VERSION"
 
 echo "▸ Creating the DMG…"
 INSTALLER="$PWD/apps/desktop/src-tauri/installer"

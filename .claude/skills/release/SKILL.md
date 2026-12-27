@@ -57,7 +57,7 @@ Both builds must be from the same commit. Tell Marc that nothing may be pushed t
 
 1. `gh workflow run release-builds.yml`, then find the run with `gh run list --workflow release-builds.yml --limit 1` and check that its commit is `HEAD`.
 2. Tell Marc that macOS will ask for access to the password. He should click "Allow", not "Always Allow".
-3. `tools/release/build_macos.sh` in the background. It builds for two processors and waits twice for Apple.
+3. `tools/release/build_macos.sh` in the background. It first tests the password with a small signature, then builds for two processors and waits twice for Apple. If the test fails, the password in the keychain is wrong: Marc deletes the entry with `security delete-generic-password -s liftoff-update-key` and stores it again.
 4. `gh run watch <id> --exit-status` in the background.
 
 If the build on GitHub warns "No update key", the secrets are missing. If Apple rejects the app, show the output of `xcrun notarytool log <id> --keychain-profile <profile>`.
