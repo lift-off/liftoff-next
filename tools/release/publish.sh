@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Puts a version on GitHub Releases: collects the files, writes latest.json and creates a DRAFT with the tag
+# v<version>. Installed apps see the version only when the release is public.
+#
+#   tools/release/publish.sh              # a draft to look at on GitHub
+#   tools/release/publish.sh --publish    # public at once
+#
+# Before that, for the same commit on main:
+#   1. Set the version in Cargo.toml and write docs/releases/<version>.de.md and .en.md, then push.
+#   2. tools/release/build_macos.sh
+#   3. gh workflow run release-builds.yml    # Windows and Linux
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+MODE=--draft
+case "${1:-}" in
+  "") ;;
+  --publish) MODE=--latest ;;
+  *) echo "Unknown option: $1" >&2; exit 1 ;;
+esac
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+[[ -z "$(git status --porcelain)" ]] || fail "Commit your changes first."
+git fetch --quiet --tags origin main
+COMMIT="$(git rev-parse HEAD)"
+git merge-base --is-ancestor HEAD origin/main || fail "Push to main first."
+
+VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
+[[ -n "$VERSION" ]] || fail "No version in Cargo.toml."
+TAG="v$VERSION"
+[[ -z "$(git ls-remote --tags origin "$TAG")" ]] || fail "The tag $TAG exists already."
+if gh release view "$TAG" >/dev/null 2>&1; then fail "The release $TAG exists already."; fi
+for language in de en; do
+  [[ -s "docs/releases/$VERSION.$language.md" ]] || fail "docs/releases/$VERSION.$language.md is missing."
+done
+
+MACOS="target/release-files/macos"
+DMG="$MACOS/Liftoff-$VERSION.dmg"
+[[ -f "$DMG" ]] || fail "$DMG is missing, run tools/release/build_macos.sh first."
+[[ "$(cat "$MACOS/commit.txt")" == "$COMMIT" ]] || fail "The macOS build is from another commit, run tools/release/build_macos.sh again."
+xcrun stapler validate "$DMG" >/dev/null || fail "$DMG is not notarized."
+
+RUN="$(gh run list --workflow release-builds.yml --commit "$COMMIT" --status success --limit 1 --json databaseId --jq '.[].databaseId')"
+[[ -n "$RUN" ]] || fail "No finished build for Windows and Linux of this commit. Run: gh workflow run release-builds.yml"
+
+WORK="target/release-files/publish"
+rm -rf target/release-files/publish
+mkdir -p "$WORK/builds" "$WORK/packages" "$WORK/upload"
+gh run download "$RUN" --dir "$WORK/builds"
+cp "$MACOS/Liftoff-$VERSION.app.tar.gz" "$MACOS/Liftoff-$VERSION.app.tar.gz.sig" "$WORK/packages"
+
+# Gives the only package with this ending the name of the release, and also its signature.
+take() {
+  local found
+  found="$(find "$WORK/builds" -type f -name "*$1")"
+  [[ -n "$found" && "$(wc -l <<<"$found")" -eq 1 ]] || fail "Expected one *$1 in the builds, found: ${found:-none}"
+  cp "$found" "$WORK/packages/$2"
+  cp "$found.sig" "$WORK/packages/$2.sig"
+}
+take "-setup.exe" "Liftoff-$VERSION-setup.exe"
+take ".deb" "Liftoff-$VERSION.deb"
+take ".rpm" "Liftoff-$VERSION.rpm"
+
+python3 tools/release/latest_json.py "$WORK/packages" "$VERSION" "$WORK/upload/latest.json"
+cp "$DMG" "$WORK/packages/Liftoff-$VERSION.app.tar.gz" "$WORK/upload"
+# The website links the names without a version under releases/latest/download.
+cp "$DMG" "$WORK/upload/Liftoff.dmg"
+for ending in -setup.exe .deb .rpm; do
+  cp "$WORK/packages/Liftoff-$VERSION$ending" "$WORK/upload"
+  cp "$WORK/packages/Liftoff-$VERSION$ending" "$WORK/upload/Liftoff$ending"
+done
+
+{
+  echo "## Deutsch"
+  echo
+  cat "docs/releases/$VERSION.de.md"
+  echo
+  echo "## English"
+  echo
+  cat "docs/releases/$VERSION.en.md"
+  echo
+  echo "## Download"
+  echo
+  echo "- macOS: **Liftoff.dmg**"
+  echo "- Windows: **Liftoff-setup.exe**"
+  echo "- Debian, Ubuntu: **Liftoff.deb**"
+  echo "- Fedora, openSUSE: **Liftoff.rpm**"
+  echo
+  echo "The other files are for the updates in the app."
+} > "$WORK/notes.md"
+
+if [[ "$(gh repo view --json visibility --jq .visibility)" != "PUBLIC" ]]; then
+  echo "⚠️  The repository is not public, so installed apps cannot see the release."
+fi
+# gh creates the tag together with the release, so a failed upload leaves no tag behind.
+gh release create "$TAG" "$WORK/upload"/* --target "$COMMIT" --title "Liftoff $VERSION" --notes-file "$WORK/notes.md" "$MODE"
