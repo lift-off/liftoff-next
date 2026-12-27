@@ -89,7 +89,6 @@ fn a_koo_file_brings_the_polars_next_to_it() {
     assert_eq!(other.description.as_deref(), Some("Thin and fast"));
 
     assert!(!library.is_free(&own, "mine") && library.is_free(&own, "Mine 2"));
-    library.delete(&own, "Mine").unwrap();
-    assert!(library.delete(&folder, "Other").is_err());
-    assert_eq!(AirfoilLibrary::open(&[&own]).unwrap().entries().len(), 1);
+    assert!(library.path_in(&own, "Mine").unwrap().exists());
+    assert_eq!(library.path_in(&folder, "Other"), None);
 }

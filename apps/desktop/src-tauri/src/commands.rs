@@ -27,6 +27,7 @@ use crate::documents::{
 };
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
+use crate::trash_can::move_to_trash;
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
 use crate::wing_designer::{self, Surface};
@@ -179,14 +180,14 @@ pub fn save_airfoil(
     documents.save_airfoil(id, &name, airfoil, is_new)
 }
 
-/// Deletes an airfoil of the user. The models `users` keep a copy.
+/// Moves an airfoil of the user to the trash. The models `users` keep a copy.
 #[tauri::command(async)]
 pub fn delete_airfoil(
     state: State<AppState>,
     name: String,
     users: Vec<DocumentId>,
 ) -> Result<(), FileProblem> {
-    Ok(state.documents().delete_airfoil(&name, &users)?)
+    state.documents().delete_airfoil(&name, &users)
 }
 
 /// The polars of an outline that is not stored yet. Empty if there is no useful result.
@@ -493,15 +494,12 @@ pub fn close_model(state: State<AppState>, id: DocumentId) {
     state.documents().close(id);
 }
 
-/// Deletes the file of a model and closes the model.
+/// Moves the file of a model to the trash and closes the model.
 #[tauri::command(async)]
 pub fn delete_model(state: State<AppState>, id: DocumentId) -> Result<(), FileProblem> {
     let mut documents = state.documents();
-    if let Some(path) = documents.path(id) {
-        match fs::remove_file(path) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error.into()),
-            _ => {}
-        }
+    if let Some(path) = documents.path(id).filter(|path| path.exists()) {
+        move_to_trash(path)?;
     }
     documents.close(id);
     Ok(())

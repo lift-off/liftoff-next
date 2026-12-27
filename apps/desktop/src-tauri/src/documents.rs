@@ -23,6 +23,7 @@ use serde::Serialize;
 use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
 use crate::suggestions::remove_suggestions;
 use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
+use crate::trash_can::move_to_trash;
 
 pub const MODEL_EXTENSION: &str = "liftoff";
 pub const OLD_MODEL_EXTENSION: &str = "mdl";
@@ -127,6 +128,8 @@ pub enum FileProblem {
     Invalid,
     /// The library has another airfoil with this name.
     NameTaken,
+    /// The file cannot be moved to the trash, so it is still there.
+    NoTrash,
 }
 
 impl From<io::Error> for FileProblem {
@@ -421,8 +424,10 @@ impl Documents {
         Ok(is_in_model)
     }
 
-    /// Deletes an airfoil of the user from the library. The models `users` keep a copy.
-    pub fn delete_airfoil(&mut self, name: &str, users: &[DocumentId]) -> io::Result<()> {
+    /// Moves an airfoil of the user to the trash. The models `users` keep a copy.
+    pub fn delete_airfoil(&mut self, name: &str, users: &[DocumentId]) -> Result<(), FileProblem> {
+        let path = self.library.path_in(&self.airfoil_folders.own, name);
+        let path = path.ok_or(FileProblem::Inaccessible)?.to_owned();
         if let Ok(airfoil) = self.library.load(name) {
             for id in users {
                 if let Some(document) = self.open.get_mut(id) {
@@ -431,7 +436,7 @@ impl Documents {
                 }
             }
         }
-        self.library.delete(&self.airfoil_folders.own, name)?;
+        move_to_trash(&path)?;
         self.library = open_library(&self.airfoil_folders)?;
         for document in self.open.values_mut() {
             document.characteristics.remove(name);

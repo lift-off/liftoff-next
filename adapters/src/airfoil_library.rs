@@ -154,14 +154,11 @@ impl AirfoilLibrary {
         read_airfoil(&entry.ok_or(LoadError::NotFound)?.path)
     }
 
-    /// Deletes the airfoil with this name if it lies in `folder`, the one of the user. Open the library
-    /// again afterwards, because another folder can have an airfoil with the same name.
-    pub fn delete(&self, folder: &Path, name: &str) -> io::Result<()> {
-        let entry = self.entries.iter().find(|e| e.name == name);
-        match entry.filter(|e| e.is_in(folder)) {
-            Some(entry) => fs::remove_file(&entry.path),
-            None => Err(ErrorKind::NotFound.into()),
-        }
+    /// The file of the airfoil with this name if it lies in `folder`, the one of the user. Open the
+    /// library again after deleting it, because another folder can have an airfoil with this name.
+    pub fn path_in(&self, folder: &Path, name: &str) -> Option<&Path> {
+        let entry = self.entries.iter().find(|e| e.name == name)?;
+        entry.is_in(folder).then_some(&*entry.path)
     }
 
     /// Whether a new airfoil in `folder` may have this name.

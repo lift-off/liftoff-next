@@ -49,7 +49,7 @@ The button "…" next to them opens "Model and variants". Here you can:
 ## Send and delete
 
 - "Send by E-Mail…" in the menu "File" opens a new e-mail and shows you the file. Drag it into the e-mail. Whoever gets it only needs Liftoff, because the airfoils are included.
-- "Delete Model…" also deletes the file, and for good. An old .mdl file that the model came from stays.
+- "Delete Model…" closes the model and moves its file to the trash. You can get it back from there until you empty it. An old .mdl file that the model came from stays.
 
 <a id="wing-designer"></a>
 ## Wing Designer
