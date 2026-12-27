@@ -32,6 +32,8 @@ git merge-base --is-ancestor HEAD origin/main || fail "Push to main first."
 VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
 [[ -n "$VERSION" ]] || fail "No version in Cargo.toml."
 TAG="v$VERSION"
+TITLE="Liftoff $VERSION"
+[[ "$VERSION" != 0.* ]] || TITLE="$TITLE Beta"
 [[ -z "$(git ls-remote --tags origin "$TAG")" ]] || fail "The tag $TAG exists already."
 if gh release view "$TAG" >/dev/null 2>&1; then fail "The release $TAG exists already."; fi
 for language in de en; do
@@ -91,10 +93,15 @@ done
   echo "- Fedora, openSUSE: **Liftoff.rpm**"
   echo
   echo "The other files are for the updates in the app."
+  echo
+  echo "**Windows:** Liftoff ist noch nicht signiert, darum warnt Windows beim Setup. Klicke auf «Weitere Informationen», dann auf «Trotzdem ausführen». / Liftoff is not signed yet, so Windows warns about the setup. Click \"More info\", then \"Run anyway\"."
+  echo
+  echo "**Feedback:** marc@idev.ch, [GitHub Issues](https://github.com/lift-off/liftoff-next/issues)"
 } > "$WORK/notes.md"
 
 if [[ "$(gh repo view --json visibility --jq .visibility)" != "PUBLIC" ]]; then
   echo "⚠️  The repository is not public, so installed apps cannot see the release."
 fi
+# Never --prerelease, not even for a beta: GitHub leaves it out of releases/latest, where the app and the website look.
 # gh creates the tag together with the release, so a failed upload leaves no tag behind.
-gh release create "$TAG" "$WORK/upload"/* --target "$COMMIT" --title "Liftoff $VERSION" --notes-file "$WORK/notes.md" "$MODE"
+gh release create "$TAG" "$WORK/upload"/* --target "$COMMIT" --title "$TITLE" --notes-file "$WORK/notes.md" "$MODE"

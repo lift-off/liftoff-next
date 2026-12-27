@@ -19,7 +19,7 @@ Klicke auf «Drucken…» und wähle im Druckdialog das Sichern als PDF.
 <a id="scale"></a>
 ## Plan im Massstab
 
-Drucke mit 100 % und schalte «An Seite anpassen» aus. Miss danach die Linie auf dem Blatt. Sie muss 100 mm lang sein, sonst stimmt der Massstab nicht.
+Wähle im Druckdialog das Papier A4 und 100 %, und schalte «An Seite anpassen» aus. Mit dem Papier Letter wird der Plan etwa 6 % zu klein. Miss danach die Linie auf dem Blatt. Sie muss 100 mm lang sein, sonst stimmt der Massstab nicht.
 
 ## Zwei Schwerpunkte?
 

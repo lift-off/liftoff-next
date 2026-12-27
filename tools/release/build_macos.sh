@@ -63,6 +63,8 @@ echo "▸ Building…"
 codesign --verify --deep --strict "$APP"
 VERSION="$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")"
 DMG="$OUT/Liftoff-$VERSION.dmg"
+TITLE="Liftoff $VERSION"
+[[ "$VERSION" != 0.* ]] || TITLE="$TITLE Beta"
 ARCHIVE="$OUT/Liftoff-$VERSION.app.tar.gz"
 
 notarize() {
@@ -87,7 +89,7 @@ python3 -m venv "$WORK/venv"
 "$WORK/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes -r tools/release/requirements.txt
 tiffutil -cathidpicheck "$INSTALLER/dmg-background.png" "$INSTALLER/dmg-background@2x.png" -out "$WORK/background.tiff" >/dev/null
 "$WORK/venv/bin/dmgbuild" -s tools/release/dmg_settings.py -D "app=$APP" -D "background=$WORK/background.tiff" \
-  -D "icon=$PWD/apps/desktop/src-tauri/icons/icon.icns" "Liftoff $VERSION" "$DMG" >/dev/null
+  -D "icon=$PWD/apps/desktop/src-tauri/icons/icon.icns" "$TITLE" "$DMG" >/dev/null
 MOUNT="$WORK/mount"
 mkdir "$MOUNT"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$MOUNT" "$DMG"
