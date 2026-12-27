@@ -8,7 +8,9 @@ This is the new version of [Lift-Off for Windows](https://github.com/lift-off/li
 
 **Status:** beta. The downloads are under [Releases](https://github.com/lift-off/liftoff-next/releases). The [old version](https://github.com/lift-off/liftoff) still works on Windows.
 
-**Feedback:** in the app under Help, by mail to marc@idev.ch, or as an [issue](https://github.com/lift-off/liftoff-next/issues).
+## Feedback
+
+Report bugs, wrong results, wishes and questions as an [issue](https://github.com/lift-off/liftoff-next/issues/new/choose), in German or English. In the app, use Help > Give Feedback. Without a GitHub account, write to marc@idev.ch.
 
 ## What is here
 

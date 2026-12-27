@@ -1,0 +1,28 @@
+name: Fehler / Bug
+description: Etwas funktioniert nicht oder sieht falsch aus. / Something does not work or looks wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Schreib auf Deutsch oder Englisch. Alles hier ist öffentlich, auch angehängte Dateien.
+        Thank you! Write in German or English. Everything here is public, also attached files.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Und was hast du erwartet? Ein Bildschirmfoto hilft. / And what did you expect? A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Was hast du davor gemacht? / What did you do before?
+  - type: input
+    id: version
+    attributes:
+      label: Version und Computer / Version and computer
+      description: Die Version steht im Fenster «Über Liftoff». / The version is in the window "About Liftoff".
+      placeholder: Liftoff 0.9.0, Windows 11
+    validations:
+      required: true

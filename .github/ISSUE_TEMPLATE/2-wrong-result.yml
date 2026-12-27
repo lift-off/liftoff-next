@@ -1,0 +1,60 @@
+name: Falsches Ergebnis / Wrong result
+description: Ein Wert stimmt nach deiner Erfahrung nicht. / A value does not match your experience.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Schreib auf Deutsch oder Englisch. Alles hier ist öffentlich, auch die Modelldatei.
+        Thank you! Write in German or English. Everything here is public, also the model file.
+  - type: input
+    id: value
+    attributes:
+      label: Welcher Wert? / Which value?
+      placeholder: Schwerpunkt / center of gravity
+    validations:
+      required: true
+  - type: input
+    id: actual
+    attributes:
+      label: Was zeigt Liftoff? / What does Liftoff show?
+      placeholder: 82 mm
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Was erwartest du? / What do you expect?
+      placeholder: 75 mm
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Woher kommt dein Wert? / Where does your value come from?
+      description: Zum Beispiel vom geflogenen Modell, aus dem Bauplan oder vom alten Liftoff. / For example from a model you flew, the building plan or the old Liftoff.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Rechenmodus / Calculation mode
+      options:
+        - Neu / New
+        - Klassisch / Classic
+        - Weiss nicht / Not sure
+    validations:
+      required: true
+  - type: upload
+    id: model
+    attributes:
+      label: Modelldatei / Model file
+      description: GitHub nimmt keine .liftoff-Dateien an. Pack sie zuerst in eine ZIP-Datei. / GitHub does not accept .liftoff files. Put it into a ZIP file first.
+    validations:
+      accept: ".zip"
+  - type: input
+    id: version
+    attributes:
+      label: Version und Computer / Version and computer
+      description: Die Version steht im Fenster «Über Liftoff». / The version is in the window "About Liftoff".
+      placeholder: Liftoff 0.9.0, Windows 11
+    validations:
+      required: true
