@@ -1,10 +1,11 @@
 import base64
 import tempfile
+import tomllib
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from latest_json import FILES, latest
+from latest_json import FILES, ROOT, latest
 
 KEY = b"12345678"
 
@@ -66,6 +67,13 @@ class LatestJson(unittest.TestCase):
     def test_an_empty_public_key_stops_the_release(self):
         with self.assertRaisesRegex(SystemExit, "public key"):
             self.build(key="")
+
+
+class Beta(unittest.TestCase):
+    def test_the_windows_setup_says_beta_until_version_1(self):
+        version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
+        hooks = (ROOT / "apps/desktop/src-tauri/installer/windows-hooks.nsh").read_text()
+        self.assertEqual(version.startswith("0."), "Liftoff Beta" in hooks)
 
 
 if __name__ == "__main__":

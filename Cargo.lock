@@ -1604,7 +1604,7 @@ dependencies = [
 
 [[package]]
 name = "liftoff-adapters"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "liftoff-core",
  "roxmltree",
@@ -1614,11 +1614,11 @@ dependencies = [
 
 [[package]]
 name = "liftoff-airfoil-analysis"
-version = "0.1.0"
+version = "0.9.0"
 
 [[package]]
 name = "liftoff-cli"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "liftoff-adapters",
  "liftoff-core",
@@ -1626,11 +1626,11 @@ dependencies = [
 
 [[package]]
 name = "liftoff-core"
-version = "0.1.0"
+version = "0.9.0"
 
 [[package]]
 name = "liftoff-desktop"
-version = "0.1.0"
+version = "0.9.0"
 dependencies = [
  "liftoff-adapters",
  "liftoff-airfoil-analysis",

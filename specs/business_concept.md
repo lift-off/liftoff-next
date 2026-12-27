@@ -63,8 +63,6 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - Sample models stand out only while the user has no own models.
 - Technical functions are explained in everyday language.
 
-The [UI concept](https://claude.ai/artifact/GAe2s6dceHHPcYQ5rKJpRj) shows the screens.
-
 ### Documentation
 
 - Documentation is a feature, not an add-on. It is part of the app and opens in context.

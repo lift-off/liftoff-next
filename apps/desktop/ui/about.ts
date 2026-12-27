@@ -10,7 +10,7 @@ const PROJECT = "https://github.com/lift-off/liftoff-next";
 const AUTHOR = "https://marcduerst.com";
 const LICENSE = "https://www.apache.org/licenses/LICENSE-2.0";
 
-const { version, neuralFoilLicense, libraries: libraryText } = await loadAbout();
+const { version, isBeta, neuralFoilLicense, libraries: libraryText } = await loadAbout();
 const libraries = parseLibraries(libraryText);
 
 type Tab = "software" | "people";
@@ -150,7 +150,7 @@ function render(t: Texts): void {
       element("p", { className: "slogan", textContent: t.about.slogan }),
       element("span", { className: "caption", textContent: "Version" }),
       element("span", { className: "version", textContent: version }),
-      element("small", { textContent: t.about.testVersion }),
+      ...(isBeta ? [element("span", { className: "chip", textContent: t.about.beta })] : []),
     ),
     element("div", { className: "actions" }, link(t.about.website, WEBSITE, "capsule primary"), link("GitHub", PROJECT, "capsule")),
     element("div", { className: "segments", role: "group" }, ...tabs),

@@ -333,6 +333,10 @@ pub fn reload_models(state: State<AppState>, ids: Vec<DocumentId>) -> Vec<OpenMo
 #[serde(rename_all = "camelCase")]
 pub struct About {
     version: &'static str,
+    /// Until version 1.0.
+    is_beta: bool,
+    /// Such as `windows`.
+    system: &'static str,
     neural_foil_license: &'static str,
     libraries: &'static str,
 }
@@ -341,6 +345,8 @@ pub struct About {
 pub fn about() -> About {
     About {
         version: env!("CARGO_PKG_VERSION"),
+        is_beta: env!("CARGO_PKG_VERSION_MAJOR") == "0",
+        system: std::env::consts::OS,
         neural_foil_license: include_str!("../../../../airfoil-analysis/LICENSE-NeuralFoil.txt"),
         libraries: include_str!("../THIRD-PARTY.txt"),
     }
