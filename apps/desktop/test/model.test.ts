@@ -343,3 +343,15 @@ test("the menu gets exactly the labels that it needs", () => {
   const wanted = [...struct.matchAll(/(\w+): String/g)].map(([, name]) => name!.replace(/_(.)/g, (_, c: string) => c.toUpperCase()));
   for (const { menu } of Object.values(texts)) assert.deepEqual(Object.keys(menu).sort(), wanted.toSorted());
 });
+
+test("a new name has to be saved, an empty one is ignored", () => {
+  const doc = new ModelDocument(openModel(variant), "file");
+  const { name } = doc;
+  doc.rename("  ");
+  assert.equal(doc.name, name);
+  assert.equal(doc.isUnsaved, false);
+  doc.rename(" Thermikschreck ");
+  assert.equal(doc.name, "Thermikschreck");
+  assert.equal(doc.savedName, name);
+  assert.equal(doc.isUnsaved, true);
+});

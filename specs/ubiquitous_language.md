@@ -109,6 +109,8 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Profilkoordinaten | airfoil coordinates | `coordinates` | Punkte der Kontur als Anteil der Tiefe | Koordinaten |
 | Unklare Kontur | unclear outline | `outlineUnclear` | Die Kontur ist wahrscheinlich beschädigt, jemand muss sie prüfen | fehlt |
 | Profilbibliothek | airfoil library | `AirfoilLibrary` | Alle Profile, die der Nutzer wählen kann: mitgelieferte und eigene | Profildatenbank |
+| Eigenes Profil | own airfoil | `OwnAirfoil` | Vom Nutzer angelegt, importiert oder geändert | fehlt |
+| Eigene Version | own version | `Renamed` | Kopie eines mitgelieferten Profils, das der Nutzer im alten Liftoff geändert hat, z.B. «RG 15 (eigene Version)» | fehlt |
 | Profildicke | airfoil thickness | `thicknessPercent` | Grösste Dicke in Prozent der Tiefe | Profildicke, PH |
 | Wölbung | camber | `camberPercent` | Grösste Höhe der Mittellinie über der Sehne, in Prozent der Tiefe | fehlt |
 | Profilpolare | airfoil polar | `Polar` | Ca und Cw bei einer Re-Zahl | TRESet |

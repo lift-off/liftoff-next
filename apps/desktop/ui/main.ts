@@ -4,7 +4,10 @@ import {
   airfoilOutline,
   changePreferences,
   closeModel,
+  chooseFolder,
+  chooseOldLiftoff,
   closeWindow,
+  copyOldLiftoff,
   createModel,
   deleteAirfoil,
   deleteModel,
@@ -12,7 +15,9 @@ import {
   designModel,
   exportAirfoil,
   exportToWingDesigner,
+  endWelcome,
   findAirfoils,
+  findOldLiftoff,
   followInHelp,
   importAirfoils,
   importFromWingDesigner,
@@ -26,10 +31,10 @@ import {
   onSettings,
   openFiles,
   openLink,
-  openRecent,
+  openOwnModel,
   openRequested,
   openSamples,
-  recentModels,
+  ownModels,
   reloadModels,
   saveModel,
   setMenu,
@@ -37,7 +42,7 @@ import {
   showModelFile,
   showWindow,
 } from "./backend.ts";
-import type { Airfoil, AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
+import type { Airfoil, AirfoilImport, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, Settings } from "./backend.ts";
 import { editAirfoil } from "./airfoileditor.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
@@ -69,7 +74,9 @@ import { QuickDesign } from "./quickdesign.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
+import { Tour } from "./tour.ts";
 import { UpdateCard } from "./updates.ts";
+import { Welcome } from "./welcome.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
@@ -88,7 +95,8 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
 let settings = await loadSettings();
 /** In the order of the models page. The samples come first here and are never removed. */
 let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
-let recent = await recentModels();
+/** `undefined` until Liftoff has read the files. */
+let ownFiles: OwnModel[] | undefined;
 let current = documents[0]!;
 let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
@@ -156,9 +164,35 @@ const quickDesign = new QuickDesign(byId("quick-inputs"), byId("next-steps"), {
 const modelsPage = new ModelsPage(byId("models"), {
   show: showFromStart,
   create: () => void fileActions.newModel(),
-  open: () => void fileActions.open(),
-  openRecent: ({ path }) => void exclusively(() => open(openRecent(path))),
-  importOld: () => void fileActions.import(),
+  openFile: ({ path }) => void exclusively(() => open(openOwnModel(path))),
+});
+
+const tour = new Tour({
+  view: () => (isCovered() ? undefined : view),
+  showView,
+  askForName,
+});
+
+const hero = documents.find(({ name }) => name.startsWith("Nimbus")) ?? current;
+const welcome = new Welcome(byId("welcome"), hero.history.variant, {
+  create: () =>
+    void exclusively(async () => {
+      await startModel();
+      tour.start(language);
+    }),
+  sample: startTour,
+  finish: showModels,
+  closed: () => void endWelcome().catch((error: unknown) => console.error("endWelcome failed", error)),
+  chooseTarget: () => void exclusively(() => chooseFolder("models")),
+  chooseMode: (isClassic) => {
+    const { language, theme } = settings;
+    const calculationMode = isClassic ? "classic" : "modern";
+    changePreferences({ language, theme, calculationMode }).catch((error: unknown) => console.error("changePreferences failed", error));
+  },
+  find: findOldLiftoff,
+  choose: chooseOldLiftoff,
+  copy: copyOldModels,
+  format,
 });
 
 const reportLook = newLook(true);
@@ -171,7 +205,7 @@ onOpenHelp((target) => {
 });
 
 function currentHelp(): HelpTarget {
-  if (modelsPage.isOpen) return "first-steps";
+  if (modelsPage.isOpen || welcome.isOpen) return "first-steps";
   if (airfoilPage.isOpen) return "airfoils";
   return reportPage.isOpen ? "reports" : VIEW_HELP[view];
 }
@@ -182,9 +216,14 @@ function zoom(factor: number | "reset"): void {
   else target.zoom(factor);
 }
 
+/** The other pages are about no single model. */
+function isInModel(): boolean {
+  return !modelsPage.isOpen && !welcome.isOpen;
+}
+
 /** Another page covers the drawing. */
 function isCovered(): boolean {
-  return modelsPage.isOpen || airfoilPage.isOpen || reportPage.isOpen;
+  return !isInModel() || airfoilPage.isOpen || reportPage.isOpen;
 }
 
 async function openReports(): Promise<void> {
@@ -199,7 +238,7 @@ async function openReports(): Promise<void> {
   );
   const shown = variants[doc.variants.indexOf(variant)]!;
   const rootOutline = await loadOutline(doc.id, variant.wing.sections[0]!.airfoil);
-  if (doc !== current || variant !== doc.history.variant || modelsPage.isOpen) return;
+  if (doc !== current || variant !== doc.history.variant || !isInModel()) return;
   airfoilPage.close();
   byId("model").hidden = true;
   const t = texts[language];
@@ -313,7 +352,7 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 }
 
 function render(): void {
-  byId("title").classList.toggle("unsaved", current.isUnsaved);
+  byId("model-name").classList.toggle("unsaved", current.isUnsaved);
   // The drawing has no size while another page covers it.
   if (isCovered()) return;
   const { variant, canUndo, canRedo } = current.history;
@@ -342,6 +381,7 @@ function render(): void {
   // Last, because the texts above decide how much room is left for the drawing.
   if (look.is3d) modelView.update(variant);
   else drawing.update(state);
+  tour.follow();
 }
 
 /** Shows what is left to do after an import. */
@@ -446,8 +486,27 @@ function deleteBreak(): void {
 /** Ends drags and typing. Must run before anything that replaces or saves the shown variant. */
 function finishInput(): void {
   drawing.cancelDrag();
+  endRenaming();
   inspector.endInput();
   quickDesign.endInput();
+}
+
+function endRenaming(): void {
+  const input = byId<HTMLInputElement>("title");
+  if (document.activeElement === input) input.blur();
+}
+
+function renameModel(): void {
+  const input = byId<HTMLInputElement>("title");
+  current.rename(input.value);
+  input.value = current.name;
+  render();
+}
+
+function askForName(): void {
+  const input = byId<HTMLInputElement>("title");
+  input.focus();
+  input.select();
 }
 
 /** Starts with the overview of the model. */
@@ -472,6 +531,8 @@ async function startModel(): Promise<void> {
 
 function show(doc: ModelDocument, history = doc.history): void {
   finishInput();
+  tour.stop();
+  welcome.close();
   modelsPage.close();
   airfoilPage.close();
   reportPage.close();
@@ -496,19 +557,53 @@ async function editModelDetails(): Promise<void> {
 }
 
 /** Leaves the model. It stays open, together with its unsaved changes. */
-function showModels(): void {
+function leaveModel(): void {
   finishInput();
+  tour.stop();
   airfoilPage.close();
   reportPage.close();
   byId("sidebar").hidden = true;
   byId("model").hidden = true;
-  modelsPage.open();
-  renderFrame();
-  void updateRecent();
 }
 
-async function updateRecent(): Promise<void> {
-  recent = await recentModels();
+function showModels(): void {
+  leaveModel();
+  welcome.close();
+  modelsPage.open();
+  renderFrame();
+  void updateOwnFiles();
+}
+
+/** `isLater` starts with the import from the old Liftoff. */
+function openWelcome(isLater: boolean): void {
+  if (isBusy) return;
+  leaveModel();
+  modelsPage.close();
+  void welcome.open(isLater);
+  renderFrame();
+}
+
+/** In the shown model or, without one, in a sample. */
+function startTour(): void {
+  if (!isInModel()) showFromStart(documents.find(({ origin, name }) => origin === "sample" && name.startsWith("Quasar")) ?? documents[0]!);
+  tour.start(language);
+}
+
+async function copyOldModels(models: number[], withAirfoils: boolean, ownVersion: string): Promise<CopiedFiles | undefined> {
+  try {
+    const copied = await copyOldLiftoff(models, withAirfoils, ownVersion);
+    documents = [...documents, ...copied.models.map((model) => new ModelDocument(model, "file"))];
+    if (copied.airfoils.length > 0) await reloadAirfoils();
+    await tellFailed(copied.failed);
+    return copied;
+  } catch (error) {
+    await tell(texts[language].fileProblems[error as FileProblem] ?? String(error));
+    return undefined;
+  }
+}
+
+async function updateOwnFiles(): Promise<void> {
+  ownFiles = await ownModels();
   if (modelsPage.isOpen) renderFrame();
 }
 
@@ -539,10 +634,13 @@ async function open(files: Promise<OpenedFiles>): Promise<void> {
   });
   documents = [...new Set([...documents, ...opened])];
   if (opened[0]) showFromStart(opened[0]);
-  if (failed.length > 0) {
-    const { fileProblems } = texts[language];
-    await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
-  }
+  await tellFailed(failed);
+}
+
+async function tellFailed(failed: FailedFile[]): Promise<void> {
+  if (failed.length === 0) return;
+  const { fileProblems } = texts[language];
+  await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
 }
 
 let hasOpenRequest = true;
@@ -641,11 +739,11 @@ function shortList(names: string[]): string {
 /** Gives false if the model is still not saved. */
 async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
   const t = texts[language];
-  const { name, origin, variants } = doc;
+  const { name, savedName, origin, variants } = doc;
   let mayOverwrite = false;
   for (;;) {
     try {
-      const model = await saveModel(doc.id, variants, isCopy, mayOverwrite);
+      const model = await saveModel(doc.id, doc.name, variants, isCopy, mayOverwrite);
       if (!model) return false;
       doc.markSaved(model, variants);
       break;
@@ -660,7 +758,7 @@ async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
     }
   }
   if (origin === "sample") {
-    const fresh = (await openSamples(name)).map((model) => new ModelDocument(model, "sample"));
+    const fresh = (await openSamples(savedName)).map((model) => new ModelDocument(model, "sample"));
     documents = [...documents.flatMap((other) => (other === doc ? fresh : [other])), doc];
   }
   renderFrame();
@@ -796,7 +894,7 @@ function showLook(is3d: boolean): void {
 /** Commands for a model do nothing while the user chooses one. */
 function inModel(action: () => void): () => void {
   return () => {
-    if (!modelsPage.isOpen) action();
+    if (isInModel()) action();
   };
 }
 
@@ -824,7 +922,10 @@ async function applySettings(changed: Settings): Promise<void> {
   if (languageOf(settings) !== language) {
     language = languageOf(settings);
     airfoilPage.translate(texts[language], wingSectionName());
+    tour.translate(language);
   }
+  welcome.update(language, settings);
+  if (settings.modelTarget !== before.modelTarget && modelsPage.isOpen) void updateOwnFiles();
   if (settings.airfoilFolder !== before.airfoilFolder) {
     outlines.clear();
     await reloadAirfoils();
@@ -865,7 +966,7 @@ function renderVariants(): void {
   );
   variants.value = String(current.histories.indexOf(current.history));
   variants.title = current.history.variant.description ?? "";
-  byId("title").title = current.description;
+  byId("title").title = current.description || t.renameModel;
   byId("edit-details").title = t.modelDetails.title;
   byId("edit-details").ariaLabel = t.modelDetails.title;
 }
@@ -874,12 +975,15 @@ function renderVariants(): void {
 function renderFrame(): void {
   const t = texts[language];
   document.documentElement.lang = language;
-  if (modelsPage.isOpen) modelsPage.update({ documents, recent, t, format });
+  if (modelsPage.isOpen) modelsPage.update({ documents, files: ownFiles, folder: settings.modelTarget, t, format });
   updateCard.placeIn(modelsPage.isOpen ? byId("models") : byId("sidebar-end"));
   byId("show-models").textContent = `‹ ${t.models}`;
   byId("save").textContent = t.save;
-  byId("title").textContent = current.name;
+  const name = byId<HTMLInputElement>("title");
+  if (document.activeElement !== name) name.value = current.name;
+  name.ariaLabel = t.modelName;
   byId("view-title").textContent = t.viewNames[view];
+  byId("view-hint").textContent = view === "design" ? t.quick.firstStep : "";
   byId("drawing").ariaLabel = t.drawing;
   byId("inspector").ariaLabel = t.inputs;
   byId("quick-inputs").ariaLabel = t.inputs;
@@ -953,20 +1057,32 @@ byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
 byId("edit-details").addEventListener("click", () => void exclusively(editModelDetails));
+byId("title").addEventListener("blur", renameModel);
+byId("title").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") byId<HTMLInputElement>("title").value = current.name;
+  if (e.key === "Enter" || e.key === "Escape") endRenaming();
+});
+
 byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
   show(current, current.histories[Number((e.target as HTMLSelectElement).value)]);
 });
 
 const fileActions = {
-  newModel: () => exclusively(startModel),
-  open: () => exclusively(() => open(openFiles(false))),
-  import: () => exclusively(() => open(openFiles(true))),
+  newModel: () =>
+    exclusively(async () => {
+      await startModel();
+      askForName();
+    }),
+  open: () => exclusively(() => open(openFiles())),
   save: () => exclusively(() => save(current)),
 };
 byId("save").addEventListener("click", () => void fileActions.save());
 
 const menuActions: Record<string, () => void> = {
   ...fileActions,
+  import: () => openWelcome(true),
+  welcome: () => openWelcome(false),
+  tour: startTour,
   models: () => {
     if (!modelsPage.isOpen) showModels();
   },
@@ -1013,5 +1129,7 @@ void onOpenRequested(() => {
   void openRequestedFiles();
 });
 
-showModels();
+welcome.update(language, settings);
+if (settings.isWelcomed) showModels();
+else openWelcome(false);
 void openRequestedFiles();

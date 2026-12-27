@@ -56,6 +56,8 @@ pub struct Labels {
     help: String,
     help_here: String,
     first_steps: String,
+    tour: String,
+    welcome: String,
     website: String,
     support: String,
 }
@@ -168,6 +170,9 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
     let help = SubmenuBuilder::new(app, &labels.help)
         .item(&item("help", &labels.help_here, Some("F1"))?)
         .item(&item("firstSteps", &labels.first_steps, None)?)
+        .separator()
+        .item(&item("tour", &labels.tour, None)?)
+        .item(&item("welcome", &labels.welcome, None)?)
         .separator()
         .item(&item("website", &labels.website, None)?)
         .item(&item("support", &labels.support, None)?)

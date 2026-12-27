@@ -64,7 +64,7 @@ For each version:
 
 The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it by FTP, started by hand. It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
 
-The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`. The old program and its change log also link to `/liftoff`, `/liftoff/upgrade` and `/aerodesign/help`. These addresses forward to the start page.
+The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`. The old program and its change log also link to `/liftoff`, `/liftoff/upgrade` and `/aerodesign/help`. These addresses forward to the start page. `/umstieg` is for users of the old Liftoff, see [Updates](#updates).
 
 The address is idev.ch. The page replaces the current one, but only when Marc says that Liftoff is ready. Proposed: later the site also holds the documentation, the file format schema and new airfoil data. If the site is down, the app keeps working.
 
@@ -83,7 +83,46 @@ Proposed is how it works. The code is in `updates.rs` and `ui/updates.ts`:
 - On Linux the system asks for the password. Windows installs only for the user and should need none.
 - `latest.json` has a field `changes` of our own, with the changes in German and English.
 
-The old Liftoff reads `wupdate.ini` on idev.ch. We use this to point old users to the new version. The domain must stay with Marc, and the file must probably stay reachable over plain HTTP. Test this with the old installer.
+### Users of the old Liftoff
+
+Decided: the update check of the old Liftoff leads to a page on idev.ch, not to a program. Microsoft Defender classified a small test program as `Program:Win32/Wacapew.A!ml`, also when it changed nothing on the computer.
+
+The old Liftoff reads `wupdate.ini` on idev.ch over plain HTTP, downloads the file from `downloadurl` to the temp folder, opens it with its default program and closes. An HTML file opens the browser:
+
+```
+[general]
+version=2.0
+readme=http://www.idev.ch/umstieg/
+downloadurl=http://www.idev.ch/umstieg/liftoff-umstieg.html
+filename=liftoff-umstieg.html
+parameters=
+```
+
+- `landing_page/umstieg/liftoff-umstieg.html` only forwards to the page `/umstieg/`. It has no script.
+- The old Liftoff has no TLS, and the page has to work in the browsers of Windows XP. So idev.ch must serve `wupdate.ini` and `/umstieg/` over plain HTTP. On 2026-12-27 it redirected `wupdate.ini` to HTTPS, so the update check probably fails without a message until this changes.
+- The redirect is the switch "Alle Anfragen automatisch auf https:// weiterleiten (SSL forcieren)" in the Hostpoint Control Panel, under Websites, idev.ch. It knows no exceptions. A `.htaccess` in the document root `www/idev.ch` takes its place:
+
+  ```
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{REQUEST_URI} !^/sites/default/files/downloads/liftoff/
+  RewriteCond %{REQUEST_URI} !^/umstieg/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  ```
+
+  Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the order matters:
+
+  1. There seems to be no `.htaccess` yet, but the file manager may hide it. Check again. If there is one, save it and add these rules at the top.
+  2. Put the rules into a new folder `www/idev.ch/https-test` with an empty `index.html`. `curl -I https://www.idev.ch/https-test/` must show 200, not 301. Delete the folder.
+  3. Put the rules into the document root. The switch is still on, so nothing changes for visitors.
+  4. Turn the switch off.
+  5. `curl -I` must show 200 for `http://www.idev.ch/umstieg/liftoff-umstieg.html` and for `wupdate.ini`, 301 for `http://www.idev.ch/` and 200 for `https://www.idev.ch/`.
+
+  Way back: turn the switch on again. Then delete the `.htaccess` or restore the old one.
+- The deployment of the website leaves the `.htaccess` on the server alone. Do not add one to `landing_page` without these exceptions.
+- Everyone with an old Liftoff sees the hint as soon as `wupdate.ini` changes. So this file changes last, and only when Marc says so: after the release, the import of old models at the first start, and a test with the real old Liftoff.
+- The domain must stay with Marc.
 
 ## Costs
 

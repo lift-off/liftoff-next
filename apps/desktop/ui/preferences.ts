@@ -18,6 +18,10 @@ export function showTheme(settings: () => Settings): void {
   prefersDark.onchange = show;
 }
 
+export function isWindows(): boolean {
+  return navigator.platform.startsWith("Win");
+}
+
 export function markSystem(): void {
   if (navigator.platform.startsWith("Mac")) document.documentElement.dataset["os"] = "mac";
 }

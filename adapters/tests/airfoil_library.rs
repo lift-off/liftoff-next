@@ -1,7 +1,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use liftoff_adapters::airfoil_library::{AirfoilLibrary, LoadError, import_folder};
+use liftoff_adapters::airfoil_library::{
+    AirfoilLibrary, LoadError, import_folder, import_own_versions, own_airfoils,
+};
 use liftoff_adapters::legacy::{AirfoilNameMatch, ImportNote, import_model};
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::model::CalculationMode;
@@ -143,6 +145,37 @@ fn own_airfoils_are_imported_next_to_the_shipped_ones() {
     let again = import_folder(&source, &library, &own).unwrap();
     assert!(again.imported.is_empty());
     assert_eq!(again.already_there, ["Own"]);
+}
+
+#[test]
+fn a_changed_airfoil_can_come_as_an_own_version() {
+    let source = empty_folder("versions_source");
+    let own = empty_folder("versions_library");
+    let open = || AirfoilLibrary::open(&[&shipped_folder(), &own]).unwrap();
+    let paths = ["MH 32.airfoil", "Own.airfoil"].map(|name| source.join(name));
+    let import = || import_own_versions(&paths, &open(), &own, "own version").unwrap();
+    let found = || {
+        let found = own_airfoils(&paths, &open(), "own version").into_iter();
+        found.map(|a| (a.name, a.is_changed)).collect::<Vec<_>>()
+    };
+    fs::write(source.join("MH 32.airfoil"), old_airfoil(8.0)).unwrap();
+    fs::write(source.join("Own.airfoil"), old_airfoil(8.0)).unwrap();
+    let both = [("MH 32".to_owned(), true), ("Own".to_owned(), false)];
+    assert_eq!(found(), both);
+
+    let report = import();
+    assert_eq!(report.imported, ["MH 32 (own version)", "Own"]);
+    assert_eq!(report.renamed[0].from, "MH 32");
+    assert_eq!(report.renamed[0].to, "MH 32 (own version)");
+    assert_eq!(open().load("MH 32").unwrap().description, None);
+
+    assert!(found().is_empty());
+    let again = import();
+    assert!(again.imported.is_empty());
+    assert_eq!(again.renamed, report.renamed);
+
+    fs::write(source.join("MH 32.airfoil"), old_airfoil(9.0)).unwrap();
+    assert_eq!(import().imported, ["MH 32 (own version 2)"]);
 }
 
 #[test]
