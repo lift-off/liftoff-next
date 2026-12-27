@@ -1,0 +1,51 @@
+.update-card {
+  position: fixed;
+  z-index: 5;
+  left: 12px;
+  bottom: 12px;
+  width: 330px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 34px #0003;
+}
+
+.update-card > p {
+  margin-top: 3px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.update-card .changes {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.update-card .changes ul,
+.update-card .changes ol {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.update-card progress {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  accent-color: var(--primary);
+}
+
+.update-card .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.update-card .primary,
+.update-card .primary:hover:enabled {
+  background: var(--primary);
+  color: var(--surface);
+}

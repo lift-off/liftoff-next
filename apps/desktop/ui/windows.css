@@ -411,6 +411,15 @@ dd {
   margin: 0;
 }
 
+.setting input {
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.footnote + .group {
+  margin-top: 18px;
+}
+
 .mode {
   display: flex;
   align-items: start;

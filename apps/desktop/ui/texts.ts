@@ -1,4 +1,4 @@
-import type { Problem } from "./backend.ts";
+import type { Problem, UpdateProblem } from "./backend.ts";
 
 export type Language = "de" | "en";
 
@@ -365,6 +365,9 @@ const de = {
     light: "Hell",
     dark: "Dunkel",
     generalNote: "«Automatisch» richtet sich nach deinem Computer.",
+    automaticUpdates: "Automatisch nach Updates suchen",
+    updatesNote:
+      "Liftoff fragt höchstens einmal am Tag bei GitHub nach einer neuen Version. Es schickt dabei nichts über dich oder deine Modelle mit. Installiert wird nur, wenn du es willst.",
     modes: {
       modern: ["Neu (empfohlen)", "Mit behobenen Fehlern. Rechnet mit allen Knicken des Flügels."],
       classic: ["Klassisch", "Wie das alte Liftoff, samt seinen Fehlern. Gut, um Ergebnisse mit früher zu vergleichen."],
@@ -379,8 +382,38 @@ const de = {
     choose: "Ändern…",
     show: "Ordner zeigen",
     reset: "Zurücksetzen",
-    storageNote: "Mit Ordnern in iCloud Drive, OneDrive oder Dropbox hast du alles auf mehreren Computern. Liftoff selbst schickt nichts ins Internet.",
+    storageNote: "Mit Ordnern in iCloud Drive, OneDrive oder Dropbox hast du alles auf mehreren Computern. Liftoff selbst schickt deine Modelle nie ins Internet.",
     failed: "Das hat nicht geklappt. Bitte prüfe, ob Liftoff in den Ordner schreiben darf.",
+  },
+  updates: {
+    checking: "Liftoff sucht nach Updates…",
+    upToDate: "Liftoff ist aktuell",
+    present: (version: string) => `Du hast Version ${version}.`,
+    available: (version: string) => `Liftoff ${version} ist da`,
+    install: "Installieren und neu starten",
+    later: "Später",
+    skip: "Diese Version überspringen",
+    downloading: (version: string) => `Liftoff ${version} wird geladen…`,
+    goOnWorking: "Du kannst weiterarbeiten.",
+    downloaded: (version: string) => `Liftoff ${version} ist bereit`,
+    installing: (version: string) => `Liftoff ${version} wird installiert…`,
+    failed: "Das Update hat nicht geklappt",
+    problem: (problem: UpdateProblem) => {
+      switch (problem.kind) {
+        case "notInstalled":
+          return "Dieses Liftoff läuft direkt aus dem Quellcode. Nur ein installiertes Liftoff kann sich aktualisieren.";
+        case "unreachable":
+          return "GitHub ist nicht erreichbar. Prüfe deine Internetverbindung oder versuche es später.";
+        case "untrusted":
+          return "Die geladene Datei hat keine gültige Unterschrift. Liftoff hat sie nicht installiert.";
+        case "appMoved":
+          return `Deine bisherige Version liegt jetzt hier: ${problem.path}`;
+        case "failed":
+          return `Es ist nichts installiert. Du kannst die neue Version von Hand laden. (${problem.details})`;
+      }
+    },
+    releases: "Downloads öffnen",
+    close: "Schliessen",
   },
   classicMode: "Klassisch gerechnet",
   classicModeHint: "Liftoff rechnet wie die alte Version, samt ihren Fehlern. Klicken öffnet die Einstellungen.",
@@ -418,6 +451,7 @@ const de = {
   },
   menu: {
     about: "Über Liftoff",
+    checkForUpdates: "Nach Updates suchen…",
     settings: "Einstellungen…",
     hide: "Liftoff ausblenden",
     hideOthers: "Andere ausblenden",
@@ -825,6 +859,9 @@ const en: Texts = {
     light: "Light",
     dark: "Dark",
     generalNote: "\"Automatic\" follows your computer.",
+    automaticUpdates: "Check for updates automatically",
+    updatesNote:
+      "Liftoff asks GitHub for a new version at most once a day. It sends nothing about you or your models. It installs only when you want it to.",
     modes: {
       modern: ["New (recommended)", "With the old errors fixed. Uses all panel breaks of the wing."],
       classic: ["Classic", "Like the old Liftoff, including its errors. Good for comparing with earlier results."],
@@ -839,8 +876,38 @@ const en: Texts = {
     choose: "Change…",
     show: "Show Folder",
     reset: "Reset",
-    storageNote: "With folders in iCloud Drive, OneDrive or Dropbox you have everything on several computers. Liftoff itself sends nothing to the internet.",
+    storageNote: "With folders in iCloud Drive, OneDrive or Dropbox you have everything on several computers. Liftoff itself never sends your models to the internet.",
     failed: "This did not work. Please check whether Liftoff may write to the folder.",
+  },
+  updates: {
+    checking: "Checking for updates…",
+    upToDate: "Liftoff is up to date",
+    present: (version) => `You have version ${version}.`,
+    available: (version) => `Liftoff ${version} is available`,
+    install: "Install and restart",
+    later: "Later",
+    skip: "Skip this version",
+    downloading: (version) => `Downloading Liftoff ${version}…`,
+    goOnWorking: "You can go on working.",
+    downloaded: (version) => `Liftoff ${version} is ready`,
+    installing: (version) => `Installing Liftoff ${version}…`,
+    failed: "The update did not work",
+    problem: (problem) => {
+      switch (problem.kind) {
+        case "notInstalled":
+          return "This Liftoff runs directly from the source code. Only an installed Liftoff can update itself.";
+        case "unreachable":
+          return "GitHub cannot be reached. Check your internet connection or try again later.";
+        case "untrusted":
+          return "The downloaded file has no valid signature. Liftoff did not install it.";
+        case "appMoved":
+          return `Your previous version is now here: ${problem.path}`;
+        case "failed":
+          return `Nothing is installed. You can download the new version by hand. (${problem.details})`;
+      }
+    },
+    releases: "Open Downloads",
+    close: "Close",
   },
   classicMode: "Classic calculation",
   classicModeHint: "Liftoff calculates like the old version, including its errors. Click to open the settings.",
@@ -878,6 +945,7 @@ const en: Texts = {
   },
   menu: {
     about: "About Liftoff",
+    checkForUpdates: "Check for Updates…",
     settings: "Settings…",
     hide: "Hide Liftoff",
     hideOthers: "Hide Others",

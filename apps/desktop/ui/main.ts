@@ -44,6 +44,7 @@ import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
+import { UpdateCard } from "./updates.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
@@ -666,6 +667,12 @@ function renderFrame(): void {
 showTheme(() => settings);
 markSystem();
 
+const updateCard = new UpdateCard(settings, (action) =>
+  exclusively(async () => {
+    if (await maySafelyClose(documents)) await action();
+  }),
+);
+
 byId("show-airfoils").addEventListener("click", () => menuActions["airfoils"]!());
 byId("show-reports").addEventListener("click", () => void openReports());
 byId("mode-note").addEventListener("click", openSettings);
@@ -699,6 +706,7 @@ const menuActions: Record<string, () => void> = {
   undo: () => travel("undo"),
   redo: () => travel("redo"),
   about: () => void showWindow("about", texts[language].menu.about),
+  checkForUpdates: () => void updateCard.check(),
   settings: openSettings,
   theme: toggleTheme,
   airfoils: () => {

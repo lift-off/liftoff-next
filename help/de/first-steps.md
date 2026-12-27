@@ -23,6 +23,15 @@ Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
 
 Das Beispiel bleibt unverändert. Beim ersten Sichern fragt Liftoff nach einem Ort für dein Modell.
 
+<a id="updates"></a>
+## Updates
+
+Gibt es eine neue Version, zeigt Liftoff unten links eine Karte. «Installieren und neu starten» lädt und installiert sie. Vorher fragt Liftoff, ob du ungesicherte Modelle sichern willst.
+
+- Selbst nachsehen kannst du im Menü «Liftoff» mit «Nach Updates suchen…».
+- In den Einstellungen unter «Allgemein» schaltest du die automatische Suche aus.
+- Unter Linux fragt das System beim Installieren nach dem Passwort.
+
 ## Hilfe
 
 Der kleine Knopf «i» erklärt einen Wert kurz. «Mehr dazu» öffnet die passende Stelle in dieser Hilfe. Der Knopf «?» oben rechts öffnet die Seite zur aktuellen Ansicht.
