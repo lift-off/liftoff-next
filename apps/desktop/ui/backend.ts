@@ -214,6 +214,14 @@ export interface OpenedFiles {
   failed: { fileName: string; problem: FileProblem }[];
 }
 
+/** A model that the user worked on before. */
+export interface RecentModel {
+  path: string;
+  name: string;
+  /** Only the name of the folder. */
+  folder: string;
+}
+
 export interface AirfoilImport {
   imported: string[];
   alreadyThere: string[];
@@ -343,6 +351,11 @@ export const airfoilDetails = (id: number, name: string, chordMm: number) =>
 
 /** Lets the user choose files. */
 export const openFiles = (onlyOld: boolean) => invoke<OpenedFiles>("open_files", { onlyOld });
+
+/** Without the open models. The last one comes first. */
+export const recentModels = () => invoke<RecentModel[]>("recent_models");
+
+export const openRecent = (path: string) => invoke<OpenedFiles>("open_recent", { path });
 
 /** Lets the user choose a folder. `null` means canceled. */
 export const findAirfoils = (ids: number[]) => invoke<OpenModel[] | null>("find_airfoils", { ids });

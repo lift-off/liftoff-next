@@ -1,3 +1,4 @@
+import type { RecentModel } from "./backend.ts";
 import type { ModelDocument } from "./document.ts";
 import { element } from "./dom.ts";
 import { helpButton } from "./help.ts";
@@ -9,11 +10,13 @@ const PICTURE = { width: 240, height: 130, margin: 10 };
 export interface ModelsPageEvents {
   show(doc: ModelDocument): void;
   open(): void;
+  openRecent(model: RecentModel): void;
   importOld(): void;
 }
 
 export interface ModelsPageState {
   documents: ModelDocument[];
+  recent: RecentModel[];
   t: Texts;
   format(value: number, decimals?: number, minDecimals?: number): string;
 }
@@ -40,7 +43,7 @@ export class ModelsPage {
     this.#root.hidden = true;
   }
 
-  update({ documents, t, format }: ModelsPageState): void {
+  update({ documents, recent, t, format }: ModelsPageState): void {
     const button = (textContent: string, action: () => void) => {
       const node = element("button", { type: "button", textContent });
       node.addEventListener("click", action);
@@ -71,6 +74,12 @@ export class ModelsPage {
       if (doc.isUnsaved) node.append(element("small", { className: "unsaved-note", textContent: t.unsaved }));
       return node;
     };
+    const row = (model: RecentModel) => {
+      const node = button("", () => this.#events.openRecent(model));
+      node.title = model.path;
+      node.append(element("b", { textContent: model.name }), element("small", { textContent: model.folder }));
+      return node;
+    };
     const cards = (docs: ModelDocument[]) => element("div", { className: "model-cards" }, ...docs.map(card));
     const own = documents.filter(({ origin }) => origin !== "sample");
     const samples = documents.filter(({ origin }) => origin === "sample");
@@ -79,7 +88,11 @@ export class ModelsPage {
       element(
         "main",
         { className: "models-page" },
-        ...(own.length > 0 ? [element("h2", { textContent: t.openModels }), cards(own)] : [element("p", { textContent: t.noOwnModels })]),
+        ...(own.length + recent.length === 0 ? [element("p", { textContent: t.noOwnModels })] : []),
+        ...(own.length > 0 ? [element("h2", { textContent: t.openModels }), cards(own)] : []),
+        ...(recent.length > 0
+          ? [element("h2", { textContent: t.recentModels }), element("div", { className: "recent-models" }, ...recent.map(row))]
+          : []),
         element("h2", { textContent: t.samples }),
         cards(samples),
         element("p", { textContent: t.aboutSamples }),

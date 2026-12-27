@@ -13,14 +13,16 @@ import {
   onMenu,
   onSettings,
   openFiles,
+  openRecent,
   openSamples,
+  recentModels,
   reloadModels,
   saveModel,
   setMenu,
   showWindow,
   suggestedTail,
 } from "./backend.ts";
-import type { AirfoilImport, DesignResult, FileProblem, Settings } from "./backend.ts";
+import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
@@ -61,6 +63,7 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
 let settings = await loadSettings();
 /** In the order of the models page. The samples come first here and are never removed. */
 let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
+let recent = await recentModels();
 let current = documents[0]!;
 let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
@@ -103,6 +106,7 @@ let missingToReplace: string | undefined;
 const modelsPage = new ModelsPage(byId("models"), {
   show,
   open: () => void fileActions.open(),
+  openRecent: ({ path }) => void exclusively(() => open(openRecent(path))),
   importOld: () => void fileActions.import(),
 });
 
@@ -402,6 +406,12 @@ function showModels(): void {
   byId("model").hidden = true;
   modelsPage.open();
   renderFrame();
+  void updateRecent();
+}
+
+async function updateRecent(): Promise<void> {
+  recent = await recentModels();
+  if (modelsPage.isOpen) renderFrame();
 }
 
 let isBusy = false;
@@ -422,8 +432,8 @@ function tell(message: string): Promise<unknown> {
   return ask(message, [texts[language].ok]);
 }
 
-async function open(onlyOld: boolean): Promise<void> {
-  const { models, failed } = await openFiles(onlyOld);
+async function open(files: Promise<OpenedFiles>): Promise<void> {
+  const { models, failed } = await files;
   const opened = models.map((model) => {
     const known = documents.find(({ id }) => id === model.id);
     return known ?? new ModelDocument(model, model.isSaved ? "file" : "imported");
@@ -535,8 +545,8 @@ async function close(): Promise<void> {
   if (!(await maySafelyClose([doc]))) return;
   documents = documents.filter((other) => other !== doc);
   current = documents[0]!;
-  showModels();
   await closeModel(doc.id);
+  showModels();
 }
 
 async function quit(): Promise<void> {
@@ -631,7 +641,7 @@ function sidebarButton(name: keyof typeof ICONS, label: string, isShown: boolean
 function renderFrame(): void {
   const t = texts[language];
   document.documentElement.lang = language;
-  if (modelsPage.isOpen) modelsPage.update({ documents, t, format });
+  if (modelsPage.isOpen) modelsPage.update({ documents, recent, t, format });
   byId("show-models").textContent = `‹ ${t.models}`;
   byId("save").textContent = t.save;
   byId("title").textContent = current.name;
@@ -709,8 +719,8 @@ byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
 });
 
 const fileActions = {
-  open: () => exclusively(() => open(false)),
-  import: () => exclusively(() => open(true)),
+  open: () => exclusively(() => open(openFiles(false))),
+  import: () => exclusively(() => open(openFiles(true))),
   save: () => exclusively(() => save(current)),
 };
 byId("save").addEventListener("click", () => void fileActions.save());

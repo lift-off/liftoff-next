@@ -18,6 +18,7 @@ Liegen beide Ordner in deiner Cloud, hast du alles auf mehreren Computern. Neue 
 ## Sichern
 
 - Du arbeitest immer an einem Modell. Gehst du zurück zu «Modelle», bleibt es mit allen Änderungen offen. Beim Schliessen und Beenden fragt Liftoff, ob du sichern willst.
+- Unter «Zuletzt geöffnet» findest du deine letzten zehn Modelle wieder. Fehlt eines, wurde die Datei verschoben oder gelöscht. Dann hilft «Öffnen…».
 - Ein Punkt neben dem Namen heisst: Es gibt ungesicherte Änderungen.
 - Beispiele bleiben immer, wie sie sind. Beim Sichern entsteht ein eigenes Modell.
 - Hat ein anderes Programm die Datei inzwischen geändert, fragt Liftoff, bevor es sie überschreibt.
