@@ -23,6 +23,8 @@ export interface ReportInput {
   rootOutline: [number, number][] | undefined;
   /** How the design report shows the model. */
   look: Look;
+  /** Calculated like the old Liftoff. */
+  isClassic: boolean;
   date: string;
   t: Texts;
   format(value: number, decimals?: number, minDecimals?: number): string;
@@ -43,7 +45,8 @@ const MATERIALS: JoinerMaterial[] = ["carbon", "glass", "steel"];
 /** The A4 sheets of a report. */
 export function reportSheets(report: Report, input: ReportInput): HTMLElement[] {
   const pages = PAGES[report](input);
-  const { modelName, variant, date, t } = input;
+  const { modelName, variant, isClassic, date, t } = input;
+  const madeWith = isClassic ? `${t.reports.madeWith}, ${t.reports.classicMode}` : t.reports.madeWith;
   return pages.map((content, i) => {
     const subject = report === "comparison" ? modelName : [modelName, variant.name].filter(Boolean).join(", ");
     const number = pages.length > 1 ? t.reports.page(i + 1, pages.length) : "";
@@ -52,7 +55,7 @@ export function reportSheets(report: Report, input: ReportInput): HTMLElement[] 
       { className: "sheet" },
       element("header", {}, element("h2", { textContent: t.reports.names[report] }), element("span", { textContent: subject })),
       ...content,
-      element("footer", {}, element("span", { textContent: t.reports.madeWith }), element("span", { textContent: number }), element("span", { textContent: date })),
+      element("footer", {}, element("span", { textContent: madeWith }), element("span", { textContent: number }), element("span", { textContent: date })),
     );
   });
 }

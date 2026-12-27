@@ -1,25 +1,28 @@
 import { AirfoilPage } from "./airfoils.ts";
 import {
   airfoilOutline,
+  changePreferences,
   closeModel,
   closeWindow,
   designModel,
   findAirfoils,
   importAirfoils,
   insertPanelBreak,
-  notices,
+  loadSettings,
   onCloseRequested,
   onMenu,
+  onSettings,
   openFiles,
   openSamples,
   reloadModels,
   saveModel,
   setMenu,
+  showWindow,
   suggestedTail,
 } from "./backend.ts";
-import type { AirfoilImport, DesignResult, FileProblem } from "./backend.ts";
+import type { AirfoilImport, DesignResult, FileProblem, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
-import { ask, byId, element, showTexts } from "./dom.ts";
+import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { HelpPane, VIEW_HELP, helpButton, infoButton, openHelp } from "./help.ts";
 import type { HelpTarget } from "./help.ts";
@@ -37,9 +40,10 @@ import {
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
 import { ModelView, lookButtons, newLook } from "./modelview.ts";
 import { Panel } from "./panel.ts";
+import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
-import type { Language, Term } from "./texts.ts";
+import type { Term } from "./texts.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
@@ -53,6 +57,7 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
   { term: "bestGlideRatio", unit: "", decimals: 1, value: (r) => r.overview?.bestGlideRatio?.value },
 ];
 
+let settings = await loadSettings();
 /** In the order of the sidebar. The samples come first here and are never removed. */
 let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
 let current = documents[0]!;
@@ -60,7 +65,7 @@ let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
 let view: View = "form";
 let stationMm = 0;
-let language = (localStorage.getItem("language") ?? (navigator.language.startsWith("de") ? "de" : "en")) as Language;
+let language = languageOf(settings);
 let resultCells: { value: HTMLElement; note: HTMLElement }[] = [];
 
 const events = { select, change };
@@ -134,6 +139,7 @@ async function openReports(): Promise<void> {
     result: variants.find((other) => other.variant === variant)!.result,
     rootOutline,
     look: reportLook,
+    isClassic: settings.calculationMode === "classic",
     date: new Date().toLocaleDateString(navigator.language.startsWith(language) ? navigator.language : language, { dateStyle: "medium" }),
     t,
     format,
@@ -455,11 +461,6 @@ function shortList(names: string[]): string {
   return names.slice(0, MAX_LISTED_NAMES).join(", ") + (rest > 0 ? ` ${texts[language].more(rest)}` : "");
 }
 
-async function showLicenses(): Promise<void> {
-  const t = texts[language];
-  showTexts(t.licenses, await notices(), t.ok);
-}
-
 /** Gives false if the model is still not saved. */
 async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
   const t = texts[language];
@@ -545,22 +546,33 @@ function inDrawing(action: () => void): () => void {
 }
 
 function toggleTheme(): void {
-  setTheme(document.documentElement.dataset["theme"] === "blueprint" ? "paper" : "blueprint");
-  localStorage.setItem("theme", document.documentElement.dataset["theme"]!);
+  const { language, calculationMode } = settings;
+  const theme = themeOf(settings) === "blueprint" ? "paper" : "blueprint";
+  changePreferences({ language, theme, calculationMode }).catch((error: unknown) => console.error("changePreferences failed", error));
 }
 
-function setTheme(theme: string): void {
-  document.documentElement.dataset["theme"] = theme;
+function openSettings(): void {
+  void showWindow("settings", texts[language].settings.title);
 }
 
-function toggleLanguage(): void {
-  language = language === "de" ? "en" : "de";
-  localStorage.setItem("language", language);
-  airfoilPage.translate(texts[language], wingSectionName());
-  helpPane.translate(language, texts[language]);
-  if (reportPage.isOpen) void openReports();
+async function applySettings(changed: Settings): Promise<void> {
+  const before = settings;
+  settings = changed;
+  showTheme(() => settings);
+  if (languageOf(settings) !== language) {
+    language = languageOf(settings);
+    airfoilPage.translate(texts[language], wingSectionName());
+    helpPane.translate(language, texts[language]);
+  }
+  if (settings.airfoilFolder !== before.airfoilFolder) {
+    outlines.clear();
+    for (const model of await reloadModels(documents.map(({ id }) => id))) {
+      documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
+    }
+  }
   renderFrame();
-  render();
+  update();
+  if (reportPage.isOpen) void openReports();
 }
 
 let modelButtons = new Map<ModelDocument, HTMLButtonElement>();
@@ -626,6 +638,9 @@ function renderFrame(): void {
   byId("model-3d").ariaLabel = t.model3d;
   byId("model-hint").hidden = !look.is3d;
   byId("model-hint").textContent = `${t.turnHint}\n${t.assumedParts}`;
+  byId("mode-note").hidden = settings.calculationMode === "modern";
+  byId("mode-note").textContent = t.classicMode;
+  byId("mode-note").title = t.classicModeHint;
   byId("help-place").replaceChildren(helpButton(t, VIEW_HELP[view]));
   for (const [id, label] of [["zoom-in", t.menu.zoomIn], ["zoom-out", t.menu.zoomOut], ["zoom-reset", t.menu.zoomReset]] as const) {
     byId(id).title = label;
@@ -648,16 +663,12 @@ function renderFrame(): void {
   void setMenu(t.menu).catch((error: unknown) => console.error("setMenu failed", error));
 }
 
-const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-const systemTheme = () => (prefersDark.matches ? "blueprint" : "paper");
-setTheme(localStorage.getItem("theme") ?? systemTheme());
-prefersDark.addEventListener("change", () => {
-  if (!localStorage.getItem("theme")) setTheme(systemTheme());
-});
-if (navigator.platform.startsWith("Mac")) document.documentElement.dataset["os"] = "mac";
+showTheme(() => settings);
+markSystem();
 
 byId("show-airfoils").addEventListener("click", () => menuActions["airfoils"]!());
 byId("show-reports").addEventListener("click", () => void openReports());
+byId("mode-note").addEventListener("click", openSettings);
 byId("zoom-in").addEventListener("click", () => zoom(ZOOM_STEP));
 byId("zoom-out").addEventListener("click", () => zoom(1 / ZOOM_STEP));
 byId("zoom-reset").addEventListener("click", () => zoom("reset"));
@@ -687,9 +698,9 @@ const menuActions: Record<string, () => void> = {
   ...Object.fromEntries(VIEWS.map((name) => [name, () => showView(name)])),
   undo: () => travel("undo"),
   redo: () => travel("redo"),
-  licenses: () => void exclusively(showLicenses),
+  about: () => void showWindow("about", texts[language].menu.about),
+  settings: openSettings,
   theme: toggleTheme,
-  language: toggleLanguage,
   airfoils: () => {
     if (!airfoilPage.isOpen) openAirfoils();
   },
@@ -703,6 +714,7 @@ const menuActions: Record<string, () => void> = {
 };
 void onCloseRequested(() => void exclusively(quit));
 void onMenu((id) => menuActions[id]?.());
+void onSettings((changed) => void applySettings(changed));
 
 renderFrame();
 update();

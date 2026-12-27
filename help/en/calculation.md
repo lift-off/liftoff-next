@@ -26,6 +26,8 @@ The old program had some errors, which are fixed. So values can differ:
 - The center of gravity mostly differs by less than 1 mm, with some airfoils by a few millimeters.
 - For wings with several panel breaks, the old spar could be too weak in places, because the thickness was read wrongly.
 
+To compare with earlier results, choose "Classic" in the settings under "Calculation". Liftoff then calculates like the old version, including its errors. The drawing and the reports then say "classic". For building, "New" is the better choice.
+
 <a id="sources"></a>
 ## Sources
 

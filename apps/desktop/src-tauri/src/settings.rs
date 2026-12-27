@@ -1,0 +1,143 @@
+//! The settings of the user and the file that keeps them.
+
+use std::path::{Path, PathBuf};
+use std::{fs, io};
+
+use liftoff_adapters::liftoff_file::CalculationMode;
+use serde::{Deserialize, Serialize};
+
+use crate::documents::write_file;
+
+/// Liftoff makes this folder in the one that the user chooses. So it never searches a large folder
+/// for airfoils, and the same choice on two devices gives the same folder.
+const AIRFOIL_FOLDER_NAME: &str = "Liftoff airfoils";
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    #[serde(flatten)]
+    pub preferences: Preferences,
+    /// Where the file dialogs start. `None` means: the folder that the system suggests.
+    pub model_folder: Option<PathBuf>,
+    /// Airfoils that the user imported. `None` means: in the data folder of the app.
+    pub airfoil_folder: Option<PathBuf>,
+}
+
+/// What the UI can change without a dialog.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Preferences {
+    /// `None` means: like the system.
+    pub language: Option<Language>,
+    /// `None` means: like the system.
+    pub theme: Option<Theme>,
+    pub calculation_mode: CalculationMode,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Language {
+    De,
+    En,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Theme {
+    Paper,
+    Blueprint,
+}
+
+pub struct SettingsStore {
+    path: PathBuf,
+    default_airfoil_folder: PathBuf,
+    settings: Settings,
+}
+
+impl SettingsStore {
+    /// Starts with the default settings if there is no readable file.
+    pub fn open(path: PathBuf, default_airfoil_folder: PathBuf) -> Self {
+        let content = fs::read(&path).unwrap_or_default();
+        Self {
+            settings: serde_json::from_slice(&content).unwrap_or_default(),
+            path,
+            default_airfoil_folder,
+        }
+    }
+
+    pub fn settings(&self) -> &Settings {
+        &self.settings
+    }
+
+    pub fn default_airfoil_folder(&self) -> &Path {
+        &self.default_airfoil_folder
+    }
+
+    pub fn airfoil_folder(&self) -> &Path {
+        let chosen = self.settings.airfoil_folder.as_deref();
+        chosen.unwrap_or(&self.default_airfoil_folder)
+    }
+
+    pub fn change(&mut self, settings: Settings) -> io::Result<()> {
+        if let Some(folder) = self.path.parent() {
+            fs::create_dir_all(folder)?;
+        }
+        write_file(&self.path, &serde_json::to_vec_pretty(&settings)?)?;
+        self.settings = settings;
+        Ok(())
+    }
+}
+
+/// Where the airfoils go if the user chooses `folder`.
+pub fn airfoil_folder_in(folder: &Path) -> PathBuf {
+    if folder.ends_with(AIRFOIL_FOLDER_NAME) {
+        folder.to_owned()
+    } else {
+        folder.join(AIRFOIL_FOLDER_NAME)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::documents::tests::TestFolder;
+
+    #[test]
+    fn changed_settings_are_there_after_a_restart() {
+        let folder = TestFolder::new();
+        let open = || SettingsStore::open(folder.file("new/settings.json"), PathBuf::from("own"));
+        let mut store = open();
+        assert_eq!(*store.settings(), Settings::default());
+        assert_eq!(store.airfoil_folder(), Path::new("own"));
+
+        let settings = Settings {
+            preferences: Preferences {
+                language: Some(Language::En),
+                theme: Some(Theme::Blueprint),
+                calculation_mode: CalculationMode::Classic,
+            },
+            model_folder: Some(PathBuf::from("models")),
+            airfoil_folder: Some(PathBuf::from("airfoils")),
+        };
+        store.change(settings.clone()).unwrap();
+        store.change(settings.clone()).unwrap();
+        assert_eq!(*open().settings(), settings);
+        assert_eq!(open().airfoil_folder(), Path::new("airfoils"));
+    }
+
+    #[test]
+    fn a_damaged_file_gives_the_default_settings() {
+        let folder = TestFolder::new();
+        let path = folder.file("settings.json");
+        fs::write(&path, "{ no settings").unwrap();
+        let store = SettingsStore::open(path, PathBuf::new());
+        assert_eq!(*store.settings(), Settings::default());
+    }
+
+    #[test]
+    fn choosing_the_airfoil_folder_again_changes_nothing() {
+        let folder = airfoil_folder_in(Path::new("cloud"));
+        assert_eq!(folder, Path::new("cloud").join(AIRFOIL_FOLDER_NAME));
+        assert_eq!(airfoil_folder_in(&folder), folder);
+    }
+}

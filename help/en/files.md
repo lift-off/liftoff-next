@@ -4,6 +4,16 @@ A model is a file that ends in .liftoff. It holds all variants and all airfoils 
 
 The files are where you save them. You can copy them, send them and keep them in a folder of your cloud.
 
+<a id="folders"></a>
+## Folders
+
+In the settings under "Storage" you choose:
+
+- **Models:** the folder where Liftoff starts when you open a model or save it for the first time.
+- **Your airfoils:** the place for airfoils that you import. Liftoff makes a folder "Liftoff airfoils" there and copies your airfoils to it. The old folder stays as it is.
+
+If both folders are in your cloud, you have everything on several computers. New airfoils from another computer appear after the next start.
+
 <a id="save"></a>
 ## Save
 

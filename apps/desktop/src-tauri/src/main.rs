@@ -7,25 +7,30 @@ mod documents;
 mod menu;
 mod panel_break;
 mod samples;
+mod settings;
 mod sweep;
 mod wind_tunnel;
+mod windows;
 
 use tauri::path::BaseDirectory;
-use tauri::{Emitter, Manager};
+use tauri::{Emitter, Manager, WindowEvent};
 
 use documents::{AirfoilFolders, Documents};
+use settings::SettingsStore;
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let airfoils = app.path().resolve("airfoils", BaseDirectory::Resource)?;
-            let own = app.path().app_data_dir()?.join("airfoils");
-            let documents = Documents::new(AirfoilFolders {
+            let data = app.path().app_data_dir()?;
+            let settings = SettingsStore::open(data.join("settings.json"), data.join("airfoils"));
+            let mut documents = Documents::new(AirfoilFolders {
                 shipped: airfoils,
-                own,
+                own: settings.airfoil_folder().to_owned(),
             })?;
-            app.manage(commands::AppState::new(documents));
+            documents.set_mode(settings.settings().preferences.calculation_mode.into());
+            app.manage(commands::AppState::new(documents, settings));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -44,11 +49,35 @@ fn main() {
             commands::airfoil_outline,
             commands::suggested_tail,
             commands::insert_panel_break,
-            commands::set_menu
+            commands::set_menu,
+            commands::settings,
+            commands::change_preferences,
+            commands::choose_folder,
+            commands::reset_folder,
+            commands::show_airfoil_folder,
+            commands::show_window,
+            commands::open_link
         ])
         .on_menu_event(|app, event| {
-            // Fails only while the window closes.
-            let _ = app.emit("menu", event.id().as_ref());
+            let id = event.id().as_ref();
+            // All this fails only while a window closes.
+            if let Some(window) = windows::focused(app) {
+                if id == "close" {
+                    let _ = window.close();
+                    return;
+                }
+                // Everything else is about the main window, and it may ask something.
+                if let Some(main) = app.get_webview_window(windows::MAIN) {
+                    let _ = main.set_focus();
+                }
+            }
+            let _ = app.emit_to(windows::MAIN, "menu", id);
+        })
+        .on_window_event(|window, event| {
+            // The small windows alone would keep the app alive.
+            if window.label() == windows::MAIN && matches!(event, WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
         })
         .run(tauri::generate_context!())
         .expect("the main window can be created");
