@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Liftoff – design model gliders</title>
-    <meta name="description" content="Draw the wing, and Liftoff calculates center of gravity, performance, spar and joiner of your model glider. Free, offline and without an account." />
+    <title>Liftoff – model glider design software</title>
+    <meta name="description" content="Free software for model builders: Liftoff calculates center of gravity, neutral point, performance, spar and joiner of model gliders. Offline, no account." />
+    <meta name="robots" content="max-image-preview:large" />
     <meta name="theme-color" content="#0b3c90" />
     <link rel="icon" type="image/svg+xml" href="img/icon-small.svg" />
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
@@ -16,8 +17,8 @@
     <link rel="alternate" hreflang="x-default" href="https://www.idev.ch/en.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Liftoff" />
-    <meta property="og:title" content="Liftoff – design model gliders" />
-    <meta property="og:description" content="Draw the wing, and Liftoff calculates center of gravity, performance, spar and joiner of your model glider. Free, offline and without an account." />
+    <meta property="og:title" content="Liftoff – model glider design software" />
+    <meta property="og:description" content="Free software for model builders: Liftoff calculates center of gravity, neutral point, performance, spar and joiner of model gliders. Offline, no account." />
     <meta property="og:url" content="https://www.idev.ch/en.html" />
     <meta property="og:image" content="https://www.idev.ch/img/og-en.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -25,6 +26,74 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="de_CH" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://www.idev.ch/#website",
+            "url": "https://www.idev.ch/",
+            "name": "Liftoff",
+            "alternateName": "Lift-Off",
+            "inLanguage": [
+              "de",
+              "en"
+            ],
+            "publisher": {
+              "@id": "https://www.idev.ch/#marc"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://www.idev.ch/#marc",
+            "name": "Marc Dürst",
+            "url": "https://marcduerst.com",
+            "email": "marc@idev.ch"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://www.idev.ch/#liftoff",
+            "name": "Liftoff",
+            "description": "Software to design model gliders. In development, not available yet.",
+            "url": "https://www.idev.ch/en.html",
+            "image": "https://www.idev.ch/img/og-en.jpg",
+            "applicationCategory": "DesignApplication",
+            "creativeWorkStatus": "In development",
+            "isAccessibleForFree": true,
+            "inLanguage": [
+              "de",
+              "en"
+            ],
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "author": {
+              "@id": "https://www.idev.ch/#marc"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://www.idev.ch/#classic",
+            "name": "Lift-Off Classic",
+            "description": "The original Lift-Off for Windows, version 1.7.0 from 2018.",
+            "url": "https://www.idev.ch/en.html#classic",
+            "applicationCategory": "DesignApplication",
+            "operatingSystem": "Windows",
+            "softwareVersion": "1.7.0",
+            "downloadUrl": "https://www.idev.ch/sites/default/files/downloads/liftoff/liftoffsetup.exe",
+            "isAccessibleForFree": true,
+            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+            "author": {
+              "@id": "https://www.idev.ch/#marc"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": 0,
+              "priceCurrency": "CHF"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div class="blueprint">
@@ -38,7 +107,7 @@
       <div class="hero">
         <div class="container">
           <h1>Draw the wing. Liftoff does the math.</h1>
-          <p>Liftoff designs model gliders: center of gravity, performance, spar and joiner. Free, offline and without an account.</p>
+          <p>Liftoff is design software for model gliders: center of gravity, performance, spar and joiner. Free, offline and without an account.</p>
           <div class="actions">
             <a class="button" href="#app">See the new version</a>
           </div>
@@ -75,43 +144,43 @@
           </div>
           <div class="view view-shape">
             <figure>
-              <a href="img/screenshots/en/shape.webp" title="Open the picture in full size"><img src="img/screenshots/en/shape.webp" width="2000" height="1250" alt="Liftoff, Shape" loading="lazy" /></a>
+              <a href="img/screenshots/en/shape.webp" title="Open the picture in full size"><img src="img/screenshots/en/shape.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Shape" loading="lazy" /></a>
               <figcaption>Drag panel breaks, chords and sweep right in the drawing, or type the dimensions on the right. Center of gravity, neutral point and glide ratio are always below.</figcaption>
             </figure>
           </div>
           <div class="view view-cg">
             <figure>
-              <a href="img/screenshots/en/cg.webp" title="Open the picture in full size"><img src="img/screenshots/en/cg.webp" width="2000" height="1250" alt="Liftoff, Center of gravity" loading="lazy" /></a>
+              <a href="img/screenshots/en/cg.webp" title="Open the picture in full size"><img src="img/screenshots/en/cg.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Center of gravity" loading="lazy" /></a>
               <figcaption>Three levels for the center of gravity: safe for the first flight, plus glide and speed. Liftoff calculates the neutral point by Althaus, Perseke and Schenk.</figcaption>
             </figure>
           </div>
           <div class="view view-perf">
             <figure>
-              <a href="img/screenshots/en/perf.webp" title="Open the picture in full size"><img src="img/screenshots/en/perf.webp" width="2000" height="1250" alt="Liftoff, Performance" loading="lazy" /></a>
+              <a href="img/screenshots/en/perf.webp" title="Open the picture in full size"><img src="img/screenshots/en/perf.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Performance" loading="lazy" /></a>
               <figcaption>Glide ratio and sink rate over the speed, and the decalage for every lift coefficient.</figcaption>
             </figure>
           </div>
           <div class="view view-spar">
             <figure>
-              <a href="img/screenshots/en/spar.webp" title="Open the picture in full size"><img src="img/screenshots/en/spar.webp" width="2000" height="1250" alt="Liftoff, Spar" loading="lazy" /></a>
+              <a href="img/screenshots/en/spar.webp" title="Open the picture in full size"><img src="img/screenshots/en/spar.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Spar" loading="lazy" /></a>
               <figcaption>Rovings per cap, shear web and bending moment every 100 mm. No experienced model builder has checked this calculation yet, so the app warns you not to build by it alone.</figcaption>
             </figure>
           </div>
           <div class="view view-airfoils">
             <figure>
-              <a href="img/screenshots/en/airfoils.webp" title="Open the picture in full size"><img src="img/screenshots/en/airfoils.webp" width="2000" height="1250" alt="Liftoff, Airfoils" loading="lazy" /></a>
+              <a href="img/screenshots/en/airfoils.webp" title="Open the picture in full size"><img src="img/screenshots/en/airfoils.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Airfoils" loading="lazy" /></a>
               <figcaption>More than 2300 airfoils with outline and polars. The table shows which Reynolds number fits which speed.</figcaption>
             </figure>
           </div>
           <div class="view view-reports">
             <figure>
-              <a href="img/screenshots/en/reports.webp" title="Open the picture in full size"><img src="img/screenshots/en/reports.webp" width="2000" height="1250" alt="Liftoff, Reports" loading="lazy" /></a>
+              <a href="img/screenshots/en/reports.webp" title="Open the picture in full size"><img src="img/screenshots/en/reports.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Reports" loading="lazy" /></a>
               <figcaption>Reports for the workshop, from the design to the plan to scale. To print or as PDF.</figcaption>
             </figure>
           </div>
           <div class="view view-blueprint3d">
             <figure>
-              <a href="img/screenshots/en/blueprint3d.webp" title="Open the picture in full size"><img src="img/screenshots/en/blueprint3d.webp" width="2000" height="1250" alt="Liftoff, 3D" loading="lazy" /></a>
+              <a href="img/screenshots/en/blueprint3d.webp" title="Open the picture in full size"><img src="img/screenshots/en/blueprint3d.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view 3D" loading="lazy" /></a>
               <figcaption>Turn your model, in light or dark. This is the Nimbus 4 with a wingspan of 6 m.</figcaption>
             </figure>
           </div>
@@ -195,6 +264,38 @@
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="functions" id="faq">
+        <div class="container">
+          <h2>Questions and answers</h2>
+          <dl class="title-block">
+          <div>
+            <dt>What is Liftoff?</dt>
+            <dd>Liftoff is software that model builders use to design model gliders. From the dimensions of wing and horizontal tail it calculates neutral point, center of gravity, glide ratio, sink rate, spar and joiner.</dd>
+          </div>
+          <div>
+            <dt>When will the new version be ready?</dt>
+            <dd>There is no date yet. It is planned for Windows, macOS, Linux, iPhone, iPad and Android. Until then there is the Classic version for Windows.</dd>
+          </div>
+          <div>
+            <dt>What does Liftoff cost?</dt>
+            <dd>Nothing. The Classic version and the new version are free and open source.</dd>
+          </div>
+          <div>
+            <dt>How does Liftoff calculate the center of gravity?</dt>
+            <dd>First Liftoff calculates the neutral point from wing, horizontal tail and sweep, by Althaus, Perseke and Schenk. From this follow three positions for the center of gravity: for the first flight, for glide and for speed.</dd>
+          </div>
+          <div>
+            <dt>Do I need internet or an account?</dt>
+            <dd>No. The new version calculates on your device, also at the airfield and in the workshop.</dd>
+          </div>
+          <div>
+            <dt>Can I keep using my old models?</dt>
+            <dd>Yes. The new version opens the .mdl files of the Classic version and leaves them as they are.</dd>
+          </div>
+          </dl>
         </div>
       </section>
     </main>
