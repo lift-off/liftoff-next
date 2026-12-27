@@ -278,23 +278,23 @@ section {
   margin: 0;
 }
 
+#view-design:checked ~ .view-design,
 #view-shape:checked ~ .view-shape,
 #view-cg:checked ~ .view-cg,
 #view-perf:checked ~ .view-perf,
 #view-spar:checked ~ .view-spar,
-#view-airfoils:checked ~ .view-airfoils,
-#view-reports:checked ~ .view-reports,
-#view-blueprint3d:checked ~ .view-blueprint3d {
+#view-joiner:checked ~ .view-joiner,
+#view-reports:checked ~ .view-reports {
   display: block;
 }
 
+#view-design:checked ~ .tabs [for="view-design"],
 #view-shape:checked ~ .tabs [for="view-shape"],
 #view-cg:checked ~ .tabs [for="view-cg"],
 #view-perf:checked ~ .tabs [for="view-perf"],
 #view-spar:checked ~ .tabs [for="view-spar"],
-#view-airfoils:checked ~ .tabs [for="view-airfoils"],
-#view-reports:checked ~ .tabs [for="view-reports"],
-#view-blueprint3d:checked ~ .tabs [for="view-blueprint3d"] {
+#view-joiner:checked ~ .tabs [for="view-joiner"],
+#view-reports:checked ~ .tabs [for="view-reports"] {
   background: #fff;
   color: var(--ink);
   font-weight: 600;
@@ -306,70 +306,331 @@ section {
   outline-offset: 2px;
 }
 
-/* Functions: laid out like the title block of a plan */
+/* Functions: each one shows a piece of the app */
 
 .functions {
   background: var(--ground);
 }
 
-.title-block {
+.features {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 1px;
-  margin: 36px 0 0;
-  border: 1px solid var(--ink);
-  background: var(--rule);
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.title-block div {
-  padding: 24px 26px 28px;
+.feature {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  overflow: hidden;
+  padding: 0 28px 28px;
+  border-radius: 22px;
   background: var(--paper);
 }
 
-.title-block dt {
-  font-size: 1.12rem;
-  font-weight: 650;
+.feature.wide {
+  grid-column: span 4;
 }
 
-.title-block dd {
-  margin: 6px 0 0;
+.feature.half {
+  grid-column: span 3;
+}
+
+.feature h3 {
+  font-size: 1.25rem;
+}
+
+.feature p {
+  max-width: 52ch;
+  margin: 8px 0 0;
   color: var(--muted);
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  padding-block: 28px;
+}
+
+.offline .picture img {
+  max-height: 164px;
+}
+
+.plan .picture,
+.tour .picture {
+  align-items: start;
+  height: 320px;
+  margin: 0 -28px 26px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.feature.plan {
+  width: auto;
+  margin: 0;
+}
+
+.plan .picture {
+  padding: 28px 28px 0;
+  background: #dbe5f3;
+}
+
+.plan .picture img {
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 10px 40px rgb(19 35 63 / 0.2);
+}
+
+.tour .picture {
+  align-items: center;
+}
+
+.move {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.move img:first-child {
+  width: 64px;
+  image-rendering: pixelated;
+}
+
+.move img:last-child {
+  border-radius: 20px;
+}
+
+.move path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+
+.formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 1.05rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.formats li {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #e1e8f2;
+}
+
+.formats li:first-child {
+  background: var(--blue);
+  color: #fff;
+}
+
+.feature.dark {
+  background: var(--blueprint);
+  color: #fff;
+}
+
+.feature.dark p {
+  color: #cad8f3;
 }
 
 /* Downloads */
 
-.downloads {
+.download h2 + .intro {
+  color: #cad8f3;
+}
+
+.platforms {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1px;
-  margin: 32px 0 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 40px 0 0;
   padding: 0;
-  border: 1px solid var(--ink);
-  background: var(--rule);
   list-style: none;
 }
 
-.downloads li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 22px 22px 24px;
+.platforms > li {
+  padding: 32px 30px 26px;
+  border-radius: 22px;
   background: var(--paper);
+  color: var(--ink);
 }
 
-.downloads h3 {
-  font-size: 1.12rem;
-  letter-spacing: 0;
+.platforms svg {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 20px;
 }
 
-.downloads p {
-  margin: 4px 0 18px;
+.platforms h3 {
+  font-size: 1.5rem;
+}
+
+.platforms p {
+  margin: 6px 0 20px;
+  color: var(--muted);
+}
+
+.platforms .button {
+  display: block;
+  text-align: center;
+}
+
+.platforms ol {
+  margin: 24px 0 0;
+  padding-left: 1.3em;
   color: var(--muted);
   font-size: 0.95rem;
 }
 
-.downloads li > a {
-  margin-top: auto;
+.platforms ol li + li {
+  margin-top: 8px;
+}
+
+.platforms ol b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.platforms code {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.beta {
+  margin-left: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #ffb09c;
+  color: var(--blueprint-deep);
+  font-size: 1rem;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: 40px;
+  padding: 28px 30px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.feedback h3 {
+  font-size: 1.25rem;
+}
+
+.feedback p {
+  max-width: 70ch;
+  margin: 8px 0 0;
+  color: #cad8f3;
+}
+
+.feedback .button {
+  flex: none;
+}
+
+.updates {
+  margin: 20px 0 0;
+  color: #cad8f3;
+}
+
+.mobile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 64px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mobile svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: #fff;
+}
+
+.mobile h3 {
+  font-size: 1.1rem;
+}
+
+.mobile p {
+  margin: 4px 0 0;
+  color: #cad8f3;
+}
+
+.download p a {
+  color: #fff;
+}
+
+/* Questions */
+
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px 48px;
+}
+
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary:hover {
+  color: var(--blue);
+}
+
+.faq summary::after {
+  content: "+";
+  color: var(--blue);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.faq details[open] summary::after {
+  content: "–";
+}
+
+.faq details p {
+  max-width: 64ch;
+  margin: 0 0 20px;
+  color: var(--muted);
 }
 
 /* The file does not exist yet. Adding a link makes this a normal button. */
@@ -386,14 +647,18 @@ section {
   gap: 16px;
   margin-top: 56px;
   padding-top: 18px;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  color: #cad8f3;
   font-size: 0.92rem;
 }
 
 .classic img {
   flex: none;
   align-self: flex-start;
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
   image-rendering: pixelated;
 }
 
@@ -424,33 +689,57 @@ footer p {
 }
 
 @media (max-width: 960px) {
-  .downloads {
+  .feature,
+  .feature.wide,
+  .feature.half {
+    grid-column: span 3;
+  }
+
+  .feature.airfoil {
+    grid-column: 1 / -1;
+  }
+
+  .plan .picture,
+  .tour .picture {
+    height: 220px;
+  }
+
+  .platforms,
+  .faq {
     grid-template-columns: 1fr;
   }
 
-  .downloads li {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    column-gap: 16px;
-    padding-block: 16px;
-  }
-
-  .downloads p {
-    grid-row: 2;
-    margin: 2px 0 0;
-  }
-
-  .downloads li > a {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    max-width: 8.5em;
-    margin: 0;
-    text-align: right;
+  .platforms ol {
+    max-width: 60ch;
   }
 }
 
 @media (max-width: 700px) {
+  .features {
+    grid-template-columns: 1fr;
+  }
+
+  .feature,
+  .feature.wide,
+  .feature.half,
+  .feature.airfoil {
+    grid-column: 1;
+  }
+
+  .plan .picture,
+  .tour .picture {
+    height: 230px;
+  }
+
+  .feature:not(.half) .picture {
+    height: 170px;
+  }
+
+  .feedback {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .plan {
     width: 100%;
     margin-left: 0;
@@ -469,10 +758,6 @@ footer p {
     height: 400px;
     object-fit: cover;
     object-position: 28% 0;
-  }
-
-  .view-airfoils img {
-    object-position: 58% 0;
   }
 
   .view-reports img {
