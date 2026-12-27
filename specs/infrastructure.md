@@ -1,6 +1,6 @@
 # Infrastructure
 
-> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Die Desktop-App aktualisiert sich selbst über GitHub Releases, das ist entschieden. Offen ist, ob die Releases im öffentlichen Repository liftoff-next liegen. Die Skripte für ein Release sind da, veröffentlicht ist noch nichts. Der Rest dieses Dokuments ist grösstenteils ein Vorschlag.
+> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Die Desktop-App aktualisiert sich selbst über GitHub Releases, das ist entschieden. Die Releases liegen im Repository liftoff-next, das kurz vor dem ersten Release öffentlich wird. Die Skripte für ein Release sind da, veröffentlicht ist noch nichts. Der Rest dieses Dokuments ist grösstenteils ein Vorschlag.
 
 Status: 27 December 2026. The tools for releases of the desktop app exist. Nothing is released yet.
 
@@ -13,6 +13,7 @@ Status: 27 December 2026. The tools for releases of the desktop app exist. Nothi
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
 - The desktop app updates itself from GitHub Releases, like Sylvra, Runa and Mina.
+- The releases are in liftoff-next. The repository becomes public shortly before the first release. Until then, installed apps cannot read the releases.
 - The website is on Hostpoint, like the one of Solar Lens.
 
 ## Accounts
@@ -100,6 +101,4 @@ Signing keys and store credentials belong in GitHub secrets or in the keychain o
 
 ## Open
 
-- When does the repository become public? Until then, installed apps cannot read the releases.
-- Are the releases in the public repository liftoff-next? The app and the tools assume it.
 - Get a used Android device before the tests with users.
