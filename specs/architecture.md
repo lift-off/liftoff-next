@@ -108,6 +108,20 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 |---|---|
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
+| `serde_json` | Settings file. The file formats use it anyway |
+
+### Settings and small windows
+
+Proposed. The code is in `settings.rs` and `windows.rs`.
+
+- Settings and the about window are windows of their own, as usual on macOS. They have their own pages, `settings.html` and `about.html`.
+- The settings are in `settings.json` in the data folder of the app. Without a readable file, the app starts with the default settings.
+- A change is saved at once, and every window hears of it.
+- Language and appearance follow the system until the user chooses something else.
+- The calculation mode applies to all models. In classic mode the drawing and every report page say so. The mode per model from the file format is not used yet.
+- The folder for models is only where the dialogs start. A saved model stays in its own folder.
+- For own airfoils, Liftoff makes a folder `Liftoff airfoils` in the chosen one. Otherwise it would search a whole cloud folder for airfoils at every start. It copies the present airfoils there, replaces nothing and never deletes the old folder.
+- Links open in the browser of the user. This runs the command that each system has for it, so no package is needed.
 
 ### Reports
 
@@ -148,7 +162,7 @@ Proposed. The code is in `adapters/src/airfoil_library.rs`.
 - Opening reads only names and descriptions. An airfoil is loaded when it is needed.
 - The page `Profile` shows the outline, the polars and the speed that belongs to each Reynolds number. While the user chooses an airfoil, the present one is drawn in red.
 - The search ignores spaces, punctuation, upper and lower case. `hq w 2.5 12` finds `HQ-W-2.5-12`. Without a match it shows the names with the longest common beginning.
-- A user can import `.dat` files (Selig or Lednicer order), `.airfoil` files or a whole folder of them, for example of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced. They go to the folder `airfoils` in the data folder of the app.
+- A user can import `.dat` files (Selig or Lednicer order), `.airfoil` files or a whole folder of them, for example of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced. They go to the folder `airfoils` in the data folder of the app, or to the one from the settings.
 - The name of a `.dat` airfoil is its first line. If that name is taken by a different outline, the file name is used.
 - After an import the app computes missing polars in the background, for 24 Reynolds numbers. The user can stop this and compute them later on the page of the airfoil.
 - The search can be limited to a range of thickness.
@@ -190,7 +204,7 @@ The port uses the largest network (`xlarge`), the same as the JX polars. It leav
 
 NeuralFoil also says how sure it is, from 0 to 1. A polar stores the median of its points as `confidence`. Below 0.8 the app marks the polar as uncertain. This limit is proposed. The JX airfoils are at 0.96 or more at all Reynolds numbers. Of 742 old airfoils, 4 % are below 0.8 at Re 100,000. A polar is the longest range of angles where lift rises and the confidence is at least 0.5. It does not always contain zero lift, because the network is not sure there if the camber is large. A Reynolds number with fewer than 5 useful points gets no polar.
 
-The app shows `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates under `Licenses` in the app menu. After a change of the crates, `tools/licenses/build_third_party.py` writes the list again. A test fails if a version no longer fits.
+The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `apps/desktop/ui/texts.ts`. After a change of the crates, `tools/licenses/build_third_party.py` writes the list again. A test fails if a version no longer fits.
 
 Checked on 26 December 2026:
 

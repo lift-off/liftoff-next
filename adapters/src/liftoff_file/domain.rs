@@ -8,6 +8,15 @@ use super::{
     UnknownFields, Variant, Wing, WingJoiner,
 };
 
+impl From<CalculationMode> for core::CalculationMode {
+    fn from(mode: CalculationMode) -> Self {
+        match mode {
+            CalculationMode::Modern => Self::Modern,
+            CalculationMode::Classic => Self::Classic,
+        }
+    }
+}
+
 impl ModelFile {
     /// A file without variants. It needs at least one before it can be written.
     pub fn new(id: String, name: String) -> Self {
@@ -29,10 +38,7 @@ impl ModelFile {
     pub fn to_domain(&self) -> core::Model {
         core::Model {
             name: self.name.clone(),
-            calculation_mode: self.calculation_mode.map(|mode| match mode {
-                CalculationMode::Modern => core::CalculationMode::Modern,
-                CalculationMode::Classic => core::CalculationMode::Classic,
-            }),
+            calculation_mode: self.calculation_mode.map(Into::into),
             variants: self.variants.iter().map(Variant::to_domain).collect(),
             airfoils: self
                 .airfoils

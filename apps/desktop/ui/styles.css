@@ -307,6 +307,14 @@ dialog p {
   bottom: 10px;
 }
 
+#mode-note {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 #model-hint {
   position: absolute;
   left: 12px;
@@ -1435,24 +1443,6 @@ span.compared {
 
 .reynolds small {
   margin-left: 6px;
-}
-
-dialog.wide {
-  width: 640px;
-}
-
-.texts {
-  max-height: 60vh;
-  overflow-y: auto;
-  margin: 12px 0 18px;
-}
-
-.texts pre {
-  margin: 0 0 24px;
-  font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace;
-  white-space: pre-wrap;
-  user-select: text;
-  -webkit-user-select: text;
 }
 
 .report-list {
