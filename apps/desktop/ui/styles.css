@@ -89,7 +89,8 @@ h2 {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -150,8 +151,15 @@ button:disabled {
   color: var(--primary);
 }
 
-.sidebar select {
+.variant-row {
+  display: flex;
+  gap: 6px;
   margin: 0 8px;
+}
+
+.variant-row select {
+  flex: 1;
+  min-width: 0;
 }
 
 .sidebar-group {
@@ -463,6 +471,57 @@ dialog {
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 12px 34px #0003;
+}
+
+.model-details {
+  width: 460px;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.model-details form,
+.model-details fieldset,
+.variant-list {
+  display: grid;
+  gap: 10px;
+}
+
+.model-details form > h2:not(:first-child) {
+  margin-top: 6px;
+}
+
+.model-details fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.model-details label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.model-details input,
+.model-details textarea {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--control);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.model-details textarea {
+  resize: vertical;
+}
+
+.model-details form > button {
+  justify-self: start;
 }
 
 dialog::backdrop {

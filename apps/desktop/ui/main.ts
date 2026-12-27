@@ -6,6 +6,7 @@ import {
   closeModel,
   closeWindow,
   createModel,
+  describeModel,
   designModel,
   findAirfoils,
   followInHelp,
@@ -27,6 +28,7 @@ import {
 } from "./backend.ts";
 import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
+import { askModelDetails } from "./modeldetails.ts";
 import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { VIEW_HELP, helpButton, infoButton, onOpenHelp, openHelp } from "./help.ts";
@@ -461,6 +463,15 @@ function show(doc: ModelDocument, history = doc.history): void {
   update();
 }
 
+async function editModelDetails(): Promise<void> {
+  const doc = current;
+  const details = await askModelDetails(doc, texts[language]);
+  if (!details) return;
+  doc.rearrange(details.description, details.drafts);
+  await describeModel(doc.id, doc.description);
+  show(doc);
+}
+
 /** Leaves the model. It stays open, together with its unsaved changes. */
 function showModels(): void {
   finishInput();
@@ -620,6 +631,7 @@ async function quit(): Promise<void> {
 function travel(direction: "undo" | "redo"): void {
   if (drawing.isDragging || isCovered()) return;
   current.history[direction]();
+  renderVariants();
   update();
   inspector.endInput();
   quickDesign.endInput();
@@ -704,6 +716,22 @@ function sidebarButton(name: keyof typeof ICONS, label: string, isShown: boolean
   return button;
 }
 
+function renderVariants(): void {
+  const t = texts[language];
+  const variants = byId<HTMLSelectElement>("variants");
+  variants.ariaLabel = t.variant;
+  variants.replaceChildren(
+    ...current.histories.map(({ variant }, i) =>
+      element("option", { value: String(i), textContent: variant.name || `${t.variant} ${i + 1}` }),
+    ),
+  );
+  variants.value = String(current.histories.indexOf(current.history));
+  variants.title = current.history.variant.description ?? "";
+  byId("title").title = current.description;
+  byId("edit-details").title = t.modelDetails.title;
+  byId("edit-details").ariaLabel = t.modelDetails.title;
+}
+
 /** Builds everything that changes only with the language or the open model. */
 function renderFrame(): void {
   const t = texts[language];
@@ -723,15 +751,7 @@ function renderFrame(): void {
     byId(id).ariaLabel = t[id];
   }
 
-  const variants = byId<HTMLSelectElement>("variants");
-  variants.ariaLabel = t.variant;
-  variants.hidden = current.histories.length < 2;
-  variants.replaceChildren(
-    ...current.histories.map(({ variant }, i) =>
-      element("option", { value: String(i), textContent: variant.name || `${t.variant} ${i + 1}` }),
-    ),
-  );
-  variants.value = String(current.histories.indexOf(current.history));
+  renderVariants();
   byId("views").replaceChildren(
     ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && !isCovered(), () => showView(name))),
   );
@@ -794,6 +814,7 @@ byId("zoom-reset").addEventListener("click", () => zoom("reset"));
 byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
+byId("edit-details").addEventListener("click", () => void exclusively(editModelDetails));
 byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
   show(current, current.histories[Number((e.target as HTMLSelectElement).value)]);
 });
@@ -834,6 +855,7 @@ const menuActions: Record<string, () => void> = {
   zoomReset: inDrawing(() => zoom("reset")),
   help: () => openHelp(currentHelp()),
   firstSteps: () => openHelp("first-steps"),
+  modelDetails: inModel(() => void exclusively(editModelDetails)),
   insertBreak: inDrawing(insertBreakInWidestPanel),
   deleteBreak: inDrawing(deleteBreak),
 };

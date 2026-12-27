@@ -44,6 +44,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             commands::open_samples,
             commands::create_model,
+            commands::create_variant,
+            commands::describe_model,
             commands::search_airfoils,
             commands::airfoil_details,
             commands::import_airfoils,

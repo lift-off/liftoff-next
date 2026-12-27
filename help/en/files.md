@@ -36,3 +36,11 @@ The results can differ from the old Liftoff, because several old errors are fixe
 ## Variants
 
 A variant is one design of the same model, for example with another airfoil. You switch between them on the left, below the name. The [report](reports.md) "Comparison of variants" shows them side by side.
+
+The button "…" next to them opens "Model and variants". Here you can:
+
+- add a new variant or copy an existing one
+- rename and delete variants
+- describe the model and each variant
+
+"Cancel" leaves everything as it was. The changes reach the file only when you save.

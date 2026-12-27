@@ -41,6 +41,7 @@ export interface Suggestions {
 export interface Variant {
   id: string;
   name: string;
+  description?: string;
   wing: { sections: Section[] };
   horizontalTail?: HorizontalTail;
   design: DesignInputs;
@@ -388,6 +389,12 @@ export function withWingAirfoil(variant: Variant, airfoil: string, thicknessPerc
     return { ...rest, airfoil, ...(thickness === undefined ? {} : { thicknessPercent: thickness }) };
   });
   return withSectionList(variant, "wing", changed);
+}
+
+/** An empty description leaves no trace in the file. */
+export function withDetails(variant: Variant, name: string, description: string): Variant {
+  const { description: _, ...rest } = variant;
+  return { ...rest, name, ...(description === "" ? {} : { description }) };
 }
 
 export function withReplacedAirfoil(variant: Variant, from: string, to: string): Variant {

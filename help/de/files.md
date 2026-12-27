@@ -36,3 +36,11 @@ Die Ergebnisse können vom alten Liftoff abweichen, weil mehrere alte Fehler beh
 ## Varianten
 
 Eine Variante ist eine Auslegung desselben Modells, zum Beispiel mit anderem Profil. Du wechselst sie links unter dem Namen. Der [Bericht](reports.md) «Variantenvergleich» stellt sie nebeneinander.
+
+Der Knopf «…» daneben öffnet «Modell und Varianten». Hier kannst du:
+
+- eine neue Variante anlegen oder eine vorhandene kopieren
+- Varianten umbenennen und löschen
+- das Modell und jede Variante beschreiben
+
+«Abbrechen» lässt alles, wie es war. In der Datei stehen die Änderungen erst nach dem Sichern.

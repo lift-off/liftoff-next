@@ -1,5 +1,5 @@
 import type { Note, OpenModel } from "./backend.ts";
-import { sectionsOf, withReplacedAirfoil, withSuggestions } from "./model.ts";
+import { sectionsOf, withDetails, withReplacedAirfoil, withSuggestions } from "./model.ts";
 import type { Selection, Suggestions, Variant } from "./model.ts";
 
 const MAX_UNDO_STEPS = 200;
@@ -7,22 +7,31 @@ const MAX_UNDO_STEPS = 200;
 /** `imported`, `new` and `sample` have no file yet. */
 export type Origin = "file" | "imported" | "new" | "sample";
 
+/** A variant as the user wants it. */
+export interface VariantDraft {
+  history: VariantHistory;
+  name: string;
+  description: string;
+}
+
 /** An open model. Each variant has its own undo history. */
 export class ModelDocument {
   /** The shown variant. */
   history: VariantHistory;
-  readonly histories: VariantHistory[];
+  histories: readonly VariantHistory[];
   notes: Note[];
   #model: OpenModel;
   #origin: Origin;
-  #saved: Variant[];
+  #description: string;
+  #saved: { description: string; variants: Map<VariantHistory, Variant> };
 
   constructor(model: OpenModel, origin: Origin) {
     this.#model = model;
     this.#origin = origin;
-    this.#saved = model.variants;
     this.notes = model.notes;
     this.histories = model.variants.map((variant) => new VariantHistory(variant));
+    this.#description = model.description ?? "";
+    this.#saved = this.#state();
     this.history = this.histories[0]!;
   }
 
@@ -32,6 +41,10 @@ export class ModelDocument {
 
   get name(): string {
     return this.#model.name;
+  }
+
+  get description(): string {
+    return this.#description;
   }
 
   get origin(): Origin {
@@ -49,7 +62,10 @@ export class ModelDocument {
   }
 
   get isEdited(): boolean {
-    return this.variants.some((variant, i) => variant !== this.#saved[i]);
+    const { description, variants } = this.#saved;
+    if (this.#description !== description || this.histories.length !== variants.size) return true;
+    const saved = [...variants];
+    return this.histories.some((history, i) => history !== saved[i]![0] || history.variant !== saved[i]![1]);
   }
 
   get isUnsaved(): boolean {
@@ -58,17 +74,38 @@ export class ModelDocument {
 
   /** Suggestions are no change by the user, so they need no undo and no saving. */
   settle(history: VariantHistory, suggestions: Suggestions): void {
-    const index = this.histories.indexOf(history);
-    const isSaved = this.#saved[index] === history.variant;
+    const { variants } = this.#saved;
+    const isSaved = variants.get(history) === history.variant;
     history.settle(suggestions);
-    if (isSaved) this.#saved = this.#saved.with(index, history.variant);
+    if (isSaved) variants.set(history, history.variant);
   }
 
   /** `variants` are the ones that were sent. The user may have changed more since. */
   markSaved(model: OpenModel, variants: Variant[]): void {
     this.#model = model;
     this.#origin = "file";
-    this.#saved = variants;
+    this.#saved = {
+      description: this.#description,
+      variants: new Map(this.histories.map((history, i) => [history, variants[i]!])),
+    };
+  }
+
+  /** Renames, describes, adds and deletes variants. Shows a new variant, if there is one. */
+  rearrange(description: string, drafts: VariantDraft[]): void {
+    const before = this.histories;
+    const place = before.indexOf(this.history);
+    this.#description = description.trim();
+    this.histories = drafts.map(({ history }) => history);
+    for (const { history, name, description } of drafts) {
+      history.change(withDetails(history.variant, name.trim(), description.trim()));
+    }
+    const added = this.histories.findLast((history) => !before.includes(history));
+    if (added) this.history = added;
+    else if (!this.histories.includes(this.history)) this.history = this.histories[Math.min(place, this.histories.length - 1)]!;
+  }
+
+  #state() {
+    return { description: this.#description, variants: new Map(this.histories.map((history) => [history, history.variant])) };
   }
 
   /** Takes over the airfoils that were found. */

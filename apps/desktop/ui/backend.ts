@@ -161,6 +161,7 @@ export type ProblemKind =
 export interface OpenModel {
   id: number;
   name: string;
+  description?: string | null;
   variants: Variant[];
   missingAirfoils: string[];
   isSaved: boolean;
@@ -331,6 +332,12 @@ export const openSamples = (name?: string) => invoke<OpenModel[]>("open_samples"
 
 /** With only a few inputs. The backend suggests the rest. */
 export const createModel = (name: string) => invoke<OpenModel>("create_model", { name });
+
+/** Copies the values of `source`. Without it, the variant starts like a new model. */
+export const createVariant = (name: string, source: Variant | undefined) =>
+  invoke<Variant>("create_variant", { name, source: source ?? null });
+
+export const describeModel = (id: number, description: string) => invoke<void>("describe_model", { id, description });
 
 /** An empty text finds all airfoils. */
 export const searchAirfoils = (id: number, variants: Variant[], text: string, thickness: ThicknessRange) =>

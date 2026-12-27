@@ -11,7 +11,10 @@
     <nav id="sidebar" class="sidebar" data-tauri-drag-region>
       <button id="show-models" type="button"></button>
       <h1 id="title" data-tauri-drag-region></h1>
-      <select id="variants"></select>
+      <div class="variant-row">
+        <select id="variants"></select>
+        <button id="edit-details" type="button" class="icon">…</button>
+      </div>
       <div id="views" class="sidebar-group" role="group"></div>
       <div id="pages" class="sidebar-group"></div>
       <div id="sidebar-end" class="sidebar-end">
