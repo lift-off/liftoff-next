@@ -65,7 +65,7 @@ Proposed. One repository for everything. `apps/ios` and `apps/android` do not ex
 
 ## Files
 
-Proposed. The [draft](https://claude.ai/artifact/FUDTPXhCT2kPvkHUV2WZhd) has the full field list and the mapping from the old files.
+Proposed.
 
 - One JSON file per model with the extension `.liftoff`. It holds all variants and all airfoils it uses.
 - Inputs only, no results. A missing field means "not entered". Liftoff suggests a wing loading, a static margin, a tail arm and a horizontal tail if they are missing. The rules are in `core/src/suggestion.rs`.

@@ -26,6 +26,7 @@ import {
   importAirfoils,
   importFromWingDesigner,
   insertPanelBreak,
+  loadAbout,
   loadAirfoil,
   newAirfoil,
   loadSettings,
@@ -977,6 +978,17 @@ async function sendModel(): Promise<void> {
   }
 }
 
+async function writeFeedback(): Promise<void> {
+  const { version, system } = await loadAbout();
+  const { subject, question } = texts[language].feedback;
+  const body = `${question}\r\n\r\n\r\n\r\n--\r\nLiftoff ${version}, ${system}`;
+  try {
+    await openLink(`mailto:${SUPPORT_ADDRESS}?subject=${encodeURIComponent(subject(version))}&body=${encodeURIComponent(body)}`);
+  } catch (error) {
+    await tell(problemOf(error));
+  }
+}
+
 async function importShape(surface: Surface): Promise<void> {
   const doc = current;
   try {
@@ -1272,7 +1284,7 @@ const menuActions: Record<string, () => void> = {
   help: () => openHelp(currentHelp()),
   firstSteps: () => openHelp("first-steps"),
   website: () => void openLink(WEBSITE),
-  support: () => void openLink(`mailto:${SUPPORT_ADDRESS}?subject=Liftoff`),
+  support: () => void writeFeedback(),
   modelDetails: inModel(() => void exclusively(editModelDetails)),
   compareVariants: inModel(() => {
     if (!comparisonPage.isOpen) void openComparison();

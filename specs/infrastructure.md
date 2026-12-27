@@ -9,7 +9,7 @@ Status: 27 December 2026. The tools for releases of the desktop app exist. Nothi
 - No server and no platform run by Marc.
 - No new running costs.
 - The code is open source. The repository is private for now.
-- The first release covers iOS, macOS, Windows, Android and Linux.
+- The desktop app comes first, as a public beta for macOS, Windows and Linux. The apps for iOS and Android follow.
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
 - The desktop app updates itself from GitHub Releases, like Sylvra, Runa and Mina.
@@ -46,6 +46,16 @@ Proposed: GitHub Actions for tests and for the packages for Windows and Linux. T
 - Builds in GitHub Actions are free for public repositories. While the repository is private, a monthly limit applies.
 - Google Play asks new private accounts for a test with 12 testers over 14 days. Check the current rule before the release.
 
+### Beta
+
+Decided: the desktop app goes public as a beta. Proposed is how:
+
+- Every version below 1.0 is a beta. It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
+- On GitHub it is a normal release with "Beta" in the title, not a pre-release. GitHub leaves pre-releases out of `releases/latest`, where the app and the website look.
+- The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
+- Feedback comes by mail from the menu Help, with the version and the system in the text, or as a GitHub issue.
+- The setup is not signed. The release text explains the warning of Windows. After the first release, apply for a free certificate at the [SignPath Foundation](https://signpath.org/terms). It only accepts projects that are already released, with an open source license for all components, so the airfoils of unclear rights may be a problem.
+
 ### Steps of a release
 
 Once:
@@ -64,7 +74,16 @@ For each version:
 
 ## Website
 
-The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it by FTP, started by hand. It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
+The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it over FTP with TLS:
+
+- It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP account starts in the folder of idev.ch and cannot leave it.
+- Started by hand, it only shows what would change. With the option `upload` it uploads. The first upload replaces the old website, so it waits for Marc.
+- After that, the repository variable `LANDING_PAGE_LIVE` is set to `true`. From then on every push to main that changes `landing_page` uploads the page.
+- It deletes only files that it uploaded itself. Everything under `/sites` stays.
+- The first run saves the old `index.html` as an artifact for 90 days. It stops if a `.htaccess` is already on the server, or if the account starts in the wrong folder.
+- At the end it checks that the page and the old downloads answer.
+
+The desktop versions come first as a public beta. The page says so at the download and asks for feedback by email. The download buttons have no link until the first release is public.
 
 The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`. The old program and its change log also link to `/liftoff`, `/liftoff/upgrade` and `/aerodesign/help`. These addresses forward to the start page. `/umstieg` is for users of the old Liftoff, see [Updates](#updates).
 
@@ -113,16 +132,13 @@ parameters=
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   ```
 
-  Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the order matters:
+  Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the rules are in `landing_page/.htaccess`, and the workflow first uploads them to the folder `https-test`. It only goes on if a page there answers with 200. The steps:
 
-  1. There seems to be no `.htaccess` yet, but the file manager may hide it. Check again. If there is one, save it and add these rules at the top.
-  2. Put the rules into a new folder `www/idev.ch/https-test` with an empty `index.html`. `curl -I https://www.idev.ch/https-test/` must show 200, not 301. Delete the folder.
-  3. Put the rules into the document root. The switch is still on, so nothing changes for visitors.
-  4. Turn the switch off.
-  5. `curl -I` must show 200 for `http://www.idev.ch/umstieg/liftoff-umstieg.html` and for `wupdate.ini`, 301 for `http://www.idev.ch/` and 200 for `https://www.idev.ch/`.
+  1. Upload the page with the workflow. The switch is still on, so nothing changes for the redirects.
+  2. Turn the switch off.
+  3. `curl -I` must show 200 for `http://www.idev.ch/umstieg/liftoff-umstieg.html` and for `wupdate.ini`, 301 for `http://www.idev.ch/` and 200 for `https://www.idev.ch/`.
 
-  Way back: turn the switch on again. Then delete the `.htaccess` or restore the old one.
-- The deployment of the website leaves the `.htaccess` on the server alone. Do not add one to `landing_page` without these exceptions.
+  Way back: turn the switch on again. Then delete the `.htaccess`.
 - Everyone with an old Liftoff sees the hint as soon as `wupdate.ini` changes. So this file changes last, and only when Marc says so: after the release, the import of old models at the first start, and a test with the real old Liftoff.
 - The domain must stay with Marc.
 

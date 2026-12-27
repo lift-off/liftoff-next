@@ -4,30 +4,32 @@
 
 Design software for model gliders. Enter the wing and tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner.
 
-This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for iOS, macOS, Windows, Android and Linux. It works offline, needs no account and is free.
+This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS and Linux. iOS and Android come later. It works offline, needs no account and is free.
 
-**Status:** planning. There is no app to download yet. The [old version](https://github.com/lift-off/liftoff) still works on Windows.
+**Status:** beta. The downloads are under [Releases](https://github.com/lift-off/liftoff-next/releases). The [old version](https://github.com/lift-off/liftoff) still works on Windows.
+
+**Feedback:** in the app under Help, by mail to marc@idev.ch, or as an [issue](https://github.com/lift-off/liftoff-next/issues).
 
 ## What is here
 
 | Folder | Content |
 |---|---|
 | [`specs`](specs) | What we build and why |
-| [`apps/desktop`](apps/desktop) | Desktop app, first wing editor |
+| [`apps/desktop`](apps/desktop) | Desktop app |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
 | [`tools`](tools) | Scripts that build the data |
 | [`assets`](assets) | App icon |
 | [`landing_page`](landing_page) | Website, static files without a build |
 
-## Start the desktop app
+## Start the desktop app from the source
 
-A first wing editor, for trying out only. It opens and saves models and imports models of the old Liftoff. It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer.
+It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
 npm start --prefix apps/desktop
 ```
 
-Nobody has checked the results on a real model yet. Do not build from them.
+No experienced model builder has checked all results yet. Compare them with a proven model before you build.
 
 ## Specs
 
