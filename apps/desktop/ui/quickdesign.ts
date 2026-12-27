@@ -180,8 +180,8 @@ export class QuickDesign {
   #massWithoutWing(variant: Variant): number | undefined {
     const { massWithoutWingG, isWingLoadingSuggested } = variant.design;
     if (isWingLoadingSuggested) return massWithoutWingG;
-    const { result } = this.#state!;
-    return result?.overview && Math.round(result.overview.massWithoutWingG);
+    const mass = this.#state!.result?.overview?.massWithoutWingG;
+    return mass === undefined ? undefined : Math.round(mass);
   }
 
   #mass(): QuickField {

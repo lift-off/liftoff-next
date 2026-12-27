@@ -8,7 +8,7 @@ use liftoff_core::model::{
 use liftoff_core::neutral_point::{CenterOfGravityAtLift, NeutralPoint, neutral_point};
 use liftoff_core::performance::{Performance, PerformancePoint};
 use liftoff_core::spar::{JoinerSizes, SparStation, spar};
-use liftoff_core::units::Millimeters;
+use liftoff_core::units::{Grams, Millimeters};
 use serde::Serialize;
 
 use crate::suggestions::{Suggestions, renew_suggestions};
@@ -62,18 +62,35 @@ impl DesignResult {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Overview {
-    mass_g: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mass_g: Option<f64>,
     /// Leaves out the usual mass of such a wing.
-    mass_without_wing_g: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mass_without_wing_g: Option<f64>,
     /// A rule of thumb for this wing loading.
-    usual_airfoil_thickness_percent: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    usual_airfoil_thickness_percent: Option<f64>,
     area_dm2: f64,
     aspect_ratio: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     best_glide_ratio: Option<BestGlideRatio>,
+}
+
+impl From<design::Overview> for Overview {
+    fn from(overview: design::Overview) -> Self {
+        let without_wing = |mass: Grams| (mass - overview.usual_wing_mass_g).0.max(0.0);
+        Self {
+            mass_g: overview.mass_g.map(|mass| mass.0),
+            mass_without_wing_g: overview.mass_g.map(without_wing),
+            usual_airfoil_thickness_percent: overview.usual_airfoil_thickness_percent.map(|p| p.0),
+            area_dm2: overview.wing.area_dm2.0,
+            aspect_ratio: overview.wing.aspect_ratio,
+            best_glide_ratio: None,
+        }
+    }
 }
 
 /// Only the reports show these. All positions and tail sizes assume a straight quarter-chord line.
@@ -307,6 +324,7 @@ pub fn design_model(
     };
     let result = DesignResult {
         suggestions,
+        overview: design::overview(&variant, mode).ok().map(Overview::from),
         spar,
         spar_problem,
         ..DesignResult::default()
@@ -322,13 +340,9 @@ pub fn design_model(
         }
     };
     let result = DesignResult {
-        overview: Some(Overview {
-            mass_g: design.mass_g.0,
-            mass_without_wing_g: (design.mass_g - design.usual_wing_mass_g).0.max(0.0),
-            usual_airfoil_thickness_percent: design.usual_airfoil_thickness_percent.0,
-            area_dm2: design.wing.area_dm2.0,
-            aspect_ratio: design.wing.aspect_ratio,
+        overview: result.overview.map(|overview| Overview {
             best_glide_ratio: best_glide_ratio(&design.performance.points),
+            ..overview
         }),
         details: details(&variant, airfoils, &design),
         performance: Some(performance_result(&design.performance)),
@@ -601,6 +615,27 @@ mod tests {
     }
 
     #[test]
+    fn mass_area_and_aspect_ratio_need_no_airfoil() {
+        for (mut variant, airfoils) in sample_variants() {
+            let complete = design_model(&variant, &airfoils, MODE).overview.unwrap();
+            for section in &mut variant.wing.sections {
+                section.airfoil = None;
+            }
+            let result = design_model(&variant, &airfoils, MODE);
+            assert_eq!(result.problem, Some(Problem::MissingAirfoil));
+            let expected = Overview {
+                best_glide_ratio: None,
+                ..complete
+            };
+            assert_eq!(result.overview, Some(expected));
+
+            variant.design.wing_loading_g_per_dm2 = None;
+            let overview = design_model(&variant, &airfoils, MODE).overview.unwrap();
+            assert!(overview.mass_g.is_none() && overview.area_dm2 > 0.0);
+        }
+    }
+
+    #[test]
     fn a_missing_tail_is_suggested_and_gives_a_stable_model() {
         for (mut variant, airfoils) in sample_variants() {
             variant.horizontal_tail = None;
@@ -625,7 +660,7 @@ mod tests {
         let overview = result.overview.unwrap();
         assert!(overview.best_glide_ratio.is_some());
         // The suggested wing loading is rounded.
-        assert!((overview.mass_without_wing_g - 900.0).abs() < 3.0);
+        assert!((overview.mass_without_wing_g.unwrap() - 900.0).abs() < 3.0);
     }
 
     #[test]
