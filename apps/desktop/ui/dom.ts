@@ -17,14 +17,14 @@ export function byId<T extends Element = HTMLElement>(id: string): T {
 }
 
 /** Asks a question and gives the index of the chosen answer. `undefined` means dismissed. */
-export function ask(message: string, answers: string[]): Promise<number | undefined> {
+export function ask(message: string, answers: string[], layout: "row" | "column" = "row"): Promise<number | undefined> {
   const dialog = element("dialog", {}, element("p", { textContent: message }));
   const buttons = answers.map((textContent, i) => {
     const button = element("button", { type: "button", textContent });
     button.addEventListener("click", () => dialog.close(String(i)));
     return button;
   });
-  dialog.append(element("div", { className: "buttons" }, ...buttons));
+  dialog.append(element("div", { className: `buttons ${layout}` }, ...buttons));
   document.body.append(dialog);
   dialog.showModal();
   buttons.at(-1)?.focus();

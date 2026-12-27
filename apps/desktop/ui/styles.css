@@ -1593,6 +1593,10 @@ dialog p {
   flex: 1;
 }
 
+.buttons.column {
+  flex-direction: column;
+}
+
 .inspector .segments {
   margin: 0;
 }

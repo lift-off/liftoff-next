@@ -1,0 +1,20 @@
+name: Wunsch oder Frage / Wish or question
+description: Dir fehlt etwas, oder du möchtest etwas wissen. / You miss something or want to know something.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Schreib auf Deutsch oder Englisch. Alles hier ist öffentlich.
+        Thank you! Write in German or English. Everything here is public.
+  - type: textarea
+    id: wish
+    attributes:
+      label: Dein Wunsch oder deine Frage / Your wish or question
+      description: Bei einem Wunsch hilft auch, wofür du es brauchst. / For a wish, it helps to know what you need it for.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version und Computer, falls es darauf ankommt / Version and computer, if it matters
+      placeholder: Liftoff 0.9.0, Windows 11

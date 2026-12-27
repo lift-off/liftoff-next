@@ -53,7 +53,7 @@ Decided: the desktop app goes public as a beta. Proposed is how:
 - Every version below 1.0 is a beta. It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
 - On GitHub it is a normal release with "Beta" in the title, not a pre-release. GitHub leaves pre-releases out of `releases/latest`, where the app and the website look.
 - The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
-- Feedback comes by mail from the menu Help, with the version and the system in the text, or as a GitHub issue.
+- Decided: feedback comes as GitHub issues, with forms in German and English in `.github/ISSUE_TEMPLATE`. The menu Help opens them and fills in the version and the system. Mail is the way for people without an account.
 - The setup is not signed. The release text explains the warning of Windows. After the first release, apply for a free certificate at the [SignPath Foundation](https://signpath.org/terms). It only accepts projects that are already released, with an open source license for all components, so the airfoils of unclear rights may be a problem.
 
 ### Steps of a release
@@ -83,7 +83,7 @@ The landing page is in `landing_page`: static files in German and English, witho
 - The first run saves the old `index.html` as an artifact for 90 days. It stops if a `.htaccess` is already on the server, or if the account starts in the wrong folder.
 - At the end it checks that the page and the old downloads answer.
 
-The desktop versions come first as a public beta. The page says so at the download and asks for feedback by email. The download buttons have no link until the first release is public.
+The desktop versions come first as a public beta. The page says so at the download. Contact is through GitHub issues, with marc@idev.ch for people without a GitHub account. The download buttons have no link until the first release is public.
 
 The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`. The old program and its change log also link to `/liftoff`, `/liftoff/upgrade` and `/aerodesign/help`. These addresses forward to the start page. `/umstieg` is for users of the old Liftoff, see [Updates](#updates).
 

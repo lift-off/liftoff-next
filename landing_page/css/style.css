@@ -106,6 +106,25 @@ section {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
 }
 
+.repository {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 20px 0 auto;
+  color: #cad8f3;
+  text-decoration: none;
+}
+
+.repository:hover {
+  color: #fff;
+}
+
+.repository svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
 .languages {
   display: flex;
   gap: 4px;
@@ -545,6 +564,14 @@ section {
   flex: none;
 }
 
+.feedback > div:last-child {
+  flex: none;
+}
+
+.feedback .small {
+  font-size: 0.85rem;
+}
+
 .updates {
   margin: 20px 0 0;
   color: #cad8f3;
@@ -583,6 +610,106 @@ section {
 
 .download p a {
   color: #fff;
+}
+
+/* Open source: one core carries all platforms */
+
+.open-source {
+  background: var(--ground);
+}
+
+.open-source .container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px 72px;
+  align-items: center;
+}
+
+.open-source .container > div:first-child > p {
+  margin: 16px 0 28px;
+  color: var(--muted);
+}
+
+.open-source .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin: 0;
+}
+
+.open-source .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.open-source .button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.core ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.core li {
+  position: relative;
+  padding: 16px 4px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.core li::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 28px;
+  border-left: 2px solid var(--blue);
+}
+
+.core li.planned {
+  outline: 1.5px dashed #a9b8d0;
+  outline-offset: -1.5px;
+  background: none;
+}
+
+.core li.planned::after {
+  border-left-style: dashed;
+  border-color: #a9b8d0;
+}
+
+.core b {
+  display: block;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.core p {
+  margin: 28px 0 0;
+  padding: 26px 20px;
+  border-radius: 16px;
+  background: var(--blueprint);
+  color: #cad8f3;
+  text-align: center;
+}
+
+.core strong {
+  display: block;
+  color: #fff;
+  font-size: 1.25rem;
 }
 
 /* Questions */
@@ -705,6 +832,7 @@ footer p {
   }
 
   .platforms,
+  .open-source .container,
   .faq {
     grid-template-columns: 1fr;
   }
@@ -715,6 +843,18 @@ footer p {
 }
 
 @media (max-width: 700px) {
+  .repository {
+    display: none;
+  }
+
+  .core b {
+    font-size: 0.85rem;
+  }
+
+  .core ul {
+    gap: 6px;
+  }
+
   .features {
     grid-template-columns: 1fr;
   }
