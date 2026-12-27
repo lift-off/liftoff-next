@@ -132,7 +132,7 @@ section {
 }
 
 .hero h1 {
-  max-width: 15ch;
+  max-width: 24ch;
   font-size: clamp(2.5rem, 1.6rem + 4.4vw, 4.75rem);
   letter-spacing: -0.035em;
   line-height: 1.02;
