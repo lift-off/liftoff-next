@@ -135,15 +135,15 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
 Decided by Marc: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `old_liftoff.rs`, `welcome.ts` and `tour.ts`.
 
-- The first start shows a welcome page. If the old Liftoff left files on this computer, it offers to copy them. Otherwise it greets a new user. Leaving the page stores `isWelcomed` in the settings.
+- The first start shows a welcome page at once. Liftoff looks for files of the old one in the background, only while this page or the import from the menu is open. If there are any, the choice for old models says so. Leaving the page stores `isWelcomed` in the settings.
 - Only on Windows does Liftoff know where to look: `%APPDATA%\LiftOff\Models` and `STEPFOUR\airfoils` in the common program files, also in the `VirtualStore` of the user. Elsewhere the user chooses a folder with copies. It is searched three levels deep.
-- Own and shipped airfoils lie in the same old folder. An airfoil belongs to the user if the library has none with the same name, coordinates and polars.
+- Own and shipped airfoils lie in the same old folder. An airfoil belongs to the user if the library has none with the same name, coordinates and polars. Comparing the 2240 shipped ones takes time, so the models are offered first and the own airfoils follow.
 - A changed airfoil with a known name comes as "RG 15 (own version)", and the copied models use it. The shipped one stays.
 - The models go to the folder for models from the settings, or to `Liftoff` in the documents. Nothing is replaced, a second copy gets a number.
-- The page compares center of gravity and best glide ratio of the first variant in both calculation modes. The user can keep the classic mode for the copied models. Their files then name it.
+- The page compares center of gravity and best glide ratio of the first variant in both calculation modes. If something is missing for the calculation, it names the reason instead. The user can keep the classic mode for the copied models. Their files then name it.
 - Decided by Marc: the welcome page offers four equal choices: a new model with a tour, the models of the old Liftoff, a sample, or a start without a tour. The paths of the old files stay hidden until the user asks for them.
 - The tour shows short hints next to the real controls on every page of a model. The app stays usable, and the tour goes along when the user opens another page. The help menu starts the tour and the welcome page again.
-- The VirtualStore and the whole way on Windows are not tested yet.
+- On Windows 11 the search finds the models of the user. The VirtualStore is not tested yet.
 
 ### Settings and small windows
 

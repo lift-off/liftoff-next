@@ -1,8 +1,9 @@
-import type { CopiedFiles, KeyFigures, OldLiftoff, OldModel, Settings } from "./backend.ts";
+import type { CopiedFiles, KeyFigures, OldAirfoil, OldLiftoff, OldModel, Settings } from "./backend.ts";
 import { element } from "./dom.ts";
 import { isWindows } from "./preferences.ts";
 import type { Variant } from "./model.ts";
 import { FROM_THE_SIDE, drawModel, solidOf } from "./solid.ts";
+import { problemText, texts } from "./texts.ts";
 import type { Language } from "./texts.ts";
 import { welcomeTexts } from "./welcometexts.ts";
 
@@ -23,7 +24,14 @@ const ICONS = {
   skip: "M4 13H29M20 4L29 13L20 22",
 };
 
-type Page = "searching" | "newcomer" | "locate" | "found" | "compare" | "places";
+type Page = "newcomer" | "locate" | "found" | "compare" | "places";
+
+interface Found extends OldLiftoff {
+  /** `undefined` while Liftoff still looks for them. */
+  airfoils: OldAirfoil[] | undefined;
+  /** Ends when `airfoils` is there. */
+  search: Promise<void>;
+}
 
 export interface WelcomeEvents {
   create(): void;
@@ -35,8 +43,10 @@ export interface WelcomeEvents {
   chooseTarget(): void;
   /** For the models that were just copied. */
   chooseMode(isClassic: boolean): void;
-  find(ownVersion: string): Promise<OldLiftoff | null>;
-  choose(ownVersion: string): Promise<OldLiftoff | null>;
+  find(): Promise<OldLiftoff | null>;
+  choose(): Promise<OldLiftoff | null>;
+  /** Of the files that `find` or `choose` gave last. */
+  findAirfoils(ownVersion: string): Promise<OldAirfoil[]>;
   /** `models` are positions in the list. `undefined` if nothing was copied. */
   copy(models: number[], withAirfoils: boolean, ownVersion: string): Promise<CopiedFiles | undefined>;
   format(value: number, decimals?: number, minDecimals?: number): string;
@@ -52,9 +62,12 @@ export class Welcome {
   #page: Page = "newcomer";
   /** The user asked for the import, so this is no greeting. */
   #isLater = false;
-  /** The old Liftoff is on this computer. */
-  #isInstalled = false;
-  #old: OldLiftoff = { models: [], airfoils: [], failed: [] };
+  /** What the old Liftoff left on this computer. */
+  #installed: Found | undefined;
+  /** Liftoff still looks for the old one on this computer. */
+  #isSearching = false;
+  #searches = 0;
+  #old: Found = { models: [], failed: [], hasAirfoils: false, airfoils: [], search: Promise.resolve() };
   #chosen = new Set<OldModel>();
   #withAirfoils = true;
   #copied: { models: OldModel[]; airfoilCount: number } | undefined;
@@ -81,22 +94,50 @@ export class Welcome {
   }
 
   /** `isLater` leaves out the greeting and starts with the import. */
-  async open(isLater: boolean): Promise<void> {
+  open(isLater: boolean): void {
     this.#isLater = isLater;
-    this.#isInstalled = false;
+    this.#installed = undefined;
     this.#copied = undefined;
     this.#root.hidden = false;
-    this.#go("searching");
-    const old = await this.#events.find(this.#texts.ownVersion).catch(() => null);
-    if (!this.isOpen || this.#page !== "searching") return;
-    this.#isInstalled = old !== null;
-    if (old) this.#take(old);
-    else this.#go(isLater ? "locate" : "newcomer");
+    this.#isSearching = isWindows();
+    this.#go(isLater ? "locate" : "newcomer");
+    void this.#searchThisComputer();
+  }
+
+  async #searchThisComputer(): Promise<void> {
+    const search = ++this.#searches;
+    const old = await this.#events.find().catch(() => null);
+    if (search !== this.#searches) return;
+    const found = old && this.#withAirfoilSearch(old);
+    if (found && isEmpty(found)) await found.search;
+    if (search !== this.#searches || !this.isOpen) return;
+    this.#isSearching = false;
+    if (found && !isEmpty(found)) this.#installed = found;
+    if (this.#page === "newcomer") this.#updateOldChoice();
+    if (this.#page !== "locate" || this.#isBusy) return;
+    if (this.#installed) this.#take(this.#installed);
+    else this.#draw();
+  }
+
+  #withAirfoilSearch(old: OldLiftoff): Found {
+    const found: Found = { ...old, airfoils: old.hasAirfoils ? undefined : [], search: Promise.resolve() };
+    if (!old.hasAirfoils) return found;
+    const find = async () => {
+      found.airfoils = await this.#events.findAirfoils(this.#texts.ownVersion).catch(() => []);
+      if (this.isOpen && this.#page === "found" && this.#old === found) this.#updateFound();
+    };
+    found.search = find();
+    return found;
+  }
+
+  get #isInstalled(): boolean {
+    return this.#installed !== undefined && this.#old === this.#installed;
   }
 
   close(): void {
     if (!this.isOpen) return;
     this.#root.hidden = true;
+    this.#searches++;
     this.#events.closed();
   }
 
@@ -104,10 +145,10 @@ export class Welcome {
     return welcomeTexts[this.#language];
   }
 
-  #take(old: OldLiftoff): void {
+  #take(old: Found): void {
     this.#old = old;
     this.#chosen = new Set(old.models.filter(({ isPresent }) => !isPresent));
-    this.#withAirfoils = old.airfoils.length > 0;
+    this.#withAirfoils = true;
     this.#go("found");
   }
 
@@ -121,7 +162,6 @@ export class Welcome {
 
   #draw(): void {
     const pages: Record<Page, () => (HTMLElement | string)[]> = {
-      searching: () => [element("p", { className: "lead", textContent: this.#texts.searching })],
       newcomer: () => this.#newcomer(),
       locate: () => this.#locate(),
       found: () => this.#found(),
@@ -132,6 +172,7 @@ export class Welcome {
     const title = box.querySelector("h1");
     if (title) title.tabIndex = -1;
     this.#root.replaceChildren(box);
+    this.#updateTake();
   }
 
   #step(): HTMLElement[] {
@@ -159,6 +200,9 @@ export class Welcome {
       node.append(element("span", {}, element("b", { textContent: title }), element("small", { textContent: hint })));
       return node;
     };
+    const old = card(ICONS.old, t.old, t.oldHint, () => (this.#installed ? this.#take(this.#installed) : this.#go("locate")));
+    old.id = "old-choice";
+    this.#updateOldChoice(old);
     const picture = element("div", { className: "welcome-picture", ariaHidden: "true" });
     picture.innerHTML = `<svg viewBox="0 0 ${HERO.width} ${HERO.height}">${drawModel(solidOf(this.#hero), FROM_THE_SIDE, HERO)}</svg>`;
     return [
@@ -168,27 +212,40 @@ export class Welcome {
         "div",
         { className: "choices" },
         card(ICONS.tour, t.tour, t.tourHint, this.#events.create),
-        card(ICONS.old, t.old, t.oldHint, () => this.#go("locate")),
+        old,
         card(ICONS.sample, t.sample, t.sampleHint, this.#events.sample),
         card(ICONS.skip, t.skip, t.skipHint, this.#events.finish),
       ),
     ];
   }
 
+  /** In place, because the user may be about to click. */
+  #updateOldChoice(choice = this.#root.querySelector("#old-choice")): void {
+    if (!choice || !this.#installed) return;
+    choice.classList.add("is-found");
+    choice.querySelector("small")!.textContent = this.#texts.newcomer.oldFound(this.#installed.models.length);
+  }
+
   #locate(): HTMLElement[] {
     const { locate: t, back, found } = this.#texts;
     const choose = async () => {
       this.#setBusy(true);
-      const old = await this.#events.choose(this.#texts.ownVersion).catch(() => null);
+      const old = await this.#events.choose().catch(() => null);
+      const found = old && this.#withAirfoilSearch(old);
+      if (found && isEmpty(found)) await found.search;
       this.#setBusy(false);
-      if (!old || !this.isOpen) return;
-      if (old.models.length + old.airfoils.length + old.failed.length > 0) return this.#take(old);
+      if (!this.isOpen) return;
+      if (!found) return this.#installed && this.#take(this.#installed);
+      this.#searches++;
+      this.#installed = undefined;
+      this.#isSearching = false;
+      if (!isEmpty(found)) return this.#take(found);
       this.#isNothingThere = true;
       this.#draw();
     };
     return [
       ...this.#heading(t.title, t.text),
-      element("p", { className: "hint", textContent: isWindows() ? t.notFound : t.elsewhere }),
+      element("p", { className: "hint", textContent: this.#isSearching ? this.#texts.searching : isWindows() ? t.notFound : t.elsewhere }),
       element(
         "details",
         { className: "where" },
@@ -210,22 +267,16 @@ export class Welcome {
   }
 
   #found(): (HTMLElement | string)[] {
-    const { found: t, back, ownVersion } = this.#texts;
-    const { models, airfoils, failed } = this.#old;
+    const { found: t, back } = this.#texts;
+    const { models, failed } = this.#old;
     const take = this.#button("", () => void this.#copy(), "primary");
-    const count = () => {
-      take.textContent = this.#isBusy ? t.copying : t.take(this.#chosen.size);
-      take.disabled = this.#isBusy || (this.#chosen.size === 0 && !this.#withAirfoils);
-      this.#root.querySelector(".welcome-step")?.replaceWith(...this.#step());
-    };
-    count();
-
+    take.id = "take-old";
     const card = (old: OldModel) => {
       const box = element("input", { type: "checkbox", checked: this.#chosen.has(old), disabled: this.#isBusy });
       box.addEventListener("change", () => {
         if (box.checked) this.#chosen.add(old);
         else this.#chosen.delete(old);
-        count();
+        this.#updateTake();
       });
       const { format } = this.#events;
       const wingspanM = (2 * old.variant.wing.sections.at(-1)!.positionMm) / 1000;
@@ -242,19 +293,6 @@ export class Welcome {
       return node;
     };
 
-    const airfoilChoice = () => {
-      const box = element("input", { type: "checkbox", checked: this.#withAirfoils, disabled: this.#isBusy });
-      box.addEventListener("change", () => {
-        this.#withAirfoils = box.checked;
-        count();
-      });
-      const names = airfoils.map(({ name, isChanged }) => (isChanged ? `${name} (${ownVersion})` : name));
-      const rest = names.length - MAX_LISTED_AIRFOILS;
-      const list = names.slice(0, MAX_LISTED_AIRFOILS).join(", ") + (rest > 0 ? ` +${rest}` : "");
-      const text = element("span", {}, element("b", { textContent: t.airfoils(list) }), element("small", { textContent: t.airfoilsHint }));
-      return element("label", { className: "mode" }, box, text);
-    };
-
     const skip = () => {
       if (this.#isLater) return this.#events.finish();
       this.#chosen.clear();
@@ -268,7 +306,7 @@ export class Welcome {
       ...(failed.length > 0
         ? [element("p", { className: "hint problem", textContent: t.unreadable(failed.map(({ fileName }) => fileName).join(", ")) })]
         : []),
-      ...(airfoils.length > 0 ? [airfoilChoice()] : []),
+      element("div", { id: "old-airfoils" }, ...this.#airfoilChoice()),
       ...(models.length > 0
         ? [element("p", { className: "target" }, `${t.folder} `, target, " ", this.#button(t.change, this.#events.chooseTarget, "link"))]
         : []),
@@ -276,16 +314,50 @@ export class Welcome {
       element(
         "div",
         { className: "welcome-end" },
-        ...(this.#isInstalled ? [] : [this.#button(back, () => this.#go("locate"))]),
+        ...(this.#isInstalled && this.#isLater ? [] : [this.#button(back, () => this.#go(this.#isInstalled ? "newcomer" : "locate"))]),
         this.#button(this.#isLater ? t.cancel : t.skip, skip),
         take,
       ),
     ];
   }
 
+  #airfoilChoice(): HTMLElement[] {
+    const { found: t, ownVersion } = this.#texts;
+    const { airfoils } = this.#old;
+    if (airfoils?.length === 0) return [];
+    const box = element("input", { type: "checkbox", checked: this.#withAirfoils, disabled: this.#isBusy });
+    box.addEventListener("change", () => {
+      this.#withAirfoils = box.checked;
+      this.#updateTake();
+    });
+    const names = (airfoils ?? []).map(({ name, isChanged }) => (isChanged ? `${name} (${ownVersion})` : name));
+    const rest = names.length - MAX_LISTED_AIRFOILS;
+    const list = names.slice(0, MAX_LISTED_AIRFOILS).join(", ") + (rest > 0 ? ` +${rest}` : "");
+    const [title, hint] = airfoils ? [t.airfoils(list), t.airfoilsHint] : [t.airfoilsSearch, t.airfoilsSearchHint];
+    const text = element("span", {}, element("b", { textContent: title }), element("small", { textContent: hint }));
+    return [element("label", { className: "mode" }, box, text)];
+  }
+
+  /** In place, because the user may be about to click. */
+  #updateFound(): void {
+    this.#root.querySelector("#old-airfoils")?.replaceChildren(...this.#airfoilChoice());
+    this.#updateTake();
+  }
+
+  #updateTake(): void {
+    const take = this.#root.querySelector<HTMLButtonElement>("#take-old");
+    if (!take) return;
+    const { found: t } = this.#texts;
+    const hasAirfoils = this.#withAirfoils && (this.#old.airfoils?.length ?? 0) > 0;
+    take.textContent = this.#isBusy ? t.copying : t.take(this.#chosen.size);
+    take.disabled = this.#isBusy || (this.#chosen.size === 0 && !hasAirfoils);
+    this.#root.querySelector(".welcome-step")?.replaceWith(...this.#step());
+  }
+
   async #copy(): Promise<void> {
-    const { models } = this.#old;
+    const { models, search } = this.#old;
     this.#setBusy(true);
+    if (this.#withAirfoils) await search;
     const positions = [...models.keys()].filter((index) => this.#chosen.has(models[index]!));
     const copied = await this.#events.copy(positions, this.#withAirfoils, this.#texts.ownVersion);
     this.#setBusy(false);
@@ -313,6 +385,13 @@ export class Welcome {
       element("tr", {}, ...[t.before, t.now, t.before, t.now].map((textContent) => element("th", { textContent }))),
     );
     const rows = models.map(({ name, before, now }) => {
+      const problem = now.problem ?? before.problem;
+      const reason = problem && problemText(texts[this.#language], problem, (value) => format(value, 0));
+      const figures = [before.safeCenterOfGravityMm, now.safeCenterOfGravityMm, before.bestGlideRatio, now.bestGlideRatio];
+      if (figures.every((figure) => figure === undefined)) {
+        const cell = element("td", { colSpan: 4, className: "problem", textContent: reason ?? texts[this.#language].warnings.other });
+        return element("tr", {}, element("td", { textContent: name }), cell);
+      }
       const cells = [
         name,
         number(before.safeCenterOfGravityMm, " mm"),
@@ -320,6 +399,7 @@ export class Welcome {
         number(before.bestGlideRatio),
         number(now.bestGlideRatio),
       ].map((textContent) => element("td", { textContent }));
+      if (reason) cells[0]!.append(element("small", { className: "problem", textContent: reason }));
       return element("tr", { className: isNotable(before, now) ? "notable" : "" }, ...cells);
     });
     const notable = models.filter(({ before, now }) => isNotable(before, now)).map(({ name }) => name);
@@ -336,6 +416,7 @@ export class Welcome {
       ...this.#heading(t.title, t.text),
       element("div", { className: "compare-table" }, element("table", {}, head, element("tbody", {}, ...rows))),
       ...(notable.length > 0 ? [element("p", { className: "warning", textContent: t.notable(notable.join(", ")) })] : []),
+      ...(models.some(({ now }) => now.problem) ? [element("p", { className: "hint", textContent: t.incomplete })] : []),
       element("div", { className: "modes" }, choice(false, t.modern, t.modernHint), choice(true, t.classic, t.classicHint)),
       element("p", { className: "hint", textContent: t.later }),
       element("div", { className: "welcome-end" }, this.#button(next, confirm, "primary")),
@@ -365,6 +446,11 @@ export class Welcome {
       ),
     ];
   }
+}
+
+/** Without airfoils as long as Liftoff looks for them. */
+function isEmpty({ models, failed, airfoils }: Found): boolean {
+  return models.length + failed.length + (airfoils?.length ?? 0) === 0;
 }
 
 function isNotable(before: KeyFigures, now: KeyFigures): boolean {
