@@ -1,8 +1,8 @@
 # Ubiquitous language
 
-> **Kurzfassung (Deutsch):** Jeder Fachbegriff hat genau einen deutschen und einen englischen Namen. Diese Namen gelten im Code, in den Dateien, im UI, in der Doku und in den Reports. Das Glossar ist ein Entwurf. Marc und ein erfahrener Modellbauer haben es noch nicht bestätigt.
+> **Kurzfassung (Deutsch):** Jeder Fachbegriff hat genau einen deutschen und einen englischen Namen. Diese Namen gelten im Code, in den Dateien, im UI, in der Doku und in den Reports. Die Beta verwendet diese Begriffe schon. Bestätigt sind sie noch nicht, Hinweise von Modellbauern sind willkommen.
 
-Status: 26 December 2026. The rule "one term, one name" is decided. The terms below are **proposed**.
+Status: 27 December 2026. The rule "one term, one name" is decided. The terms below are **proposed**.
 
 The column "Meaning" is in German on purpose, so that German-speaking model builders can check it.
 

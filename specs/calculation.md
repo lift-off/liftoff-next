@@ -2,11 +2,11 @@
 
 > **Kurzfassung (Deutsch):** Standard ist der neue Rechenmodus. Wer will, stellt auf «Klassisch Liftoff, inkl. Fehler» um. Unter 0.2 mm Abweichung im Endresultat gilt als gleich, das ist genauer, als man bauen kann. Das alte Programm rechnet an mehreren Stellen falsch. Das betrifft vor allem Widerstand und Gleitzahl, kaum die Baumasse.
 
-Status: 26 December 2026.
+Status: 27 December 2026. Both modes are in the beta. No experienced model builder has checked all results yet.
 
 ## Decided
 
-- There are two calculation modes. **Modern** is the default. **Classic** gives the results of the old Liftoff, including its errors. The user can change the mode in the settings.
+- There are two calculation modes. **Modern** is the default. **Classic** gives the results of the old Liftoff, including its errors. The user can change the mode in the settings. A model can have its own mode, see [architecture.md](architecture.md#settings-and-small-windows).
 - A deviation below 0.2 mm in the final result counts as equal.
 - Modern results may differ more where the old ones were wrong.
 - There are two steps, in both modes:
@@ -15,7 +15,6 @@ Status: 26 December 2026.
 
 ## Proposed
 
-- The mode can also be set per model.
 - Drag, glide ratio and sink rate count as equal up to 1.5 %.
 - Every larger difference needs an explanation in the test.
 - The core uses `f64`. It does not copy the old rounding.
@@ -83,11 +82,7 @@ The static margin refers to the area-bisecting chord in both modes until the que
 
 ## How we check the modern mode
 
-The old result is a comparison, not the truth. The modern mode is also checked against:
-
-- worked examples from the literature
-- a second program such as XFLR5
-- basic rules, see [architecture.md](architecture.md#testing)
+The old result is a comparison, not the truth. The modern mode is also checked against basic rules and textbook values, see [architecture.md](architecture.md#testing). Still missing are more worked examples from the literature and a comparison with a second program such as XFLR5.
 
 Formulas are derived new from the literature, not copied from the old code. This also applies to the spar calculation, which started from an outside contribution.
 
@@ -102,4 +97,4 @@ Questions for an experienced model builder:
 
 Other:
 
-- Compare with the original program. The installer of version 1.7.0 is still needed for that.
+- Compare with the original program, version 1.7.0. So far only its source code was used, and a few printouts.

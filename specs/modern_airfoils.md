@@ -1,19 +1,19 @@
 # Modern airfoils
 
-> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, soll der Nutzer selbst importieren können.
+> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, kann der Nutzer selbst importieren.
 
-Status: 26 December 2026.
+Status: 27 December 2026. The airfoils under [What ships today](#what-ships-today) are in the beta.
 
 ## Decided
 
-- All airfoils of the old Liftoff ship again, in [`data/airfoils/old-liftoff`](../data/airfoils/old-liftoff/README.md). Marc decided this on 26 December 2026, because the old version has shipped them for many years without a complaint. This does not clear the rights. Each family has its own folder, so that it can be removed on request.
-- The JX family ships with the first release, with polars already computed.
+- All airfoils of the old Liftoff ship again, in [`data/airfoils/old-liftoff`](../data/airfoils/old-liftoff/README.md). Marc decided this on 26 December 2026, because the old version has shipped them for many years without a complaint. This does not clear the rights. Each family has its own folder, so that it can be removed on request. Authors who want this can open an [issue](https://github.com/lift-off/liftoff-next/issues/new/choose) or write to liftoff@idev.ch.
+- The JX family ships too, with polars already computed.
 - Polars are computed with [NeuralFoil](https://pypi.org/project/NeuralFoil/) (MIT). XFOIL is GPL and is not integrated.
 - Code is Apache 2.0. Airfoil data keeps its own license.
 
 ## Proposed, not decided
 
-- Users import airfoils we cannot ship, and the app computes the polars.
+- Users import airfoils we cannot ship, and the app computes the polars. The beta works this way.
 
 ## Starting point
 
@@ -21,7 +21,7 @@ The old Liftoff database has 2242 airfoils, with polars at up to 20 Reynolds num
 
 ## What is in demand
 
-There are no statistics. This ranking comes from about ten sources, mostly German-language and about gliders: forum threads from 2016 to 2026, kit descriptions and a wind tunnel study. Ranks 1 and 2 are well supported, from rank 4 on it is an estimate. Powered models were not looked at.
+There are no statistics. This ranking comes from about ten sources, mostly German-language and about gliders: forum threads from 2016 to 2026, kit descriptions and a wind tunnel study. Ranks 1 and 2 are well supported, from rank 4 on it is an estimate. Powered models were not looked at. "Ask" means that we need the permission of the author first.
 
 | Rank | Airfoils | Used for | In the old database | Can we ship it? |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Main sources:
 
 ## What ships today
 
-The 2242 airfoils of the old Liftoff, see above, and 62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. The files use the draft airfoil format, which is not final. [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
+The 2242 airfoils of the old Liftoff, see above, and 62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. The airfoil format is proposed, not final. [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
 
 The JX data is CC BY-SA 4.0. The app must show the author and the license.
 
