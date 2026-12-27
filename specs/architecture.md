@@ -118,7 +118,7 @@ Proposed. The code is in `settings.rs` and `windows.rs`.
 - The settings are in `settings.json` in the data folder of the app. Without a readable file, the app starts with the default settings.
 - A change is saved at once, and every window hears of it.
 - Language and appearance follow the system until the user chooses something else.
-- The calculation mode applies to all models. In classic mode the drawing and every report page say so. The mode per model from the file format is not used yet.
+- The calculation mode applies to all models. In classic mode the sidebar and every report page say so. The mode per model from the file format is not used yet.
 - The folder for models is only where the dialogs start. A saved model stays in its own folder.
 - For own airfoils, Liftoff makes a folder `Liftoff airfoils` in the chosen one. Otherwise it would search a whole cloud folder for airfoils at every start. It copies the present airfoils there, replaces nothing and never deletes the old folder.
 - Links open in the browser of the user. This runs the command that each system has for it, so no package is needed.

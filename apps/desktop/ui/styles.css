@@ -145,9 +145,19 @@ button:disabled {
   color: var(--primary);
 }
 
-.sidebar p {
+.sidebar-end {
   margin: auto 8px 0;
   padding-top: 18px;
+}
+
+#mode-note {
+  width: 100%;
+  margin-bottom: 12px;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.sidebar p {
   font-size: 12px;
   color: var(--muted);
 }
@@ -305,14 +315,6 @@ dialog p {
   position: absolute;
   right: 12px;
   bottom: 10px;
-}
-
-#mode-note {
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 15px;
-  font-size: 12px;
-  font-weight: 500;
 }
 
 #model-hint {
