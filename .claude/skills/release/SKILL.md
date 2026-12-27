@@ -76,10 +76,10 @@ Check the draft: `gh release view v<version> --json isDraft,isPrerelease,name,ta
 
 GitHub has already installed, started and removed the Windows setup, and updated the published version to the new one. If `result.md` says "not tested", tell Marc. The results are in `target/release-files/publish/builds/test-windows-latest` and `test-windows-11-arm`: `result.md` and the pictures. Look at the pictures yourself, then show Marc the result and the pictures of `test-windows-latest`. Do not send him to a computer with Windows. Only if the setup itself, its signature or printing has changed, say that this test does not cover the warnings of Edge and SmartScreen and paper, and let him decide.
 
-Give Marc the link and ask him to load `Liftoff.dmg` from the draft, drag Liftoff to the applications and start it. Then ask whether you should publish.
+Give Marc the link and ask him to load `Liftoff.dmg` from the draft, open it and start Liftoff there. He does not drag it to the applications, so that his installed version can test the update later. Then ask whether you should publish.
 
 If something is wrong, do not publish. Fix it, push, and build again from step 3 with the same version.
 
 ## 5. Publish
 
-After his yes: `tools/release/go_live.sh`. It publishes the draft and checks the public downloads. Tell Marc the result and the link. From then on, installed apps offer the update.
+After his yes: `tools/release/go_live.sh`. It publishes the draft and checks the public downloads. Tell Marc the result and the link. From then on, installed apps offer the update. Ask him to open his installed Liftoff and choose "Nach Updates suchen…" in the menu, because the update on macOS is not tested automatically.
