@@ -392,12 +392,16 @@ impl Documents {
     /// `variants` are the ones on the screen. They can use other airfoils than the file.
     pub fn search_airfoils(
         &self,
-        id: DocumentId,
+        id: impl Into<Option<DocumentId>>,
         variants: &[Variant],
         text: &str,
         thickness: ThicknessRange,
     ) -> Option<AirfoilSearch> {
-        let mut in_model = self.open.get(&id)?.file.airfoils.clone();
+        let id = id.into();
+        let mut in_model = match id {
+            Some(id) => self.open.get(&id)?.file.airfoils.clone(),
+            None => BTreeMap::new(),
+        };
         for name in airfoil_names(variants) {
             if let Some(airfoil) = self.airfoil(id, &name) {
                 in_model.insert(name, airfoil);
@@ -468,11 +472,12 @@ impl Documents {
     /// The model `id` gets it too if it has an airfoil with this name. Then the result is true.
     pub fn save_airfoil(
         &mut self,
-        id: DocumentId,
+        id: impl Into<Option<DocumentId>>,
         name: &str,
         mut airfoil: Airfoil,
         is_new: bool,
     ) -> Result<bool, FileProblem> {
+        let id = id.into();
         let own = &self.airfoil_folders.own;
         if is_new && !self.library.is_free(own, name) {
             return Err(FileProblem::NameTaken);
@@ -485,7 +490,7 @@ impl Documents {
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
         }
-        let document = self.open.get_mut(&id);
+        let document = id.and_then(|id| self.open.get_mut(&id));
         let in_model = document.and_then(|d| d.file.airfoils.get_mut(name));
         let is_in_model = in_model.is_some();
         if let Some(in_model) = in_model {
@@ -522,8 +527,8 @@ impl Documents {
     }
 
     /// From the model or, if the model does not have it, from the library.
-    pub fn airfoil(&self, id: DocumentId, name: &str) -> Option<Airfoil> {
-        let document = self.open.get(&id);
+    pub fn airfoil(&self, id: impl Into<Option<DocumentId>>, name: &str) -> Option<Airfoil> {
+        let document = id.into().and_then(|id| self.open.get(&id));
         let in_model = document.and_then(|d| d.file.airfoils.get(name));
         in_model.cloned().or_else(|| self.library.load(name).ok())
     }
@@ -1080,6 +1085,22 @@ pub mod tests {
         assert!(!documents.is_own_airfoil(mine));
         assert_eq!(documents.airfoil(id, mine), Some(airfoil));
         assert!(documents.delete_airfoil("MH 32", &[]).is_err());
+    }
+
+    #[test]
+    fn the_library_works_without_a_model() {
+        let folder = TestFolder::new();
+        let mut documents = Documents::new(folders(folder.file("own"))).unwrap();
+        let mine = "My airfoil";
+        let airfoil = crate::airfoils::new_airfoil();
+        let saved = documents.save_airfoil(None, mine, airfoil.clone(), true);
+        assert_eq!(saved, Ok(false));
+        assert_eq!(documents.airfoil(None, mine), Some(airfoil));
+
+        let found = documents.search_airfoils(None, &[], mine, ThicknessRange::default());
+        let found = serde_json::to_value(found.unwrap()).unwrap();
+        assert_eq!(found["hits"][0]["name"], mine);
+        assert_eq!(found["hits"][0]["isInModel"], false);
     }
 
     #[test]

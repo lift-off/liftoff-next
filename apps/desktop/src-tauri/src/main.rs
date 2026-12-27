@@ -37,7 +37,10 @@ fn main() {
             let airfoils = app.path().resolve("airfoils", BaseDirectory::Resource)?;
             let data = app.path().app_data_dir()?;
             // Some Linux systems have no folder for documents.
-            let documents = app.path().document_dir().or_else(|_| app.path().home_dir())?;
+            let documents = app
+                .path()
+                .document_dir()
+                .or_else(|_| app.path().home_dir())?;
             let models = documents.join("Liftoff");
             let settings =
                 SettingsStore::open(data.join("settings.json"), data.join("airfoils"), models);

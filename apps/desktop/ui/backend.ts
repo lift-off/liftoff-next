@@ -413,20 +413,20 @@ export const createVariant = (name: string, source: Variant | undefined) =>
 
 export const describeModel = (id: number, description: string) => invoke<void>("describe_model", { id, description });
 
-/** An empty text finds all airfoils. */
-export const searchAirfoils = (id: number, variants: Variant[], text: string, thickness: ThicknessRange) =>
+/** An empty text finds all airfoils. Without a model `id`, only the library counts. */
+export const searchAirfoils = (id: number | undefined, variants: Variant[], text: string, thickness: ThicknessRange) =>
   invoke<AirfoilSearch | null>("search_airfoils", { id, variants, text, thickness });
 
 /** Lets the user choose files or a folder. `null` means canceled. Rejects with a `FileProblem`. */
 export const importAirfoils = (fromFolder: boolean) => invoke<AirfoilImport | null>("import_airfoils", { fromFolder });
 
-export const loadAirfoil = (id: number, name: string) => invoke<Airfoil | null>("load_airfoil", { id, name });
+export const loadAirfoil = (id: number | undefined, name: string) => invoke<Airfoil | null>("load_airfoil", { id, name });
 
 /** A usual outline to begin with. */
 export const newAirfoil = () => invoke<Airfoil>("new_airfoil");
 
 /** Gives true if the open model has this airfoil and so changed too. Rejects with a `FileProblem`. */
-export const saveAirfoil = (id: number, name: string, airfoil: Airfoil, isNew: boolean) =>
+export const saveAirfoil = (id: number | undefined, name: string, airfoil: Airfoil, isNew: boolean) =>
   invoke<boolean>("save_airfoil", { id, name, airfoil, isNew });
 
 /** Moves the airfoil to the trash. The models `users` keep a copy. Rejects with a `FileProblem`. */
@@ -439,10 +439,10 @@ export const analyzeOutline = (coordinates: Airfoil["coordinates"]) => invoke<Po
 export const readAirfoilFile = (hasPolars: boolean) => invoke<Airfoil | null>("read_airfoil_file", { hasPolars });
 
 /** Asks for the place. Gives false if the user cancels. Rejects with a `FileProblem`. */
-export const exportAirfoil = (id: number, name: string) => invoke<boolean>("export_airfoil", { id, name });
+export const exportAirfoil = (id: number | undefined, name: string) => invoke<boolean>("export_airfoil", { id, name });
 
 /** For an airfoil without polars. Gives false without a useful result. Rejects with a `FileProblem`. */
-export const computePolars = (id: number, name: string) => invoke<boolean>("compute_polars", { id, name });
+export const computePolars = (id: number | undefined, name: string) => invoke<boolean>("compute_polars", { id, name });
 
 /** The models after a change of the airfoil library. */
 export const reloadModels = (ids: number[]) => invoke<OpenModel[]>("reload_models", { ids });
@@ -503,7 +503,7 @@ export const onUpdateProgress = (handler: (percent: number | null) => void) =>
   window.__TAURI__.event.listen<number | null>("update-progress", (event) => handler(event.payload));
 
 /** The chord is for the speeds of the polars. `null` if nobody has the airfoil. */
-export const airfoilDetails = (id: number, name: string, chordMm: number) =>
+export const airfoilDetails = (id: number | undefined, name: string, chordMm: number) =>
   invoke<AirfoilDetails | null>("airfoil_details", { id, name, chordMm });
 
 /** Lets the user choose files. */

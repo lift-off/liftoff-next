@@ -258,6 +258,7 @@ button:disabled {
 
 /* The window buttons lie over the left end of the toolbar. */
 [data-os="mac"] #models > .toolbar,
+[data-os="mac"] #sidebar[hidden] ~ #airfoils > .toolbar,
 [data-os="mac"] .help > .toolbar {
   padding-left: 88px;
 }
@@ -411,6 +412,10 @@ button:disabled {
   padding: 2px;
   border-radius: 15px;
   background: var(--control);
+}
+
+.overview-switch {
+  margin: 0;
 }
 
 .segments button {

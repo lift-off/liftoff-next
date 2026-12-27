@@ -4,16 +4,22 @@ import { nearestPolarPoint, polarChart } from "./charts.ts";
 import { element } from "./dom.ts";
 import { helpButton, infoButton } from "./help.ts";
 import type { Variant } from "./model.ts";
+import { overviewSwitch } from "./overview.ts";
 import { parseNumber } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 
 export interface AirfoilPageState {
-  documentId: number;
-  documentName: string;
-  variants: Variant[];
-  place: AirfoilPlace;
+  /** `undefined` shows only the library. */
+  model: AirfoilPageModel | undefined;
   t: Texts;
   format(value: number, decimals?: number, minDecimals?: number): string;
+}
+
+export interface AirfoilPageModel {
+  id: number;
+  name: string;
+  variants: Variant[];
+  place: AirfoilPlace;
 }
 
 /** Where the chosen airfoil goes. */
@@ -48,6 +54,9 @@ const PARALLEL_ANALYSES = Math.min(4, Math.max(1, Math.floor(navigator.hardwareC
 
 /** Reynolds numbers with a typical use, see `Texts.reynoldsUses`. */
 const REYNOLDS_USES = [60_000, 100_000, 200_000, 400_000];
+
+/** For the speeds, as long as no wing section gives the chord. */
+const USUAL_CHORD_MM = 200;
 
 /** Search, outline and polars of the airfoils. */
 export class AirfoilPage {
@@ -96,11 +105,24 @@ export class AirfoilPage {
     return !this.#root.hidden;
   }
 
+  /** Open without a model. */
+  get isLibrary(): boolean {
+    return this.isOpen && !this.#state?.model;
+  }
+
+  get #place(): AirfoilPlace | undefined {
+    return this.#state!.model?.place;
+  }
+
+  get #chordMm(): number {
+    return this.#place?.chordMm ?? USUAL_CHORD_MM;
+  }
+
   open(state: AirfoilPageState): void {
     this.#state = state;
     this.#root.hidden = false;
-    this.#input.value = state.place.missing ?? "";
-    this.#selected = state.place.current;
+    this.#input.value = state.model?.place.missing ?? "";
+    this.#selected = state.model?.place.current;
     this.#details = undefined;
     this.#current = undefined;
     this.#found = undefined;
@@ -144,7 +166,7 @@ export class AirfoilPage {
   async #computeNext(): Promise<void> {
     this.#running++;
     for (let name = this.#waiting.shift(); name !== undefined; name = this.#waiting.shift()) {
-      const isUseful = await computePolars(this.#state!.documentId, name).catch(() => false);
+      const isUseful = await computePolars(this.#state!.model?.id, name).catch(() => false);
       this.#computed++;
       if (!isUseful) this.#failed.add(name);
       this.#renderProgress();
@@ -170,8 +192,9 @@ export class AirfoilPage {
   /** Shows the same page in another language. */
   translate(t: Texts, section: string): void {
     if (!this.#state || !this.isOpen) return;
-    const { place } = this.#state;
-    this.#state = { ...this.#state, t, place: { ...place, section: place.isWholeWing ? t.root : section } };
+    const { model } = this.#state;
+    const place = model && { ...model.place, section: model.place.isWholeWing ? t.root : section };
+    this.#state = { ...this.#state, t, model: model && { ...model, place: place! } };
     this.#render();
   }
 
@@ -201,9 +224,9 @@ export class AirfoilPage {
   }
 
   async #search(keepsSelection: boolean): Promise<void> {
-    const { documentId, variants } = this.#state!;
+    const { model } = this.#state!;
     const search = ++this.#searches;
-    const found = await searchAirfoils(documentId, variants, this.#input.value, {
+    const found = await searchAirfoils(model?.id, model?.variants ?? [], this.#input.value, {
       minPercent: parseNumber(this.#minThickness.value),
       maxPercent: parseNumber(this.#maxThickness.value),
     });
@@ -222,10 +245,9 @@ export class AirfoilPage {
   }
 
   async #load(): Promise<void> {
-    const { documentId, place } = this.#state!;
     const load = ++this.#loads;
     const name = this.#selected;
-    const details = name === undefined ? null : await airfoilDetails(documentId, name, place.chordMm);
+    const details = name === undefined ? null : await airfoilDetails(this.#state!.model?.id, name, this.#chordMm);
     if (load !== this.#loads) return;
     this.#details = details ?? undefined;
     this.#renderToolbar();
@@ -233,11 +255,11 @@ export class AirfoilPage {
   }
 
   async #loadCurrent(): Promise<void> {
-    const state = this.#state!;
-    const { current, chordMm } = state.place;
-    if (current === undefined) return;
-    const details = await airfoilDetails(state.documentId, current, chordMm);
-    if (state.documentId !== this.#state!.documentId || current !== this.#state!.place.current) return;
+    const { model } = this.#state!;
+    if (model?.place.current === undefined) return;
+    const { current, chordMm } = model.place;
+    const details = await airfoilDetails(model.id, current, chordMm);
+    if (model.id !== this.#state!.model?.id || current !== this.#place?.current) return;
     this.#current = details ?? undefined;
     this.#renderDetail();
   }
@@ -261,15 +283,24 @@ export class AirfoilPage {
   }
 
   get #canChoose(): boolean {
-    return this.#details !== undefined && this.#details.name !== this.#state!.place.current;
+    return this.#place !== undefined && this.#details !== undefined && this.#details.name !== this.#place.current;
   }
 
   #choose(): void {
-    if (this.#canChoose) this.#events.choose(this.#details!.name, this.#state!.place);
+    if (this.#canChoose) this.#events.choose(this.#details!.name, this.#place!);
   }
 
   #renderToolbar(): void {
-    const { t, place, documentName } = this.#state!;
+    const { t, model } = this.#state!;
+    if (!model) {
+      this.#toolbar.replaceChildren(
+        overviewSwitch(t, "airfoils", () => this.#events.close()),
+        element("span", { className: "spacer" }),
+        helpButton(t, "airfoils"),
+      );
+      return;
+    }
+    const { place } = model;
     const button = (textContent: string, action: () => void) => {
       const node = element("button", { type: "button", textContent });
       node.addEventListener("click", action);
@@ -290,7 +321,7 @@ export class AirfoilPage {
       element("span", { className: "spacer" }),
       blend,
       choose,
-      button(t.backTo(documentName), () => this.#events.close()),
+      button(t.backTo(model.name), () => this.#events.close()),
       helpButton(t, "airfoils"),
     );
   }
@@ -331,7 +362,7 @@ export class AirfoilPage {
     const details = this.#details;
     this.#detail.hidden = !details;
     if (!details) return;
-    const { t, format, place } = this.#state!;
+    const { t, format } = this.#state!;
     const compared = this.#current?.name === details.name ? undefined : this.#current;
 
     const facts = [
@@ -339,7 +370,7 @@ export class AirfoilPage {
       details.camberPercent === undefined ? "" : t.camber(format(details.camberPercent, 1, 1)),
     ].filter(Boolean);
     const title = element("div", { className: "airfoil-title" }, element("h2", { textContent: details.name }), element("span", { textContent: facts.join(", ") }));
-    if (compared) title.append(element("span", { className: "compared", textContent: t.compared(place.section, compared.name) }));
+    if (compared) title.append(element("span", { className: "compared", textContent: t.compared(this.#place!.section, compared.name) }));
 
     const drawing = element("div", { className: "airfoil-outline" });
     drawing.innerHTML = outlineDrawing(details, compared);
@@ -392,7 +423,7 @@ export class AirfoilPage {
   }
 
   #polars(details: AirfoilDetails, compared: AirfoilDetails | undefined): HTMLElement {
-    const { t, format, place } = this.#state!;
+    const { t, format } = this.#state!;
     const uses = REYNOLDS_USES.map((reynolds, i) => ({ polar: closest(details.polars, reynolds), use: t.reynoldsUses[i]! }));
     const rows = uses.filter(({ polar }, i) => uses.findIndex((other) => other.polar === polar) === i);
     const selected = closest(rows.map(({ polar }) => polar), this.#reynolds);
@@ -423,7 +454,7 @@ export class AirfoilPage {
 
     const table = element("div", { className: "reynolds", role: "group", ariaLabel: t.terms.reynoldsNumber[0]! });
     table.append(
-      element("div", {}, element("span", {}, "Re", infoButton(t, "reynoldsNumber")), element("span", { textContent: t.typicalFor }), element("span", { textContent: t.speedAtChord(format(place.chordMm, 0)) })),
+      element("div", {}, element("span", {}, "Re", infoButton(t, "reynoldsNumber")), element("span", { textContent: t.typicalFor }), element("span", { textContent: t.speedAtChord(format(this.#chordMm, 0)) })),
       ...rows.map(({ polar, use }) => {
         const button = element(
           "button",
@@ -443,7 +474,7 @@ export class AirfoilPage {
       "div",
       { className: "polars" },
       element("div", {}, element("h3", { textContent: t.polarAt(thousands(selected.reynolds)) }), legend, ...(selected.isUnreliable ? [element("p", { className: "problem", textContent: t.unreliablePolar })] : []), chart),
-      element("div", {}, element("h3", { textContent: t.whichReynolds }), table, element("p", { className: "note", textContent: t.reynoldsNote(place.section) })),
+      element("div", {}, element("h3", { textContent: t.whichReynolds }), table, element("p", { className: "note", textContent: this.#place ? t.reynoldsNote(this.#place.section) : t.usualReynoldsNote(format(USUAL_CHORD_MM, 0)) })),
     );
   }
 }
