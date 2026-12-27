@@ -4,6 +4,11 @@ export type Language = "de" | "en";
 
 const de = {
   models: "Modelle",
+  openModels: "Geöffnet",
+  recentModels: "Zuletzt geöffnet",
+  noOwnModels: "Öffne ein eigenes Modell oder beginne mit einem Beispiel.",
+  unsaved: "nicht gesichert",
+  variantCount: (count: number) => `${count} Varianten`,
   samples: "Beispiele",
   aboutSamples: "Testversion. Die Beispiele rechnen mit JX-Profilen von Jochen Guenzel (CC BY-SA 4.0) statt mit den Originalprofilen.",
   open: "Öffnen…",
@@ -154,7 +159,6 @@ const de = {
   typicalFor: "Typisch für",
   speedAtChord: (chord: string) => `Bei ${chord} mm Tiefe`,
   reynoldsNote: (section: string) => `Das Tempo gilt für die Flügeltiefe bei ${section}. Links ist wenig Widerstand, oben viel Auftrieb.`,
-  libraryAirfoils: "Bibliothek",
   blendedAirfoil: "Übergang",
   chooseAirfoil: "Wählen…",
   missingAirfoil: (name: string) => `${name} (fehlt)`,
@@ -178,7 +182,6 @@ const de = {
   },
   reports: {
     title: "Berichte",
-    open: "Berichte…",
     print: "Drucken…",
     all: "Alle Berichte",
     turnHint: "Ziehen dreht das Modell in der Vorschau. Doppelklick stellt es zurück.",
@@ -458,6 +461,7 @@ const de = {
     showAll: "Alle einblenden",
     quit: "Liftoff beenden",
     file: "Ablage",
+    models: "Alle Modelle",
     open: "Öffnen…",
     import: "Alte Modelle übernehmen…",
     save: "Sichern",
@@ -499,6 +503,11 @@ export type Term = keyof Texts["terms"];
 
 const en: Texts = {
   models: "Models",
+  openModels: "Open",
+  recentModels: "Recently opened",
+  noOwnModels: "Open a model of your own or start with a sample.",
+  unsaved: "not saved",
+  variantCount: (count) => `${count} variants`,
   samples: "Samples",
   aboutSamples: "Test version. The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones.",
   open: "Open…",
@@ -648,7 +657,6 @@ const en: Texts = {
   typicalFor: "Typical for",
   speedAtChord: (chord) => `At ${chord} mm chord`,
   reynoldsNote: (section) => `The speed is for the chord at ${section}. Left means little drag, top means much lift.`,
-  libraryAirfoils: "Library",
   blendedAirfoil: "Blended",
   chooseAirfoil: "Choose…",
   missingAirfoil: (name) => `${name} (missing)`,
@@ -672,7 +680,6 @@ const en: Texts = {
   },
   reports: {
     title: "Reports",
-    open: "Reports…",
     print: "Print…",
     all: "All reports",
     turnHint: "Drag the model in the preview to turn it. A double-click resets it.",
@@ -952,6 +959,7 @@ const en: Texts = {
     showAll: "Show All",
     quit: "Quit Liftoff",
     file: "File",
+    models: "All Models",
     open: "Open…",
     import: "Import Old Models…",
     save: "Save",

@@ -28,7 +28,7 @@ type State =
 /** Runs the action as soon as no model has unsaved changes. Does not run it if the user wants to go on working. */
 type WhenSafe = (action: () => void | Promise<void>) => Promise<void>;
 
-/** The card in the corner of the main window that tells about new versions and installs them. */
+/** The card at the bottom left of the main window that tells about new versions and installs them. */
 export class UpdateCard {
   readonly #card = element("section", { className: "update-card", role: "status", hidden: true });
   readonly #progress = element("progress", { max: 100 });
@@ -39,7 +39,6 @@ export class UpdateCard {
   constructor(settings: Settings, whenSafe: WhenSafe) {
     this.#language = languageOf(settings);
     this.#whenSafe = whenSafe;
-    document.body.append(this.#card);
     void onSettings((changed) => {
       if (languageOf(changed) === this.#language) return;
       this.#language = languageOf(changed);
@@ -53,6 +52,11 @@ export class UpdateCard {
     setInterval(() => void this.#checkQuietly(), HOUR_MS);
   }
 
+  /** Puts the card at the end of `parent`. It takes its own space and covers nothing. */
+  placeIn(parent: HTMLElement): void {
+    if (this.#card.parentElement !== parent) parent.append(this.#card);
+  }
+
   /** Always answers, also without an update. */
   async check(): Promise<void> {
     const { kind } = this.#state;
@@ -64,6 +68,8 @@ export class UpdateCard {
     } catch (error) {
       this.#show({ kind: "failed", problem: error as UpdateProblem });
     }
+    // In a low window, the card can lie below the visible part of the sidebar.
+    this.#card.scrollIntoView({ block: "nearest" });
   }
 
   async #checkQuietly(): Promise<void> {
