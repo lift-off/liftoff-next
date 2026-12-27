@@ -40,7 +40,7 @@ The results can differ from the old Liftoff, because several old errors are fixe
 <a id="variants"></a>
 ## Variants
 
-A variant is one design of the same model, for example with another airfoil. You switch between them on the left, below the name. The [report](reports.md) "Comparison of variants" shows them side by side.
+A variant is one design of the same model, for example with another airfoil. You switch between them on the left, below the name. The [comparison](files.md#compare) shows them side by side.
 
 The button "…" next to them opens "Model and variants". Here you can:
 
@@ -49,6 +49,17 @@ The button "…" next to them opens "Model and variants". Here you can:
 - describe the model and each variant
 
 "Cancel" leaves everything as it was. The changes reach the file only when you save.
+
+<a id="compare"></a>
+## Compare variants
+
+"Compare" in the sidebar shows the variants of the model side by side: one column per variant, with your inputs and the calculated values.
+
+- At the top you choose which variants to compare.
+- "Hide identical values" leaves only the rows that differ. The values count as the table shows them, so rounded.
+- Differences are colored. A dash means that this variant does not have the value.
+
+Liftoff compares the panel breaks in their order, starting at the root.
 
 <a id="send"></a>
 ## Rename, copy, send and delete
