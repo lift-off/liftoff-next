@@ -64,7 +64,14 @@ For each version:
 
 ## Website
 
-The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it by FTP, started by hand. It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
+The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it over FTP with TLS:
+
+- It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP account starts in the folder of idev.ch and cannot leave it.
+- Started by hand, it only shows what would change. With the option `upload` it uploads. The first upload replaces the old website, so it waits for Marc.
+- After that, the repository variable `LANDING_PAGE_LIVE` is set to `true`. From then on every push to main that changes `landing_page` uploads the page.
+- It deletes only files that it uploaded itself. Everything under `/sites` stays.
+- The first run saves the old `index.html` as an artifact for 90 days. It stops if a `.htaccess` is already on the server, or if the account starts in the wrong folder.
+- At the end it checks that the page and the old downloads answer.
 
 The desktop versions come first as a public beta. The page says so at the download and asks for feedback by email. The download buttons have no link until the first release is public.
 
@@ -115,16 +122,13 @@ parameters=
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   ```
 
-  Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the order matters:
+  Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the rules are in `landing_page/.htaccess`, and the workflow first uploads them to the folder `https-test`. It only goes on if a page there answers with 200. The steps:
 
-  1. There seems to be no `.htaccess` yet, but the file manager may hide it. Check again. If there is one, save it and add these rules at the top.
-  2. Put the rules into a new folder `www/idev.ch/https-test` with an empty `index.html`. `curl -I https://www.idev.ch/https-test/` must show 200, not 301. Delete the folder.
-  3. Put the rules into the document root. The switch is still on, so nothing changes for visitors.
-  4. Turn the switch off.
-  5. `curl -I` must show 200 for `http://www.idev.ch/umstieg/liftoff-umstieg.html` and for `wupdate.ini`, 301 for `http://www.idev.ch/` and 200 for `https://www.idev.ch/`.
+  1. Upload the page with the workflow. The switch is still on, so nothing changes for the redirects.
+  2. Turn the switch off.
+  3. `curl -I` must show 200 for `http://www.idev.ch/umstieg/liftoff-umstieg.html` and for `wupdate.ini`, 301 for `http://www.idev.ch/` and 200 for `https://www.idev.ch/`.
 
-  Way back: turn the switch on again. Then delete the `.htaccess` or restore the old one.
-- The deployment of the website leaves the `.htaccess` on the server alone. Do not add one to `landing_page` without these exceptions.
+  Way back: turn the switch on again. Then delete the `.htaccess`.
 - Everyone with an old Liftoff sees the hint as soon as `wupdate.ini` changes. So this file changes last, and only when Marc says so: after the release, the import of old models at the first start, and a test with the real old Liftoff.
 - The domain must stay with Marc.
 

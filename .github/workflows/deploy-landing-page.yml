@@ -1,25 +1,71 @@
 name: Deploy landing page
 
-# Replaces the live website, so it runs only by hand.
+# Until the variable LANDING_PAGE_LIVE is "true", a push uploads nothing. The first upload replaces the old website and is started by hand.
 on:
+  push:
+    branches: [main]
+    paths: ["landing_page/**"]
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to idev.ch. Off: only show what would change."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-landing-page
+
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.LANDING_PAGE_LIVE == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      SITE: https://www.idev.ch
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      IS_UPLOAD: ${{ github.event_name == 'push' || inputs.upload }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # Deletes only files that it uploaded itself. The download of the old Liftoff and wupdate.ini in /sites stay.
-      - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+
+      - name: Save the files that the first upload replaces
+        id: backup
+        run: tools/website/ftp.sh backup replaced-files
+
+      - uses: actions/upload-artifact@v4
+        if: steps.backup.outputs.is_first == 'true'
+        with:
+          name: replaced-files
+          path: replaced-files
+          retention-days: 90
+
+      - name: Test the HTTPS rules in a separate folder
+        if: env.IS_UPLOAD == 'true'
+        run: tools/website/ftp.sh check-https
+
+      # Deletes only files that it uploaded itself.
+      - uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: strict
           local-dir: ./landing_page/
           server-dir: ./
+          dry-run: ${{ env.IS_UPLOAD != 'true' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            sites/**
+
+      - name: Check the website
+        if: env.IS_UPLOAD == 'true'
+        run: tools/website/ftp.sh check-site
