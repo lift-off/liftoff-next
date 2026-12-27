@@ -82,7 +82,6 @@ export class QuickDesign {
   #shownSteps = "";
   #rows: NumberRow[] = [];
   #refreshers: (() => void)[] = [];
-  #showsMore = false;
 
   constructor(inputs: HTMLElement, steps: HTMLElement, events: QuickDesignEvents) {
     this.#inputs = inputs;
@@ -128,24 +127,16 @@ export class QuickDesign {
     }
     wing.push(chord(count - 1, t.tip));
 
-    const more = element(
-      "details",
-      { className: "more-values", open: this.#showsMore },
-      element("summary", { textContent: t.quick.moreValues }),
-      group(
-        row(this.#staticMargin()),
-        row(this.#general("liftCoefficient", "", 0.1, 2)),
-        // The arm only sets the place and size of the suggested tail.
-        ...(hasOwnTail(variant) ? [] : [row(this.#tailArm())]),
-      ),
-    );
-    more.addEventListener("toggle", () => (this.#showsMore = more.open));
+    const moreValues = [row(this.#staticMargin()), row(this.#general("liftCoefficient", "", 0.1, 2))];
+    // The arm only sets the place and size of the suggested tail.
+    if (!hasOwnTail(variant)) moreValues.push(row(this.#tailArm()));
     this.#inputs.replaceChildren(
       title(t.quick.size),
       group(row(this.#wingspan()), row(this.#aspectRatio()), row(this.#mass()), row(this.#wingLoading())),
       wingTitle,
       group(...wing),
-      more,
+      title(t.quick.moreValues),
+      group(...moreValues),
     );
   }
 

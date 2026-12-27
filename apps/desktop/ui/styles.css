@@ -1507,11 +1507,6 @@ dialog p {
   margin: 0;
 }
 
-.more-values summary {
-  padding: 6px 0;
-  font-weight: 600;
-}
-
 .row select {
   max-width: 165px;
 }
