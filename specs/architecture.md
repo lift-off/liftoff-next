@@ -164,7 +164,7 @@ Proposed. The code is in `apps/desktop/ui/sheets.ts`.
 - There are the six reports of the old Liftoff and a plan to scale. They show the open variant, also with unsaved changes. The comparison shows all variants.
 - The preview is the printed page: A4 sheets in HTML, always in the light colors. The print dialog of the system prints them or saves a PDF, so no library for PDF is needed.
 - The core has no reports. Values that only the reports show are in `details` of the result.
-- The plan uses the largest usual scale that fits on the sheet. It has a line of 100 mm to check the print. On macOS it is 99.9 mm long in the PDF. On Linux the print dialog adds margins and shrinks the page to about 94 %.
+- The plan uses the largest usual scale that fits on the sheet. It has a line of 100 mm to check the print. Marc checked it on paper on macOS and Windows on 27 December 2026: on A4 the scale is right. With Letter as the paper, the print dialog shrinks the page to 94 %. On Linux the print dialog adds margins and shrinks the page to about 94 %.
 - The spar report names the materials and the load it assumes.
 - Shear area in the spar report is what the shear force needs, as in the old report.
 
