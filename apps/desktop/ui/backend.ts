@@ -471,8 +471,8 @@ export const openRecent = (path: string) => invoke<OpenedFiles>("open_recent", {
 export const findAirfoils = (ids: number[]) => invoke<OpenModel[] | null>("find_airfoils", { ids });
 
 /** Rejects with a `FileProblem`. `null` means canceled. */
-export const saveModel = (id: number, variants: Variant[], isCopy: boolean, mayOverwriteChanges: boolean) =>
-  invoke<OpenModel | null>("save_model", { id, variants, isCopy, mayOverwriteChanges });
+export const saveModel = (id: number, name: string, variants: Variant[], isCopy: boolean, mayOverwriteChanges: boolean) =>
+  invoke<OpenModel | null>("save_model", { id, name, variants, isCopy, mayOverwriteChanges });
 
 export const closeModel = (id: number) => invoke<void>("close_model", { id });
 

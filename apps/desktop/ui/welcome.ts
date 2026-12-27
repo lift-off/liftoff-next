@@ -1,5 +1,6 @@
 import type { CopiedFiles, KeyFigures, OldLiftoff, OldModel, Settings } from "./backend.ts";
 import { element } from "./dom.ts";
+import { isWindows } from "./preferences.ts";
 import type { Variant } from "./model.ts";
 import { FROM_THE_SIDE, drawModel, solidOf } from "./solid.ts";
 import type { Language } from "./texts.ts";
@@ -13,6 +14,14 @@ const MAX_LISTED_AIRFOILS = 5;
 /** Where Windows keeps the files of the old Liftoff. */
 const OLD_MODEL_FOLDER = "%APPDATA%\\LiftOff\\Models";
 const OLD_AIRFOIL_FOLDER = "%CommonProgramFiles(x86)%\\STEPFOUR\\airfoils";
+
+/** Line icons for a box of 34 by 26. */
+const ICONS = {
+  tour: "M3 21L24 3L30 8L10 23H3ZM19 7L25 12",
+  old: "M3 22V5H13L16 9H31V22ZM17 12V19M13.5 16L17 19.5L20.5 16",
+  sample: "M2 13C8 3 26 3 32 13C26 23 8 23 2 13ZM17 9a4 4 0 1 0 .01 0",
+  skip: "M4 13H29M20 4L29 13L20 22",
+};
 
 type Page = "searching" | "newcomer" | "locate" | "found" | "compare" | "places";
 
@@ -141,9 +150,10 @@ export class Welcome {
 
   #newcomer(): HTMLElement[] {
     const t = this.#texts.newcomer;
-    const card = (title: string, hint: string, action: () => void, className: string) => {
-      const node = this.#button("", action, className);
-      node.append(element("b", { textContent: title }), element("small", { textContent: hint }));
+    const card = (icon: string, title: string, hint: string, action: () => void) => {
+      const node = this.#button("", action, "choice");
+      node.innerHTML = `<svg viewBox="0 0 34 26" aria-hidden="true"><path d="${icon}"/></svg>`;
+      node.append(element("span", {}, element("b", { textContent: title }), element("small", { textContent: hint })));
       return node;
     };
     const picture = element("div", { className: "welcome-picture", ariaHidden: "true" });
@@ -154,14 +164,10 @@ export class Welcome {
       element(
         "div",
         { className: "choices" },
-        card(t.create, t.createHint, this.#events.create, "choice main-choice"),
-        card(t.sample, t.sampleHint, this.#events.sample, "choice"),
-      ),
-      element(
-        "div",
-        { className: "welcome-end" },
-        this.#button(t.old, () => this.#go("locate"), "link"),
-        this.#button(t.skip, this.#events.finish, "link"),
+        card(ICONS.tour, t.tour, t.tourHint, this.#events.create),
+        card(ICONS.old, t.old, t.oldHint, () => this.#go("locate")),
+        card(ICONS.sample, t.sample, t.sampleHint, this.#events.sample),
+        card(ICONS.skip, t.skip, t.skipHint, this.#events.finish),
       ),
     ];
   }
@@ -179,11 +185,17 @@ export class Welcome {
     };
     return [
       ...this.#heading(t.title, t.text),
-      element("h2", { textContent: t.models }),
-      element("code", { textContent: OLD_MODEL_FOLDER }),
-      element("h2", { textContent: t.airfoils }),
-      element("code", { textContent: OLD_AIRFOIL_FOLDER }),
-      element("p", { className: "hint", textContent: t.tip }),
+      element("p", { className: "hint", textContent: isWindows() ? t.notFound : t.elsewhere }),
+      element(
+        "details",
+        { className: "where" },
+        element("summary", { textContent: t.where }),
+        element("p", { className: "hint", textContent: t.tip }),
+        element("h2", { textContent: t.models }),
+        element("code", { textContent: OLD_MODEL_FOLDER }),
+        element("h2", { textContent: t.airfoils }),
+        element("code", { textContent: OLD_AIRFOIL_FOLDER }),
+      ),
       ...(this.#isNothingThere ? [element("p", { className: "hint problem", role: "alert", textContent: t.nothing })] : []),
       element(
         "div",

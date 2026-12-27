@@ -131,11 +131,55 @@ button:disabled {
   padding-top: 52px;
 }
 
-.sidebar h1 {
-  margin: 14px 8px 8px;
+.model-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0 8px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.model-name:hover {
+  border-color: var(--border);
+}
+
+.model-name:focus-within {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.model-name input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-size: 15px;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+}
+
+.model-name svg {
+  width: 15px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+#view-hint {
+  margin-left: 6px;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .unsaved::after {

@@ -14,11 +14,14 @@ export class ModelDocument {
   readonly histories: VariantHistory[];
   notes: Note[];
   #model: OpenModel;
+  #name: string;
+  #savedName: string;
   #origin: Origin;
   #saved: Variant[];
 
   constructor(model: OpenModel, origin: Origin) {
     this.#model = model;
+    this.#name = this.#savedName = model.name;
     this.#origin = origin;
     this.#saved = model.variants;
     this.notes = model.notes;
@@ -31,7 +34,16 @@ export class ModelDocument {
   }
 
   get name(): string {
-    return this.#model.name;
+    return this.#name;
+  }
+
+  get savedName(): string {
+    return this.#savedName;
+  }
+
+  /** An empty name changes nothing. */
+  rename(name: string): void {
+    this.#name = name.trim() || this.#name;
   }
 
   get origin(): Origin {
@@ -49,7 +61,7 @@ export class ModelDocument {
   }
 
   get isEdited(): boolean {
-    return this.variants.some((variant, i) => variant !== this.#saved[i]);
+    return this.#name !== this.#savedName || this.variants.some((variant, i) => variant !== this.#saved[i]);
   }
 
   get isUnsaved(): boolean {
@@ -67,6 +79,7 @@ export class ModelDocument {
   /** `variants` are the ones that were sent. The user may have changed more since. */
   markSaved(model: OpenModel, variants: Variant[]): void {
     this.#model = model;
+    this.#name = this.#savedName = model.name;
     this.#origin = "file";
     this.#saved = variants;
   }

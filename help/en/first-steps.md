@@ -12,7 +12,7 @@ With Liftoff you design a model glider: you begin with a few numbers, and Liftof
 
 There is no button to calculate. Every change calculates everything again.
 
-In the menu "Help", "Tour" starts four hints. "Welcome" shows the page of the first start again.
+In the menu "Help", "Tour" leads you through all pages of a model with short hints. "Welcome" shows the page of the first start again.
 
 ## Your own model
 

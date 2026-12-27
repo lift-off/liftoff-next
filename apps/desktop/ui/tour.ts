@@ -1,25 +1,58 @@
 import { element } from "./dom.ts";
+import type { View } from "./model.ts";
 import type { Language } from "./texts.ts";
 import { welcomeTexts } from "./welcometexts.ts";
 
-/** What each step points at. The first one waits for the user to try it. */
-const TARGETS = ["#quick-inputs .group:first-of-type .row:first-child", "#results", "#next-steps", "#help-place"];
+interface Step {
+  /** The step belongs to this view. Without one, it fits every view. */
+  view?: View;
+  target: string;
+  /** The user can try it. Then the tour goes on by itself. */
+  isTask?: boolean;
+}
 
-/** Four hints beside the real controls. The app stays usable all the time. */
+/** In the order of the texts. */
+const STEPS: Step[] = [
+  { view: "design", target: "#view-title" },
+  { view: "design", target: "#model-name", isTask: true },
+  { view: "design", target: "#quick-inputs .group:first-of-type .row:first-child", isTask: true },
+  { view: "design", target: "#results" },
+  { view: "form", target: "#inspector" },
+  { view: "centerOfGravity", target: "#panel" },
+  { view: "performance", target: "#panel" },
+  { view: "spar", target: "#inspector" },
+  { view: "wingJoiner", target: "#inspector" },
+  { target: "#pages" },
+  { target: "#help-place" },
+];
+
+export interface TourEvents {
+  /** `undefined` while another page covers the model. */
+  view(): View | undefined;
+  showView(view: View): void;
+  askForName(): void;
+}
+
+/** Hints beside the real controls, on every page of a model. The app stays usable all the time. */
 export class Tour {
+  readonly #events: TourEvents;
   #step = -1;
   #language: Language = "de";
   readonly #card = element("div", { id: "tour", hidden: true, role: "dialog" });
   readonly #ring = element("div", { id: "tour-ring", hidden: true });
-  #spanAtStart = "";
+  #valueBefore = "";
 
-  constructor() {
+  constructor(events: TourEvents) {
+    this.#events = events;
     document.body.append(this.#ring, this.#card);
     new ResizeObserver(() => this.#place()).observe(document.body);
     document.addEventListener("change", (e) => {
-      if (this.#step !== 0) return;
-      const input = document.querySelector<HTMLInputElement>(`${TARGETS[0]} input`);
-      if (input && e.target === input && input.value !== this.#spanAtStart) setTimeout(() => this.#show(1), 500);
+      const step = this.#step;
+      const input = this.#taskInput();
+      if (!input || e.target !== input || input.value === this.#valueBefore) return;
+      setTimeout(() => {
+        if (this.#step === step) this.#show(step + 1);
+      }, 500);
     });
   }
 
@@ -29,10 +62,7 @@ export class Tour {
 
   start(language: Language): void {
     this.#language = language;
-    requestAnimationFrame(() => {
-      this.#spanAtStart = document.querySelector<HTMLInputElement>(`${TARGETS[0]} input`)?.value ?? "";
-      this.#show(0);
-    });
+    this.#show(0);
   }
 
   stop(): void {
@@ -42,65 +72,84 @@ export class Tour {
 
   translate(language: Language): void {
     this.#language = language;
-    if (this.isOn) requestAnimationFrame(() => this.#show(this.#step));
+    if (this.isOn) this.#show(this.#step);
   }
 
-  /** Call this after the page changed. A step without a visible control ends the tour, because the user already went on. */
+  /** Call this after the page changed. The tour goes along when the user opens another view. */
   follow(): void {
-    if (this.isOn) requestAnimationFrame(() => this.#place());
+    if (!this.isOn) return;
+    requestAnimationFrame(() => {
+      const view = this.#events.view();
+      const wanted = STEPS[this.#step]?.view;
+      if (view && wanted && view !== wanted) this.#show(STEPS.findIndex((step) => step.view === view));
+      else this.#place();
+    });
   }
 
-  #show(step: number): void {
+  #taskInput(): HTMLInputElement | null {
+    const step = STEPS[this.#step];
+    return step?.isTask ? document.querySelector<HTMLInputElement>(`${step.target} input`) : null;
+  }
+
+  #show(index: number): void {
     const { tour: t, next, back } = welcomeTexts[this.#language];
-    const text = t.steps[step];
-    if (!text) return this.stop();
-    this.#step = step;
+    const text = t.steps[index];
+    const step = STEPS[index];
+    if (!text || !step) return this.stop();
+    this.#step = index;
+    const view = this.#events.view();
+    if (step.view ? view !== step.view : !isVisible(step.target)) this.#events.showView(step.view ?? "design");
+
     const button = (textContent: string, action: () => void, className = "") => {
       const node = element("button", { type: "button", textContent, className });
       node.addEventListener("click", action);
       return node;
     };
-    const isLast = step === t.steps.length - 1;
+    const isLast = index === STEPS.length - 1;
+    const finish = () => {
+      this.stop();
+      this.#events.showView("design");
+    };
     this.#card.ariaLabel = text.title;
     this.#card.replaceChildren(
-      element("small", { textContent: t.count(step + 1, t.steps.length) }),
+      element("small", { textContent: t.count(index + 1, STEPS.length) }),
       element("b", { textContent: text.title }),
       element("p", { textContent: text.text }),
       element(
         "div",
         { className: "buttons" },
         ...(isLast ? [] : [button(t.skip, () => this.stop())]),
-        ...(step > 0 ? [button(back, () => this.#move(-1))] : []),
-        button(isLast ? t.done : next, () => (isLast ? this.stop() : this.#move(1)), "primary"),
+        ...(index > 0 ? [button(back, () => this.#show(index - 1))] : []),
+        button(isLast ? t.done : next, () => (isLast ? finish() : this.#show(index + 1)), "primary"),
       ),
     );
-    this.#card.hidden = this.#ring.hidden = false;
-    this.#place();
+    requestAnimationFrame(() => {
+      if (this.#step !== index) return;
+      this.#place();
+      this.#valueBefore = this.#taskInput()?.value ?? "";
+      if (step.target === "#model-name") this.#events.askForName();
+    });
   }
 
-  /** Skips steps whose control is not in the current view. */
-  #move(direction: 1 | -1): void {
-    let step = this.#step + direction;
-    while (TARGETS[step] && !isVisible(TARGETS[step]!)) step += direction;
-    if (TARGETS[step]) this.#show(step);
-    else if (direction === 1) this.stop();
-  }
-
+  /** Waits unseen while another page covers the control. */
   #place(): void {
     if (!this.isOn) return;
-    const target = document.querySelector(TARGETS[this.#step]!);
-    const box = target?.getBoundingClientRect();
-    if (!box || box.width === 0) return this.stop();
-    const { left, top } = box;
-    const frame = { width: window.innerWidth, height: window.innerHeight };
+    const { target } = STEPS[this.#step]!;
+    const isHidden = !isVisible(target);
+    this.#card.hidden = this.#ring.hidden = isHidden;
+    if (isHidden) return;
+    const box = document.querySelector(target)!.getBoundingClientRect();
+    const { left, top, right } = box;
     Object.assign(this.#ring.style, { left: `${left - 4}px`, top: `${top - 4}px`, width: `${box.width + 8}px`, height: `${box.height + 8}px` });
     const { offsetWidth: width, offsetHeight: height } = this.#card;
     const gap = 16;
-    const fitsLeft = left > width + gap && box.height < 200 && box.width < frame.width / 2;
-    let x = fitsLeft ? left - width - gap : left + 14;
-    let y = fitsLeft ? top : top - height - gap;
-    x = Math.max(12, Math.min(x, frame.width - width - 12));
-    y = Math.max(12, Math.min(y, frame.height - height - 12));
+    const isNarrow = box.width < window.innerWidth / 3;
+    let x = left + 14;
+    let y = top > height + gap ? top - height - gap : top + box.height + gap;
+    if (isNarrow && left > width + gap + 200) [x, y] = [left - width - gap, top];
+    else if (isNarrow && left < 40) [x, y] = [right + gap, top];
+    x = Math.max(12, Math.min(x, window.innerWidth - width - 12));
+    y = Math.max(12, Math.min(y, window.innerHeight - height - 12));
     Object.assign(this.#card.style, { left: `${x}px`, top: `${y}px` });
   }
 }

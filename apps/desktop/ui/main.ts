@@ -143,7 +143,11 @@ const modelsPage = new ModelsPage(byId("models"), {
   importOld: () => openWelcome(true),
 });
 
-const tour = new Tour();
+const tour = new Tour({
+  view: () => (isCovered() ? undefined : view),
+  showView,
+  askForName,
+});
 
 const hero = documents.find(({ name }) => name.startsWith("Nimbus")) ?? current;
 const welcome = new Welcome(byId("welcome"), hero.history.variant, {
@@ -324,7 +328,7 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 }
 
 function render(): void {
-  byId("title").classList.toggle("unsaved", current.isUnsaved);
+  byId("model-name").classList.toggle("unsaved", current.isUnsaved);
   // The drawing has no size while another page covers it.
   if (isCovered()) return;
   const { variant, canUndo, canRedo } = current.history;
@@ -458,8 +462,27 @@ function deleteBreak(): void {
 /** Ends drags and typing. Must run before anything that replaces or saves the shown variant. */
 function finishInput(): void {
   drawing.cancelDrag();
+  endRenaming();
   inspector.endInput();
   quickDesign.endInput();
+}
+
+function endRenaming(): void {
+  const input = byId<HTMLInputElement>("title");
+  if (document.activeElement === input) input.blur();
+}
+
+function renameModel(): void {
+  const input = byId<HTMLInputElement>("title");
+  current.rename(input.value);
+  input.value = current.name;
+  render();
+}
+
+function askForName(): void {
+  const input = byId<HTMLInputElement>("title");
+  input.focus();
+  input.select();
 }
 
 /** Starts with the overview of the model. */
@@ -529,8 +552,7 @@ function openWelcome(isLater: boolean): void {
 
 /** In the shown model or, without one, in a sample. */
 function startTour(): void {
-  if (isInModel()) showView("design");
-  else showFromStart(documents.find(({ origin, name }) => origin === "sample" && name.startsWith("Quasar")) ?? documents[0]!);
+  if (!isInModel()) showFromStart(documents.find(({ origin, name }) => origin === "sample" && name.startsWith("Quasar")) ?? documents[0]!);
   tour.start(language);
 }
 
@@ -641,11 +663,11 @@ function shortList(names: string[]): string {
 /** Gives false if the model is still not saved. */
 async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
   const t = texts[language];
-  const { name, origin, variants } = doc;
+  const { name, savedName, origin, variants } = doc;
   let mayOverwrite = false;
   for (;;) {
     try {
-      const model = await saveModel(doc.id, variants, isCopy, mayOverwrite);
+      const model = await saveModel(doc.id, doc.name, variants, isCopy, mayOverwrite);
       if (!model) return false;
       doc.markSaved(model, variants);
       break;
@@ -660,7 +682,7 @@ async function save(doc: ModelDocument, isCopy = false): Promise<boolean> {
     }
   }
   if (origin === "sample") {
-    const fresh = (await openSamples(name)).map((model) => new ModelDocument(model, "sample"));
+    const fresh = (await openSamples(savedName)).map((model) => new ModelDocument(model, "sample"));
     documents = [...documents.flatMap((other) => (other === doc ? fresh : [other])), doc];
   }
   renderFrame();
@@ -794,8 +816,12 @@ function renderFrame(): void {
   updateCard.placeIn(modelsPage.isOpen ? byId("models") : byId("sidebar-end"));
   byId("show-models").textContent = `‹ ${t.models}`;
   byId("save").textContent = t.save;
-  byId("title").textContent = current.name;
+  const name = byId<HTMLInputElement>("title");
+  if (document.activeElement !== name) name.value = current.name;
+  name.ariaLabel = t.modelName;
+  name.title = t.renameModel;
   byId("view-title").textContent = t.viewNames[view];
+  byId("view-hint").textContent = view === "design" ? t.quick.firstStep : "";
   byId("drawing").ariaLabel = t.drawing;
   byId("inspector").ariaLabel = t.inputs;
   byId("quick-inputs").ariaLabel = t.inputs;
@@ -876,12 +902,22 @@ byId("zoom-reset").addEventListener("click", () => zoom("reset"));
 byId("undo").addEventListener("click", () => travel("undo"));
 byId("redo").addEventListener("click", () => travel("redo"));
 
+byId("title").addEventListener("blur", renameModel);
+byId("title").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") byId<HTMLInputElement>("title").value = current.name;
+  if (e.key === "Enter" || e.key === "Escape") endRenaming();
+});
+
 byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
   show(current, current.histories[Number((e.target as HTMLSelectElement).value)]);
 });
 
 const fileActions = {
-  newModel: () => exclusively(startModel),
+  newModel: () =>
+    exclusively(async () => {
+      await startModel();
+      askForName();
+    }),
   open: () => exclusively(() => open(openFiles())),
   save: () => exclusively(() => save(current)),
 };

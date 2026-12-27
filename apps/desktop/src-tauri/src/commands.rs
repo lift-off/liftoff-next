@@ -405,10 +405,12 @@ pub fn save_model(
     app: AppHandle,
     state: State<AppState>,
     id: DocumentId,
+    name: String,
     variants: Vec<Variant>,
     is_copy: bool,
     may_overwrite_changes: bool,
 ) -> Result<Option<OpenModel>, FileProblem> {
+    state.documents().rename(id, name);
     let known = state.documents().path(id).map(Path::to_owned);
     let (path, may_overwrite_changes) = match known {
         Some(path) if !is_copy => (path, may_overwrite_changes),

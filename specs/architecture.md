@@ -91,6 +91,7 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 
 Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
+- The name of the model is in the sidebar and can be changed there. A new model asks for it at once. The next save renames the file too, unless another file has that name.
 - An opened `.mdl` file always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
 - Saving a model under another name gives a copy with its own `id`. A model that starts from a sample gets its own `id` too.
 - The app writes to a temporary file first and then replaces the old one. A crash never leaves half a model.
@@ -127,7 +128,8 @@ Decided by Marc: own models and own airfoils of the old Liftoff are copied, samp
 - A changed airfoil with a known name comes as "RG 15 (own version)", and the copied models use it. The shipped one stays.
 - The models go to the folder for models from the settings, or to `Liftoff` in the documents. Nothing is replaced, a second copy gets a number.
 - The page compares center of gravity and best glide ratio of the first variant in both calculation modes. The user can keep the classic mode.
-- New users get four hints next to the real controls. The app stays usable, and a hint disappears with its control. The help menu starts the tour and the welcome page again.
+- Decided by Marc: the welcome page offers four equal choices: a new model with a tour, the models of the old Liftoff, a sample, or a start without a tour. The paths of the old files stay hidden until the user asks for them.
+- The tour shows short hints next to the real controls on every page of a model. The app stays usable, and the tour goes along when the user opens another page. The help menu starts the tour and the welcome page again.
 - The VirtualStore and the whole way on Windows are not tested yet.
 
 ### Settings and small windows
