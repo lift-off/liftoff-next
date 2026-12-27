@@ -190,6 +190,7 @@ export type FileProblem =
   | "changedOutside"
   | "openElsewhere"
   | "nameTaken"
+  | "noTrash"
   | "invalid";
 
 export interface Preferences {
@@ -382,7 +383,7 @@ export const newAirfoil = () => invoke<Airfoil>("new_airfoil");
 export const saveAirfoil = (id: number, name: string, airfoil: Airfoil, isNew: boolean) =>
   invoke<boolean>("save_airfoil", { id, name, airfoil, isNew });
 
-/** The models `users` keep a copy. Rejects with a `FileProblem`. */
+/** Moves the airfoil to the trash. The models `users` keep a copy. Rejects with a `FileProblem`. */
 export const deleteAirfoil = (name: string, users: number[]) => invoke<void>("delete_airfoil", { name, users });
 
 /** The polars of an outline that is not saved yet. Empty without a useful result. */
@@ -482,7 +483,7 @@ export const saveModel = (id: number, variants: Variant[], isCopy: boolean, mayO
 
 export const closeModel = (id: number) => invoke<void>("close_model", { id });
 
-/** Deletes the file too, if there is one. Rejects with a `FileProblem`. */
+/** Also moves the file to the trash, if there is one. Rejects with a `FileProblem`. */
 export const deleteModel = (id: number) => invoke<void>("delete_model", { id });
 
 /** Shows the file of a saved model in the file manager. Rejects with a `FileProblem`. */

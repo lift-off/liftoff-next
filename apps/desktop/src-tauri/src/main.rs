@@ -11,6 +11,7 @@ mod samples;
 mod settings;
 mod suggestions;
 mod sweep;
+mod trash_can;
 mod updates;
 mod wind_tunnel;
 mod windows;

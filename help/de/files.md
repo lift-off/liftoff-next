@@ -49,7 +49,7 @@ Der Knopf «…» daneben öffnet «Modell und Varianten». Hier kannst du:
 ## Verschicken und löschen
 
 - «Per E-Mail senden…» im Menü «Ablage» öffnet eine neue E-Mail und zeigt dir die Datei. Ziehe sie in die E-Mail. Wer sie bekommt, braucht nur Liftoff, denn die Profile sind dabei.
-- «Modell löschen…» löscht auch die Datei, und zwar endgültig. Eine alte .mdl-Datei, aus der das Modell entstand, bleibt.
+- «Modell löschen…» schliesst das Modell und legt die Datei in den Papierkorb. Dort holst du sie zurück, solange du ihn nicht leerst. Eine alte .mdl-Datei, aus der das Modell entstand, bleibt.
 
 <a id="wing-designer"></a>
 ## Wing Designer

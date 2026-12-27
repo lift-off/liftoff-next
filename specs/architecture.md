@@ -102,7 +102,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - A Wing Designer file replaces the shape of the wing or of the horizontal tail in the open variant, and undo brings it back. What the file does not have stays: spar width, distance of the tail, and an airfoil that nobody knows.
 - An export for Wing Designer names the airfoils, but not their folder. Their outlines are exported on the airfoil page.
 - Installing Liftoff connects `.liftoff` files with it, but not `.mdl`, because the old Liftoff may still be in use. On Windows and Linux a double click starts another window of its own.
-- Deleting a model deletes its file for good, as in the old Liftoff. The question says so. Samples cannot be deleted.
+- Deleting a model or an own airfoil moves its file to the trash of the system. The old Liftoff deleted for good. If there is no trash, nothing is deleted. Samples cannot be deleted.
 - To send a model, Liftoff opens an empty e-mail and shows the file in its folder. A link cannot attach a file, and every system has another way to do it.
 
 - The app starts with a page of all open models and samples. Opening one shows the sidebar with its views, airfoils and reports. "Models" leads back, and the model stays open with its unsaved changes.
@@ -121,6 +121,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
 | `serde_json` | Settings file. The file formats use it anyway |
+| `trash` | Moves a file to the trash of each system. This needs system calls that our own code must not make, because it forbids `unsafe`. It brings one more small package, on Linux only |
 | `tauri-plugin-updater` | Checks the signature of an update and installs it on each system. Part of Tauri. It brings an HTTP client, but no TLS of its own |
 
 ### Settings and small windows
