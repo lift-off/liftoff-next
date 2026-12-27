@@ -77,11 +77,7 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .item(&item("quit", &labels.quit, Some("CmdOrCtrl+Q"))?)
         .build()?;
     let file = SubmenuBuilder::new(app, &labels.file)
-        .item(&item(
-            "models",
-            &labels.models,
-            Some("CmdOrCtrl+Shift+O"),
-        )?)
+        .item(&item("models", &labels.models, Some("CmdOrCtrl+Shift+O"))?)
         .item(&item("open", &labels.open, Some("CmdOrCtrl+O"))?)
         .item(&item("import", &labels.import, None)?)
         .separator()
