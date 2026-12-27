@@ -63,3 +63,31 @@ jobs:
           path: packages
           if-no-files-found: error
           retention-days: 5
+
+  # Installs and starts the setup like a user. The pictures are in the artifact.
+  test-windows:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        # The second one is a real Windows 11, but for ARM, so it emulates the app.
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: setup
+      - name: Install, start and uninstall
+        shell: bash
+        run: node tools/release/test_windows_setup.mjs setup/*-setup.exe pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-${{ matrix.os }}
+          path: pictures
+          retention-days: 5

@@ -66,16 +66,17 @@ Example: not "Refactor neutral point calculation", but "Der Schwerpunkt bei star
 1. Tell Marc: it takes about 15 minutes, macOS asks once for access to the password, and he should click "Allow", not "Always Allow". Until the draft exists, nobody may push to `main`, because all builds must be from the same commit.
 2. Run `tools/release/release.sh` in the background. It tests the password, starts the build on GitHub, builds and notarizes for macOS, waits for both and creates the draft.
 
+If only `test-windows` failed, look at it with `gh run view <id> --log-failed`. If the app is fine and the runner was the problem, repeat it with `gh run rerun <id> --failed`, then run `tools/release/release.sh` again.
+
 If the update key does not open, the password in the keychain is wrong: Marc runs `security delete-generic-password -s liftoff-update-key` and stores it again. If the dialog does not work, Marc can run `tools/release/release.sh` in his own terminal, where it asks for the password. If Apple rejects the app, show the output of `xcrun notarytool log <id> --keychain-profile <profile>`.
 
 ## 4. Test
 
 Check the draft: `gh release view v<version> --json isDraft,isPrerelease,name,targetCommitish,assets,url`. It is from this commit and has `latest.json`, `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb`, `Liftoff.rpm` and the files with the version in their name.
 
-Give Marc the link and ask him to do this, then ask whether you should publish:
+GitHub has already installed, started, updated and removed the Windows setup. The results are in `target/release-files/publish/builds/test-windows-latest` and `test-windows-11-arm`: `result.md` and the pictures. Look at the pictures yourself, then show Marc the result and the pictures of `test-windows-latest`. Do not send him to a computer with Windows. Only if the setup itself, its signature or printing has changed, say that this test does not cover the warnings of Edge and SmartScreen and paper, and let him decide.
 
-- Mac: load `Liftoff.dmg` from the draft, drag Liftoff to the applications, start it.
-- Windows: load `Liftoff-setup.exe`, install and start it.
+Give Marc the link and ask him to load `Liftoff.dmg` from the draft, drag Liftoff to the applications and start it. Then ask whether you should publish.
 
 If something is wrong, do not publish. Fix it, push, and build again from step 3 with the same version.
 
