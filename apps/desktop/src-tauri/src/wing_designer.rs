@@ -18,17 +18,21 @@ pub fn sections(variant: &Variant, surface: Surface) -> Option<&[Section]> {
 }
 
 /// Replaces the shape. What the file does not have stays: the spar, the distance of the tail, and at
-/// the root and the tip the thickness and the airfoil, also if `is_known` is false for the new one.
+/// the root and the tip the thickness and the airfoil.
+///
+/// Returns the names of the airfoils that it did not take over, because `is_known` is false.
 pub fn replace(
     variant: &mut Variant,
     surface: Surface,
     mut sections: Vec<Section>,
     is_known: impl Fn(&str) -> bool,
-) {
+) -> Vec<String> {
+    let mut unknown_airfoils = Vec::new();
     match surface {
         Surface::Wing => {
             for section in &mut sections {
-                section.airfoil.take_if(|name| !is_known(name));
+                let unknown = section.airfoil.take_if(|name| !is_known(name));
+                unknown_airfoils.extend(unknown.filter(|name| !unknown_airfoils.contains(name)));
             }
             let before = &variant.wing.sections;
             if let ([root, .., tip], [old_root, .., old_tip]) = (&mut sections[..], &before[..]) {
@@ -60,6 +64,7 @@ pub fn replace(
             });
         }
     }
+    unknown_airfoils
 }
 
 #[cfg(test)]
@@ -87,7 +92,8 @@ mod tests {
             section(400.0, None),
             section(900.0, Some("Known")),
         ];
-        replace(&mut variant, Surface::Wing, new, |name| name == "Known");
+        let unknown = replace(&mut variant, Surface::Wing, new, |name| name == "Known");
+        assert_eq!(unknown, ["Unknown"]);
 
         let [root, inner, tip] = &variant.wing.sections[..] else {
             panic!("three sections expected");

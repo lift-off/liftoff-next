@@ -255,6 +255,13 @@ export interface AirfoilImport {
   failed: string[];
 }
 
+/** From a Wing Designer file. */
+export interface ImportedShape {
+  variant: Variant;
+  /** Not taken over. */
+  unknownAirfoils: string[];
+}
+
 export interface ThicknessRange {
   minPercent: number | undefined;
   maxPercent: number | undefined;
@@ -483,7 +490,7 @@ export const showModelFile = (id: number) => invoke<void>("show_model_file", { i
 
 /** Lets the user choose the file. `null` means canceled. Rejects with a `FileProblem`. */
 export const importFromWingDesigner = (id: number, variant: Variant, surface: Surface) =>
-  invoke<Variant | null>("import_from_wing_designer", { id, variant, surface });
+  invoke<ImportedShape | null>("import_from_wing_designer", { id, variant, surface });
 
 /** Asks for the place. Gives false if the user cancels. Rejects with a `FileProblem`. */
 export const exportToWingDesigner = (variant: Variant, surface: Surface, fileName: string) =>
