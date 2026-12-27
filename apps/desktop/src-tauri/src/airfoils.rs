@@ -5,6 +5,7 @@ use std::path::Path;
 
 use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary, name_matches};
 use liftoff_adapters::liftoff_file::Airfoil;
+use liftoff_core::airfoil::Airfoil as DomainAirfoil;
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::model::CalculationMode;
 use liftoff_core::performance::speed_at_reynolds;
@@ -75,6 +76,8 @@ pub struct AirfoilDetails {
     description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     source: Option<String>,
+    /// The user can delete it.
+    is_own: bool,
     #[serde(flatten)]
     shape: Shape,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -106,6 +109,16 @@ impl Shape {
             thickness_percent: airfoil.to_domain().thickness_percent().map(|p| p.0),
             outline_unclear: airfoil.outline_unclear,
         }
+    }
+}
+
+/// A usual outline to begin with.
+pub fn new_airfoil() -> Airfoil {
+    let round = |value: f64| (value * 1e5).round() / 1e5;
+    let outline = DomainAirfoil::naca_four_digit(2410, 21).coordinates;
+    Airfoil {
+        coordinates: outline.iter().map(|p| [round(p.x), round(p.y)]).collect(),
+        ..Airfoil::default()
     }
 }
 
@@ -164,6 +177,7 @@ pub fn details(
     airfoil: &Airfoil,
     chord: Millimeters,
     mode: CalculationMode,
+    is_own: bool,
 ) -> AirfoilDetails {
     let domain = airfoil.to_domain();
     let polars = airfoil.polars.iter().filter(|p| !p.points.is_empty());
@@ -181,6 +195,7 @@ pub fn details(
         name: name.to_owned(),
         description: airfoil.description.clone(),
         source: airfoil.source.clone(),
+        is_own,
         shape: Shape::new(airfoil),
         camber_percent: domain.camber_percent().map(|p| p.0),
         is_unusable: AirfoilCharacteristics::new(&domain, mode).is_err(),
@@ -232,7 +247,13 @@ mod tests {
         let mut documents = test_documents();
         let id = documents.open_unsaved(samples::files().swap_remove(0)).id;
         let airfoil = documents.airfoil(id, "MH 32").unwrap();
-        let details = details("MH 32", &airfoil, Millimeters(200.0), documents.mode());
+        let details = details(
+            "MH 32",
+            &airfoil,
+            Millimeters(200.0),
+            documents.mode(),
+            false,
+        );
         assert!((details.shape.thickness_percent.unwrap() - 8.7).abs() < 0.05);
         assert!(!details.is_unusable);
         let polar = details.polars.iter().find(|p| p.reynolds == 100_000.0);

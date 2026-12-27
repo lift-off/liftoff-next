@@ -8,6 +8,59 @@ pub struct Airfoil {
 }
 
 impl Airfoil {
+    /// An airfoil of the four-digit series of NACA with a closed trailing edge, for example 2412.
+    ///
+    /// E. N. Jacobs, K. E. Ward, R. M. Pinkerton: The characteristics of 78 related airfoil sections
+    /// from tests in the variable-density wind tunnel. NACA Report 460, 1933. The last factor of the
+    /// thickness is the usual one for a closed trailing edge.
+    pub fn naca_four_digit(digits: u16, points_per_side: usize) -> Self {
+        let digit = |place: u16| f64::from(digits / place % 10);
+        let (camber, position) = (digit(1000) / 100.0, digit(100) / 10.0);
+        let thickness = f64::from(digits % 100) / 100.0;
+        let surface = |x: f64, side: f64| {
+            let half_thickness = 5.0
+                * thickness
+                * (0.2969 * x.sqrt() - 0.1260 * x - 0.3516 * x.powi(2) + 0.2843 * x.powi(3)
+                    - 0.1036 * x.powi(4));
+            let (height, slope) = if camber == 0.0 {
+                (0.0, 0.0)
+            } else {
+                let length = if x < position {
+                    position
+                } else {
+                    1.0 - position
+                };
+                let start = if x < position {
+                    0.0
+                } else {
+                    1.0 - 2.0 * position
+                };
+                (
+                    camber / length.powi(2) * (start + 2.0 * position * x - x.powi(2)),
+                    2.0 * camber / length.powi(2) * (position - x),
+                )
+            };
+            let angle = slope.atan();
+            Coordinate {
+                x: x - side * half_thickness * angle.sin(),
+                y: height + side * half_thickness * angle.cos(),
+            }
+        };
+        // Closer together at both ends, where the outline curves most.
+        let position_of = |i: usize| {
+            let share = i as f64 / (points_per_side - 1) as f64;
+            (1.0 - (std::f64::consts::PI * share).cos()) / 2.0
+        };
+        let upper = (0..points_per_side)
+            .rev()
+            .map(|i| surface(position_of(i), 1.0));
+        let lower = (1..points_per_side).map(|i| surface(position_of(i), -1.0));
+        Self {
+            coordinates: upper.chain(lower).collect(),
+            polars: Vec::new(),
+        }
+    }
+
     /// The greatest thickness. `None` if the outline has no two sides.
     pub fn thickness_percent(&self) -> Option<Percent> {
         let thickness = |(upper, lower): (f64, f64)| upper - lower;
@@ -89,4 +142,26 @@ pub struct Polar {
 pub struct PolarPoint {
     pub lift_coefficient: f64,
     pub drag_coefficient: f64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn naca_2412_has_the_dimensions_of_its_name() {
+        let airfoil = Airfoil::naca_four_digit(2412, 31);
+        assert_eq!(airfoil.coordinates.len(), 61);
+        assert!((airfoil.thickness_percent().unwrap().0 - 12.0).abs() < 0.05);
+        assert!((airfoil.camber_percent().unwrap().0 - 2.0).abs() < 0.05);
+        let ends = [airfoil.coordinates[0], airfoil.coordinates[60]];
+        assert!(
+            ends.iter()
+                .all(|p| (p.x - 1.0).abs() < 1e-9 && p.y.abs() < 1e-9)
+        );
+        // From the table in NACA Report 460 at 30 % of the chord: 7.88 and -4.12.
+        let upper = height_at(&airfoil.coordinates[..=30], 0.3).unwrap();
+        let lower = height_at(&airfoil.coordinates[30..], 0.3).unwrap();
+        assert!((upper - 0.0788).abs() < 0.0003 && (lower + 0.0412).abs() < 0.0003);
+    }
 }

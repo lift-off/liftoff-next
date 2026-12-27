@@ -6,12 +6,16 @@ import {
   closeModel,
   closeWindow,
   createModel,
+  deleteAirfoil,
   describeModel,
   designModel,
+  exportAirfoil,
   findAirfoils,
   followInHelp,
   importAirfoils,
   insertPanelBreak,
+  loadAirfoil,
+  newAirfoil,
   loadSettings,
   onCloseRequested,
   onMenu,
@@ -26,7 +30,8 @@ import {
   showHelp,
   showWindow,
 } from "./backend.ts";
-import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
+import type { Airfoil, AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
+import { editAirfoil } from "./airfoileditor.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
 import { ask, byId, element } from "./dom.ts";
@@ -109,6 +114,15 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
     closeAirfoils();
   },
   close: () => closeAirfoils(),
+  create: () => void exclusively(async () => openAirfoilEditor("", true, await newAirfoil())),
+  edit: (name, isCopy) =>
+    void exclusively(async () => {
+      const airfoil = await loadAirfoil(current.id, name);
+      if (airfoil) await openAirfoilEditor(isCopy ? texts[language].modelDetails.copyOf(name) : name, isCopy, airfoil);
+    }),
+  export: (name) =>
+    void exclusively(() => exportAirfoil(current.id, name).catch((error: unknown) => tell(problemOf(error)))),
+  delete: (name) => void exclusively(() => deleteOwnAirfoil(name)),
   importAirfoils: (fromFolder) => void exclusively(() => importOwnAirfoils(fromFolder)),
   polarsAdded: update,
 });
@@ -534,6 +548,46 @@ async function chooseAirfoilFolder(): Promise<void> {
   });
 }
 
+/** After a change of the library. */
+async function reloadAirfoils(): Promise<void> {
+  for (const model of await reloadModels(documents.map(({ id }) => id))) {
+    documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
+  }
+}
+
+function problemOf(error: unknown): string {
+  return texts[language].fileProblems[error as FileProblem] ?? String(error);
+}
+
+async function openAirfoilEditor(name: string, isNew: boolean, airfoil: Airfoil): Promise<void> {
+  const saved = await editAirfoil({ documentId: current.id, name, isNew, airfoil, t: texts[language], format });
+  if (!saved) return;
+  if (saved.isInModel) current.markAirfoilChanged();
+  outlines.clear();
+  await reloadAirfoils();
+  if (isNew) airfoilPage.showNew(saved.name);
+  else void airfoilPage.reload();
+  // Without polars there is no glide ratio, so Liftoff computes them.
+  airfoilPage.computePolars([saved.name]);
+  update();
+}
+
+async function deleteOwnAirfoil(name: string): Promise<void> {
+  const t = texts[language];
+  if ((await ask(t.airfoilEditor.askDelete(name), [t.cancel, t.airfoilEditor.delete])) !== 1) return;
+  const users = documents.filter((doc) => doc.variants.some(({ wing }) => wing.sections.some(({ airfoil }) => airfoil === name)));
+  try {
+    await deleteAirfoil(name, users.map(({ id }) => id));
+  } catch (error) {
+    await tell(problemOf(error));
+    return;
+  }
+  outlines.clear();
+  await reloadAirfoils();
+  void airfoilPage.reload();
+  update();
+}
+
 /** Imports airfoils into the library. The airfoil analysis then computes missing polars. */
 async function importOwnAirfoils(fromFolder: boolean): Promise<void> {
   const t = texts[language];
@@ -545,12 +599,10 @@ async function importOwnAirfoils(fromFolder: boolean): Promise<void> {
     return;
   }
   if (!report) return;
-  for (const model of await reloadModels(documents.map(({ id }) => id))) {
-    documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
-  }
+  await reloadAirfoils();
   const { imported, alreadyThere, nameTaken, outlineUnclear, failed } = report;
   const shown = imported[0] ?? alreadyThere[0];
-  if (shown !== undefined) airfoilPage.showImported(shown);
+  if (shown !== undefined) airfoilPage.showNew(shown);
   airfoilPage.computePolars(imported);
   const lines = [
     t.imported(imported.length),
@@ -687,9 +739,7 @@ async function applySettings(changed: Settings): Promise<void> {
   }
   if (settings.airfoilFolder !== before.airfoilFolder) {
     outlines.clear();
-    for (const model of await reloadModels(documents.map(({ id }) => id))) {
-      documents.find(({ id }) => id === model.id)?.updateAirfoils(model);
-    }
+    await reloadAirfoils();
   }
   renderFrame();
   update();

@@ -35,6 +35,11 @@ export interface AirfoilPageEvents {
   choose(airfoil: string | undefined, place: AirfoilPlace): void;
   close(): void;
   importAirfoils(fromFolder: boolean): void;
+  create(): void;
+  /** Changes the airfoil, or a copy of it. */
+  edit(name: string, isCopy: boolean): void;
+  export(name: string): void;
+  delete(name: string): void;
   polarsAdded(): void;
 }
 
@@ -110,11 +115,20 @@ export class AirfoilPage {
     this.#root.hidden = true;
   }
 
-  /** Shows an imported airfoil. */
-  showImported(name: string): void {
+  /** Shows an airfoil that is new in the library. */
+  showNew(name: string): void {
     for (const input of [this.#input, this.#minThickness, this.#maxThickness]) input.value = "";
     this.#selected = undefined;
     this.#select(name);
+    void this.#search(true);
+  }
+
+  /** After a change of the library. */
+  async reload(): Promise<void> {
+    void this.#loadCurrent();
+    await this.#load();
+    // A deleted airfoil makes room for the first one of the list.
+    if (!this.#details) this.#selected = undefined;
     void this.#search(true);
   }
 
@@ -181,7 +195,9 @@ export class AirfoilPage {
       node.addEventListener("click", () => this.#events.importAirfoils(fromFolder));
       return node;
     };
-    this.#imports.replaceChildren(button(t.importFiles, t.importFilesHint, false), button(t.importFolder, t.importFolderHint, true));
+    const create = element("button", { type: "button", textContent: t.airfoilEditor.new, title: t.airfoilEditor.newHint });
+    create.addEventListener("click", () => this.#events.create());
+    this.#imports.replaceChildren(create, button(t.importFiles, t.importFilesHint, false), button(t.importFolder, t.importFolderHint, true));
   }
 
   async #search(keepsSelection: boolean): Promise<void> {
@@ -341,11 +357,28 @@ export class AirfoilPage {
 
     this.#detail.replaceChildren(
       title,
+      this.#tools(details),
       ...warnings,
       drawing,
       ...(details.polars.length > 0 ? [this.#polars(details, compared)] : this.#analysisButton(details)),
       ...notes,
     );
+  }
+
+  #tools({ name, isOwn }: AirfoilDetails): HTMLElement {
+    const { airfoilEditor: texts } = this.#state!.t;
+    const button = (textContent: string, title: string, action: () => void) => {
+      const node = element("button", { type: "button", textContent, title });
+      node.addEventListener("click", action);
+      return node;
+    };
+    const buttons = [
+      button(texts.edit, "", () => this.#events.edit(name, false)),
+      button(texts.copy, texts.copyHint, () => this.#events.edit(name, true)),
+      button(texts.export, texts.exportHint, () => this.#events.export(name)),
+    ];
+    if (isOwn) buttons.push(button(texts.deleteAirfoil, "", () => this.#events.delete(name)));
+    return element("div", { className: "tools" }, ...buttons);
   }
 
   #analysisButton({ name }: AirfoilDetails): HTMLElement[] {

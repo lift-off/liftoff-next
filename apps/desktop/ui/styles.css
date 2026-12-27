@@ -1682,6 +1682,166 @@ span.compared {
   vector-effect: none;
 }
 
+.airfoil-outline .marked {
+  stroke: var(--plan-accent);
+  stroke-width: 1.1;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.airfoil-editor {
+  width: min(1060px, 94vw);
+  max-height: 94vh;
+  overflow-y: auto;
+}
+
+.airfoil-editor form,
+.airfoil-editor section {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.airfoil-editor header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.airfoil-editor h2 {
+  font-size: 16px;
+}
+
+.airfoil-editor h3,
+.airfoil-editor p {
+  margin: 0;
+}
+
+.airfoil-editor h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.airfoil-editor label {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  color: var(--muted);
+}
+
+.airfoil-editor .names {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 14px;
+}
+
+.airfoil-editor .columns {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+}
+
+.airfoil-editor .polar-editor {
+  display: grid;
+  grid-template-columns: 190px 190px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.polar-editor > div:not(.polar-chart) {
+  display: grid;
+  gap: 8px;
+}
+
+.airfoil-editor .reynolds-input {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.polar-editor .polar-chart text {
+  font-size: 17px;
+}
+
+.airfoil-editor input,
+.airfoil-editor textarea {
+  min-width: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--control);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.airfoil-editor textarea {
+  resize: vertical;
+}
+
+.airfoil-outline.editable {
+  margin: 0;
+  touch-action: none;
+}
+
+.airfoil-outline.editable svg {
+  max-height: 200px;
+}
+
+.point-table,
+.polar-list {
+  height: 210px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.point-header,
+.point-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.point-header {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.point-header span {
+  padding: 4px 10px;
+  text-align: right;
+}
+
+.airfoil-editor .point-row input {
+  border-radius: 0;
+  background: transparent;
+  text-align: right;
+}
+
+.point-row.selected {
+  background: var(--selected);
+}
+
+.polar-list button {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  background: transparent;
+  text-align: right;
+}
+
+.polar-list button[aria-pressed="true"] {
+  background: var(--selected);
+}
+
 .polars {
   display: flex;
   flex-wrap: wrap;

@@ -8,17 +8,21 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
 use std::{fs, io};
 
-use liftoff_adapters::liftoff_file::{Section, Variant};
+use liftoff_adapters::airfoil_library::{
+    IMPORT_EXTENSIONS, export_airfoil as airfoil_file_content,
+    read_airfoil_file as read_file_of_airfoil,
+};
+use liftoff_adapters::liftoff_file::{Airfoil, Polar, Section, Variant};
 use liftoff_core::units::Millimeters;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, State};
-use tauri_plugin_dialog::{DialogExt, FilePath};
+use tauri::{AppHandle, Emitter, State, Wry};
+use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
     AirfoilSource, DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION,
-    OpenModel,
+    OpenModel, write_file,
 };
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
@@ -131,12 +135,104 @@ pub fn airfoil_details(
     name: String,
     chord_mm: f64,
 ) -> Option<AirfoilDetails> {
-    let (airfoil, mode) = {
+    let (airfoil, mode, is_own) = {
         let documents = state.documents();
-        (documents.airfoil(id, &name)?, documents.mode())
+        let airfoil = documents.airfoil(id, &name)?;
+        (airfoil, documents.mode(), documents.is_own_airfoil(&name))
     };
     let chord = Millimeters(chord_mm);
-    Some(airfoils::details(&name, &airfoil, chord, mode))
+    Some(airfoils::details(&name, &airfoil, chord, mode, is_own))
+}
+
+/// The complete airfoil for the editor.
+#[tauri::command(async)]
+pub fn load_airfoil(state: State<AppState>, id: DocumentId, name: String) -> Option<Airfoil> {
+    state.documents().airfoil(id, &name)
+}
+
+/// A usual outline to begin with.
+#[tauri::command]
+pub fn new_airfoil() -> Airfoil {
+    airfoils::new_airfoil()
+}
+
+/// Stores an airfoil of the user. True if the model `id` has this airfoil and so changed too.
+#[tauri::command(async)]
+pub fn save_airfoil(
+    state: State<AppState>,
+    id: DocumentId,
+    name: String,
+    airfoil: Airfoil,
+    is_new: bool,
+) -> Result<bool, FileProblem> {
+    let mut documents = state.documents();
+    documents.save_airfoil(id, &name, airfoil, is_new)
+}
+
+/// Deletes an airfoil of the user. The models `users` keep a copy.
+#[tauri::command(async)]
+pub fn delete_airfoil(
+    state: State<AppState>,
+    name: String,
+    users: Vec<DocumentId>,
+) -> Result<(), FileProblem> {
+    Ok(state.documents().delete_airfoil(&name, &users)?)
+}
+
+/// The polars of an outline that is not stored yet. Empty if there is no useful result.
+#[tauri::command(async)]
+pub fn analyze_outline(coordinates: Vec<[f64; 2]>) -> Vec<Polar> {
+    wind_tunnel::polars(&coordinates)
+}
+
+/// Lets the user choose a file with coordinates or with polars. `None` if the user cancels.
+#[tauri::command(async)]
+pub fn read_airfoil_file(app: AppHandle, has_polars: bool) -> Result<Option<Airfoil>, FileProblem> {
+    let extensions: &[&str] = if has_polars {
+        &["pef", "plr", "airfoil"]
+    } else {
+        &IMPORT_EXTENSIONS
+    };
+    let dialog = with_airfoil_filter(app.dialog().file(), extensions);
+    let path = dialog.blocking_pick_file().and_then(to_path);
+    Ok(path.as_deref().map(read_file_of_airfoil).transpose()?)
+}
+
+/// Writes the outline to a file for other programs. False if the user cancels.
+#[tauri::command(async)]
+pub fn export_airfoil(
+    app: AppHandle,
+    state: State<AppState>,
+    id: DocumentId,
+    name: String,
+) -> Result<bool, FileProblem> {
+    let airfoil = state.documents().airfoil(id, &name);
+    let airfoil = airfoil.ok_or(FileProblem::Inaccessible)?;
+    let dialog = app.dialog().file();
+    let dialog = dialog
+        .add_filter("Selig (.dat)", &["dat"])
+        .add_filter("Liftoff Classic (.koo)", &["koo"])
+        .set_file_name(format!("{}.dat", file_name_for(&name)));
+    let Some(path) = dialog.blocking_save_file().and_then(to_path) else {
+        return Ok(false);
+    };
+    write_file(&path, &airfoil_file_content(&path, &name, &airfoil))?;
+    Ok(true)
+}
+
+/// Some systems tell upper and lower case apart.
+fn with_airfoil_filter(
+    dialog: FileDialogBuilder<Wry>,
+    extensions: &[&str],
+) -> FileDialogBuilder<Wry> {
+    let upper: Vec<String> = extensions.iter().map(|e| e.to_uppercase()).collect();
+    let upper = upper.iter().map(String::as_str);
+    let both: Vec<&str> = extensions.iter().copied().chain(upper).collect();
+    dialog.add_filter("Airfoil", &both)
+}
+
+fn file_name_for(name: &str) -> String {
+    name.replace(['/', '\\', ':'], "-")
 }
 
 #[derive(Serialize)]
@@ -151,7 +247,7 @@ pub struct AirfoilImport {
     failed: Vec<String>,
 }
 
-/// Lets the user choose `.airfoil` and `.dat` files, or a folder with such files. `None` if the
+/// Lets the user choose `.airfoil`, `.dat` and `.koo` files, or a folder with such files. `None` if the
 /// user cancels.
 #[tauri::command(async)]
 pub fn import_airfoils(
@@ -164,10 +260,7 @@ pub fn import_airfoils(
         let folder = dialog.blocking_pick_folder().and_then(to_path);
         folder.map(AirfoilSource::Folder)
     } else {
-        // Some systems tell upper and lower case apart.
-        let extensions = ["dat", "airfoil", "DAT", "AIRFOIL"];
-        let paths = dialog.add_filter("Airfoil", &extensions);
-        let paths = paths.blocking_pick_files();
+        let paths = with_airfoil_filter(dialog, &IMPORT_EXTENSIONS).blocking_pick_files();
         paths.map(|p| AirfoilSource::Files(p.into_iter().filter_map(to_path).collect()))
     };
     let Some(source) = source else {
