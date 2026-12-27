@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-use liftoff_adapters::airfoil_library::{AirfoilLibrary, OwnAirfoil, own_airfoils};
+use liftoff_adapters::airfoil_library::{AirfoilLibrary, OwnAirfoil};
 use liftoff_adapters::liftoff_file::{ModelFile, Variant};
 use liftoff_core::model::CalculationMode;
 use serde::Serialize;
@@ -41,8 +41,9 @@ pub struct OldLiftoff {
 #[serde(rename_all = "camelCase")]
 pub struct OldLiftoffView {
     models: Vec<OldModelView>,
-    airfoils: Vec<OwnAirfoilView>,
     failed: Vec<FailedFile>,
+    /// Shipped or own ones. Telling them apart takes time, see [`OwnAirfoilView`].
+    has_airfoils: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -62,20 +63,24 @@ struct OldModelView {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct OwnAirfoilView {
+pub struct OwnAirfoilView {
     name: String,
     /// The library has another airfoil with this name.
     is_changed: bool,
 }
 
+impl From<&OwnAirfoil> for OwnAirfoilView {
+    fn from(airfoil: &OwnAirfoil) -> Self {
+        Self {
+            name: airfoil.name.clone(),
+            is_changed: airfoil.is_changed,
+        }
+    }
+}
+
 impl OldLiftoff {
-    /// `target` is the folder for the copied models.
-    pub fn read(
-        files: Files,
-        library: &AirfoilLibrary,
-        own_version: &str,
-        target: &Path,
-    ) -> (Self, OldLiftoffView) {
+    /// Leaves out the own airfoils. `target` is the folder for the copied models.
+    pub fn read(files: Files, library: &AirfoilLibrary, target: &Path) -> (Self, OldLiftoffView) {
         let airfoils = OldAirfoils::from_files(files.airfoils);
         let mut models = Vec::new();
         let mut views = Vec::new();
@@ -90,23 +95,15 @@ impl OldLiftoff {
                 Err(problem) => failed.push(FailedFile::new(&path, problem)),
             }
         }
-        let paths: Vec<_> = airfoils.files().cloned().collect();
-        let own_airfoils = own_airfoils(&paths, library, own_version);
         let view = OldLiftoffView {
             models: views,
-            airfoils: own_airfoils
-                .iter()
-                .map(|airfoil| OwnAirfoilView {
-                    name: airfoil.name.clone(),
-                    is_changed: airfoil.is_changed,
-                })
-                .collect(),
             failed,
+            has_airfoils: airfoils.files().next().is_some(),
         };
         let old = Self {
             models,
             airfoils,
-            own_airfoils,
+            own_airfoils: Vec::new(),
         };
         (old, view)
     }
@@ -119,14 +116,23 @@ impl OldLiftoff {
         &self.airfoils
     }
 
+    pub fn airfoil_files(&self) -> Vec<PathBuf> {
+        self.airfoils.files().cloned().collect()
+    }
+
+    /// Empty until [`set_own_airfoils`](Self::set_own_airfoils).
     pub fn own_airfoils(&self) -> &[OwnAirfoil] {
         &self.own_airfoils
+    }
+
+    pub fn set_own_airfoils(&mut self, own_airfoils: Vec<OwnAirfoil>) {
+        self.own_airfoils = own_airfoils;
     }
 }
 
 impl OldLiftoffView {
     pub fn is_empty(&self) -> bool {
-        self.models.is_empty() && self.airfoils.is_empty()
+        self.models.is_empty() && self.failed.is_empty() && !self.has_airfoils
     }
 }
 
@@ -202,6 +208,8 @@ fn collect(folder: &Path, depth: u32, files: &mut Files) {
 
 #[cfg(test)]
 mod tests {
+    use liftoff_adapters::airfoil_library::own_airfoils;
+
     use super::*;
     use crate::documents::tests::{TestFolder, folders, old_models};
     use crate::documents::{Documents, airfoil_names};
@@ -243,14 +251,13 @@ mod tests {
 
         let documents = Documents::new(folders(folder.file("own"))).unwrap();
         let target = folder.file("new");
-        let (_, view) = OldLiftoff::read(files_in(&old), documents.library(), LABEL, &target);
+        let (old, view) = OldLiftoff::read(files_in(&old), documents.library(), &target);
         let names: Vec<_> = view.models.iter().map(|m| m.name.as_str()).collect();
         assert_eq!(names, ["ASK 13", "Quasar E"]);
         assert_eq!(view.failed[0].file_name, "broken.mdl");
-        let airfoils = view
-            .airfoils
-            .iter()
-            .map(|a| (a.name.as_str(), a.is_changed));
+        assert!(view.has_airfoils);
+        let airfoils = own_airfoils(&old.airfoil_files(), documents.library(), LABEL);
+        let airfoils = airfoils.iter().map(|a| (a.name.as_str(), a.is_changed));
         assert!(airfoils.eq([("MH 32", true), ("Mine", false)]));
     }
 
@@ -260,11 +267,29 @@ mod tests {
         let old = old_files(&folder, &["ASK 13.mdl"]);
         let documents = Documents::new(folders(folder.file("own"))).unwrap();
         let target = folder.file("new");
-        let (_, view) = OldLiftoff::read(files_in(&old), documents.library(), LABEL, &target);
+        let (_, view) = OldLiftoff::read(files_in(&old), documents.library(), &target);
         let [before, now] = [&view.models[0].before, &view.models[0].now]
             .map(|figures| figures.safe_center_of_gravity_mm.unwrap());
         assert!((before - 50.3).abs() < 0.1, "{before}");
         assert!((now - 45.3).abs() < 0.1, "{now}");
+    }
+
+    #[test]
+    fn a_model_without_airfoil_names_the_reason() {
+        let folder = TestFolder::new();
+        let old = old_files(&folder, &[]);
+        let model = r#"<modell><varianten><variante name="V1">
+            <ProfilInnen/><ProfilAussen/><Spannweite>1500</Spannweite>
+            <Flaechenbelastung>40</Flaechenbelastung><Wurzeltiefe>200</Wurzeltiefe>
+            <TiefeRandbogen>120</TiefeRandbogen>
+            <Stabilitaetsmass>8</Stabilitaetsmass><Schwerpunkt>0.7</Schwerpunkt>
+        </variante></varianten></modell>"#;
+        fs::write(old.join("Models/Draft.mdl"), model).unwrap();
+        let documents = Documents::new(folders(folder.file("own"))).unwrap();
+        let target = folder.file("new");
+        let (_, view) = OldLiftoff::read(files_in(&old), documents.library(), &target);
+        let now = serde_json::to_value(&view.models[0].now).unwrap();
+        assert_eq!(now["problem"]["kind"], "missingAirfoil", "{now}");
     }
 
     #[test]
@@ -278,7 +303,9 @@ mod tests {
         let target = folder.file("new");
         let mut copy = || {
             let files = files_in(&old_folder);
-            let (old, view) = OldLiftoff::read(files, documents.library(), LABEL, &target);
+            let (mut old, view) = OldLiftoff::read(files, documents.library(), &target);
+            let own = own_airfoils(&old.airfoil_files(), documents.library(), LABEL);
+            old.set_own_airfoils(own);
             let report = documents.import_own_airfoils(old.own_airfoils(), LABEL);
             let model = documents
                 .copy_old_model(
@@ -288,16 +315,16 @@ mod tests {
                     &target,
                 )
                 .unwrap();
-            (view, model)
+            (view, old, model)
         };
-        let (view, model) = copy();
+        let (view, _, model) = copy();
         assert!(!view.models[0].is_present);
         assert!(model.is_saved && model.missing_airfoils.is_empty());
         let used = airfoil_names(&model.variants);
         assert!(used.iter().eq(["MH 32 (own version)"]));
 
-        let (view, second) = copy();
-        assert!(view.models[0].is_present && view.airfoils.is_empty());
+        let (view, old, second) = copy();
+        assert!(view.models[0].is_present && old.own_airfoils().is_empty());
         assert_eq!(second.name, "Quasar E 2");
 
         assert_eq!(documents.library().load("MH 32").unwrap(), shipped);

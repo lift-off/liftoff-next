@@ -4,12 +4,13 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
-    IMPORT_EXTENSIONS, export_airfoil as airfoil_file_content,
+    IMPORT_EXTENSIONS, export_airfoil as airfoil_file_content, own_airfoils,
     read_airfoil_file as read_file_of_airfoil,
 };
 use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Polar, Section, Variant};
@@ -25,7 +26,7 @@ use crate::documents::{
     AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, MODEL_EXTENSION,
     OLD_MODEL_EXTENSION, OpenModel, file_name, write_file,
 };
-use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView};
+use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView, OwnAirfoilView};
 use crate::own_models::{self, OwnModel};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
@@ -47,6 +48,8 @@ pub struct AppState {
     requested: Mutex<Vec<PathBuf>>,
     /// What the welcome page shows.
     old_liftoff: Mutex<OldLiftoff>,
+    /// How often Liftoff looked for the old one. A late look must not replace a newer one.
+    old_liftoff_looks: AtomicUsize,
     /// The last one, for `undo_delete`.
     deleted: Mutex<Option<Deleted>>,
 }
@@ -66,6 +69,7 @@ impl AppState {
             airfoil_folders: Mutex::default(),
             requested: Mutex::default(),
             old_liftoff: Mutex::default(),
+            old_liftoff_looks: AtomicUsize::default(),
             deleted: Mutex::default(),
         }
     }
@@ -431,36 +435,51 @@ pub fn open_requested(state: State<AppState>) -> OpenedFiles {
     open_paths(&state, paths.into_iter())
 }
 
-/// Looks where the old Liftoff keeps its files on this computer. `None` if there is nothing to
-/// copy. `own_version` marks the name of a changed airfoil.
+/// Looks where the old Liftoff keeps its files on this computer. `None` if there is nothing.
 #[tauri::command(async)]
-pub fn find_old_liftoff(state: State<AppState>, own_version: String) -> Option<OldLiftoffView> {
-    let found = old_liftoff::installed_files()?;
-    let view = look_at(&state, found, &own_version);
+pub fn find_old_liftoff(state: State<AppState>) -> Option<OldLiftoffView> {
+    let view = look_at(&state, old_liftoff::installed_files)?;
     (!view.is_empty()).then_some(view)
 }
 
 /// Lets the user choose a folder with files of the old Liftoff. `None` if the user cancels.
 #[tauri::command(async)]
-pub fn choose_old_liftoff(
-    app: AppHandle,
-    state: State<AppState>,
-    own_version: String,
-) -> Option<OldLiftoffView> {
+pub fn choose_old_liftoff(app: AppHandle, state: State<AppState>) -> Option<OldLiftoffView> {
     let folder = to_path(app.dialog().file().blocking_pick_folder()?)?;
-    Some(look_at(
-        &state,
-        old_liftoff::files_in(&folder),
-        &own_version,
-    ))
+    look_at(&state, || Some(old_liftoff::files_in(&folder)))
 }
 
-fn look_at(state: &AppState, files: old_liftoff::Files, own_version: &str) -> OldLiftoffView {
+/// `None` if there are no files or a newer look began meanwhile.
+fn look_at(
+    state: &AppState,
+    files: impl FnOnce() -> Option<old_liftoff::Files>,
+) -> Option<OldLiftoffView> {
+    let look = state.old_liftoff_looks.fetch_add(1, Ordering::SeqCst) + 1;
     // Without the locks, so that the rest of the app stays usable.
     let library = state.documents().library().clone();
     let target = state.settings().model_folder().to_owned();
-    let (old, view) = OldLiftoff::read(files, &library, own_version, &target);
-    *lock(&state.old_liftoff) = old;
+    let (old, view) = OldLiftoff::read(files()?, &library, &target);
+    let mut last = lock(&state.old_liftoff);
+    if state.old_liftoff_looks.load(Ordering::SeqCst) != look {
+        return None;
+    }
+    *last = old;
+    Some(view)
+}
+
+/// The airfoils of the last look that the library does not have. Reads thousands of files.
+/// `own_version` marks the name of a changed airfoil.
+#[tauri::command(async)]
+pub fn find_old_airfoils(state: State<AppState>, own_version: String) -> Vec<OwnAirfoilView> {
+    let files = lock(&state.old_liftoff).airfoil_files();
+    let library = state.documents().library().clone();
+    let own = own_airfoils(&files, &library, &own_version);
+    let view = own.iter().map(OwnAirfoilView::from).collect();
+    let mut old = lock(&state.old_liftoff);
+    // Meanwhile the user may have chosen another folder.
+    if old.airfoil_files() == files {
+        old.set_own_airfoils(own);
+    }
     view
 }
 

@@ -44,16 +44,20 @@ pub struct KeyFigures {
     pub safe_center_of_gravity_mm: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub best_glide_ratio: Option<f64>,
+    /// Why a figure is missing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    problem: Option<Problem>,
 }
 
 impl DesignResult {
-    pub fn key_figures(&self) -> KeyFigures {
+    pub fn key_figures(self) -> KeyFigures {
         let stability = self.stability.as_ref();
         let overview = self.overview.as_ref();
         let best_glide_ratio = overview.and_then(|o| o.best_glide_ratio.as_ref());
         KeyFigures {
             safe_center_of_gravity_mm: stability.map(|s| s.centers_of_gravity_mm.safe),
             best_glide_ratio: best_glide_ratio.map(|g| g.value),
+            problem: self.problem,
         }
     }
 }

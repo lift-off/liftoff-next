@@ -259,9 +259,16 @@ export interface OpenedFiles {
 /** What the user can copy from the old Liftoff. */
 export interface OldLiftoff {
   models: OldModel[];
-  /** Only the ones that the library does not have. */
-  airfoils: { name: string; /** The library has another airfoil with this name. */ isChanged: boolean }[];
   failed: FailedFile[];
+  /** Shipped or own ones, see `findOldAirfoils`. */
+  hasAirfoils: boolean;
+}
+
+/** An airfoil of the old Liftoff that the library does not have. */
+export interface OldAirfoil {
+  name: string;
+  /** The library has another airfoil with this name. */
+  isChanged: boolean;
 }
 
 export interface OldModel {
@@ -280,6 +287,8 @@ export interface OldModel {
 export interface KeyFigures {
   safeCenterOfGravityMm?: number;
   bestGlideRatio?: number;
+  /** Why a figure is missing. */
+  problem?: Problem;
 }
 
 export interface CopiedFiles extends OpenedFiles {
@@ -521,10 +530,13 @@ export const airfoilDetails = (id: number | undefined, name: string, chordMm: nu
 export const openFiles = () => invoke<OpenedFiles>("open_files");
 
 /** `null` if there is nothing to copy on this computer. `ownVersion` marks the name of a changed airfoil. */
-export const findOldLiftoff = (ownVersion: string) => invoke<OldLiftoff | null>("find_old_liftoff", { ownVersion });
+export const findOldLiftoff = () => invoke<OldLiftoff | null>("find_old_liftoff");
 
 /** Lets the user choose a folder. `null` means canceled. */
-export const chooseOldLiftoff = (ownVersion: string) => invoke<OldLiftoff | null>("choose_old_liftoff", { ownVersion });
+export const chooseOldLiftoff = () => invoke<OldLiftoff | null>("choose_old_liftoff");
+
+/** The own airfoils of the last found or chosen files. Can take a while. */
+export const findOldAirfoils = (ownVersion: string) => invoke<OldAirfoil[]>("find_old_airfoils", { ownVersion });
 
 /** `models` are positions in the last list. Rejects with a `FileProblem`. */
 export const copyOldLiftoff = (models: number[], withAirfoils: boolean, ownVersion: string) =>

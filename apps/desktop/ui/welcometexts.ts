@@ -14,6 +14,10 @@ const de = {
     tourHint: "Du legst dein erstes Modell an. Kurze Hinweise führen dich dabei durch alle Seiten.",
     old: "Modelle aus dem alten Liftoff",
     oldHint: "Hole deine Modelle und eigenen Profile herüber. Das alte Liftoff bleibt, wie es ist.",
+    oldFound: (models: number) =>
+      models === 0
+        ? "Auf diesem Computer liegen eigene Profile. Klicke hier, um sie zu übernehmen."
+        : `Auf diesem Computer ${models === 1 ? "liegt 1 Modell. Klicke hier, um es" : `liegen ${models} Modelle. Klicke hier, um sie`} zu übernehmen.`,
     sample: "Ein Beispiel ansehen",
     sampleHint: "Die Quasar E ist fertig gerechnet. Du kannst nichts kaputt machen.",
     skip: "Direkt loslegen",
@@ -45,6 +49,8 @@ const de = {
     folder: "Die Modelle kommen nach",
     change: "Ändern…",
     airfoils: (names: string) => `Eigene Profile mitnehmen: ${names}`,
+    airfoilsSearch: "Eigene Profile mitnehmen",
+    airfoilsSearchHint: "Liftoff sucht noch, ob du eigene Profile hast…",
     airfoilsHint: "Neue und geänderte. Ein geändertes Profil kommt als eigene Kopie, das mitgelieferte bleibt daneben.",
     safe: "Wir kopieren nur. Das alte Liftoff und seine Dateien bleiben unverändert.",
     take: (count: number) => (count === 0 ? "Profile übernehmen" : count === 1 ? "1 Modell übernehmen" : `${count} Modelle übernehmen`),
@@ -61,6 +67,7 @@ const de = {
     before: "bisher",
     now: "neu",
     notable: (names: string) => `Der Schwerpunkt verschiebt sich spürbar bei: ${names}. Prüfe den Wert, bevor du am Modell etwas änderst.`,
+    incomplete: "Wo Zahlen fehlen, ist das Modell noch nicht vollständig. Übernommen ist es trotzdem, du kannst die Angaben ergänzen.",
     modern: "Neu rechnen",
     modernHint: "Empfohlen. Mit den behobenen Fehlern.",
     classic: "Wie bisher rechnen",
@@ -79,7 +86,7 @@ const de = {
       ["Profileverwaltung", "Profile"],
       ["Modellauslegung drucken", "Berichte"],
     ],
-    howToStop: "Das alte Liftoff zeigt den Hinweis bei jedem Start. So schaltest du ihn ab: Menü «?», dann «Automatisch auf neue Programmversionen prüfen» anklicken.",
+    howToStop: "Falls das alte Liftoff beim Start auf die neue Version hinweist, schaltest du das so ab: Menü «?», dann «Automatisch auf neue Programmversionen prüfen» anklicken.",
     done: "Zu den Modellen",
     copied: (models: number, airfoils: number) =>
       `${[models === 0 ? "" : models === 1 ? "1 Modell" : `${models} Modelle`, airfoils === 0 ? "" : airfoils === 1 ? "1 eigenes Profil" : `${airfoils} eigene Profile`]
@@ -125,6 +132,10 @@ const en: Texts = {
     tourHint: "Create your first model. Short hints guide you through all pages.",
     old: "Models from the old Liftoff",
     oldHint: "Bring over your models and your own airfoils. The old Liftoff stays as it is.",
+    oldFound: (models) =>
+      models === 0
+        ? "There are airfoils of your own on this computer. Click here to bring them over."
+        : `There ${models === 1 ? "is 1 model on this computer. Click here to bring it" : `are ${models} models on this computer. Click here to bring them`} over.`,
     sample: "Look at a sample",
     sampleHint: "The Quasar E is complete. You cannot break anything.",
     skip: "Start right away",
@@ -156,6 +167,8 @@ const en: Texts = {
     folder: "The models go to",
     change: "Change…",
     airfoils: (names) => `Bring over your own airfoils: ${names}`,
+    airfoilsSearch: "Bring over your own airfoils",
+    airfoilsSearchHint: "Liftoff is still looking for airfoils of your own…",
     airfoilsHint: "New and changed ones. A changed airfoil comes as your own copy next to the included one.",
     safe: "We only copy. The old Liftoff and its files stay as they are.",
     take: (count) => (count === 0 ? "Bring over airfoils" : count === 1 ? "Bring over 1 model" : `Bring over ${count} models`),
@@ -172,6 +185,7 @@ const en: Texts = {
     before: "before",
     now: "new",
     notable: (names) => `The center of gravity moves noticeably for: ${names}. Check the value before you change anything on your model.`,
+    incomplete: "Where numbers are missing, the model is not complete yet. It is copied all the same, and you can add what is missing.",
     modern: "Calculate the new way",
     modernHint: "Recommended. With the errors fixed.",
     classic: "Calculate as before",
@@ -190,7 +204,7 @@ const en: Texts = {
       ["Airfoil management", "Airfoils"],
       ["Print model design", "Reports"],
     ],
-    howToStop: "The old Liftoff shows the hint at every start. To turn it off, open the menu “?” and click “Automatically check for updates”.",
+    howToStop: "If the old Liftoff tells you about the new version at the start, you can turn that off: open the menu “?” and click “Automatically check for updates”.",
     done: "Go to the models",
     copied: (models, airfoils) =>
       `Copied ${[models === 0 ? "" : models === 1 ? "1 model" : `${models} models`, airfoils === 0 ? "" : airfoils === 1 ? "1 airfoil of your own" : `${airfoils} airfoils of your own`]
