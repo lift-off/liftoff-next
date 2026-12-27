@@ -1,8 +1,8 @@
 # Infrastructure
 
-> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Dieses Dokument ist grösstenteils ein Vorschlag, eingerichtet ist noch nichts.
+> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Die Desktop-App aktualisiert sich selbst über GitHub Releases, das ist entschieden. Offen ist, ob die Releases im öffentlichen Repository liftoff-next liegen. Die Skripte für ein Release sind da, veröffentlicht ist noch nichts. Der Rest dieses Dokuments ist grösstenteils ein Vorschlag.
 
-Status: 26 December 2026. No build or release pipeline exists yet.
+Status: 27 December 2026. The tools for releases of the desktop app exist. Nothing is released yet.
 
 ## Decided
 
@@ -12,6 +12,7 @@ Status: 26 December 2026. No build or release pipeline exists yet.
 - The first release covers iOS, macOS, Windows, Android and Linux.
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
+- The desktop app updates itself from GitHub Releases, like Sylvra, Runa and Mina.
 - The website is on Hostpoint, like the one of Solar Lens.
 
 ## Accounts
@@ -25,21 +26,38 @@ Status: 26 December 2026. No build or release pipeline exists yet.
 
 ## Build and release
 
-Proposed: GitHub Actions for tests, builds, signing and releases.
+Proposed: GitHub Actions for tests and for the packages for Windows and Linux. The macOS app is built, signed and notarized on a Mac, because minutes on macOS count ten times.
 
 | Platform | Package | Channel |
 |---|---|---|
 | iOS, iPadOS | App Store build | App Store |
-| macOS | Signed and notarized app | Download |
+| macOS | Signed and notarized app for Apple and Intel processors, as DMG | Download |
 | Windows | Installer | Download |
-| Linux | `.deb`, `.rpm` or Flatpak | Download |
+| Linux | `.deb` and `.rpm`, for x86_64 | Download |
 | Android | App bundle and APK | Google Play and download |
 
 - No AppImage. It would ship the web view itself, and we would have to patch it.
-- Downloads are on GitHub Releases, which saves space on Hostpoint.
+- Downloads are on GitHub Releases, which saves space on Hostpoint. `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb` and `Liftoff.rpm` keep their names, so the website can link `releases/latest/download/<name>`.
+- The Linux packages are built on Ubuntu 22.04, because they need at least the system libraries of the build.
 - Without a paid certificate, Windows shows a warning at the first start.
 - Builds in GitHub Actions are free for public repositories. While the repository is private, a monthly limit applies.
 - Google Play asks new private accounts for a test with 12 testers over 14 days. Check the current rule before the release.
+
+### Steps of a release
+
+Once:
+
+1. `tools/release/tauri.sh signer generate -w ~/.tauri/liftoff.key` creates the update key. Keep a copy of the key and its password in a safe place. Without them, installed apps never accept another update.
+2. Put the content of `liftoff.key.pub` into `plugins.updater.pubkey` in `tauri.conf.json`.
+3. Set the GitHub secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+4. `rustup target add x86_64-apple-darwin`
+
+For each version:
+
+1. Set the version in `Cargo.toml`. Write what changed for users to `docs/releases/<version>.de.md` and `<version>.en.md`. Push to `main`.
+2. `tools/release/build_macos.sh` builds, signs and notarizes the macOS app. It needs the update key, see the top of the script.
+3. `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release.
+4. `tools/release/publish.sh` checks that all files belong to this commit and creates a draft. Installed apps see the version as soon as the draft is published.
 
 ## Website
 
@@ -47,12 +65,24 @@ The landing page is in `landing_page`: static files in German and English, witho
 
 The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`.
 
-Proposed: the address is idev.ch, and the page replaces the current one. Later the site also holds the documentation, the file format schema, new airfoil data and the update notice. If the site is down, the app keeps working.
+Proposed: the address is idev.ch, and the page replaces the current one. Later the site also holds the documentation, the file format schema and new airfoil data. If the site is down, the app keeps working.
 
 ## Updates
 
-- Proposed: the desktop app reads a small file on the website and shows a notice. No telemetry and no forced update.
-- The old Liftoff reads `wupdate.ini` on idev.ch. We use this to point old users to the new version. The domain must stay with Marc, and the file must probably stay reachable over plain HTTP. Test this with the old installer.
+Decided: the desktop app updates itself from GitHub Releases. No telemetry and no forced update.
+
+Proposed is how it works. The code is in `updates.rs` and `ui/updates.ts`:
+
+- The app reads `latest.json` of the latest release at most once in 24 hours. It notes the time before the request, so a computer without a network does not ask at every start. The user can turn this off and can always check by hand in the menu.
+- The request contains nothing about the user. GitHub sees the IP address, as with every download.
+- An automatic check that fails stays silent. An app that runs from a build folder never checks.
+- A card shows the version and the changes. The user installs, waits or skips the version. Before the download, and again before the installation, the app asks about unsaved models.
+- Every update is signed with our own key, in addition to the signature for Apple. The signature contains the version, so nobody can offer an old version as a new one. Without a public key in the app, every update is refused.
+- TLS comes from the system on macOS and Windows, and from the OpenSSL package on Linux.
+- On Linux the system asks for the password. Windows installs only for the user and should need none.
+- `latest.json` has a field `changes` of our own, with the changes in German and English.
+
+The old Liftoff reads `wupdate.ini` on idev.ch. We use this to point old users to the new version. The domain must stay with Marc, and the file must probably stay reachable over plain HTTP. Test this with the old installer.
 
 ## Costs
 
@@ -66,9 +96,10 @@ Proposed: the address is idev.ch, and the page replaces the current one. Later t
 
 ## Secrets
 
-Signing keys and store credentials belong in GitHub secrets, never in the repository.
+Signing keys and store credentials belong in GitHub secrets or in the keychain of the Mac, never in the repository. The workflow gives the update key only to the step that signs.
 
 ## Open
 
-- When does the repository become public?
+- When does the repository become public? Until then, installed apps cannot read the releases.
+- Are the releases in the public repository liftoff-next? The app and the tools assume it.
 - Get a used Android device before the tests with users.
