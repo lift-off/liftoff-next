@@ -145,6 +145,6 @@ fn mean_y(points: &[Point]) -> f64 {
 }
 
 /// Rounds to the four decimals of the old number type.
-fn percent_to_fraction(value: f64) -> f64 {
+pub(super) fn percent_to_fraction(value: f64) -> f64 {
     (value * 10_000.0).round() / 1_000_000.0
 }

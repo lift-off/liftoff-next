@@ -4,6 +4,8 @@
 use crate::legacy::{self, CoordinateOrder, ImportError};
 use crate::liftoff_file::Airfoil;
 
+const DECIMALS: usize = 7;
+
 type Point = [f64; 2];
 
 /// Longer first lines are descriptions, not names.
@@ -66,6 +68,13 @@ pub fn import_dat(content: &[u8]) -> Result<DatAirfoil, ImportError> {
     })
 }
 
+/// In the order of Selig, which most other programs read.
+pub fn export_dat(name: &str, coordinates: &[Point]) -> String {
+    let line = |[x, y]: &Point| format!("{x:>11.DECIMALS$} {y:>11.DECIMALS$}\n");
+    let points: String = coordinates.iter().map(line).collect();
+    format!("{name}\n{points}")
+}
+
 /// The first two numbers of a line. `None` if it does not start with two numbers.
 fn numbers(line: &str) -> Option<Point> {
     let is_separator = |c: char| c.is_whitespace() || c == ';';
@@ -126,7 +135,7 @@ fn scale_to_chord(points: &[Point]) -> Result<Vec<Point>, ImportError> {
 }
 
 /// Whether the points run from the trailing edge to the nose and back.
-fn goes_around(points: &[Point]) -> bool {
+pub fn goes_around(points: &[Point]) -> bool {
     let nose = (0..points.len())
         .min_by(|&a, &b| points[a][0].total_cmp(&points[b][0]))
         .unwrap_or(0);

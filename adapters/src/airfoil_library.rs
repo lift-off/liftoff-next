@@ -10,13 +10,17 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-use crate::dat::import_dat;
+use crate::dat::{export_dat, import_dat};
 use crate::legacy::{
-    AirfoilNameMatch, ImportError, find_airfoil_name, import_airfoil, letters_and_digits,
+    AirfoilNameMatch, ImportError, export_koo, find_airfoil_name, import_airfoil, import_koo,
+    import_pef, import_plr, letters_and_digits,
 };
 use crate::liftoff_file::{
     self, Airfoil, AirfoilFile, AirfoilFormat, FORMAT_VERSION, LiftoffFile, ReadError, WriteError,
 };
+
+/// What [`import_files`] reads. A `.koo` file brings the polars that lie next to it.
+pub const IMPORT_EXTENSIONS: [&str; 3] = ["airfoil", "dat", "koo"];
 
 /// A single letter in common says nothing.
 const MIN_SHARED_CHARACTERS: usize = 2;
@@ -150,6 +154,23 @@ impl AirfoilLibrary {
         read_airfoil(&entry.ok_or(LoadError::NotFound)?.path)
     }
 
+    /// Deletes the airfoil with this name if it lies in `folder`, the one of the user. Open the library
+    /// again afterwards, because another folder can have an airfoil with the same name.
+    pub fn delete(&self, folder: &Path, name: &str) -> io::Result<()> {
+        let entry = self.entries.iter().find(|e| e.name == name);
+        match entry.filter(|e| e.is_in(folder)) {
+            Some(entry) => fs::remove_file(&entry.path),
+            None => Err(ErrorKind::NotFound.into()),
+        }
+    }
+
+    /// Whether a new airfoil in `folder` may have this name.
+    pub fn is_free(&self, folder: &Path, name: &str) -> bool {
+        let wanted = name.to_lowercase();
+        let mut names = self.entries.iter().map(|e| e.name.to_lowercase());
+        !names.any(|name| name == wanted) && !own_path(folder, name).exists()
+    }
+
     /// Writes an airfoil to `folder`, the one of the user. Replaces the airfoil with this name in
     /// that folder. An airfoil in another folder stays, but this one wins.
     pub fn save(
@@ -278,7 +299,7 @@ impl fmt::Display for ImportFailure {
     }
 }
 
-/// Imports all `.airfoil` and `.dat` files of a folder and its subfolders, see [`import_files`].
+/// Imports all `.airfoil`, `.dat` and `.koo` files of a folder and its subfolders, see [`import_files`].
 pub fn import_folder(
     source: &Path,
     library: &AirfoilLibrary,
@@ -286,12 +307,14 @@ pub fn import_folder(
 ) -> io::Result<ImportReport> {
     // Unlike a library folder, a missing source is a mistake.
     fs::read_dir(source)?;
-    let mut paths = files_with_extension(source, "airfoil")?;
-    paths.append(&mut files_with_extension(source, "dat")?);
+    let mut paths = Vec::new();
+    for extension in IMPORT_EXTENSIONS {
+        paths.append(&mut files_with_extension(source, extension)?);
+    }
     import_files(&paths, library, target)
 }
 
-/// Imports `.airfoil` files of the old Liftoff and `.dat` files into `target`, a folder of the
+/// Imports `.airfoil` and `.koo` files of the old Liftoff and `.dat` files into `target`, a folder of the
 /// user.
 ///
 /// Airfoils that `library` already has are left out. Open the library again afterwards. The
@@ -346,16 +369,74 @@ fn read_foreign_airfoil(path: &Path) -> Result<(Vec<String>, Airfoil), ImportFai
     let content = fs::read(path).map_err(ImportFailure::Io)?;
     let stem = path.file_stem().and_then(OsStr::to_str).unwrap_or_default();
     let stem = stem.trim().to_owned();
-    if path
-        .extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("airfoil"))
-    {
+    if has_extension(path, "airfoil") {
         let imported = import_airfoil(&content).map_err(ImportFailure::Import)?;
         return Ok((vec![stem], imported.airfoil));
+    }
+    if has_extension(path, "koo") {
+        let imported = import_koo(&content).map_err(ImportFailure::Import)?;
+        // The old models name the file, not the first line.
+        let names = [stem].into_iter().chain(imported.name);
+        let airfoil = with_polars_next_to(path, imported.airfoil)?;
+        return Ok((names.collect(), airfoil));
     }
     let imported = import_dat(&content).map_err(ImportFailure::Import)?;
     let names = imported.name.into_iter().chain([stem]);
     Ok((names.collect(), imported.airfoil))
+}
+
+/// A `.pef` file counts more than a `.plr` file, like in the old Liftoff.
+fn with_polars_next_to(koo: &Path, mut airfoil: Airfoil) -> Result<Airfoil, ImportFailure> {
+    let folder = koo.parent().unwrap_or(Path::new("."));
+    let files: Vec<PathBuf> = fs::read_dir(folder)
+        .map_err(ImportFailure::Io)?
+        .filter_map(|entry| Some(entry.ok()?.path()))
+        .filter(|path| path.file_stem() == koo.file_stem())
+        .collect();
+    let companion = ["pef", "plr"]
+        .iter()
+        .find_map(|extension| files.iter().find(|path| has_extension(path, extension)));
+    if let Some(path) = companion {
+        let read = read_airfoil_file(path)?;
+        airfoil.polars = read.polars;
+        airfoil.description = read.description;
+    }
+    Ok(airfoil)
+}
+
+/// Reads any airfoil file. The coordinates or the polars are empty if the file has none.
+pub fn read_airfoil_file(path: &Path) -> Result<Airfoil, ImportFailure> {
+    let content = || fs::read(path).map_err(ImportFailure::Io);
+    if has_extension(path, "plr") {
+        let polars = import_plr(&content()?).map_err(ImportFailure::Import)?;
+        return Ok(Airfoil {
+            polars,
+            ..Airfoil::default()
+        });
+    }
+    if has_extension(path, "pef") {
+        let (description, polars) = import_pef(&content()?).map_err(ImportFailure::Import)?;
+        return Ok(Airfoil {
+            description,
+            polars,
+            ..Airfoil::default()
+        });
+    }
+    Ok(read_foreign_airfoil(path)?.1)
+}
+
+/// The content of a file for other programs: `.koo` for the old Liftoff, otherwise `.dat`.
+pub fn export_airfoil(path: &Path, name: &str, airfoil: &Airfoil) -> Vec<u8> {
+    if has_extension(path, "koo") {
+        export_koo(name, &airfoil.coordinates)
+    } else {
+        export_dat(name, &airfoil.coordinates).into_bytes()
+    }
+}
+
+fn has_extension(path: &Path, extension: &str) -> bool {
+    path.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(extension))
 }
 
 /// Polars that only the library has were computed after an earlier import.
@@ -433,10 +514,7 @@ fn files_with_extension(folder: &Path, extension: &str) -> io::Result<Vec<PathBu
         let path = entry.path();
         if entry.file_type()?.is_dir() {
             files.extend(files_with_extension(&path, extension)?);
-        } else if path
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case(extension))
-        {
+        } else if has_extension(&path, extension) {
             files.push(path);
         }
     }
