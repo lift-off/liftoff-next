@@ -7,12 +7,13 @@
 # Writes to target/release-files/macos: the DMG for people, the .app.tar.gz with its .sig for the updates in the app,
 # and the commit. Further arguments go to "tauri build".
 #
-# Needs the update key in TAURI_SIGNING_PRIVATE_KEY_PATH (or TAURI_SIGNING_PRIVATE_KEY) and its password in
-# TAURI_SIGNING_PRIVATE_KEY_PASSWORD.
+# Takes the update key from ~/.tauri/liftoff.key and its password from the keychain. macOS asks before it hands out the
+# password. TAURI_SIGNING_PRIVATE_KEY_PATH and TAURI_SIGNING_PRIVATE_KEY_PASSWORD override both.
 #
 # Once per Mac:
 #   rustup target add x86_64-apple-darwin
 #   xcrun notarytool store-credentials liftoff-notary --apple-id <apple-id> --team-id UYT5K989XD
+#   security add-generic-password -a "$USER" -s liftoff-update-key -T "" -w    # asks for the password of the update key
 #
 # For tests without the certificate: SIGNING_IDENTITY=- (ad hoc) and TARGET=aarch64-apple-darwin.
 set -euo pipefail
@@ -25,10 +26,19 @@ WORK="$PWD/target/release-files/macos-work"
 APP="$PWD/target/$TARGET/release/bundle/macos/Liftoff.app"
 TAURI="$PWD/tools/release/tauri.sh"
 
-[[ -n "${TAURI_SIGNING_PRIVATE_KEY_PATH:-}${TAURI_SIGNING_PRIVATE_KEY:-}" ]] || {
-  echo "Set TAURI_SIGNING_PRIVATE_KEY_PATH to the update key." >&2
-  exit 1
-}
+UPDATE_KEY="${TAURI_SIGNING_PRIVATE_KEY_PATH:-$HOME/.tauri/liftoff.key}"
+[[ -f "$UPDATE_KEY" ]] || { echo "The update key $UPDATE_KEY is missing." >&2; exit 1; }
+if [[ -n "${TAURI_SIGNING_PRIVATE_KEY_PASSWORD+set}" ]]; then
+  UPDATE_KEY_PASSWORD="$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
+else
+  echo "▸ Reading the password of the update key, macOS asks for your permission…"
+  UPDATE_KEY_PASSWORD="$(security find-generic-password -s liftoff-update-key -w)" || {
+    echo "No password for the update key, see the top of this script." >&2
+    exit 1
+  }
+fi
+# The build runs code of all dependencies, so it must not see the update key.
+unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PATH TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 
 IDENTITY="${SIGNING_IDENTITY:-$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .*($TEAM_ID)\)\"/\1/p" | head -1)}"
 [[ -n "$IDENTITY" ]] || { echo "No Developer ID Application certificate of team $TEAM_ID in the keychain." >&2; exit 1; }
@@ -52,10 +62,8 @@ mkdir -p "$OUT" "$WORK"
 
 echo "▸ Building…"
 (cd apps/desktop && npm ci --no-audit --no-fund && npm run build)
-# The build runs code of all dependencies, so it must not see the update key.
 # With Apple credentials in the environment, Tauri would notarize on its own.
 (
-  unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PATH TAURI_SIGNING_PRIVATE_KEY_PASSWORD
   unset APPLE_ID APPLE_PASSWORD APPLE_API_KEY APPLE_API_ISSUER
   cd apps/desktop
   APPLE_SIGNING_IDENTITY="$IDENTITY" "$TAURI" build --ci --target "$TARGET" --bundles app "$@"
@@ -81,7 +89,8 @@ fi
 
 echo "▸ Packing the update…"
 COPYFILE_DISABLE=1 tar -czf "$ARCHIVE" -C "$(dirname "$APP")" Liftoff.app
-"$TAURI" signer sign --app-version "$VERSION" "$ARCHIVE" >/dev/null
+TAURI_SIGNING_PRIVATE_KEY_PATH="$UPDATE_KEY" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$UPDATE_KEY_PASSWORD" \
+  "$TAURI" signer sign --app-version "$VERSION" "$ARCHIVE" >/dev/null
 
 echo "▸ Creating the DMG…"
 INSTALLER="$PWD/apps/desktop/src-tauri/installer"
