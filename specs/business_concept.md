@@ -1,12 +1,12 @@
 # Business concept
 
-> **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne laufende Kosten für Marc. Der erste Release kommt für iOS, macOS, Windows, Android und Linux und kann alles, was das alte Liftoff konnte.
+> **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne neue laufende Kosten. Die Desktop-App für macOS, Windows und Linux ist seit dem 27. Dezember 2026 als Beta öffentlich. iOS und Android folgen. Alle Funktionen des alten Liftoff bleiben.
 
-Status: 26 December 2026. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
+Status: 27 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
 
 ## Why
 
-Marc Dürst wrote Lift-Off with his father Hans Dürst, an expert in model building. It runs only on Windows and is written in Delphi 7. It has no tests, no layers and no automated build, so it is hard to change safely. Newer airfoils are missing.
+Marc Dürst wrote Lift-Off with his father Hans Dürst, an expert in model building. It runs only on Windows and is written in Delphi 7. It has no tests, no layers and no automated build, so it is hard to change safely. Newer airfoils are missing. The source code is in [lift-off/liftoff](https://github.com/lift-off/liftoff).
 
 The rewrite has two goals:
 
@@ -30,12 +30,12 @@ Hobbyists who design and build their own model gliders. What we assume about the
 - **Offline.** Every function works without internet.
 - **The data belongs to the user.** Open file format. The user chooses where files are stored. No account, no Liftoff cloud.
 - **Same or better results.** See [calculation.md](calculation.md).
-- **No running costs** beyond what Marc already pays. See [infrastructure.md](infrastructure.md).
+- **No new running costs.** See [infrastructure.md](infrastructure.md).
 - **Little maintenance.** Few dependencies, no regular security releases.
 
-## First release
+## Scope
 
-Platforms: iOS, macOS, Windows, Android and Linux, all at the same time. The desktop version must be fully usable without a phone.
+Platforms: macOS, Windows and Linux come first, as a public beta. iOS and Android follow. The desktop version must be fully usable without a phone.
 
 All functions of the old Liftoff stay. How they look and work may be completely new.
 
@@ -58,7 +58,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - The drawing is the workspace. It looks like a building plan on grid paper and is always up to date.
 - Each platform feels native.
 - On the desktop, the user opens one model and then works only on that one. The sidebar shows the views of this model, not the other models.
-- A new model starts with a quick design: wingspan, weight and airfoil are enough, Liftoff suggests the rest. The user then refines the same model step by step. There is no wizard. Marc liked the draft on 27 December 2026 and wants the results above the next steps. He has not tried it in the app yet.
+- A new model starts with a quick design: wingspan, weight and airfoil are enough, Liftoff suggests the rest. The user then refines the same model step by step. There is no wizard. The results stand above the next steps.
 - On the desktop, the sidebar always uses the full height. The input area on the right is always visible.
 - Sample models stand out only while the user has no own models.
 - Technical functions are explained in everyday language.
@@ -67,26 +67,33 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 
 - Documentation is a feature, not an add-on. It is part of the app and opens in context.
 - A small info button next to a number shows a short explanation and links to the full page.
-- The same pages are on the web.
+- The same pages will be on the web.
 - Everything is written new, in German and English. The old Word manual is not reused.
 
 ### Existing users
 
 - Old models can be imported. The old files stay unchanged.
-- The old update check reads a file on idev.ch. We use it to tell users about the new version.
+- The old update check reads a file on idev.ch. We will use it to tell users about the new version. This is not switched on yet, see [infrastructure.md](infrastructure.md#users-of-the-old-liftoff).
+
+## Not in the beta yet
+
+- The apps for iOS and Android, with the share sheet
+- Sync between devices. Until then, a folder in the user's own cloud works on the desktop
+- The help pages on the web
+- Models on the command line. It can only import and search airfoils
+- More formats, see [architecture.md](architecture.md#packages-for-file-formats)
 
 ## Proposed
 
-- After the import, show old and new results side by side, with the reason for each difference.
-- Find three to five testers in model building forums early, and show them previews.
+- After the import, show all old and new results side by side, with the reason for each difference. Today the app compares only the center of gravity and the best glide ratio.
+- Find three to five testers for the beta in model building forums.
 - Overlay variants in one drawing and in one polar chart.
-- Undo and search.
-- Export STEP and 3MF after the first release.
+- Export STEP and 3MF later.
 - Offer MCP on top of the command line.
 
 ## Open
 
-- Who checks the domain content? Marc does not build models himself. An experienced model builder must review results, terms and help texts.
+- Who checks the domain content? An experienced model builder must review results, terms and help texts. The questions are in [docs/help-review.md](../docs/help-review.md). Help is welcome.
 - Does the model file store dimensions of fuselage, vertical tail and dihedral? A true 3D view needs them. The old files do not have them.
 - May users still add their own translations?
 
@@ -94,8 +101,8 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 
 | Risk | What we do |
 |---|---|
-| Wrong spar values can break a wing | Check twice, print the assumptions on the report |
-| Five platforms at once take long | Previews per platform as soon as they are usable |
+| Wrong spar values can break a wing | Check twice, print the assumptions on the report, say that no safety margin is included |
+| Five platforms take long | Release the desktop first, the others when they are usable |
 | Convincing but wrong help texts | A source for each statement, review by a model builder |
 | Unclear rights to old airfoil data | Ship the old database as before, one folder per family, so that a family can be removed on request. New airfoils only when cleared. See [modern_airfoils.md](modern_airfoils.md) |
 | Third-party code in the old repository | Never copy from `externals` |
