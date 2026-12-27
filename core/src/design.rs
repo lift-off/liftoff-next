@@ -17,10 +17,6 @@ pub(crate) const MM2_PER_DM2: f64 = 10_000.0;
 pub struct Design {
     pub wing: WingResult,
     pub mass_g: Grams,
-    /// Of a wing of this size, by a rule of thumb.
-    pub usual_wing_mass_g: Grams,
-    /// For this wing loading, by a rule of thumb.
-    pub usual_airfoil_thickness_percent: Percent,
     pub zero_lift_moment_coefficient: f64,
     pub zero_lift_angle_degrees: Degrees,
     /// All positions are behind the leading edge of the wing root and assume a wing with a
@@ -49,6 +45,17 @@ pub struct WingResult {
     pub effective_taper_ratio: f64,
 }
 
+/// What needs no airfoils. The mass and the airfoil thickness need the wing loading.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Overview {
+    pub wing: WingResult,
+    pub mass_g: Option<Grams>,
+    /// Of a wing of this size, by a rule of thumb.
+    pub usual_wing_mass_g: Grams,
+    /// For this wing loading, by a rule of thumb.
+    pub usual_airfoil_thickness_percent: Option<Percent>,
+}
+
 /// The tail that gives the wanted neutral point.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HorizontalTailResult {
@@ -59,6 +66,18 @@ pub struct HorizontalTailResult {
     pub mean_chord_mm: Millimeters,
     pub horizontal_tail_volume_coefficient: f64,
     pub fai_wing_loading_g_per_dm2: GramsPerSquareDecimeter,
+}
+
+pub fn overview(variant: &Variant, mode: CalculationMode) -> Result<Overview, CalculationError> {
+    let planform = design_planform(variant, mode)?;
+    let wing = WingResult::new(&planform);
+    let wing_loading = variant.design.wing_loading_g_per_dm2;
+    Ok(Overview {
+        mass_g: wing_loading.map(|loading| Grams(loading.0 * wing.area_dm2.0)),
+        usual_wing_mass_g: usual_wing_mass(&planform),
+        usual_airfoil_thickness_percent: wing_loading.map(usual_airfoil_thickness),
+        wing,
+    })
 }
 
 pub fn design_model(
@@ -140,17 +159,8 @@ pub fn design_model(
     });
 
     Ok(Design {
-        wing: WingResult {
-            area_dm2: SquareDecimeters(area_dm2),
-            aspect_ratio,
-            mean_chord_mm: Millimeters(planform.mean_chord()),
-            area_bisecting_chord_mm: Millimeters(chord),
-            area_bisecting_position_mm: Millimeters(bisector.y),
-            effective_taper_ratio: 2.0 * planform.mean_chord() / planform.root_chord() - 1.0,
-        },
+        wing: WingResult::new(&planform),
         mass_g: Grams(mass_g),
-        usual_wing_mass_g: usual_wing_mass(&planform),
-        usual_airfoil_thickness_percent: usual_airfoil_thickness(wing_loading),
         zero_lift_moment_coefficient: zero_lift_moment,
         zero_lift_angle_degrees: Degrees(zero_lift_angle),
         center_of_pressure_mm: Millimeters(center_of_pressure),
@@ -177,6 +187,20 @@ pub fn design_model(
             / (tail_arm_dm * vertical_tail_area),
         performance,
     })
+}
+
+impl WingResult {
+    fn new(planform: &Planform) -> Self {
+        let bisector = planform.area_bisector();
+        Self {
+            area_dm2: SquareDecimeters(planform.area() / MM2_PER_DM2),
+            aspect_ratio: planform.aspect_ratio(),
+            mean_chord_mm: Millimeters(planform.mean_chord()),
+            area_bisecting_chord_mm: Millimeters(bisector.chord),
+            area_bisecting_position_mm: Millimeters(bisector.y),
+            effective_taper_ratio: 2.0 * planform.mean_chord() / planform.root_chord() - 1.0,
+        }
+    }
 }
 
 /// Needs only the wing and its airfoils.

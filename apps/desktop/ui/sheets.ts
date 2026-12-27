@@ -89,7 +89,7 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
   const { sections } = variant.wing;
   const breaks = sections.slice(1, -1).map((s) => `${format(s.chordMm)} (${format(s.positionMm)})`);
   const wing: Fact[] = [
-    [t.terms.massG[0]!, number(overview.massG, 0, "g")],
+    [t.terms.massG[0]!, number(overview.massG ?? 0, 0, "g")],
     [t.terms.wingLoadingGPerDm2[0]!, number(variant.design.wingLoadingGPerDm2 ?? 0, 1, "g/dm²")],
     [labels.faiWingLoading, number(d.faiWingLoadingGPerDm2, 1, "g/dm²")],
     [labels.wingspan, `${format(2 * sections.at(-1)!.positionMm)} mm`],

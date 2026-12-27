@@ -7,11 +7,12 @@ export interface DesignResult {
   /** The results already count with these. */
   suggestions?: Suggestions;
   overview?: {
-    massG: number;
+    /** Like the next two, missing without a wing loading. */
+    massG?: number;
     /** Leaves out the usual mass of such a wing. */
-    massWithoutWingG: number;
+    massWithoutWingG?: number;
     /** A rule of thumb for this wing loading. */
-    usualAirfoilThicknessPercent: number;
+    usualAirfoilThicknessPercent?: number;
     areaDm2: number;
     aspectRatio: number;
     bestGlideRatio?: {
