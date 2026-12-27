@@ -20,7 +20,8 @@ const de = {
   unsaved: "nicht gesichert",
   variantCount: (count: number) => `${count} Varianten`,
   samples: "Beispiele",
-  aboutSamples: "Testversion. Die Beispiele rechnen mit JX-Profilen von Jochen Guenzel (CC BY-SA 4.0) statt mit den Originalprofilen.",
+  feedback: { subject: (version: string) => `Rückmeldung zu Liftoff ${version}`, question: "Was ist dir aufgefallen?" },
+  aboutSamples: "Die Beispiele rechnen mit JX-Profilen von Jochen Guenzel (CC BY-SA 4.0) statt mit den Originalprofilen.",
   save: "Sichern",
   variant: "Variante",
   modelDetails: {
@@ -327,7 +328,7 @@ const de = {
     joinerRectangular: "Mindestens nötige Breite an jeder Trennstelle, bei der grössten möglichen Höhe. Fett heisst: passt zwischen die Holmgurte.",
     joinerDash: "Ein Strich heisst: geht mit diesem Material nicht.",
     scale: (scale: string) => `Massstab 1:${scale}, Masse in mm`,
-    scaleHint: "Mit 100 % drucken und die Linie mit einem Lineal prüfen.",
+    scaleHint: "Auf A4 und mit 100 % drucken und die Linie mit einem Lineal prüfen.",
     checkLength: "100 mm",
     labels: {
       faiWingLoading: "Flächenbelastung nach FAI",
@@ -528,8 +529,8 @@ const de = {
   classicMode: "Klassisch gerechnet",
   classicModeHint: "Liftoff rechnet wie die alte Version, samt ihren Fehlern. Klicken öffnet die Einstellungen.",
   about: {
-    slogan: "Modellsegler entwerfen, rechnen und bauen.",
-    testVersion: "Testversion",
+    slogan: "Modellsegler entwerfen, rechnen, bauen und fliegen.",
+    beta: "Beta",
     website: "Webseite",
     tabs: { software: "Open Source", people: "Mitwirkende" },
     contains: "Liftoff baut auf diesen Arbeiten auf. Vielen Dank!",
@@ -614,7 +615,7 @@ const de = {
     tour: "Rundgang",
     welcome: "Willkommen",
     website: "Webseite von Liftoff",
-    support: "Frage oder Fehler melden…",
+    support: "Rückmeldung geben…",
   },
 };
 
@@ -639,7 +640,8 @@ const en: Texts = {
   unsaved: "not saved",
   variantCount: (count) => `${count} variants`,
   samples: "Samples",
-  aboutSamples: "Test version. The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones.",
+  feedback: { subject: (version) => `Feedback on Liftoff ${version}`, question: "What did you notice?" },
+  aboutSamples: "The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones.",
   save: "Save",
   variant: "Variant",
   modelDetails: {
@@ -945,7 +947,7 @@ const en: Texts = {
     joinerRectangular: "Smallest width needed at each joint, with the greatest possible height. Bold means that it fits between the spar caps.",
     joinerDash: "A dash means that it does not work with this material.",
     scale: (scale) => `Scale 1:${scale}, dimensions in mm`,
-    scaleHint: "Print at 100 % and check the line with a ruler.",
+    scaleHint: "Print on A4 at 100 % and check the line with a ruler.",
     checkLength: "100 mm",
     labels: {
       faiWingLoading: "FAI wing loading",
@@ -1146,8 +1148,8 @@ const en: Texts = {
   classicMode: "Classic calculation",
   classicModeHint: "Liftoff calculates like the old version, including its errors. Click to open the settings.",
   about: {
-    slogan: "Design, calculate and build model gliders.",
-    testVersion: "Test version",
+    slogan: "Design, calculate, build and fly model gliders.",
+    beta: "Beta",
     website: "Website",
     tabs: { software: "Open source", people: "People" },
     contains: "Liftoff builds on this work. Thank you!",
@@ -1232,7 +1234,7 @@ const en: Texts = {
     tour: "Tour",
     welcome: "Welcome",
     website: "Liftoff Website",
-    support: "Ask or Report a Problem…",
+    support: "Give Feedback…",
   },
 };
 

@@ -9,7 +9,7 @@ Status: 27 December 2026. The tools for releases of the desktop app exist. Nothi
 - No server and no platform run by Marc.
 - No new running costs.
 - The code is open source. The repository is private for now.
-- The first release covers iOS, macOS, Windows, Android and Linux.
+- The desktop app comes first, as a public beta for macOS, Windows and Linux. The apps for iOS and Android follow.
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
 - The desktop app updates itself from GitHub Releases, like Sylvra, Runa and Mina.
@@ -45,6 +45,16 @@ Proposed: GitHub Actions for tests and for the packages for Windows and Linux. T
 - Without a paid certificate, Windows shows a warning at the first start.
 - Builds in GitHub Actions are free for public repositories. While the repository is private, a monthly limit applies.
 - Google Play asks new private accounts for a test with 12 testers over 14 days. Check the current rule before the release.
+
+### Beta
+
+Decided: the desktop app goes public as a beta. Proposed is how:
+
+- Every version below 1.0 is a beta. It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
+- On GitHub it is a normal release with "Beta" in the title, not a pre-release. GitHub leaves pre-releases out of `releases/latest`, where the app and the website look.
+- The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
+- Feedback comes by mail from the menu Help, with the version and the system in the text, or as a GitHub issue.
+- The setup is not signed. The release text explains the warning of Windows. After the first release, apply for a free certificate at the [SignPath Foundation](https://signpath.org/terms). It only accepts projects that are already released, with an open source license for all components, so the airfoils of unclear rights may be a problem.
 
 ### Steps of a release
 

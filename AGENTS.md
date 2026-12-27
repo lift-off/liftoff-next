@@ -2,7 +2,7 @@
 
 Liftoff is design software for model gliders. This repository holds the rewrite. The old Delphi version is in [lift-off/liftoff](https://github.com/lift-off/liftoff).
 
-The project is in planning. Do not start with the implementation until Marc says so.
+The desktop app is on its way to a public beta. Only Marc publishes a release.
 
 ## Read first
 

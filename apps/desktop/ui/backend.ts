@@ -230,6 +230,10 @@ export type UpdateProblem =
 /** What the about window shows about this build. */
 export interface About {
   version: string;
+  /** Until version 1.0. */
+  isBeta: boolean;
+  /** Such as `windows`. */
+  system: string;
   neuralFoilLicense: string;
   /** THIRD-PARTY.txt. */
   libraries: string;

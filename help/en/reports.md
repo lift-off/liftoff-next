@@ -19,7 +19,7 @@ Click "Print…" and choose to save as PDF in the print dialog.
 <a id="scale"></a>
 ## Plan to scale
 
-Print at 100 % and turn off "Fit to page". Then measure the line on the sheet. It must be 100 mm long, otherwise the scale is wrong.
+In the print dialog, choose A4 paper and 100 %, and turn off "Fit to page". With Letter paper the plan gets about 6 % too small. Then measure the line on the sheet. It must be 100 mm long, otherwise the scale is wrong.
 
 ## Two centers of gravity?
 
