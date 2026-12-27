@@ -12,7 +12,7 @@ Status: 27 December 2026. The tools for releases of the desktop app exist. Nothi
 - The desktop app comes first, as a public beta for macOS, Windows and Linux. The apps for iOS and Android follow.
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
-- The desktop app updates itself from GitHub Releases, like Sylvra, Runa and Mina.
+- The desktop app updates itself from GitHub Releases.
 - The releases are in liftoff-next.
 - The website is on Hostpoint, like the one of Solar Lens.
 
