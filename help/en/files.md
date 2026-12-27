@@ -18,7 +18,7 @@ If both folders are in your cloud, you have everything on several computers. New
 ## Save
 
 - You always work on one model. When you go back to "Models", it stays open with all changes. When you close it or quit, Liftoff asks whether you want to save.
-- "Recently opened" lists your last ten models. If one is missing, its file was moved or deleted. Then use "Open…".
+- "Models" shows all models in your folder for models, the last used ones first. Models from other folders that you opened recently are there too. To open others, use "Open from File…" in the menu "File".
 - You change the name of the model at the top left. The next time you save, the file gets this name too, unless another file there already has it.
 - A dot next to the name means there are unsaved changes.
 - Samples always stay as they are. Saving creates a model of your own.
@@ -27,11 +27,11 @@ If both folders are in your cloud, you have everything on several computers. New
 <a id="old-models"></a>
 ## Import old models
 
-"Import old models…" brings over models and your own airfoils from the old Liftoff. On Windows, Liftoff finds them itself. On another computer, you choose a folder with copies of the old files.
+"Bring Over Models from the Old Liftoff…" in the menu "File" brings over models and your own airfoils from the old Liftoff. On Windows, Liftoff finds them itself. On another computer, you choose a folder with copies of the old files.
 
 Liftoff only copies. The old files stay as they are, and you can keep using the old Liftoff. Samples and included airfoils stay there. If you changed an included airfoil, it comes as your "own version", and your models use it.
 
-To open a single .mdl file, use "Open…".
+To open a single .mdl file, use "Open from File…" in the menu "File".
 
 If something in the old file is incomplete or contradicts itself, you see a note above the drawing. Check the shape then. If an airfoil is missing, see [Missing airfoils](airfoils.md#missing).
 

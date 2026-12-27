@@ -6,6 +6,7 @@ mod commands;
 mod documents;
 mod menu;
 mod old_liftoff;
+mod own_models;
 mod panel_break;
 mod recent;
 mod samples;
@@ -58,8 +59,8 @@ fn main() {
             commands::choose_old_liftoff,
             commands::copy_old_liftoff,
             commands::end_welcome,
-            commands::recent_models,
-            commands::open_recent,
+            commands::own_models,
+            commands::open_own_model,
             commands::find_airfoils,
             commands::save_model,
             commands::close_model,

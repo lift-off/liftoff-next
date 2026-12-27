@@ -243,10 +243,6 @@ impl Documents {
         Some(&self.open.get(&id)?.stored.as_ref()?.path)
     }
 
-    pub fn is_open(&self, path: &Path) -> bool {
-        self.id_of(path).is_some()
-    }
-
     /// The file gets the name too, as soon as the model is saved.
     pub fn rename(&mut self, id: DocumentId, name: String) {
         if let Some(document) = self.open.get_mut(&id) {
@@ -500,7 +496,7 @@ impl Documents {
         Some(view(id, self.open.get(&id)?, &self.library))
     }
 
-    fn id_of(&self, path: &Path) -> Option<DocumentId> {
+    pub fn id_of(&self, path: &Path) -> Option<DocumentId> {
         let is_path = |d: &Document| d.stored.as_ref().is_some_and(|s| s.path == path);
         self.open
             .iter()
@@ -569,6 +565,20 @@ pub fn missing_airfoils(file: &ModelFile, library: &AirfoilLibrary) -> Vec<Strin
         .filter(|name| !file.airfoils.contains_key(name))
         .filter(|name| !matches!(library.find(name), AirfoilNameMatch::Found(_)))
         .collect()
+}
+
+/// The prepared airfoils of a variant, only from the file itself.
+pub fn file_characteristics(
+    file: &ModelFile,
+    variant: &Variant,
+    mode: CalculationMode,
+) -> AirfoilCharacteristicsByName {
+    let names = airfoil_names(std::slice::from_ref(variant)).into_iter();
+    let airfoils = names.filter_map(|name| {
+        let airfoil = file.airfoils.get(&name)?.to_domain();
+        Some((name, AirfoilCharacteristics::new(&airfoil, mode).ok()?))
+    });
+    airfoils.collect()
 }
 
 /// A file holds all airfoils it uses, so that it works on its own.

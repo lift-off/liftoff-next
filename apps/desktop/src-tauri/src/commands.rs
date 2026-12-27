@@ -21,6 +21,7 @@ use crate::documents::{
     OLD_MODEL_EXTENSION, OpenModel, file_name,
 };
 use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView};
+use crate::own_models::{self, OwnModel};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
@@ -346,36 +347,28 @@ pub fn end_welcome(state: State<AppState>) -> Result<(), FileProblem> {
     })?)
 }
 
-#[derive(Serialize)]
-pub struct RecentModel {
-    path: PathBuf,
-    name: String,
-    /// Only the name of the folder.
-    folder: String,
-}
-
-/// The last models that are not open now. Leaves out files that are gone or on a missing drive.
+/// The models in the folder for models and the last ones from other places.
 #[tauri::command(async)]
-pub fn recent_models(state: State<AppState>) -> Vec<RecentModel> {
-    let mut paths = lock(&state.recent).models().to_vec();
-    {
-        let documents = state.documents();
-        paths.retain(|path| !documents.is_open(path));
-    }
-    paths.retain(|path| path.exists());
-    let text = |name: Option<&OsStr>| name.unwrap_or_default().to_string_lossy().into_owned();
-    let models = paths.into_iter().map(|path| RecentModel {
-        name: text(path.file_stem()),
-        folder: text(path.parent().and_then(Path::file_name)),
-        path,
+pub fn own_models(state: State<AppState>) -> Vec<OwnModel> {
+    let folder = state.settings().model_folder().to_owned();
+    let recent = lock(&state.recent).models().to_vec();
+    let mode = state.documents().mode();
+    let paths = own_models::paths(&folder, &recent).into_iter();
+    let models = paths.filter_map(|path| {
+        let document_id = state.documents().id_of(&path);
+        let mut model = OwnModel::read(path, &folder, mode)?;
+        model.document_id = document_id;
+        Some(model)
     });
     models.collect()
 }
 
-/// Opens a model from the list of `recent_models`, and no other file.
+/// Opens a model from the list of `own_models`, and no other file.
 #[tauri::command(async)]
-pub fn open_recent(state: State<AppState>, path: PathBuf) -> OpenedFiles {
-    let is_known = lock(&state.recent).models().contains(&path);
+pub fn open_own_model(state: State<AppState>, path: PathBuf) -> OpenedFiles {
+    let folder = state.settings().model_folder().to_owned();
+    let recent = lock(&state.recent).models().to_vec();
+    let is_known = own_models::paths(&folder, &recent).contains(&path);
     open_paths(&state, is_known.then_some(path).into_iter())
 }
 
@@ -431,17 +424,19 @@ fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<Pa
     let (folder, name) = state.documents().suggested_place(id)?;
     // A saved model stays in its folder. The one of an imported model says little about the new place.
     let is_saved = state.documents().path(id).is_some();
-    let chosen = state.settings().settings().model_folder.clone();
-    let folder = if is_saved { folder } else { chosen.or(folder) };
+    let folder = folder.filter(|_| is_saved).unwrap_or_else(|| {
+        let models = state.settings().model_folder().to_owned();
+        // Without the folder, the dialog simply starts somewhere else.
+        let _ = std::fs::create_dir_all(&models);
+        models
+    });
     loop {
-        let mut dialog = app
+        let dialog = app
             .dialog()
             .file()
             .add_filter("Liftoff", &[MODEL_EXTENSION])
-            .set_file_name(&name);
-        if let Some(folder) = &folder {
-            dialog = dialog.set_directory(folder);
-        }
+            .set_file_name(&name)
+            .set_directory(&folder);
         let path = to_path(dialog.blocking_save_file()?)?;
         if path.extension().is_some_and(|e| e == MODEL_EXTENSION) {
             return Some(path);

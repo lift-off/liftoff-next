@@ -21,16 +21,16 @@ import {
   onMenu,
   onSettings,
   openFiles,
-  openRecent,
+  openOwnModel,
   openSamples,
-  recentModels,
+  ownModels,
   reloadModels,
   saveModel,
   setMenu,
   showHelp,
   showWindow,
 } from "./backend.ts";
-import type { AirfoilImport, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, Settings } from "./backend.ts";
+import type { AirfoilImport, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
@@ -79,7 +79,8 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
 let settings = await loadSettings();
 /** In the order of the models page. The samples come first here and are never removed. */
 let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
-let recent = await recentModels();
+/** `undefined` until Liftoff has read the files. */
+let ownFiles: OwnModel[] | undefined;
 let current = documents[0]!;
 let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
@@ -138,9 +139,7 @@ const quickDesign = new QuickDesign(byId("quick-inputs"), byId("next-steps"), {
 const modelsPage = new ModelsPage(byId("models"), {
   show: showFromStart,
   create: () => void fileActions.newModel(),
-  open: () => void fileActions.open(),
-  openRecent: ({ path }) => void exclusively(() => open(openRecent(path))),
-  importOld: () => openWelcome(true),
+  openFile: ({ path }) => void exclusively(() => open(openOwnModel(path))),
 });
 
 const tour = new Tour({
@@ -538,7 +537,7 @@ function showModels(): void {
   welcome.close();
   modelsPage.open();
   renderFrame();
-  void updateRecent();
+  void updateOwnFiles();
 }
 
 /** `isLater` starts with the import from the old Liftoff. */
@@ -569,8 +568,8 @@ async function copyOldModels(models: number[], withAirfoils: boolean, ownVersion
   }
 }
 
-async function updateRecent(): Promise<void> {
-  recent = await recentModels();
+async function updateOwnFiles(): Promise<void> {
+  ownFiles = await ownModels();
   if (modelsPage.isOpen) renderFrame();
 }
 
@@ -779,6 +778,7 @@ async function applySettings(changed: Settings): Promise<void> {
     tour.translate(language);
   }
   welcome.update(language, settings);
+  if (settings.modelTarget !== before.modelTarget && modelsPage.isOpen) void updateOwnFiles();
   if (settings.airfoilFolder !== before.airfoilFolder) {
     outlines.clear();
     await reloadAirfoils();
@@ -812,7 +812,7 @@ function sidebarButton(name: keyof typeof ICONS, label: string, isShown: boolean
 function renderFrame(): void {
   const t = texts[language];
   document.documentElement.lang = language;
-  if (modelsPage.isOpen) modelsPage.update({ documents, recent, t, format });
+  if (modelsPage.isOpen) modelsPage.update({ documents, files: ownFiles, folder: settings.modelTarget, t, format });
   updateCard.placeIn(modelsPage.isOpen ? byId("models") : byId("sidebar-end"));
   byId("show-models").textContent = `‹ ${t.models}`;
   byId("save").textContent = t.save;

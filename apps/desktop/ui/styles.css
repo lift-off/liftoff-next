@@ -270,7 +270,12 @@ button:disabled {
 }
 
 .models-page h2 {
-  margin: 0 0 8px;
+  margin: 0 0 3px;
+}
+
+.models-page h2 + p {
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
 }
 
 .models-page * + h2 {
@@ -279,7 +284,6 @@ button:disabled {
 
 .start-card {
   width: 100%;
-  max-width: 718px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -312,46 +316,6 @@ button:disabled {
 .start-card small {
   color: var(--muted);
   font-size: 13px;
-}
-
-.recent-models {
-  max-width: 718px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.recent-models button {
-  width: 100%;
-  min-height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 14px;
-  border-radius: 0;
-  background: transparent;
-}
-
-.recent-models button + button {
-  border-top: 1px solid var(--border);
-}
-
-.recent-models button:focus-visible {
-  outline-offset: -2px;
-}
-
-.recent-models :is(b, small) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.recent-models b {
-  font-weight: 600;
-}
-
-.recent-models small {
-  color: var(--muted);
 }
 
 .model-cards {
@@ -398,6 +362,10 @@ button:disabled {
 
 .model-cards small {
   color: var(--muted);
+}
+
+.model-cards .problem {
+  color: var(--error);
 }
 
 .model-cards .unsaved-note {
