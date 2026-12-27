@@ -24,7 +24,7 @@ use serde::Serialize;
 use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
 use crate::suggestions::remove_suggestions;
 use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
-use crate::trash_can::move_to_trash;
+use crate::trash_can::DeletedFile;
 
 pub const MODEL_EXTENSION: &str = "liftoff";
 pub const OLD_MODEL_EXTENSION: &str = "mdl";
@@ -521,7 +521,11 @@ impl Documents {
     }
 
     /// Moves an airfoil of the user to the trash. The models `users` keep a copy.
-    pub fn delete_airfoil(&mut self, name: &str, users: &[DocumentId]) -> Result<(), FileProblem> {
+    pub fn delete_airfoil(
+        &mut self,
+        name: &str,
+        users: &[DocumentId],
+    ) -> Result<Option<DeletedFile>, FileProblem> {
         let path = self.library.path_in(&self.airfoil_folders.own, name);
         let path = path.ok_or(FileProblem::Inaccessible)?.to_owned();
         if let Ok(airfoil) = self.library.load(name) {
@@ -532,7 +536,26 @@ impl Documents {
                 }
             }
         }
-        move_to_trash(&path)?;
+        let deleted = DeletedFile::delete(&path)?;
+        self.library = open_library(&self.airfoil_folders)?;
+        for document in self.open.values_mut() {
+            document.characteristics.remove(name);
+        }
+        Ok(deleted)
+    }
+
+    /// Fails if the user has another airfoil with this name by now.
+    pub fn restore_airfoil(
+        &mut self,
+        name: &str,
+        deleted: &DeletedFile,
+    ) -> Result<(), FileProblem> {
+        let own = &self.airfoil_folders.own;
+        let path = own.join(deleted.path().file_name().unwrap_or_default());
+        if self.is_own_airfoil(name) || path.exists() {
+            return Err(FileProblem::NameTaken);
+        }
+        deleted.restore_to(&path)?;
         self.library = open_library(&self.airfoil_folders)?;
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
@@ -1102,10 +1125,15 @@ pub mod tests {
         assert_eq!(result, Err(FileProblem::Invalid));
 
         model.variants[0].wing.sections[0].airfoil = Some(mine.to_owned());
-        documents.delete_airfoil(mine, &[id]).unwrap();
+        let deleted = documents.delete_airfoil(mine, &[id]).unwrap().unwrap();
         assert!(!documents.is_own_airfoil(mine));
         assert_eq!(documents.airfoil(id, mine), Some(airfoil));
         assert!(documents.delete_airfoil("MH 32", &[]).is_err());
+
+        assert_eq!(documents.restore_airfoil(mine, &deleted), Ok(()));
+        assert!(documents.is_own_airfoil(mine));
+        let again = documents.restore_airfoil(mine, &deleted);
+        assert_eq!(again, Err(FileProblem::NameTaken));
     }
 
     #[test]

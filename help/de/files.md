@@ -66,7 +66,19 @@ Knicke vergleicht Liftoff der Reihe nach, von der Wurzel aus.
 
 - Unter «Modelle» hat jede Kachel einen Knopf «…». Damit benennst du ein Modell um, kopierst oder löschst es. Ein Rechtsklick auf die Kachel geht auch. Die Kopie liegt im gleichen Ordner.
 - «Per E-Mail senden…» im Menü «Ablage» öffnet eine neue E-Mail und zeigt dir die Datei. Ziehe sie in die E-Mail. Wer sie bekommt, braucht nur Liftoff, denn die Profile sind dabei.
-- «Löschen» gibt es auch im Menü «Ablage» für das offene Modell. Liftoff schliesst das Modell und legt die Datei in den Papierkorb. Dort holst du sie zurück, solange du ihn nicht leerst. Eine alte .mdl-Datei, aus der das Modell entstand, bleibt.
+- «Löschen» gibt es auch im Menü «Ablage» für das offene Modell. Liftoff schliesst das Modell und legt die Datei in den Papierkorb. Eine alte .mdl-Datei, aus der das Modell entstand, bleibt.
+
+<a id="restore"></a>
+## Gelöschtes zurückholen
+
+Nach dem Löschen erscheint unten eine Meldung mit «Rückgängig». Sie bringt das Modell oder das eigene Profil zurück, so wie es zuletzt gesichert war. Gibt es inzwischen ein anderes Modell mit diesem Namen, bekommt das zurückgeholte eine Nummer.
+
+Später geht es über den Papierkorb, solange du ihn nicht leerst:
+
+- **Modell:** Ziehe die Datei aus dem Papierkorb in deinen Ordner für Modelle. Er steht unter «Meine Modelle». Öffne danach die Seite «Modelle» neu.
+- **Eigenes Profil:** Ziehe die Datei in den Ordner für eigene Profile. Er steht in den Einstellungen unter «Ablage». Starte Liftoff danach neu.
+
+Auf dem Mac fehlt im Papierkorb oft der Eintrag «Zurücklegen». Das Ziehen geht trotzdem.
 
 <a id="wing-designer"></a>
 ## Wing Designer

@@ -429,8 +429,8 @@ export const newAirfoil = () => invoke<Airfoil>("new_airfoil");
 export const saveAirfoil = (id: number | undefined, name: string, airfoil: Airfoil, isNew: boolean) =>
   invoke<boolean>("save_airfoil", { id, name, airfoil, isNew });
 
-/** Moves the airfoil to the trash. The models `users` keep a copy. Rejects with a `FileProblem`. */
-export const deleteAirfoil = (name: string, users: number[]) => invoke<void>("delete_airfoil", { name, users });
+/** Moves the airfoil to the trash. The models `users` keep a copy. Gives true if `undoDelete` can bring it back. Rejects with a `FileProblem`. */
+export const deleteAirfoil = (name: string, users: number[]) => invoke<boolean>("delete_airfoil", { name, users });
 
 /** The polars of an outline that is not saved yet. Empty without a useful result. */
 export const analyzeOutline = (coordinates: Airfoil["coordinates"]) => invoke<Polar[]>("analyze_outline", { coordinates });
@@ -546,11 +546,14 @@ export const closeModel = (id: number) => invoke<void>("close_model", { id });
 /** Gives the saved copy, which is open then. Rejects with a `FileProblem`. */
 export const copyModel = (id: number, name: string, variants: Variant[]) => invoke<OpenModel>("copy_model", { id, name, variants });
 
-/** For a model that is not open. Moves the file to the trash. Rejects with a `FileProblem`. */
-export const deleteOwnModel = (path: string) => invoke<void>("delete_own_model", { path });
+/** For a model that is not open. Moves the file to the trash. Gives true if `undoDelete` can bring it back. Rejects with a `FileProblem`. */
+export const deleteOwnModel = (path: string) => invoke<boolean>("delete_own_model", { path });
 
-/** Also moves the file to the trash, if there is one. Rejects with a `FileProblem`. */
-export const deleteModel = (id: number) => invoke<void>("delete_model", { id });
+/** Also moves the file to the trash, if there is one. Gives true if `undoDelete` can bring it back. Rejects with a `FileProblem`. */
+export const deleteModel = (id: number) => invoke<boolean>("delete_model", { id });
+
+/** Brings back the file that was deleted last. Never replaces another file. Rejects with a `FileProblem`. */
+export const undoDelete = () => invoke<void>("undo_delete");
 
 /** Shows the file of a saved model in the file manager. Rejects with a `FileProblem`. */
 export const showModelFile = (id: number) => invoke<void>("show_model_file", { id });

@@ -104,6 +104,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - An export for Wing Designer names the airfoils, but not their folder. Their outlines are exported on the airfoil page.
 - Installing Liftoff connects `.liftoff` files with it, but not `.mdl`, because the old Liftoff may still be in use. On Windows and Linux a double click starts another window of its own.
 - Deleting a model or an own airfoil moves its file to the trash of the system. The old Liftoff deleted for good. If there is no trash, nothing is deleted. Samples cannot be deleted.
+- A message offers to undo the last deletion. Liftoff keeps the content of the file in memory and writes it again, because the Finder has no "Put Back" for files that other apps delete, and it also works in a cloud folder. It never replaces a file. The copy in the trash stays.
 - To send a model, Liftoff opens an empty e-mail and shows the file in its folder. A link cannot attach a file, and every system has another way to do it.
 
 - The app starts with a page of all open models and samples. Opening one adds its views and reports to the sidebar. "Models" leads back, and the model stays open with its unsaved changes.
