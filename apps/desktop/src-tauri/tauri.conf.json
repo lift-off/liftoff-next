@@ -53,6 +53,10 @@
     "windows": {
       "nsis": {
         "languages": ["English", "German"],
+        "customLanguageFiles": {
+          "English": "installer/windows-english.nsh",
+          "German": "installer/windows-german.nsh"
+        },
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
         "sidebarImage": "installer/windows-sidebar.bmp",

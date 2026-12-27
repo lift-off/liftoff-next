@@ -47,7 +47,8 @@ DMG="$MACOS/Liftoff-$VERSION.dmg"
 [[ "$(cat "$MACOS/commit.txt")" == "$COMMIT" ]] || fail "The macOS build is from another commit, run tools/release/build_macos.sh again."
 xcrun stapler validate "$DMG" >/dev/null || fail "$DMG is not notarized."
 
-RUN="$(gh run list --workflow release-builds.yml --commit "$COMMIT" --status success --limit 1 --json databaseId --jq '.[].databaseId')"
+RUN="$(gh run list --workflow release-builds.yml --commit "$COMMIT" --status success --limit 5 \
+  --json databaseId,displayTitle --jq '[.[] | select(.displayTitle == "Release builds")][0].databaseId // empty')"
 [[ -n "$RUN" ]] || fail "No finished build for Windows and Linux of this commit. Run: gh workflow run release-builds.yml"
 
 WORK="target/release-files/publish"

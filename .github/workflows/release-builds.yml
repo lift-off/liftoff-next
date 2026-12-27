@@ -1,4 +1,5 @@
 name: Release builds
+run-name: ${{ inputs.windows_only && 'Windows setup for tests' || 'Release builds' }}
 
 # Builds the packages for Windows and Linux. tools/release/publish.sh fetches them. This creates no release.
 # macOS is built on a Mac with tools/release/build_macos.sh, because minutes on macOS count ten times.
