@@ -6,11 +6,10 @@ use std::path::Path;
 use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary, name_matches};
 use liftoff_adapters::liftoff_file::Airfoil;
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
+use liftoff_core::model::CalculationMode;
 use liftoff_core::performance::speed_at_reynolds;
 use liftoff_core::units::Millimeters;
 use serde::{Deserialize, Serialize};
-
-use crate::calculation::MODE;
 
 /// Below this median, the airfoil analysis is not reliable. Of the JX airfoils, none is below 0.96.
 /// Of 370 other airfoils, one in eight is below this at Re 100,000, mostly old thin and strongly
@@ -160,7 +159,12 @@ pub fn search(
     }
 }
 
-pub fn details(name: &str, airfoil: &Airfoil, chord: Millimeters) -> AirfoilDetails {
+pub fn details(
+    name: &str,
+    airfoil: &Airfoil,
+    chord: Millimeters,
+    mode: CalculationMode,
+) -> AirfoilDetails {
     let domain = airfoil.to_domain();
     let polars = airfoil.polars.iter().filter(|p| !p.points.is_empty());
     let mut polars: Vec<_> = polars
@@ -179,7 +183,7 @@ pub fn details(name: &str, airfoil: &Airfoil, chord: Millimeters) -> AirfoilDeta
         source: airfoil.source.clone(),
         shape: Shape::new(airfoil),
         camber_percent: domain.camber_percent().map(|p| p.0),
-        is_unusable: AirfoilCharacteristics::new(&domain, MODE).is_err(),
+        is_unusable: AirfoilCharacteristics::new(&domain, mode).is_err(),
         polars,
     }
 }
@@ -228,7 +232,7 @@ mod tests {
         let mut documents = test_documents();
         let id = documents.open_sample(samples::files().swap_remove(0)).id;
         let airfoil = documents.airfoil(id, "MH 32").unwrap();
-        let details = details("MH 32", &airfoil, Millimeters(200.0));
+        let details = details("MH 32", &airfoil, Millimeters(200.0), documents.mode());
         assert!((details.shape.thickness_percent.unwrap() - 8.7).abs() < 0.05);
         assert!(!details.is_unusable);
         let polar = details.polars.iter().find(|p| p.reynolds == 100_000.0);

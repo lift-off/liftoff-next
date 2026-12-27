@@ -1,13 +1,16 @@
 //! What the UI can call. Commands with a file dialog are async, because a dialog must not block
 //! the main thread.
 
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::{fs, io};
 
 use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
 use liftoff_core::units::Millimeters;
-use serde::Serialize;
-use tauri::{AppHandle, State};
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
@@ -16,24 +19,32 @@ use crate::documents::{
     AirfoilSource, DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION,
     OpenModel,
 };
+use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
+use crate::windows::{self, SmallWindow};
 use crate::{menu, panel_break, samples, wind_tunnel};
 
 pub struct AppState {
     documents: Mutex<Documents>,
+    settings: Mutex<SettingsStore>,
     /// Chosen by the user since the start.
     airfoil_folders: Mutex<Vec<PathBuf>>,
 }
 
 impl AppState {
-    pub fn new(documents: Documents) -> Self {
+    pub fn new(documents: Documents, settings: SettingsStore) -> Self {
         Self {
             documents: Mutex::new(documents),
+            settings: Mutex::new(settings),
             airfoil_folders: Mutex::default(),
         }
     }
 
     fn documents(&self) -> MutexGuard<'_, Documents> {
         lock(&self.documents)
+    }
+
+    fn settings(&self) -> MutexGuard<'_, SettingsStore> {
+        lock(&self.settings)
     }
 }
 
@@ -84,8 +95,12 @@ pub fn airfoil_details(
     name: String,
     chord_mm: f64,
 ) -> Option<AirfoilDetails> {
-    let airfoil = state.documents().airfoil(id, &name)?;
-    Some(airfoils::details(&name, &airfoil, Millimeters(chord_mm)))
+    let (airfoil, mode) = {
+        let documents = state.documents();
+        (documents.airfoil(id, &name)?, documents.mode())
+    };
+    let chord = Millimeters(chord_mm);
+    Some(airfoils::details(&name, &airfoil, chord, mode))
 }
 
 #[derive(Serialize)]
@@ -165,35 +180,21 @@ pub fn reload_models(state: State<AppState>, ids: Vec<DocumentId>) -> Vec<OpenMo
         .collect()
 }
 
-/// Copyright notices and licenses that the app has to show.
-#[tauri::command]
-pub fn notices() -> [&'static str; 3] {
-    [
-        include_str!("../../../../NOTICE"),
-        include_str!("../../../../airfoil-analysis/LICENSE-NeuralFoil.txt"),
-        include_str!("../THIRD-PARTY.txt"),
-    ]
+/// What the about window shows about this build. The app has to show the licenses.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct About {
+    version: &'static str,
+    neural_foil_license: &'static str,
+    libraries: &'static str,
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn the_licenses_belong_to_the_libraries_in_use() {
-        let lock = include_str!("../../../../Cargo.lock");
-        let libraries = include_str!("../THIRD-PARTY.txt")
-            .lines()
-            .filter(|line| line.contains("), http"));
-        let mut count = 0;
-        for library in libraries {
-            let mut words = library.split(' ');
-            let (name, version) = (words.next().unwrap(), words.next().unwrap());
-            assert!(
-                lock.contains(&format!("name = \"{name}\"\nversion = \"{version}\"")),
-                "{library} is out of date, run tools/licenses/build_third_party.py"
-            );
-            count += 1;
-        }
-        assert!(count > 200);
+#[tauri::command]
+pub fn about() -> About {
+    About {
+        version: env!("CARGO_PKG_VERSION"),
+        neural_foil_license: include_str!("../../../../airfoil-analysis/LICENSE-NeuralFoil.txt"),
+        libraries: include_str!("../THIRD-PARTY.txt"),
     }
 }
 
@@ -205,7 +206,10 @@ pub fn open_files(app: AppHandle, state: State<AppState>, only_old: bool) -> Ope
     } else {
         &[MODEL_EXTENSION, OLD_MODEL_EXTENSION]
     };
-    let dialog = app.dialog().file().add_filter("Liftoff", extensions);
+    let mut dialog = app.dialog().file().add_filter("Liftoff", extensions);
+    if let Some(folder) = &state.settings().settings().model_folder {
+        dialog = dialog.set_directory(folder);
+    }
     let paths = dialog.blocking_pick_files().unwrap_or_default();
     let folders = lock(&state.airfoil_folders).clone();
 
@@ -268,6 +272,10 @@ pub fn save_model(
 
 fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<PathBuf> {
     let (folder, name) = state.documents().suggested_place(id)?;
+    // A saved model stays in its folder. The one of an imported model says little about the new place.
+    let is_saved = state.documents().path(id).is_some();
+    let chosen = state.settings().settings().model_folder.clone();
+    let folder = if is_saved { folder } else { chosen.or(folder) };
     loop {
         let mut dialog = app
             .dialog()
@@ -299,9 +307,10 @@ pub fn close_model(state: State<AppState>, id: DocumentId) {
 #[tauri::command]
 pub fn design_model(state: State<AppState>, id: DocumentId, variant: Variant) -> DesignResult {
     let mut documents = state.documents();
+    let mode = documents.mode();
     let airfoils = documents.characteristics(id, &variant);
     airfoils.map_or_else(DesignResult::default, |airfoils| {
-        calculation::design_model(&variant, airfoils)
+        calculation::design_model(&variant, airfoils, mode)
     })
 }
 
@@ -323,7 +332,8 @@ pub fn suggested_tail(
     variant: Variant,
 ) -> Option<HorizontalTail> {
     let mut documents = state.documents();
-    calculation::suggested_tail(&variant, documents.characteristics(id, &variant)?)
+    let mode = documents.mode();
+    calculation::suggested_tail(&variant, documents.characteristics(id, &variant)?, mode)
 }
 
 #[tauri::command]
@@ -339,6 +349,143 @@ pub fn set_menu(app: AppHandle, labels: menu::Labels) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SettingsView {
+    #[serde(flatten)]
+    preferences: Preferences,
+    model_folder: Option<PathBuf>,
+    airfoil_folder: PathBuf,
+    is_default_airfoil_folder: bool,
+}
+
+impl SettingsView {
+    fn new(store: &SettingsStore) -> Self {
+        let settings = store.settings();
+        Self {
+            preferences: settings.preferences.clone(),
+            model_folder: settings.model_folder.clone(),
+            airfoil_folder: store.airfoil_folder().to_owned(),
+            is_default_airfoil_folder: settings.airfoil_folder.is_none(),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Folder {
+    Models,
+    Airfoils,
+}
+
+#[tauri::command]
+pub fn settings(state: State<AppState>) -> SettingsView {
+    SettingsView::new(&state.settings())
+}
+
+#[tauri::command(async)]
+pub fn change_preferences(
+    app: AppHandle,
+    state: State<AppState>,
+    preferences: Preferences,
+) -> Result<(), FileProblem> {
+    let mode = preferences.calculation_mode;
+    change_settings(&state, |settings| settings.preferences = preferences)?;
+    state.documents().set_mode(mode.into());
+    announce_settings(&app, &state);
+    Ok(())
+}
+
+/// Lets the user choose a folder. Nothing changes if the user cancels.
+#[tauri::command(async)]
+pub fn choose_folder(
+    app: AppHandle,
+    state: State<AppState>,
+    folder: Folder,
+) -> Result<(), FileProblem> {
+    match app.dialog().file().blocking_pick_folder().and_then(to_path) {
+        Some(path) => change_folder(&app, &state, folder, Some(path)),
+        None => Ok(()),
+    }
+}
+
+#[tauri::command(async)]
+pub fn reset_folder(
+    app: AppHandle,
+    state: State<AppState>,
+    folder: Folder,
+) -> Result<(), FileProblem> {
+    change_folder(&app, &state, folder, None)
+}
+
+fn change_folder(
+    app: &AppHandle,
+    state: &AppState,
+    folder: Folder,
+    path: Option<PathBuf>,
+) -> Result<(), FileProblem> {
+    match folder {
+        Folder::Models => change_settings(state, |settings| settings.model_folder = path)?,
+        Folder::Airfoils => {
+            let path = path.map(|path| airfoil_folder_in(&path));
+            let default = state.settings().default_airfoil_folder().to_owned();
+            let target = path.clone().unwrap_or(default);
+            state.documents().move_own_airfoils(target)?;
+            change_settings(state, |settings| settings.airfoil_folder = path)?;
+        }
+    }
+    announce_settings(app, state);
+    Ok(())
+}
+
+fn change_settings(state: &AppState, change: impl FnOnce(&mut Settings)) -> io::Result<()> {
+    let mut store = state.settings();
+    let mut settings = store.settings().clone();
+    change(&mut settings);
+    store.change(settings)
+}
+
+fn announce_settings(app: &AppHandle, state: &AppState) {
+    let view = SettingsView::new(&state.settings());
+    // Fails only while a window closes.
+    let _ = app.emit("settings", view);
+}
+
+#[tauri::command(async)]
+pub fn show_airfoil_folder(state: State<AppState>) -> Result<(), FileProblem> {
+    let folder = state.settings().airfoil_folder().to_owned();
+    fs::create_dir_all(&folder)?;
+    Ok(open_in_system(folder.as_os_str())?)
+}
+
+/// Must not run on the main thread, because Windows would hang.
+#[tauri::command(async)]
+pub fn show_window(app: AppHandle, window: SmallWindow, title: String) -> Result<(), String> {
+    windows::show(&app, window, &title).map_err(|error| error.to_string())
+}
+
+/// Opens a web page in the browser of the user.
+#[tauri::command(async)]
+pub fn open_link(url: String) -> Result<(), FileProblem> {
+    if !url.starts_with("https://") {
+        return Err(FileProblem::Invalid);
+    }
+    Ok(open_in_system(OsStr::new(&url))?)
+}
+
+/// Opens a folder or an address with the program that the system has for it.
+fn open_in_system(target: &OsStr) -> io::Result<()> {
+    let program = if cfg!(target_os = "macos") {
+        "open"
+    } else if cfg!(target_os = "windows") {
+        "explorer"
+    } else {
+        "xdg-open"
+    };
+    // Not every system gives a useful exit code.
+    Command::new(program).arg(target).status().map(|_| ())
+}
+
 fn to_path(path: FilePath) -> Option<PathBuf> {
     path.into_path().ok()
 }
@@ -346,4 +493,26 @@ fn to_path(path: FilePath) -> Option<PathBuf> {
 fn file_name(path: &Path) -> String {
     let name = path.file_name().unwrap_or_default();
     name.to_string_lossy().into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_licenses_belong_to_the_libraries_in_use() {
+        let lock = include_str!("../../../../Cargo.lock");
+        let libraries = include_str!("../THIRD-PARTY.txt")
+            .lines()
+            .filter(|line| line.contains("), http"));
+        let mut count = 0;
+        for library in libraries {
+            let mut words = library.split(' ');
+            let (name, version) = (words.next().unwrap(), words.next().unwrap());
+            assert!(
+                lock.contains(&format!("name = \"{name}\"\nversion = \"{version}\"")),
+                "{library} is out of date, run tools/licenses/build_third_party.py"
+            );
+            count += 1;
+        }
+        assert!(count > 200);
+    }
 }
