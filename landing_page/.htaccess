@@ -5,4 +5,6 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{REQUEST_URI} !^/sites/default/files/downloads/liftoff/
 RewriteCond %{REQUEST_URI} !^/umstieg/
+# Other domains may have their folder below this one.
+RewriteCond %{HTTP_HOST} ^(www\.)?idev\.ch$ [NC]
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

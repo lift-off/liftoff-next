@@ -23,6 +23,17 @@ fetch() {
   fi
 }
 
+# There are other folders next to the landing page. The upload must not touch them.
+check_no_foreign_files() {
+  local on_server ours
+  on_server=$(ftp --list-only "ftp://$FTP_SERVER/" | tr -d '\r' | sort)
+  ours=$({ ls -A landing_page; echo https-test; } | grep -vxE 'index\.html|robots\.txt' | sort)
+  if comm -12 <(echo "$on_server") <(echo "$ours") | grep .; then
+    echo "::error::These names are already on the server and do not come from this workflow. Nothing was changed."
+    exit 1
+  fi
+}
+
 backup() {
   mkdir -p "$1"
   if fetch .ftp-deploy-sync-state.json /tmp/sync-state.json; then
@@ -37,6 +48,7 @@ backup() {
     echo "::error::The FTP account does not start in the folder of idev.ch, because the old downloads are missing."
     exit 1
   fi
+  check_no_foreign_files
   fetch index.html "$1/index.html" || echo "There is no index.html to save."
   echo "is_first=true" >>"${GITHUB_OUTPUT:-/dev/null}"
 }
