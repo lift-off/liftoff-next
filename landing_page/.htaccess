@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# The old Liftoff and the browsers of Windows XP know no current HTTPS. These two folders must stay reachable over plain HTTP.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/sites/default/files/downloads/liftoff/
+RewriteCond %{REQUEST_URI} !^/umstieg/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
