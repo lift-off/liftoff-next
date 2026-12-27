@@ -109,6 +109,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
 | `serde_json` | Settings file. The file formats use it anyway |
+| `tauri-plugin-updater` | Checks the signature of an update and installs it on each system. Part of Tauri. It brings an HTTP client, but no TLS of its own |
 
 ### Settings and small windows
 
@@ -121,6 +122,7 @@ Proposed. The code is in `settings.rs` and `windows.rs`.
 - The calculation mode applies to all models. In classic mode the sidebar and every report page say so. The mode per model from the file format is not used yet.
 - The folder for models is only where the dialogs start. A saved model stays in its own folder.
 - For own airfoils, Liftoff makes a folder `Liftoff airfoils` in the chosen one. Otherwise it would search a whole cloud folder for airfoils at every start. It copies the present airfoils there, replaces nothing and never deletes the old folder.
+- Updates are described in [infrastructure.md](infrastructure.md#updates). Only Rust can call the updater, the UI has no permission for it.
 - Links open in the browser of the user. This runs the command that each system has for it, so no package is needed.
 
 ### Reports
@@ -226,7 +228,7 @@ Still open before we ship it: compare with wind tunnel data at low Reynolds numb
 - The core uses only the Rust standard library. Adapters may use a few checked packages.
 - The UI loads only its own content. Links open in the normal browser.
 - Files from others are the main attack surface. Validate them and fuzz the parsers.
-- The network is used only for update notices and new airfoil data. Both can be turned off.
+- The network is used only for updates and new airfoil data. Both can be turned off.
 
 Only the general goal of few dependencies and few security releases is decided. The points above are proposed.
 

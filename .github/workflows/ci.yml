@@ -31,6 +31,7 @@ jobs:
       - name: Desktop UI
         run: npm ci && npm run build && npm test
         working-directory: apps/desktop
+      - run: python3 -m unittest discover -s tools/release
       - name: The core and the airfoil analysis have no dependencies
         run: |
           test "$(cargo tree -p liftoff-core -e normal,build --locked | wc -l)" -eq 1

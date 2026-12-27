@@ -44,6 +44,10 @@
   margin-top: 12px;
 }
 
+.update-card .link {
+  white-space: nowrap;
+}
+
 .update-card .primary,
 .update-card .primary:hover:enabled {
   background: var(--primary);
