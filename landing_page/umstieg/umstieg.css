@@ -39,8 +39,20 @@ a img {
 
 .languages {
   float: right;
-  margin: 0;
-  padding: 20px 0;
+  margin: 14px 0 0;
+  border: 2px solid #fff;
+}
+
+.languages a,
+.languages strong {
+  float: left;
+  padding: 5px 14px;
+  font-weight: bold;
+}
+
+.languages strong {
+  background: #fff;
+  color: #0b3c90;
 }
 
 .brand {
