@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liftoff – Segelflugmodelle auslegen</title>
+    <meta name="description" content="Zeichne den Flügel, und Liftoff rechnet Schwerpunkt, Leistung, Holm und Steckung deines Segelflugmodells. Gratis, offline und ohne Konto." />
+    <meta name="theme-color" content="#0b3c90" />
+    <link rel="icon" type="image/svg+xml" href="img/icon-small.svg" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="canonical" href="https://www.idev.ch/" />
+    <link rel="alternate" hreflang="de" href="https://www.idev.ch/" />
+    <link rel="alternate" hreflang="en" href="https://www.idev.ch/en.html" />
+    <link rel="alternate" hreflang="x-default" href="https://www.idev.ch/en.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Liftoff" />
+    <meta property="og:title" content="Liftoff – Segelflugmodelle auslegen" />
+    <meta property="og:description" content="Zeichne den Flügel, und Liftoff rechnet Schwerpunkt, Leistung, Holm und Steckung deines Segelflugmodells. Gratis, offline und ohne Konto." />
+    <meta property="og:url" content="https://www.idev.ch/" />
+    <meta property="og:image" content="https://www.idev.ch/img/og-de.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="de_CH" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div class="blueprint">
+      <header class="container site-header">
+        <a class="brand" href="index.html"><img src="img/icon.svg" alt="" width="40" height="40" />Liftoff</a>
+        <nav class="languages" aria-label="Sprache">
+          <a href="index.html" lang="de" aria-current="page">Deutsch</a>
+          <a href="en.html" lang="en">English</a>
+        </nav>
+      </header>
+      <div class="hero">
+        <div class="container">
+          <h1>Zeichne den Flügel. Liftoff rechnet mit.</h1>
+          <p>Liftoff legt Segelflugmodelle aus: Schwerpunkt, Leistung, Holm und Steckung. Gratis, offline und ohne Konto.</p>
+          <div class="actions">
+            <a class="button" href="#app">Neue Version ansehen</a>
+            <a class="button quiet" href="#classic">Classic Version laden</a>
+          </div>
+          <p class="status">Die neue Version ist in Entwicklung und noch nicht zum Herunterladen.</p>
+        </div>
+        <picture class="plan">
+          <source media="(max-width: 700px)" srcset="img/plan-half.svg" width="910" height="630" />
+          <img src="img/plan.svg" width="1240" height="475" alt="Plan des Seglers Nimbus 4 von oben mit Massen" />
+        </picture>
+        <p class="container plan-note">Nimbus 4, eines der Beispielmodelle. Masse in Millimetern. Rumpf und Seitenleitwerk sind angenommen.</p>
+      </div>
+    </div>
+
+    <main>
+      <section id="app">
+        <div class="container views">
+          <h2>Ein Modell, alles im Blick</h2>
+          <p class="intro">Du ziehst an einem Punkt, und alle Werte ändern sich sofort mit. Einen Knopf zum Rechnen gibt es nicht.</p>
+          <input type="radio" name="view" id="view-shape" checked />
+          <input type="radio" name="view" id="view-cg" />
+          <input type="radio" name="view" id="view-perf" />
+          <input type="radio" name="view" id="view-spar" />
+          <input type="radio" name="view" id="view-airfoils" />
+          <input type="radio" name="view" id="view-reports" />
+          <input type="radio" name="view" id="view-blueprint3d" />
+          <div class="tabs">
+            <label for="view-shape">Form</label>
+            <label for="view-cg">Schwerpunkt</label>
+            <label for="view-perf">Leistung</label>
+            <label for="view-spar">Holm</label>
+            <label for="view-airfoils">Profile</label>
+            <label for="view-reports">Berichte</label>
+            <label for="view-blueprint3d">3D</label>
+          </div>
+          <div class="view view-shape">
+            <figure>
+              <a href="img/screenshots/de/shape.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/shape.webp" width="2000" height="1250" alt="Liftoff, Form" loading="lazy" /></a>
+              <figcaption>Ziehe Knicke, Tiefen und Pfeilung direkt in der Zeichnung oder gib die Masse rechts ein. Schwerpunkt, Neutralpunkt und Gleitzahl stehen immer darunter.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-cg">
+            <figure>
+              <a href="img/screenshots/de/cg.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/cg.webp" width="2000" height="1250" alt="Liftoff, Schwerpunkt" loading="lazy" /></a>
+              <figcaption>Drei Stufen für den Schwerpunkt: sicher für den Erstflug, dazu Gleitflug und Schnellflug. Den Neutralpunkt rechnet Liftoff nach Althaus, Perseke und Schenk.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-perf">
+            <figure>
+              <a href="img/screenshots/de/perf.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/perf.webp" width="2000" height="1250" alt="Liftoff, Leistung" loading="lazy" /></a>
+              <figcaption>Gleitzahl und Sinken über der Geschwindigkeit, dazu die Einstellwinkeldifferenz für jeden Auftriebsbeiwert.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-spar">
+            <figure>
+              <a href="img/screenshots/de/spar.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/spar.webp" width="2000" height="1250" alt="Liftoff, Holm" loading="lazy" /></a>
+              <figcaption>Rovings pro Gurt, Steg und Biegemoment alle 100 mm. Diese Rechnung hat noch kein erfahrener Modellbauer geprüft, darum warnt die App davor, allein danach zu bauen.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-airfoils">
+            <figure>
+              <a href="img/screenshots/de/airfoils.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/airfoils.webp" width="2000" height="1250" alt="Liftoff, Profile" loading="lazy" /></a>
+              <figcaption>Über 2300 Profile mit Kontur und Polaren. Die Tabelle zeigt, welche Re-Zahl zu welchem Tempo passt.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-reports">
+            <figure>
+              <a href="img/screenshots/de/reports.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/reports.webp" width="2000" height="1250" alt="Liftoff, Berichte" loading="lazy" /></a>
+              <figcaption>Berichte für die Werkstatt, von der Auslegung bis zum Plan im Massstab. Zum Drucken oder als PDF.</figcaption>
+            </figure>
+          </div>
+          <div class="view view-blueprint3d">
+            <figure>
+              <a href="img/screenshots/de/blueprint3d.webp" title="Bild in voller Grösse öffnen"><img src="img/screenshots/de/blueprint3d.webp" width="2000" height="1250" alt="Liftoff, 3D" loading="lazy" /></a>
+              <figcaption>Dein Modell zum Drehen, auf Papier oder als Blaupause. Hier der Nimbus 4 mit 6 m Spannweite.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="functions">
+        <div class="container">
+          <h2>Was die neue Version kann</h2>
+          <dl class="title-block">
+          <div>
+            <dt>Schwerpunkt und Neutralpunkt</dt>
+            <dd>Aus der ganzen Geometrie von Flügel und Höhenleitwerk, samt Pfeilung.</dd>
+          </div>
+          <div>
+            <dt>Gleit- und Sinkpolaren</dt>
+            <dd>Für jeden Auftriebsbeiwert, mit den Polaren deiner Profile.</dd>
+          </div>
+          <div>
+            <dt>Holm und Steckung</dt>
+            <dd>Gurte aus CFK oder Kiefer, runde und rechteckige Stäbe aus CFK, GFK oder Stahl.</dd>
+          </div>
+          <div>
+            <dt>Eigene Profile</dt>
+            <dd>Lies .dat-Dateien ein. Die Polaren dazu rechnet Liftoff selbst.</dd>
+          </div>
+          <div>
+            <dt>Alte Modelle</dt>
+            <dd>Öffnet .mdl-Dateien der Classic Version. Die alte Datei bleibt unverändert.</dd>
+          </div>
+          <div>
+            <dt>Deine Daten</dt>
+            <dd>Alles rechnet auf deinem Gerät. Modelle sind Dateien, die du ablegst, wo du willst.</dd>
+          </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="download">
+        <div class="container">
+          <h2>Welche Version?</h2>
+          <div class="versions">
+            <article>
+              <h3>Neue Version</h3>
+              <p>Von Grund auf neu geschrieben und in Entwicklung. Einen Download gibt es noch nicht.</p>
+              <p>Geplant für macOS, Windows, Linux, iPhone, iPad und Android, auf Deutsch und Englisch. Sie bleibt gratis und wird Open Source.</p>
+            </article>
+            <article id="classic">
+              <h3>Classic Version</h3>
+              <p>Lift-Off 1.7.0 von 2018, das ursprüngliche Programm für Windows. Gratis und Open Source (GPL&nbsp;3).</p>
+              <a class="button" href="https://www.idev.ch/sites/default/files/downloads/liftoff/liftoffsetup.exe">Classic Version laden</a>
+              <p class="links">Windows-Installer, 11 MB</p>
+              <p class="links">
+              <a href="https://www.idev.ch/sites/default/files/downloads/liftoff/LiftOffManual.pdf">Handbuch (PDF)</a>
+              <a href="https://www.idev.ch/sites/default/files/downloads/liftoff/history.htm">Änderungen</a>
+              <a href="https://github.com/lift-off/liftoff">Quellcode</a>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>Entwickelt von Marc Dürst. Das ursprüngliche Lift-Off entstand mit Hans Dürst und baut auf AEROCALC von H.-W. Bender und AERODESIGN von Ludwig Wiechers auf. Die Holmrechnung geht auf Christian Baron zurück.</p>
+        <p>Diese Seite setzt keine Cookies und lädt nichts von fremden Servern. Fragen? <a href="https://github.com/lift-off/liftoff/issues">Schreib auf GitHub</a>.</p>
+      </div>
+    </footer>
+  </body>
+</html>

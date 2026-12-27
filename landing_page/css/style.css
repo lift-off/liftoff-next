@@ -1,0 +1,401 @@
+:root {
+  --blueprint: #0b3c90;
+  --blueprint-deep: #08306f;
+  --line: rgb(255 255 255 / 0.09);
+  --paper: #fdfeff;
+  --ground: #eef3fa;
+  --ink: #13233f;
+  --muted: #51617e;
+  --rule: #c9d6e8;
+  --blue: #0a5bd8;
+  --red: #cf2a12;
+  --width: 1160px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 3px solid #ffb09c;
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(100% - 40px, var(--width));
+  margin-inline: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+}
+
+section {
+  padding-block: clamp(56px, 8vw, 104px);
+}
+
+.intro {
+  max-width: 60ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+/* Header and hero: the blueprint */
+
+.blueprint {
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    linear-gradient(var(--blueprint), var(--blueprint-deep));
+  background-size: 40px 40px, 40px 40px, 100% 100%;
+  background-position: center top;
+  color: #fff;
+  overflow: hidden;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.brand img {
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+.languages {
+  display: flex;
+  gap: 4px;
+}
+
+.languages a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #cad8f3;
+  text-decoration: none;
+}
+
+.languages a:hover {
+  color: #fff;
+}
+
+.languages [aria-current] {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.hero {
+  padding-block: clamp(40px, 6vw, 80px) 0;
+}
+
+.hero h1 {
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 1.6rem + 4.4vw, 4.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.hero p {
+  max-width: 46ch;
+  margin: 22px 0 0;
+  color: #dbe6fa;
+  font-size: 1.2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.button {
+  display: inline-block;
+  padding: 13px 22px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #084bb3;
+}
+
+.blueprint .button {
+  background: #fff;
+  color: var(--blueprint);
+}
+
+.blueprint .button:hover {
+  background: #e3ecfb;
+}
+
+.blueprint .button.quiet {
+  background: none;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+
+.blueprint .button.quiet:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.hero .status {
+  margin-top: 18px;
+  font-size: 1rem;
+}
+
+.plan {
+  display: block;
+  width: min(100% - 24px, 1360px);
+  margin: clamp(28px, 4vw, 48px) auto 0;
+}
+
+.plan img {
+  width: 100%;
+}
+
+.hero .plan-note {
+  max-width: none;
+  margin: 0 auto;
+  padding-bottom: 18px;
+  color: #cad8f3;
+  font-size: 0.85rem;
+}
+
+/* Screenshots: the radio buttons switch the view without a script */
+
+.views > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tabs {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 32px 0 24px;
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: #e1e8f2;
+}
+
+.tabs label {
+  flex: none;
+  padding: 9px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.tabs label:hover {
+  color: var(--blue);
+}
+
+.view {
+  display: none;
+}
+
+.view img {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -24px rgb(19 35 63 / 0.35);
+}
+
+.view figcaption {
+  max-width: 68ch;
+  min-height: 3.1em;
+  margin-top: 20px;
+}
+
+.view figure {
+  margin: 0;
+}
+
+#view-shape:checked ~ .view-shape,
+#view-cg:checked ~ .view-cg,
+#view-perf:checked ~ .view-perf,
+#view-spar:checked ~ .view-spar,
+#view-airfoils:checked ~ .view-airfoils,
+#view-reports:checked ~ .view-reports,
+#view-blueprint3d:checked ~ .view-blueprint3d {
+  display: block;
+}
+
+#view-shape:checked ~ .tabs [for="view-shape"],
+#view-cg:checked ~ .tabs [for="view-cg"],
+#view-perf:checked ~ .tabs [for="view-perf"],
+#view-spar:checked ~ .tabs [for="view-spar"],
+#view-airfoils:checked ~ .tabs [for="view-airfoils"],
+#view-reports:checked ~ .tabs [for="view-reports"],
+#view-blueprint3d:checked ~ .tabs [for="view-blueprint3d"] {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgb(19 35 63 / 0.18);
+}
+
+.views > input:focus-visible ~ .tabs {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Functions: laid out like the title block of a plan */
+
+.functions {
+  background: var(--ground);
+}
+
+.title-block {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1px;
+  margin: 36px 0 0;
+  border: 1px solid var(--ink);
+  background: var(--rule);
+}
+
+.title-block div {
+  padding: 24px 26px 28px;
+  background: var(--paper);
+}
+
+.title-block dt {
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+
+.title-block dd {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* Versions */
+
+.versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: 40px clamp(40px, 7vw, 96px);
+  margin-top: 40px;
+}
+
+.versions article {
+  padding-top: 20px;
+  border-top: 3px solid var(--ink);
+}
+
+.versions h3 {
+  font-size: 1.5rem;
+}
+
+.versions p {
+  margin: 12px 0 0;
+}
+
+.versions .button {
+  margin-top: 24px;
+}
+
+.versions .links {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.versions .links a {
+  margin-right: 18px;
+}
+
+footer {
+  padding-block: 36px 48px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+footer p {
+  max-width: 80ch;
+  margin: 0 0 8px;
+}
+
+@media (max-width: 700px) {
+  .plan {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .tabs {
+    width: auto;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    max-width: none;
+    border-radius: 0;
+  }
+
+  /* The whole window would be too small to read, so show the drawing. A tap opens the whole picture. */
+  .view img {
+    height: 400px;
+    object-fit: cover;
+    object-position: 28% 0;
+  }
+
+  .view-airfoils img {
+    object-position: 58% 0;
+  }
+
+  .view-reports img {
+    object-position: 82% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

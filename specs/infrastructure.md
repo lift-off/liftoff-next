@@ -1,6 +1,6 @@
 # Infrastructure
 
-> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting oder auf GitHub Pages. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Dieses Dokument ist grösstenteils ein Vorschlag, eingerichtet ist noch nichts.
+> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite liegt auf Marcs bestehendem Hosting bei Hostpoint. Neue laufende Kosten entstehen keine. Einmalig kommt die Gebühr für Google Play dazu. Dieses Dokument ist grösstenteils ein Vorschlag, eingerichtet ist noch nichts.
 
 Status: 26 December 2026. No build or release pipeline exists yet.
 
@@ -12,6 +12,7 @@ Status: 26 December 2026. No build or release pipeline exists yet.
 - The first release covers iOS, macOS, Windows, Android and Linux.
 - As few forced updates and security releases as possible.
 - User documentation is also on the web.
+- The website is on Hostpoint, like the one of Solar Lens.
 
 ## Accounts
 
@@ -42,9 +43,11 @@ Proposed: GitHub Actions for tests, builds, signing and releases.
 
 ## Website
 
-Proposed: a static website on Hostpoint under idev.ch, uploaded automatically. GitHub Pages is the alternative.
+The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it by FTP, started by hand. It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
 
-It holds the documentation, the file format schema, new airfoil data and the update notice. If the site is down, the app keeps working.
+The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`.
+
+Proposed: the address is idev.ch, and the page replaces the current one. Later the site also holds the documentation, the file format schema, new airfoil data and the update notice. If the site is down, the app keeps working.
 
 ## Updates
 
@@ -68,5 +71,4 @@ Signing keys and store credentials belong in GitHub secrets, never in the reposi
 ## Open
 
 - When does the repository become public?
-- Hostpoint or GitHub Pages for the website?
 - Get a used Android device before the tests with users.
