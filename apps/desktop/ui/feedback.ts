@@ -1,7 +1,7 @@
 import type { About } from "./backend.ts";
 
 const NEW_ISSUE = "https://github.com/lift-off/liftoff-next/issues/new";
-const ADDRESS = "marc@idev.ch";
+const ADDRESS = "liftoff@idev.ch";
 
 /** The files in .github/ISSUE_TEMPLATE, in the order of `Texts.feedback.kinds`. */
 export const ISSUE_FORMS = ["1-bug.yml", "2-wrong-result.yml", "3-wish-or-question.yml"];

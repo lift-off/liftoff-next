@@ -96,7 +96,7 @@ done
   echo
   echo "**Windows:** Liftoff ist noch nicht signiert, darum warnt Windows beim Setup. Klicke auf «Weitere Informationen», dann auf «Trotzdem ausführen». / Liftoff is not signed yet, so Windows warns about the setup. Click \"More info\", then \"Run anyway\"."
   echo
-  echo "**Feedback:** [GitHub Issues](https://github.com/lift-off/liftoff-next/issues/new/choose), marc@idev.ch"
+  echo "**Feedback:** [GitHub Issues](https://github.com/lift-off/liftoff-next/issues/new/choose), liftoff@idev.ch"
 } > "$WORK/notes.md"
 
 if [[ "$(gh repo view --json visibility --jq .visibility)" != "PUBLIC" ]]; then
