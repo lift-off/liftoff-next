@@ -90,8 +90,8 @@ const de = {
   cut: (mm: string) => `Schnitt bei ${mm} mm`,
   sparNote: (lift: string) =>
     `Gerechnet mit ${lift} N Auftrieb, gleichmässig über die Spannweite verteilt, und 1,6 mm Beplankung.`,
-  strengthWarning:
-    "Noch hat kein erfahrener Modellbauer diese Rechnung geprüft. Baue nicht allein nach diesen Werten, sondern vergleiche sie mit einem bewährten Modell ähnlicher Grösse. Ein Bruch im Flug kann Menschen gefährden.",
+  strengthNote:
+    "Die Rechnung folgt den bewährten Formeln des klassischen Liftoff. Eine Sicherheitsreserve ist nicht eingerechnet. Liftoff rechnet, aber wie fest das Modell am Ende ist, hängt stark davon ab, wie genau du baust und welches Material du verwendest. Plane darum eine Reserve ein.",
   joinerPosition: "Lage der Steckung ab Mitte",
   joinerShapes: { round: "Rund", rectangular: "Rechteckig" },
   joinerMaterials: { carbon: "CFK", glass: "GFK", steel: "Stahl" },
@@ -696,8 +696,8 @@ const en: Texts = {
   cut: (mm) => `Cut at ${mm} mm`,
   sparNote: (lift) =>
     `Calculated with ${lift} N of lift, spread evenly over the wingspan, and 1.6 mm of skin.`,
-  strengthWarning:
-    "No experienced model builder has checked this calculation yet. Do not build by these values alone, compare them with a proven model of similar size. A break in flight can endanger people.",
+  strengthNote:
+    "The calculation follows the proven formulas of Liftoff Classic. It does not include a safety margin. Liftoff calculates, but how strong the model turns out depends very much on how precisely you build and which material you use. So plan a margin of your own.",
   joinerPosition: "Position of the joiner from the center",
   joinerShapes: { round: "Round", rectangular: "Rectangular" },
   joinerMaterials: { carbon: "Carbon", glass: "Glass", steel: "Steel" },

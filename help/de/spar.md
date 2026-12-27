@@ -2,7 +2,7 @@
 
 Der Holm trägt die Biegung des Flügels. Liftoff rechnet alle 100 mm, wie viele Rovings oder wie viel Kiefer du brauchst.
 
-> Noch hat kein erfahrener Modellbauer diese Rechnung geprüft. Baue nicht allein nach diesen Werten, sondern vergleiche sie mit einem bewährten Modell ähnlicher Grösse. Ein Bruch im Flug kann Menschen gefährden.
+> Die Rechnung folgt den bewährten Formeln des klassischen Liftoff. Eine Sicherheitsreserve ist nicht eingerechnet. Liftoff rechnet, aber wie fest das Modell am Ende ist, hängt stark davon ab, wie genau du baust und welches Material du verwendest. Plane darum eine Reserve ein.
 
 <a id="load"></a>
 ## Belastung

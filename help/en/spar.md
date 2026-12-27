@@ -2,7 +2,7 @@
 
 The spar carries the bending of the wing. Every 100 mm, Liftoff calculates how many rovings or how much pine you need.
 
-> No experienced model builder has checked this calculation yet. Do not build by these values alone, compare them with a proven model of similar size. A break in flight can endanger people.
+> The calculation follows the proven formulas of Liftoff Classic. It does not include a safety margin. Liftoff calculates, but how strong the model turns out depends very much on how precisely you build and which material you use. So plan a margin of your own.
 
 <a id="load"></a>
 ## Load

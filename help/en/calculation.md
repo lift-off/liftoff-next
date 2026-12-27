@@ -2,6 +2,8 @@
 
 Liftoff uses proven formulas from the literature on model gliders. This page shows what the calculation can do, what it assumes and where the formulas come from.
 
+Liftoff does the calculation, but you build the result. How close your model gets to the values depends very much on how precisely you build.
+
 <a id="steps"></a>
 ## Two calculations
 

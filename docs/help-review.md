@@ -4,6 +4,8 @@
 
 Status: 26 December 2026. Nothing on this list has been checked by a model builder yet.
 
+Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3 und 5) stammen unverändert aus dem alten Liftoff. Die Fragen 4 und 6 betreffen nur Hilfetexte, Frage 7 den Schwerpunkt. Seit dem 27. Dezember 2026 steht darum bei Holm und Steckung keine Warnung mehr, sondern ein ruhiger Hinweis, dass keine Sicherheitsreserve eingerechnet ist. Er bleibt auch nach einer Prüfung.
+
 ## Wichtig für die Sicherheit
 
 | Nr. | Seite | Aussage | Frage |
