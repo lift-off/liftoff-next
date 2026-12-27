@@ -5,7 +5,8 @@ app = defines["app"]  # noqa: F821
 
 format = "UDZO"
 compression_level = 9
-filesystem = "HFS+"
+# HFS+ changes the accents in file names, which breaks the signature of the app.
+filesystem = "APFS"
 files = [app]
 symlinks = {"Applications": "/Applications"}
 icon = defines["icon"]  # noqa: F821

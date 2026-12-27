@@ -88,6 +88,13 @@ python3 -m venv "$WORK/venv"
 tiffutil -cathidpicheck "$INSTALLER/dmg-background.png" "$INSTALLER/dmg-background@2x.png" -out "$WORK/background.tiff" >/dev/null
 "$WORK/venv/bin/dmgbuild" -s tools/release/dmg_settings.py -D "app=$APP" -D "background=$WORK/background.tiff" \
   -D "icon=$PWD/apps/desktop/src-tauri/icons/icon.icns" "Liftoff $VERSION" "$DMG" >/dev/null
+MOUNT="$WORK/mount"
+mkdir "$MOUNT"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$MOUNT" "$DMG"
+SIGNATURE_OK=1
+codesign --verify --deep --strict "$MOUNT/Liftoff.app" || SIGNATURE_OK=0
+hdiutil detach -quiet "$MOUNT"
+[[ "$SIGNATURE_OK" == "1" ]] || { echo "The signature of the app in the DMG is broken." >&2; exit 1; }
 if [[ "$IDENTITY" != "-" ]]; then codesign --sign "$IDENTITY" --timestamp "$DMG"; fi
 
 if [[ "${SKIP_NOTARIZE:-0}" == "1" ]]; then
