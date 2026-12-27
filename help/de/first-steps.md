@@ -37,4 +37,6 @@ Gibt es eine neue Version, zeigt Liftoff unten links eine Karte. «Installieren 
 
 Der kleine Knopf «i» erklärt einen Wert kurz. «Mehr dazu» öffnet die passende Stelle in dieser Hilfe. Der Knopf «?» oben rechts öffnet die Seite zur aktuellen Ansicht.
 
+Die Hilfe hat ein eigenes Fenster. Du kannst es beim Arbeiten offen lassen: Wechselst du die Ansicht, zeigt es die passende Seite. Nur diese ersten Schritte bleiben stehen, bis du eine andere Seite wählst.
+
 > Liftoff ersetzt keine Erfahrung beim Bauen und Einfliegen. Was die Rechnung annimmt, steht unter [So rechnet Liftoff](calculation.md).

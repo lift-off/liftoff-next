@@ -117,7 +117,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
 Proposed. The code is in `settings.rs` and `windows.rs`.
 
-- Settings and the about window are windows of their own, as usual on macOS. They have their own pages, `settings.html` and `about.html`.
+- Settings, the about window and the help are windows of their own, as usual on macOS. They have their own pages, `settings.html`, `about.html` and `help.html`.
 - The settings are in `settings.json` in the data folder of the app. Without a readable file, the app starts with the default settings.
 - A change is saved at once, and every window hears of it.
 - Language and appearance follow the system until the user chooses something else.
@@ -155,7 +155,8 @@ Decided: the help is part of the app, can be opened from everywhere and is writt
 - An anchor such as `<a id="sweep"></a>` stands above its heading, because the headings differ between the languages.
 - The short text behind an i-button is in `apps/desktop/ui/texts.ts`. `TERM_HELP` in `help.ts` leads from each term to its place in the help. The compiler reports a term without help.
 - The app reads only the part of Markdown that the pages use. This needs no library.
-- The help opens next to the sidebar. In narrow windows it lies over the drawing, never over the inputs.
+- The help is a window of its own next to the main window, so it covers neither the drawing nor the inputs. Without room on the screen it lies over the right edge, and the user can move it. It stays above the main window.
+- When the user changes the view, an open help window shows the page of the new view. Only the first steps stay, because they lead through several views.
 - Statements that a model builder still has to check are in [docs/help-review.md](../docs/help-review.md).
 
 ### Airfoil library

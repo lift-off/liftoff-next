@@ -1,8 +1,8 @@
 import { byId, element } from "./dom.ts";
-import { markdownElements, parseMarkdown, plainText } from "./markdown.ts";
+import { plainText } from "./markdown.ts";
 import type { Block } from "./markdown.ts";
 import type { View } from "./model.ts";
-import type { Language, Term, Texts } from "./texts.ts";
+import type { Term, Texts } from "./texts.ts";
 
 /** In the order of the contents. Each page is a file in `help/de` and `help/en`. */
 export const HELP_PAGES = [
@@ -82,6 +82,10 @@ export function openHelp(target: HelpTarget): void {
   document.dispatchEvent(new CustomEvent(OPEN_HELP, { detail: target }));
 }
 
+export function onOpenHelp(handler: (target: HelpTarget) => void): void {
+  document.addEventListener(OPEN_HELP, (e) => handler((e as CustomEvent<HelpTarget>).detail));
+}
+
 /** A small button that shows a short explanation and leads to the long one. */
 export function infoButton(t: Texts, term: Term): HTMLButtonElement {
   const [name, explanation] = t.terms[term] as [string, string];
@@ -114,163 +118,12 @@ export function helpButton(t: Texts, target: HelpTarget): HTMLButtonElement {
   return button;
 }
 
-type Shown = { page: HelpPageName; anchor?: string | undefined } | "contents" | "terms";
-
-/** Shows the help next to the sidebar, so that the inputs on the right stay free. */
-export class HelpPane {
-  readonly #root: HTMLElement;
-  readonly #toolbar = element("header", { className: "toolbar" });
-  readonly #body = element("div", { className: "help-body", tabIndex: 0 });
-  readonly #search = element("input", { type: "search" });
-  readonly #pages = new Map<Language, Promise<Map<HelpPageName, Block[]>>>();
-  #language: Language;
-  #t: Texts;
-  #shown: Shown = "contents";
-  #history: Shown[] = [];
-  /** Only the last request to show something counts. */
-  #renders = 0;
-
-  constructor(root: HTMLElement, language: Language, t: Texts) {
-    this.#root = root;
-    this.#language = language;
-    this.#t = t;
-    this.#toolbar.dataset["tauriDragRegion"] = "";
-    root.append(this.#toolbar, this.#body);
-    this.#search.addEventListener("input", () => void this.#renderContents());
-    root.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      this.close();
-    });
-    document.addEventListener(OPEN_HELP, (e) => this.open((e as CustomEvent<HelpTarget>).detail));
-  }
-
-  get isOpen(): boolean {
-    return !this.#root.hidden;
-  }
-
-  open(target: HelpTarget): void {
-    if (!this.isOpen) this.#history = [];
-    this.#root.hidden = false;
-    this.#show(parseTarget(target));
-    this.#body.focus({ preventScroll: true });
-  }
-
-  close(): void {
-    this.#root.hidden = true;
-  }
-
-  translate(language: Language, t: Texts): void {
-    this.#language = language;
-    this.#t = t;
-    if (this.isOpen) void this.#render();
-  }
-
-  #show(next: Shown): void {
-    if (JSON.stringify(next) !== JSON.stringify(this.#shown)) this.#history.push(this.#shown);
-    this.#shown = next;
-    void this.#render();
-  }
-
-  #back(): void {
-    this.#shown = this.#history.pop() ?? "contents";
-    void this.#render();
-  }
-
-  #load(): Promise<Map<HelpPageName, Block[]>> {
-    const language = this.#language;
-    const known = this.#pages.get(language);
-    if (known) return known;
-    const pages = Promise.all(
-      HELP_PAGES.map(async (page) => {
-        const response = await fetch(`help/${language}/${page}.md`);
-        return [page, parseMarkdown(await response.text())] as const;
-      }),
-    ).then((entries) => new Map(entries));
-    this.#pages.set(language, pages);
-    return pages;
-  }
-
-  async #render(): Promise<void> {
-    const t = this.#t.help;
-    this.#root.ariaLabel = t.title;
-    const button = (textContent: string, label: string, action: () => void) => {
-      const result = element("button", { type: "button", className: "icon", textContent, title: label, ariaLabel: label });
-      result.addEventListener("click", action);
-      return result;
-    };
-    const back = button("‹", t.back, () => this.#back());
-    back.disabled = this.#history.length === 0;
-    const contents = element("button", { type: "button", textContent: t.contents, ariaPressed: String(this.#shown === "contents") });
-    contents.addEventListener("click", () => this.#show("contents"));
-    this.#toolbar.replaceChildren(back, contents, element("span", { className: "spacer" }), button("×", t.close, () => this.close()));
-
-    if (this.#shown === "contents") await this.#renderContents();
-    else if (this.#shown === "terms") this.#renderTerms();
-    else await this.#renderPage(this.#shown);
-  }
-
-  async #renderPage({ page, anchor }: { page: HelpPageName; anchor?: string | undefined }): Promise<void> {
-    const render = ++this.#renders;
-    const blocks = (await this.#load()).get(page)!;
-    if (render !== this.#renders) return;
-    const follow = (link: string) => this.#show(parseTarget(link.replace(".md", "") as HelpTarget));
-    this.#body.replaceChildren(...markdownElements(blocks, follow));
-    this.#body.scrollTop = 0;
-    if (anchor !== undefined) this.#body.querySelector(`[data-anchor="${anchor}"]`)?.scrollIntoView();
-  }
-
-  async #renderContents(): Promise<void> {
-    const render = ++this.#renders;
-    const pages = await this.#load();
-    if (render !== this.#renders) return;
-    const t = this.#t.help;
-    this.#search.placeholder = t.search;
-    this.#search.ariaLabel = t.search;
-    const wanted = this.#search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const entry = (title: string, text: string, target: Shown) => {
-      const button = element("button", { type: "button", className: "help-entry" }, element("b", { textContent: title }), element("span", { textContent: text }));
-      button.addEventListener("click", () => this.#show(target));
-      return button;
-    };
-    const entries =
-      wanted.length > 0
-        ? findSections(pages, wanted).map(({ page, title, text, anchor }) => entry(title, text, { page, anchor }))
-        : [
-            ...[...pages].map(([page, blocks]) => {
-              const [title, first] = blocks;
-              return entry(blockText(title!), first ? blockText(first) : "", { page });
-            }),
-            entry(t.terms, t.termsHint, "terms"),
-          ];
-    const content = entries.length > 0 ? entries : [element("p", { textContent: t.nothingFound })];
-    const hadFocus = document.activeElement === this.#search;
-    this.#body.replaceChildren(this.#search, ...content);
-    this.#body.scrollTop = 0;
-    if (hadFocus) this.#search.focus();
-  }
-
-  #renderTerms(): void {
-    this.#renders++;
-    const { terms, help } = this.#t;
-    const names = (Object.keys(terms) as Term[]).sort((a, b) => terms[a][0]!.localeCompare(terms[b][0]!, this.#language));
-    const list = names.flatMap((term) => {
-      const [name, explanation] = terms[term];
-      const link = element("button", { type: "button", className: "link", textContent: help.more });
-      link.addEventListener("click", () => this.#show(parseTarget(TERM_HELP[term])));
-      return [element("h3", { textContent: name! }), element("p", {}, `${explanation} `, link)];
-    });
-    this.#body.replaceChildren(element("h1", { textContent: help.terms }), ...list);
-    this.#body.scrollTop = 0;
-  }
-}
-
 export function parseTarget(target: HelpTarget): { page: HelpPageName; anchor?: string | undefined } {
   const [page, anchor] = target.split("#");
   return { page: page as HelpPageName, anchor };
 }
 
-function blockText(block: Block): string {
+export function blockText(block: Block): string {
   if (block.kind === "list") return plainText(block.items.join(" "));
   if (block.kind === "table") return plainText(block.rows.flat().join(" "));
   return plainText(block.text);

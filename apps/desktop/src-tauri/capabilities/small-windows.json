@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "small-windows",
   "description": "The small windows may follow changes of the settings, show and close themselves and be moved by their background.",
-  "windows": ["about", "settings"],
+  "windows": ["about", "settings", "help"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",

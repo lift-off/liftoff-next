@@ -37,4 +37,6 @@ When there is a new version, Liftoff shows a card at the bottom left. "Install a
 
 The small button "i" explains a value in short. "Learn more" opens the matching place in this help. The button "?" at the top right opens the page for the current view.
 
+The help has its own window. You can leave it open while you work: when you change the view, it shows the matching page. Only these first steps stay until you choose another page.
+
 > Liftoff does not replace experience in building and test flying. What the calculation assumes is listed under [How Liftoff calculates](calculation.md).

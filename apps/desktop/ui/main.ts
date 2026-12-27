@@ -6,6 +6,7 @@ import {
   closeWindow,
   designModel,
   findAirfoils,
+  followInHelp,
   importAirfoils,
   insertPanelBreak,
   loadSettings,
@@ -19,6 +20,7 @@ import {
   reloadModels,
   saveModel,
   setMenu,
+  showHelp,
   showWindow,
   suggestedTail,
 } from "./backend.ts";
@@ -26,7 +28,7 @@ import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } 
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
-import { HelpPane, VIEW_HELP, helpButton, infoButton, openHelp } from "./help.ts";
+import { VIEW_HELP, helpButton, infoButton, onOpenHelp, openHelp } from "./help.ts";
 import type { HelpTarget } from "./help.ts";
 import { Inspector } from "./inspector.ts";
 import {
@@ -114,7 +116,11 @@ const modelsPage = new ModelsPage(byId("models"), {
 const reportLook = newLook(true);
 const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
 
-const helpPane = new HelpPane(byId("help"), language, texts[language]);
+/** What an open help window was last told to show. */
+let followedHelp: HelpTarget | undefined;
+onOpenHelp((target) => {
+  showHelp(target, texts[language].help.title).catch((error: unknown) => console.error("showHelp failed", error));
+});
 
 function currentHelp(): HelpTarget {
   if (modelsPage.isOpen) return "first-steps";
@@ -606,7 +612,6 @@ async function applySettings(changed: Settings): Promise<void> {
   if (languageOf(settings) !== language) {
     language = languageOf(settings);
     airfoilPage.translate(texts[language], wingSectionName());
-    helpPane.translate(language, texts[language]);
   }
   if (settings.airfoilFolder !== before.airfoilFolder) {
     outlines.clear();
@@ -702,6 +707,11 @@ function renderFrame(): void {
       return element("div", {}, caption, value, note);
     }),
   );
+  const help = currentHelp();
+  if (help !== followedHelp) {
+    followedHelp = help;
+    void followInHelp(help);
+  }
   void setMenu(t.menu).catch((error: unknown) => console.error("setMenu failed", error));
 }
 

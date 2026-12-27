@@ -1,4 +1,4 @@
-/* The small windows: about Liftoff and settings. */
+/* The small windows: about Liftoff, settings and help. */
 
 body {
   flex-direction: column;
@@ -473,4 +473,8 @@ dd {
 .settings .problem {
   margin: 12px 12px 0;
   color: var(--error);
+}
+
+.help .icon {
+  font-size: 19px;
 }
