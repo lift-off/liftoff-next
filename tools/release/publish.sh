@@ -2,8 +2,9 @@
 # Puts a version on GitHub Releases: collects the files, writes latest.json and creates a DRAFT with the tag
 # v<version>. Installed apps see the version only when the release is public. An older draft of the version is replaced.
 #
-#   tools/release/publish.sh              # a draft to look at on GitHub
-#   tools/release/publish.sh --publish    # public at once
+#   tools/release/publish.sh
+#
+# tools/release/go_live.sh publishes the draft after the test.
 #
 # Before that, for the same commit on main:
 #   1. Set the version in Cargo.toml and write docs/releases/<version>.de.md and .en.md, then push.
@@ -11,13 +12,6 @@
 #   3. gh workflow run release-builds.yml    # Windows and Linux
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-
-MODE=--draft
-case "${1:-}" in
-  "") ;;
-  --publish) MODE=--latest ;;
-  *) echo "Unknown option: $1" >&2; exit 1 ;;
-esac
 
 fail() {
   echo "$1" >&2
@@ -47,7 +41,8 @@ DMG="$MACOS/Liftoff-$VERSION.dmg"
 [[ "$(cat "$MACOS/commit.txt")" == "$COMMIT" ]] || fail "The macOS build is from another commit, run tools/release/build_macos.sh again."
 xcrun stapler validate "$DMG" >/dev/null || fail "$DMG is not notarized."
 
-RUN="$(gh run list --workflow release-builds.yml --commit "$COMMIT" --status success --limit 1 --json databaseId --jq '.[].databaseId')"
+RUN="$(gh run list --workflow release-builds.yml --commit "$COMMIT" --status success --limit 5 \
+  --json databaseId,displayTitle --jq '[.[] | select(.displayTitle == "Release builds")][0].databaseId // empty')"
 [[ -n "$RUN" ]] || fail "No finished build for Windows and Linux of this commit. Run: gh workflow run release-builds.yml"
 
 WORK="target/release-files/publish"
@@ -109,4 +104,4 @@ if [[ "$IS_DRAFT" == "true" ]]; then
   gh release delete "$TAG" --yes
 fi
 # gh creates the tag together with the release, so a failed upload leaves no tag behind.
-gh release create "$TAG" "$WORK/upload"/* --target "$COMMIT" --title "$TITLE" --notes-file "$WORK/notes.md" "$MODE"
+gh release create "$TAG" "$WORK/upload"/* --target "$COMMIT" --title "$TITLE" --notes-file "$WORK/notes.md" --draft

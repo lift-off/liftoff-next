@@ -84,6 +84,7 @@ fn main() {
             commands::open_requested,
             commands::find_old_liftoff,
             commands::choose_old_liftoff,
+            commands::find_old_airfoils,
             commands::copy_old_liftoff,
             commands::end_welcome,
             commands::own_models,
