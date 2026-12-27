@@ -5,6 +5,7 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::SystemTime;
 use std::{fs, io};
 
 use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
@@ -20,6 +21,7 @@ use crate::documents::{
     OpenModel,
 };
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
+use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
 use crate::{menu, panel_break, samples, wind_tunnel};
 
@@ -357,6 +359,7 @@ pub struct SettingsView {
     model_folder: Option<PathBuf>,
     airfoil_folder: PathBuf,
     is_default_airfoil_folder: bool,
+    automatic_updates: bool,
 }
 
 impl SettingsView {
@@ -367,6 +370,7 @@ impl SettingsView {
             model_folder: settings.model_folder.clone(),
             airfoil_folder: store.airfoil_folder().to_owned(),
             is_default_airfoil_folder: settings.airfoil_folder.is_none(),
+            automatic_updates: settings.updates.automatic,
         }
     }
 }
@@ -471,6 +475,60 @@ pub fn open_link(url: String) -> Result<(), FileProblem> {
         return Err(FileProblem::Invalid);
     }
     Ok(open_in_system(OsStr::new(&url))?)
+}
+
+/// Looks for an update if the last look is long enough ago. `None` if there is nothing to tell the
+/// user, also when the look failed.
+#[tauri::command]
+pub async fn automatic_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<AvailableUpdate>, FileProblem> {
+    let now = SystemTime::now();
+    let is_due = state.settings().settings().updates.is_check_due(now);
+    if !is_due || !updates::is_installed() {
+        return Ok(None);
+    }
+    // Before the request, so that a computer without a network does not try again at every start.
+    change_settings(&state, |settings| settings.updates.note_check(now))?;
+    let found = updates::find(&app).await.unwrap_or_default();
+    let settings = state.settings();
+    let skipping = &settings.settings().updates;
+    Ok(found.filter(|update| !skipping.is_skipped(&update.version)))
+}
+
+/// Also gives a version that the user skipped. `None` if the app is up to date.
+#[tauri::command]
+pub async fn find_update(app: AppHandle) -> Result<Option<AvailableUpdate>, UpdateProblem> {
+    updates::find(&app).await
+}
+
+#[tauri::command(async)]
+pub fn skip_update(state: State<AppState>, version: String) -> Result<(), FileProblem> {
+    let skip = |settings: &mut Settings| settings.updates.skipped_version = Some(version);
+    Ok(change_settings(&state, skip)?)
+}
+
+#[tauri::command]
+pub async fn download_update(app: AppHandle) -> Result<(), UpdateProblem> {
+    updates::download(&app).await
+}
+
+/// Ends the app. The UI has to ask about unsaved models first.
+#[tauri::command(async)]
+pub fn install_update(app: AppHandle) -> Result<(), UpdateProblem> {
+    updates::install(&app)
+}
+
+#[tauri::command(async)]
+pub fn set_automatic_updates(
+    app: AppHandle,
+    state: State<AppState>,
+    is_on: bool,
+) -> Result<(), FileProblem> {
+    change_settings(&state, |settings| settings.updates.automatic = is_on)?;
+    announce_settings(&app, &state);
+    Ok(())
 }
 
 /// Opens a folder or an address with the program that the system has for it.

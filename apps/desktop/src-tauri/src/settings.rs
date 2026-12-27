@@ -7,6 +7,7 @@ use liftoff_adapters::liftoff_file::CalculationMode;
 use serde::{Deserialize, Serialize};
 
 use crate::documents::write_file;
+use crate::updates::UpdateSettings;
 
 /// Liftoff makes this folder in the one that the user chooses. So it never searches a large folder
 /// for airfoils, and the same choice on two devices gives the same folder.
@@ -21,6 +22,7 @@ pub struct Settings {
     pub model_folder: Option<PathBuf>,
     /// Airfoils that the user imported. `None` means: in the data folder of the app.
     pub airfoil_folder: Option<PathBuf>,
+    pub updates: UpdateSettings,
 }
 
 /// What the UI can change without a dialog.
@@ -118,6 +120,11 @@ mod tests {
             },
             model_folder: Some(PathBuf::from("models")),
             airfoil_folder: Some(PathBuf::from("airfoils")),
+            updates: UpdateSettings {
+                automatic: false,
+                last_check_unix_s: Some(1_800_000_000),
+                skipped_version: Some("0.2.0".to_owned()),
+            },
         };
         store.change(settings.clone()).unwrap();
         store.change(settings.clone()).unwrap();
@@ -132,6 +139,20 @@ mod tests {
         fs::write(&path, "{ no settings").unwrap();
         let store = SettingsStore::open(path, PathBuf::new());
         assert_eq!(*store.settings(), Settings::default());
+    }
+
+    #[test]
+    fn a_file_from_before_the_updates_keeps_its_settings() {
+        let folder = TestFolder::new();
+        let path = folder.file("settings.json");
+        let old = r#"{ "language": "en", "theme": null, "calculationMode": "classic",
+            "modelFolder": "models", "airfoilFolder": null }"#;
+        fs::write(&path, old).unwrap();
+        let store = SettingsStore::open(path, PathBuf::new());
+        let settings = store.settings();
+        assert_eq!(settings.preferences.language, Some(Language::En));
+        assert_eq!(settings.model_folder, Some(PathBuf::from("models")));
+        assert_eq!(settings.updates, UpdateSettings::default());
     }
 
     #[test]
