@@ -67,7 +67,7 @@ fn height_at(side: &[Coordinate], x: f64) -> Option<f64> {
     side.windows(2).find_map(|pair| {
         let (a, b) = (pair[0], pair[1]);
         let is_between = a.x.min(b.x) <= x && x <= a.x.max(b.x) && a.x != b.x;
-        is_between.then(|| a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x))
+        is_between.then_some(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x))
     })
 }
 

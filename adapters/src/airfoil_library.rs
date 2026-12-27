@@ -186,6 +186,20 @@ impl AirfoilLibrary {
     }
 }
 
+/// Copies the airfoils of one folder to another, without the ones that are already there.
+pub fn copy_airfoils(from: &Path, to: &Path) -> io::Result<()> {
+    fs::create_dir_all(to)?;
+    let present = AirfoilLibrary::open(&[to])?;
+    for entry in AirfoilLibrary::open(&[from])?.entries {
+        let is_present = matches!(present.find(&entry.name), AirfoilNameMatch::Found(_));
+        let target = to.join(entry.path.file_name().unwrap_or_default());
+        if !is_present && !target.exists() {
+            fs::copy(&entry.path, target)?;
+        }
+    }
+    Ok(())
+}
+
 /// Whether the name contains every word of the text, compared like in a [search](AirfoilLibrary::search).
 pub fn name_matches(name: &str, text: &str) -> bool {
     let name = letters_and_digits(name);

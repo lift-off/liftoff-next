@@ -11,8 +11,6 @@ use liftoff_core::spar::{JoinerSizes, SparStation, spar};
 use liftoff_core::units::Millimeters;
 use serde::Serialize;
 
-pub const MODE: CalculationMode = CalculationMode::Modern;
-
 /// What the editor shows. A part is missing if it cannot be calculated, `problem` tells why.
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -254,10 +252,14 @@ impl From<CalculationError> for Problem {
     }
 }
 
-pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) -> DesignResult {
+pub fn design_model(
+    variant: &Variant,
+    airfoils: &AirfoilCharacteristicsByName,
+    mode: CalculationMode,
+) -> DesignResult {
     let mut variant = variant.to_domain();
     variant.wing_joiner.get_or_insert(WingJoinerShape::Round);
-    let (spar, spar_problem) = match spar(&variant, MODE) {
+    let (spar, spar_problem) = match spar(&variant, mode) {
         Ok(spar) => {
             let result = SparResult {
                 max_lift_n: spar.max_lift_n.0,
@@ -273,7 +275,7 @@ pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) 
         ..DesignResult::default()
     };
 
-    let design = match design::design_model(&variant, airfoils, MODE) {
+    let design = match design::design_model(&variant, airfoils, mode) {
         Ok(design) => design,
         Err(error) => {
             return DesignResult {
@@ -295,12 +297,12 @@ pub fn design_model(variant: &Variant, airfoils: &AirfoilCharacteristicsByName) 
     };
 
     let margin = design.recommended_static_margin_percent;
-    let range = neutral_point(&variant, airfoils, margin, MODE);
+    let range = neutral_point(&variant, airfoils, margin, mode);
     variant.neutral_point = NeutralPointInputs {
         min_lift_coefficient: variant.design.lift_coefficient,
         max_lift_coefficient: variant.design.lift_coefficient,
     };
-    let entered = neutral_point(&variant, airfoils, margin, MODE);
+    let entered = neutral_point(&variant, airfoils, margin, mode);
     match range.and_then(|range| Ok((range, entered?))) {
         Ok((range, entered)) => DesignResult {
             stability: stability(&range, &entered, &design.performance.points),
@@ -451,8 +453,9 @@ fn joiner_result(sizes: &JoinerSizes) -> JoinerResult {
 pub fn suggested_tail(
     variant: &Variant,
     airfoils: &AirfoilCharacteristicsByName,
+    mode: CalculationMode,
 ) -> Option<HorizontalTail> {
-    let design = design::design_model(&variant.to_domain(), airfoils, MODE).ok()?;
+    let design = design::design_model(&variant.to_domain(), airfoils, mode).ok()?;
     let tail = design.horizontal_tail;
     let chord_mm = tail.mean_chord_mm.0.round();
     let root_chord_mm = variant.wing.sections.first()?.chord_mm;
@@ -494,6 +497,8 @@ mod tests {
     use crate::documents::tests::test_documents;
     use crate::samples;
 
+    const MODE: CalculationMode = CalculationMode::Modern;
+
     /// The samples with their airfoils.
     fn sample_variants() -> Vec<(Variant, AirfoilCharacteristicsByName)> {
         let mut documents = test_documents();
@@ -513,7 +518,7 @@ mod tests {
     #[test]
     fn every_sample_is_stable_at_the_safe_level() {
         for (variant, airfoils) in sample_variants() {
-            let result = design_model(&variant, &airfoils);
+            let result = design_model(&variant, &airfoils, MODE);
             assert_eq!(result.problem, None);
             let stability = result.stability.unwrap();
             let centers = &stability.centers_of_gravity_mm;
@@ -526,10 +531,10 @@ mod tests {
     #[test]
     fn sweep_moves_the_neutral_point_and_the_center_of_gravity() {
         let (mut variant, airfoils) = sample_variants().swap_remove(0);
-        let straight = design_model(&variant, &airfoils).stability.unwrap();
+        let straight = design_model(&variant, &airfoils, MODE).stability.unwrap();
         let tip = variant.wing.sections.last_mut().unwrap();
         tip.sweep_offset_mm = tip.sweep_offset_mm.map(|offset| offset + 100.0);
-        let swept = design_model(&variant, &airfoils).stability.unwrap();
+        let swept = design_model(&variant, &airfoils, MODE).stability.unwrap();
         assert!(swept.neutral_point_mm > straight.neutral_point_mm);
         assert!(swept.centers_of_gravity_mm.safe > straight.centers_of_gravity_mm.safe);
     }
@@ -537,7 +542,7 @@ mod tests {
     #[test]
     fn every_sample_has_a_spar_and_joiner_sizes() {
         for (variant, airfoils) in sample_variants() {
-            let result = design_model(&variant, &airfoils);
+            let result = design_model(&variant, &airfoils, MODE);
             assert_eq!(result.spar_problem, None);
             let stations = result.spar.unwrap().stations;
             assert!(stations[0].bending_moment_nm > stations[1].bending_moment_nm);
@@ -550,7 +555,7 @@ mod tests {
     fn a_load_that_the_wing_cannot_carry_is_a_problem() {
         let (mut variant, airfoils) = sample_variants().swap_remove(0);
         variant.spar.as_mut().unwrap().max_speed_m_per_s = Some(200.0);
-        let result = design_model(&variant, &airfoils);
+        let result = design_model(&variant, &airfoils, MODE);
         let expected = Problem::SparTooWeak { position_mm: 0.0 };
         assert_eq!(result.spar_problem, Some(expected));
         assert!(result.stability.is_some());
@@ -559,7 +564,10 @@ mod tests {
     #[test]
     fn the_table_covers_the_entered_range() {
         let (variant, airfoils) = sample_variants().swap_remove(0);
-        let range = design_model(&variant, &airfoils).stability.unwrap().range;
+        let range = design_model(&variant, &airfoils, MODE)
+            .stability
+            .unwrap()
+            .range;
         assert_eq!(range.len(), 5);
         assert!(range.iter().all(|row| row.decalage_degrees.is_some()));
     }
@@ -572,7 +580,7 @@ mod tests {
             .as_mut()
             .unwrap()
             .distance_from_wing_mm = 100.0;
-        let result = design_model(&variant, &airfoils);
+        let result = design_model(&variant, &airfoils, MODE);
         assert_eq!(result.problem, Some(Problem::TailTooClose));
         assert!(result.overview.is_some());
     }
@@ -581,10 +589,10 @@ mod tests {
     fn the_suggested_tail_gives_a_stable_model() {
         for (mut variant, airfoils) in sample_variants() {
             variant.horizontal_tail = None;
-            let without = design_model(&variant, &airfoils);
+            let without = design_model(&variant, &airfoils, MODE);
             assert_eq!(without.problem, Some(Problem::MissingHorizontalTail));
-            variant.horizontal_tail = suggested_tail(&variant, &airfoils);
-            let stability = design_model(&variant, &airfoils).stability.unwrap();
+            variant.horizontal_tail = suggested_tail(&variant, &airfoils, MODE);
+            let stability = design_model(&variant, &airfoils, MODE).stability.unwrap();
             assert!(stability.centers_of_gravity_mm.safe < stability.neutral_point_mm);
         }
     }
@@ -603,5 +611,23 @@ mod tests {
             is_uncertain: true,
         };
         assert_eq!(best_glide_ratio(&points), Some(expected));
+    }
+
+    #[test]
+    fn the_classic_mode_gives_other_results() {
+        let glide_ratio = |mode| {
+            let mut documents = test_documents();
+            documents.set_mode(mode);
+            let model = documents.open_sample(samples::files().swap_remove(0));
+            let variant = &model.variants[0];
+            let airfoils = documents.characteristics(model.id, variant).unwrap();
+            let result = design_model(variant, airfoils, mode);
+            assert_eq!(result.problem, None);
+            result.overview.unwrap().best_glide_ratio.unwrap().value
+        };
+        let modern = glide_ratio(CalculationMode::Modern);
+        let classic = glide_ratio(CalculationMode::Classic);
+        assert!((modern - classic).abs() > 0.01);
+        assert!((modern / classic - 1.0).abs() < 0.3);
     }
 }

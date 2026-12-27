@@ -1,12 +1,12 @@
 use serde::Deserialize;
-use tauri::menu::{AboutMetadata, Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::{AppHandle, Wry};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Labels {
     about: String,
-    licenses: String,
+    settings: String,
     hide: String,
     hide_others: String,
     show_all: String,
@@ -36,7 +36,6 @@ pub struct Labels {
     zoom_out: String,
     zoom_reset: String,
     theme: String,
-    language: String,
     model: String,
     insert_break: String,
     delete_break: String,
@@ -65,8 +64,9 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
     };
 
     let application = SubmenuBuilder::new(app, "Liftoff")
-        .about_with_text(&labels.about, Some(AboutMetadata::default()))
-        .item(&item("licenses", &labels.licenses, None)?)
+        .item(&item("about", &labels.about, None)?)
+        .separator()
+        .item(&item("settings", &labels.settings, Some("CmdOrCtrl+,"))?)
         .separator()
         .hide_with_text(&labels.hide)
         .hide_others_with_text(&labels.hide_others)
@@ -121,7 +121,6 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .item(&item("zoomReset", &labels.zoom_reset, Some("CmdOrCtrl+0"))?)
         .separator()
         .item(&item("theme", &labels.theme, None)?)
-        .item(&item("language", &labels.language, None)?)
         .separator()
         .fullscreen_with_text(&labels.fullscreen)
         .build()?;

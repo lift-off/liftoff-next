@@ -1,5 +1,5 @@
 import type { HorizontalTail, Section, StabilityLevel, Variant } from "./model.ts";
-import type { Texts } from "./texts.ts";
+import type { Language, Texts } from "./texts.ts";
 
 /** A part is missing if it cannot be calculated. `problem` tells why. */
 export interface DesignResult {
@@ -183,6 +183,32 @@ export type FileProblem =
   | "openElsewhere"
   | "invalid";
 
+export interface Preferences {
+  /** `null` means: like the system. */
+  language: Language | null;
+  /** `null` means: like the system. */
+  theme: "paper" | "blueprint" | null;
+  calculationMode: "modern" | "classic";
+}
+
+export interface Settings extends Preferences {
+  /** Where the file dialogs start. `null` means: where the system suggests. */
+  modelFolder: string | null;
+  /** Airfoils that the user imported. */
+  airfoilFolder: string;
+  isDefaultAirfoilFolder: boolean;
+}
+
+/** What the about window shows about this build. */
+export interface About {
+  version: string;
+  neuralFoilLicense: string;
+  /** THIRD-PARTY.txt. */
+  libraries: string;
+}
+
+export type Folder = "models" | "airfoils";
+
 export interface OpenedFiles {
   models: OpenModel[];
   failed: { fileName: string; problem: FileProblem }[];
@@ -259,6 +285,9 @@ declare global {
         getCurrentWindow(): {
           onCloseRequested(handler: (request: CloseRequest) => void): Promise<() => void>;
           destroy(): Promise<void>;
+          show(): Promise<void>;
+          setFocus(): Promise<void>;
+          close(): Promise<void>;
         };
       };
     };
@@ -284,7 +313,29 @@ export const computePolars = (id: number, name: string) => invoke<boolean>("comp
 /** The models after a change of the airfoil library. */
 export const reloadModels = (ids: number[]) => invoke<OpenModel[]>("reload_models", { ids });
 
-export const notices = () => invoke<string[]>("notices");
+export const loadAbout = () => invoke<About>("about");
+
+export const loadSettings = () => invoke<Settings>("settings");
+
+/** Rejects with a `FileProblem`, like all changes of the settings. */
+export const changePreferences = (preferences: Preferences) => invoke<void>("change_preferences", { preferences });
+
+/** Lets the user choose a folder. */
+export const chooseFolder = (folder: Folder) => invoke<void>("choose_folder", { folder });
+
+export const resetFolder = (folder: Folder) => invoke<void>("reset_folder", { folder });
+
+/** Shows the folder in the file manager of the system. */
+export const showAirfoilFolder = () => invoke<void>("show_airfoil_folder");
+
+/** Every window hears of every change. */
+export const onSettings = (handler: (settings: Settings) => void) =>
+  window.__TAURI__.event.listen<Settings>("settings", (event) => handler(event.payload));
+
+export const showWindow = (window: "about" | "settings", title: string) => invoke<void>("show_window", { window, title });
+
+/** Opens the browser of the user. */
+export const openLink = (url: string) => invoke<void>("open_link", { url });
 
 /** The chord is for the speeds of the polars. `null` if nobody has the airfoil. */
 export const airfoilDetails = (id: number, name: string, chordMm: number) =>
@@ -327,3 +378,10 @@ export const onCloseRequested = (handler: () => void) =>
   });
 
 export const closeWindow = () => appWindow.destroy();
+
+export const closeSmallWindow = () => appWindow.close();
+
+export async function revealSmallWindow(): Promise<void> {
+  await appWindow.show();
+  await appWindow.setFocus();
+}

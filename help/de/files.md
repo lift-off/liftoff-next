@@ -4,6 +4,16 @@ Ein Modell ist eine Datei mit der Endung .liftoff. Sie enthält alle Varianten u
 
 Die Dateien liegen dort, wo du sie sicherst. Du kannst sie kopieren, verschicken und in einem Ordner deiner Cloud ablegen.
 
+<a id="folders"></a>
+## Ordner
+
+In den Einstellungen unter «Ablage» legst du fest:
+
+- **Modelle:** der Ordner, in dem Liftoff beim Öffnen und beim ersten Sichern beginnt.
+- **Eigene Profile:** der Ort für Profile, die du importierst. Liftoff legt dort den Ordner «Liftoff airfoils» an und kopiert deine Profile hinein. Der alte Ordner bleibt, wie er ist.
+
+Liegen beide Ordner in deiner Cloud, hast du alles auf mehreren Computern. Neue Profile von einem anderen Computer erscheinen nach dem nächsten Start.
+
 <a id="save"></a>
 ## Sichern
 

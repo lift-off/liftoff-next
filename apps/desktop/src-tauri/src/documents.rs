@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
-    AirfoilLibrary, ImportFailure, ImportReport, import_files, import_folder,
+    AirfoilLibrary, ImportFailure, ImportReport, copy_airfoils, import_files, import_folder,
 };
 use liftoff_adapters::legacy::{
     AirfoilNameMatch, ImportError, ImportNote, find_airfoil_name, import_airfoil, import_model,
@@ -16,10 +16,10 @@ use liftoff_adapters::liftoff_file::{
     self, Airfoil, LiftoffFile, ModelFile, Polar, ReadError, Variant, WriteError,
 };
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
+use liftoff_core::model::CalculationMode;
 use serde::Serialize;
 
 use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
-use crate::calculation::MODE;
 use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
 
 pub const MODEL_EXTENSION: &str = "liftoff";
@@ -30,6 +30,7 @@ pub type DocumentId = u32;
 pub struct Documents {
     library: AirfoilLibrary,
     airfoil_folders: AirfoilFolders,
+    mode: CalculationMode,
     open: BTreeMap<DocumentId, Document>,
     last_id: DocumentId,
 }
@@ -139,6 +140,7 @@ impl Documents {
         Self {
             library,
             airfoil_folders,
+            mode: CalculationMode::Modern,
             open: BTreeMap::new(),
             last_id: 0,
         }
@@ -268,6 +270,36 @@ impl Documents {
         self.view(id).map(|view| OpenModel { notes, ..view })
     }
 
+    pub fn mode(&self) -> CalculationMode {
+        self.mode
+    }
+
+    pub fn set_mode(&mut self, mode: CalculationMode) {
+        if mode == self.mode {
+            return;
+        }
+        self.mode = mode;
+        for document in self.open.values_mut() {
+            document.characteristics.clear();
+        }
+    }
+
+    /// Keeps the airfoils of the user in another folder from now on. Copies the present ones there
+    /// and leaves the old folder as it is.
+    pub fn move_own_airfoils(&mut self, folder: PathBuf) -> io::Result<()> {
+        copy_airfoils(&self.airfoil_folders.own, &folder)?;
+        let folders = AirfoilFolders {
+            shipped: self.airfoil_folders.shipped.clone(),
+            own: folder,
+        };
+        self.library = open_library(&folders)?;
+        self.airfoil_folders = folders;
+        for document in self.open.values_mut() {
+            document.characteristics.clear();
+        }
+        Ok(())
+    }
+
     /// `variants` are the ones on the screen. They can use other airfoils than the file.
     pub fn search_airfoils(
         &self,
@@ -344,7 +376,8 @@ impl Documents {
                 Some(airfoil) => Some(airfoil.to_domain()),
                 None => self.library.load(&name).ok().map(|a| a.to_domain()),
             };
-            let characteristics = airfoil.and_then(|a| AirfoilCharacteristics::new(&a, MODE).ok());
+            let characteristics =
+                airfoil.and_then(|a| AirfoilCharacteristics::new(&a, self.mode).ok());
             if let Some(characteristics) = characteristics {
                 document.characteristics.insert(name, characteristics);
             }
@@ -501,7 +534,7 @@ impl OldAirfoils {
 }
 
 /// Writes to a temporary file first, so that a crash never leaves half a model.
-fn write_file(path: &Path, content: &[u8]) -> io::Result<()> {
+pub fn write_file(path: &Path, content: &[u8]) -> io::Result<()> {
     let temporary = path.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
     let result = fs::File::create_new(&temporary)
         .and_then(|mut file| {
@@ -533,16 +566,16 @@ pub mod tests {
     use super::*;
     use crate::{calculation, samples};
 
-    struct TestFolder(PathBuf);
+    pub struct TestFolder(PathBuf);
 
     impl TestFolder {
-        fn new() -> Self {
+        pub fn new() -> Self {
             let path = std::env::temp_dir().join(format!("liftoff-{}", uuid::Uuid::new_v4()));
             fs::create_dir(&path).unwrap();
             Self(path)
         }
 
-        fn file(&self, name: &str) -> PathBuf {
+        pub fn file(&self, name: &str) -> PathBuf {
             self.0.join(name)
         }
     }
@@ -690,6 +723,26 @@ pub mod tests {
     }
 
     #[test]
+    fn own_airfoils_move_to_another_folder() {
+        let folder = TestFolder::new();
+        let (old, new) = (folder.file("old"), folder.file("new"));
+        let mut documents = Documents::new(folders(old.clone())).unwrap();
+        let airfoil = library().load("MH 32").unwrap();
+        let mine = "My airfoil";
+        documents.library.save(&old, mine, airfoil).unwrap();
+        documents.move_own_airfoils(new.clone()).unwrap();
+        documents.move_own_airfoils(new.clone()).unwrap();
+
+        let is_in = |documents: &Documents, folder: &Path| {
+            let mut entries = documents.library.entries().iter();
+            entries.any(|e| e.name == mine && e.is_in(folder))
+        };
+        assert!(is_in(&documents, &new));
+        assert_eq!(fs::read_dir(&new).unwrap().count(), 1);
+        assert!(is_in(&Documents::new(folders(old.clone())).unwrap(), &old));
+    }
+
+    #[test]
     fn missing_airfoils_are_found_in_a_folder() {
         let folder = TestFolder::new();
         let old = old_models()
@@ -730,9 +783,9 @@ pub mod tests {
                     .characteristics(model.id, &variant)
                     .unwrap()
                     .clone();
-                let filled = calculation::design_model(&variant, &airfoils);
+                let filled = calculation::design_model(&variant, &airfoils, documents.mode());
                 remove_filled_offsets(&mut variant);
-                let original = calculation::design_model(&variant, &airfoils);
+                let original = calculation::design_model(&variant, &airfoils, documents.mode());
                 assert_eq!(
                     format!("{filled:.6?}"),
                     format!("{original:.6?}"),
