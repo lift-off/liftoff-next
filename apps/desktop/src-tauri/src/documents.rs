@@ -35,7 +35,8 @@ pub type DocumentId = u32;
 pub struct Documents {
     library: AirfoilLibrary,
     airfoil_folders: AirfoilFolders,
-    mode: CalculationMode,
+    /// For models without a mode of their own.
+    default_mode: CalculationMode,
     open: BTreeMap<DocumentId, Document>,
     last_id: DocumentId,
 }
@@ -70,6 +71,8 @@ pub struct OpenModel {
     pub id: DocumentId,
     pub name: String,
     pub description: Option<String>,
+    /// `None` means: as in the settings.
+    pub calculation_mode: Option<liftoff_file::CalculationMode>,
     pub variants: Vec<Variant>,
     /// Airfoils that a section names, but that nobody has.
     pub missing_airfoils: Vec<String>,
@@ -182,7 +185,7 @@ impl Documents {
         Self {
             library,
             airfoil_folders,
-            mode: CalculationMode::Modern,
+            default_mode: CalculationMode::Modern,
             open: BTreeMap::new(),
             last_id: 0,
         }
@@ -284,6 +287,14 @@ impl Documents {
         }
     }
 
+    /// The next `save` writes the mode. `None` means: as in the settings.
+    pub fn set_mode(&mut self, id: DocumentId, mode: Option<liftoff_file::CalculationMode>) {
+        if let Some(document) = self.open.get_mut(&id) {
+            document.file.calculation_mode = mode;
+            document.characteristics.clear();
+        }
+    }
+
     pub fn path(&self, id: DocumentId) -> Option<&Path> {
         Some(&self.open.get(&id)?.stored.as_ref()?.path)
     }
@@ -380,15 +391,22 @@ impl Documents {
         self.view(id).map(|view| OpenModel { notes, ..view })
     }
 
-    pub fn mode(&self) -> CalculationMode {
-        self.mode
+    /// The one of the model or, if it has none, the one from the settings.
+    pub fn mode(&self, id: impl Into<Option<DocumentId>>) -> CalculationMode {
+        let document = id.into().and_then(|id| self.open.get(&id));
+        let own = document.and_then(|d| d.file.calculation_mode);
+        own.map_or(self.default_mode, Into::into)
     }
 
-    pub fn set_mode(&mut self, mode: CalculationMode) {
-        if mode == self.mode {
+    pub fn default_mode(&self) -> CalculationMode {
+        self.default_mode
+    }
+
+    pub fn set_default_mode(&mut self, mode: CalculationMode) {
+        if mode == self.default_mode {
             return;
         }
-        self.mode = mode;
+        self.default_mode = mode;
         for document in self.open.values_mut() {
             document.characteristics.clear();
         }
@@ -583,6 +601,7 @@ impl Documents {
         id: DocumentId,
         variant: &Variant,
     ) -> Option<&AirfoilCharacteristicsByName> {
+        let mode = self.mode(id);
         let document = self.open.get_mut(&id)?;
         for name in airfoil_names(std::slice::from_ref(variant)) {
             if document.characteristics.contains_key(&name) {
@@ -592,8 +611,7 @@ impl Documents {
                 Some(airfoil) => Some(airfoil.to_domain()),
                 None => self.library.load(&name).ok().map(|a| a.to_domain()),
             };
-            let characteristics =
-                airfoil.and_then(|a| AirfoilCharacteristics::new(&a, self.mode).ok());
+            let characteristics = airfoil.and_then(|a| AirfoilCharacteristics::new(&a, mode).ok());
             if let Some(characteristics) = characteristics {
                 document.characteristics.insert(name, characteristics);
             }
@@ -647,6 +665,7 @@ fn view(id: DocumentId, document: &Document, library: &AirfoilLibrary) -> OpenMo
         id,
         name: document.file.name.clone(),
         description: document.file.description.clone(),
+        calculation_mode: document.file.calculation_mode,
         variants,
         missing_airfoils: missing_airfoils(&document.file, library),
         is_saved: document.stored.is_some(),
@@ -985,6 +1004,40 @@ pub mod tests {
     }
 
     #[test]
+    fn a_model_can_have_its_own_calculation_mode() {
+        let folder = TestFolder::new();
+        let mut documents = test_documents();
+        let other = sample(&mut documents).id;
+        let model = sample(&mut documents);
+        let id = model.id;
+        let glide_ratio = |documents: &mut Documents, id| {
+            let mode = documents.mode(id);
+            let airfoils = documents.characteristics(id, &model.variants[0]).unwrap();
+            calculation::design_model(&model.variants[0], airfoils, mode)
+                .key_figures()
+                .best_glide_ratio
+        };
+        let modern = glide_ratio(&mut documents, id);
+        documents.set_mode(id, Some(liftoff_file::CalculationMode::Classic));
+        let classic = glide_ratio(&mut documents, id);
+        assert_ne!(classic, modern);
+        assert_eq!(glide_ratio(&mut documents, other), modern);
+
+        let path = folder.file("model.liftoff");
+        documents
+            .save(id, model.variants.clone(), &path, false)
+            .unwrap();
+        let mut reopened = test_documents();
+        let id = reopened.open(&path, &[]).unwrap().id;
+        assert_eq!(glide_ratio(&mut reopened, id), classic);
+
+        reopened.set_mode(id, None);
+        assert_eq!(glide_ratio(&mut reopened, id), modern);
+        reopened.set_default_mode(CalculationMode::Classic);
+        assert_eq!(glide_ratio(&mut reopened, id), classic);
+    }
+
+    #[test]
     fn a_renamed_model_renames_its_file_but_never_replaces_another_one() {
         let folder = TestFolder::new();
         let mut documents = test_documents();
@@ -1264,9 +1317,11 @@ pub mod tests {
                     .characteristics(model.id, &variant)
                     .unwrap()
                     .clone();
-                let filled = calculation::design_model(&variant, &airfoils, documents.mode());
+                let filled =
+                    calculation::design_model(&variant, &airfoils, documents.mode(model.id));
                 remove_filled_offsets(&mut variant);
-                let original = calculation::design_model(&variant, &airfoils, documents.mode());
+                let original =
+                    calculation::design_model(&variant, &airfoils, documents.mode(model.id));
                 assert_eq!(
                     format!("{filled:.6?}"),
                     format!("{original:.6?}"),

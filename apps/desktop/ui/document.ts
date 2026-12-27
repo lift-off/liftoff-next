@@ -1,4 +1,4 @@
-import type { Note, OpenModel } from "./backend.ts";
+import type { CalculationMode, Note, OpenModel } from "./backend.ts";
 import { sectionsOf, withDetails, withReplacedAirfoil, withSuggestions } from "./model.ts";
 import type { Selection, Suggestions, Variant } from "./model.ts";
 
@@ -25,9 +25,10 @@ export class ModelDocument {
   #savedName: string;
   #origin: Origin;
   #description: string;
+  #calculationMode: CalculationMode | null;
   /** The backend changed one of its airfoils since the last save. */
   #isAirfoilChanged = false;
-  #saved: { description: string; variants: Map<VariantHistory, Variant> };
+  #saved: { description: string; calculationMode: CalculationMode | null; variants: Map<VariantHistory, Variant> };
 
   constructor(model: OpenModel, origin: Origin) {
     this.#model = model;
@@ -36,6 +37,7 @@ export class ModelDocument {
     this.notes = model.notes;
     this.histories = model.variants.map((variant) => new VariantHistory(variant));
     this.#description = model.description ?? "";
+    this.#calculationMode = model.calculationMode;
     this.#saved = this.#state();
     this.history = this.histories[0]!;
   }
@@ -61,6 +63,15 @@ export class ModelDocument {
     return this.#description;
   }
 
+  /** `null` means: as in the settings. */
+  get calculationMode(): CalculationMode | null {
+    return this.#calculationMode;
+  }
+
+  setCalculationMode(mode: CalculationMode | null): void {
+    this.#calculationMode = mode;
+  }
+
   get origin(): Origin {
     return this.#origin;
   }
@@ -76,7 +87,8 @@ export class ModelDocument {
   }
 
   get isEdited(): boolean {
-    const { description, variants } = this.#saved;
+    const { description, calculationMode, variants } = this.#saved;
+    if (this.#calculationMode !== calculationMode) return true;
     if (this.#name !== this.#savedName || this.#isAirfoilChanged || this.#description !== description || this.histories.length !== variants.size) return true;
     const saved = [...variants];
     return this.histories.some((history, i) => history !== saved[i]![0] || history.variant !== saved[i]![1]);
@@ -102,6 +114,7 @@ export class ModelDocument {
     this.#isAirfoilChanged = false;
     this.#saved = {
       description: this.#description,
+      calculationMode: this.#calculationMode,
       variants: new Map(this.histories.map((history, i) => [history, variants[i]!])),
     };
   }
@@ -121,7 +134,7 @@ export class ModelDocument {
   }
 
   #state() {
-    return { description: this.#description, variants: new Map(this.histories.map((history) => [history, history.variant])) };
+    return { description: this.#description, calculationMode: this.#calculationMode, variants: new Map(this.histories.map((history) => [history, history.variant])) };
   }
 
   markAirfoilChanged(): void {

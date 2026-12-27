@@ -48,7 +48,7 @@ fn main() {
                 shipped: airfoils,
                 own: settings.airfoil_folder().to_owned(),
             })?;
-            documents.set_mode(settings.settings().preferences.calculation_mode.into());
+            documents.set_default_mode(settings.settings().preferences.calculation_mode.into());
             let recent = RecentModels::open(data.join("recent.json"));
             let state = commands::AppState::new(documents, settings, recent);
             // Windows and Linux name a double-clicked file here. macOS sends an event.

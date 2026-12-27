@@ -28,7 +28,15 @@ Das alte Programm hatte einige Fehler, die behoben sind. Darum können Werte abw
 - Der Schwerpunkt weicht meist um weniger als 1 mm ab, bei einzelnen Profilen um einige Millimeter.
 - Bei Flügeln mit mehreren Knicken konnte der alte Holm stellenweise zu schwach werden, weil die Dicke falsch gelesen wurde.
 
-Willst du mit früher vergleichen, wähle in den Einstellungen unter «Berechnung» den Modus «Klassisch». Dann rechnet Liftoff wie die alte Version, samt ihren Fehlern. Links unten im Fenster und auf den Berichten steht dann «klassisch». Zum Bauen ist «Neu» die bessere Wahl.
+<a id="mode"></a>
+## Neu oder klassisch rechnen
+
+Es gibt zwei Rechenmodi. «Neu» rechnet mit den behobenen Fehlern. «Klassisch» rechnet wie die alte Version, samt ihren Fehlern. So kannst du mit früher vergleichen oder bei Werten bleiben, mit denen du Erfahrung hast. Für neue Modelle ist «Neu» die bessere Wahl. Beim Holm gilt das besonders, weil er mit «Klassisch» bei mehreren Knicken zu schwach werden kann.
+
+- **Für ein Modell:** Klicke links unten auf «Rechenmodus» und wähle ihn unter «Modell und Varianten». Die Wahl gilt für alle Varianten und wird mit dem Modell gesichert.
+- **Für alle anderen Modelle:** Wähle ihn in den Einstellungen unter «Berechnung».
+
+Der Modus steht immer links unten im Fenster und auf jedem Bericht. Wenn du Modelle aus dem alten Liftoff übernimmst, fragt Liftoff, wie es sie rechnen soll.
 
 <a id="sources"></a>
 ## Quellen

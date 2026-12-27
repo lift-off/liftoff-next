@@ -1,4 +1,4 @@
-import type { DesignResult, Details, JoinerMaterial, Performance, Problem, Spar, Stability } from "./backend.ts";
+import type { CalculationMode, DesignResult, Details, JoinerMaterial, Performance, Problem, Spar, Stability } from "./backend.ts";
 import { lineChart } from "./charts.ts";
 import { element } from "./dom.ts";
 import { planScale, rootProfile, scalePlan, sparSketch } from "./figures.ts";
@@ -24,7 +24,7 @@ export interface ReportInput {
   /** How the design report shows the model. */
   look: Look;
   /** Calculated like the old Liftoff. */
-  isClassic: boolean;
+  calculationMode: CalculationMode;
   date: string;
   t: Texts;
   format(value: number, decimals?: number, minDecimals?: number): string;
@@ -45,8 +45,8 @@ const MATERIALS: JoinerMaterial[] = ["carbon", "glass", "steel"];
 /** The A4 sheets of a report. */
 export function reportSheets(report: Report, input: ReportInput): HTMLElement[] {
   const pages = PAGES[report](input);
-  const { modelName, variant, isClassic, date, t } = input;
-  const madeWith = isClassic ? `${t.reports.madeWith}, ${t.reports.classicMode}` : t.reports.madeWith;
+  const { modelName, variant, calculationMode, date, t } = input;
+  const madeWith = `${t.reports.madeWith} · ${t.modelDetails.calculationMode}: ${t.calculationModes[calculationMode]}`;
   return pages.map((content, i) => {
     const subject = report === "comparison" ? modelName : [modelName, variant.name].filter(Boolean).join(", ");
     const number = pages.length > 1 ? t.reports.page(i + 1, pages.length) : "";

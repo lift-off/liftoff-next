@@ -1,4 +1,5 @@
 import { createVariant } from "./backend.ts";
+import type { CalculationMode } from "./backend.ts";
 import { VariantHistory } from "./document.ts";
 import type { ModelDocument, VariantDraft } from "./document.ts";
 import { ask, element } from "./dom.ts";
@@ -16,11 +17,12 @@ interface Row {
 
 export interface ModelDetails {
   description: string;
+  calculationMode: CalculationMode | null;
   drafts: VariantDraft[];
 }
 
-/** Lets the user describe the model and arrange its variants. `undefined` means canceled. */
-export async function askModelDetails(doc: ModelDocument, t: Texts): Promise<ModelDetails | undefined> {
+/** Lets the user describe the model, choose its calculation mode and arrange its variants. `undefined` means canceled. */
+export async function askModelDetails(doc: ModelDocument, defaultMode: CalculationMode, t: Texts): Promise<ModelDetails | undefined> {
   const texts = t.modelDetails;
   const button = (textContent: string, action: () => void) => {
     const node = element("button", { type: "button", textContent });
@@ -36,6 +38,13 @@ export async function askModelDetails(doc: ModelDocument, t: Texts): Promise<Mod
   });
 
   const modelDescription = element("textarea", { value: doc.description, rows: 3 });
+  const modes: [CalculationMode | "", string][] = [
+    ["", texts.modeAsInSettings(t.calculationModes[defaultMode])],
+    ["modern", t.calculationModes.modern],
+    ["classic", t.calculationModes.classic],
+  ];
+  const mode = element("select", {}, ...modes.map(([value, textContent]) => element("option", { value, textContent })));
+  mode.value = doc.calculationMode ?? "";
   const list = element("div", { className: "variant-list" });
   let rows = doc.histories.map((history, i) =>
     newRow(history, undefined, history.variant.name || `${t.variant} ${i + 1}`, history.variant.description ?? ""),
@@ -82,6 +91,8 @@ export async function askModelDetails(doc: ModelDocument, t: Texts): Promise<Mod
   form.append(
     element("h2", { textContent: texts.title }),
     field(texts.modelDescription, modelDescription),
+    field(texts.calculationMode, mode),
+    element("small", { textContent: texts.modeNote }),
     element("h2", { textContent: texts.variants }),
     list,
     button(texts.newVariant, () => add(undefined, texts.newVariantName)),
@@ -98,5 +109,6 @@ export async function askModelDetails(doc: ModelDocument, t: Texts): Promise<Mod
     name: name.value,
     description: description.value,
   }));
-  return { description: modelDescription.value, drafts: await Promise.all(drafts) };
+  const calculationMode = (mode.value || null) as CalculationMode | null;
+  return { description: modelDescription.value, calculationMode, drafts: await Promise.all(drafts) };
 }

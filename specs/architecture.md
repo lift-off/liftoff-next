@@ -140,7 +140,7 @@ Decided by Marc: own models and own airfoils of the old Liftoff are copied, samp
 - Own and shipped airfoils lie in the same old folder. An airfoil belongs to the user if the library has none with the same name, coordinates and polars.
 - A changed airfoil with a known name comes as "RG 15 (own version)", and the copied models use it. The shipped one stays.
 - The models go to the folder for models from the settings, or to `Liftoff` in the documents. Nothing is replaced, a second copy gets a number.
-- The page compares center of gravity and best glide ratio of the first variant in both calculation modes. The user can keep the classic mode.
+- The page compares center of gravity and best glide ratio of the first variant in both calculation modes. The user can keep the classic mode for the copied models. Their files then name it.
 - Decided by Marc: the welcome page offers four equal choices: a new model with a tour, the models of the old Liftoff, a sample, or a start without a tour. The paths of the old files stay hidden until the user asks for them.
 - The tour shows short hints next to the real controls on every page of a model. The app stays usable, and the tour goes along when the user opens another page. The help menu starts the tour and the welcome page again.
 - The VirtualStore and the whole way on Windows are not tested yet.
@@ -153,7 +153,7 @@ Proposed. The code is in `settings.rs` and `windows.rs`.
 - The settings are in `settings.json` in the data folder of the app. Without a readable file, the app starts with the default settings.
 - A change is saved at once, and every window hears of it.
 - Language and appearance follow the system until the user chooses something else.
-- The calculation mode applies to all models. In classic mode the sidebar and every report page say so. The mode per model from the file format is not used yet.
+- Decided by Marc: a model can have its own calculation mode, above all for old models. It is in the model file and applies to all variants. The mode from the settings applies to all other models. The sidebar and every report page name the mode that counts. Changing it is no undo step.
 - The folder for models is only where the dialogs start. A saved model stays in its own folder.
 - For own airfoils, Liftoff makes a folder `Liftoff airfoils` in the chosen one. Otherwise it would search a whole cloud folder for airfoils at every start. It copies the present airfoils there, replaces nothing and never deletes the old folder.
 - Updates are described in [infrastructure.md](infrastructure.md#updates). Only Rust can call the updater, the UI has no permission for it.

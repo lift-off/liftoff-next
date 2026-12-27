@@ -65,7 +65,7 @@ const de = {
     modernHint: "Empfohlen. Mit den behobenen Fehlern.",
     classic: "Wie bisher rechnen",
     classicHint: "Gleiche Zahlen wie im alten Liftoff, samt seinen Fehlern.",
-    later: "Du kannst das jederzeit in den Einstellungen ändern.",
+    later: "Das gilt für die übernommenen Modelle. Du kannst es später bei jedem Modell einzeln ändern: Klicke links unten auf «Rechenmodus».",
   },
   places: {
     title: "Wo du alles wiederfindest",
@@ -176,7 +176,7 @@ const en: Texts = {
     modernHint: "Recommended. With the errors fixed.",
     classic: "Calculate as before",
     classicHint: "Same numbers as in the old Liftoff, including its errors.",
-    later: "You can change this in the settings at any time.",
+    later: "This applies to the models you brought over. You can change it later for each model: click “Calculation mode” at the bottom left.",
   },
   places: {
     title: "Where to find everything",

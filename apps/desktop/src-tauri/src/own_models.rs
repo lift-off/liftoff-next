@@ -65,10 +65,12 @@ fn collect(folder: &Path, depth: u32, found: &mut Vec<PathBuf>) {
 
 impl OwnModel {
     /// `None` if the file holds something else than a model.
-    pub fn read(path: PathBuf, model_folder: &Path, mode: CalculationMode) -> Option<Self> {
+    ///
+    /// `default_mode` is for models without a mode of their own.
+    pub fn read(path: PathBuf, model_folder: &Path, default_mode: CalculationMode) -> Option<Self> {
         let content = fs::read(&path).unwrap_or_default();
         let preview = match liftoff_file::read(&content) {
-            Ok(LiftoffFile::Model(file)) => Some(Preview::new(&file, mode)),
+            Ok(LiftoffFile::Model(file)) => Some(Preview::new(&file, default_mode)),
             Ok(LiftoffFile::Airfoil(_)) => return None,
             Err(_) => None,
         };
@@ -89,7 +91,8 @@ impl OwnModel {
 }
 
 impl Preview {
-    fn new(file: &ModelFile, mode: CalculationMode) -> Self {
+    fn new(file: &ModelFile, default_mode: CalculationMode) -> Self {
+        let mode = file.calculation_mode.map_or(default_mode, Into::into);
         let mut variant = file.variants[0].clone();
         fill_missing_offsets(&mut variant);
         let airfoils = file_characteristics(file, &variant, mode);

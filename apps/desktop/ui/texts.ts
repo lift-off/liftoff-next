@@ -40,6 +40,9 @@ const de = {
   modelDetails: {
     title: "Modell und Varianten",
     modelDescription: "Beschreibung des Modells",
+    calculationMode: "Rechenmodus",
+    modeAsInSettings: (mode: string) => `Wie in den Einstellungen (${mode})`,
+    modeNote: "Gilt für alle Varianten. «Klassisch» rechnet wie das alte Liftoff, samt seinen Fehlern. Bei mehreren Knicken kann der Holm damit zu schwach werden.",
     variants: "Varianten",
     name: "Name",
     description: "Beschreibung",
@@ -307,7 +310,6 @@ const de = {
     turnHint: "Ziehen dreht das Modell in der Vorschau. Doppelklick stellt es zurück.",
     pdfHint: "Gedruckt wird genau diese Vorschau. Im Druckdialog kannst du sie auch als PDF sichern.",
     madeWith: "Berechnet mit Liftoff",
-    classicMode: "klassischer Rechenmodus",
     page: (page: number, count: number) => `Seite ${page} von ${count}`,
     names: {
       design: "Modellauslegung",
@@ -501,7 +503,7 @@ const de = {
       classic: ["Klassisch", "Wie das alte Liftoff, samt seinen Fehlern. Gut, um Ergebnisse mit früher zu vergleichen."],
     },
     modeNote:
-      "Gilt sofort für alle Modelle. Die Modelle selbst ändern sich nicht. Vor allem Gleitzahl und Sinken unterscheiden sich. Achtung: «Klassisch» kann bei mehreren Knicken einen zu schwachen Holm ergeben.",
+      "Gilt für alle Modelle ohne eigenen Rechenmodus. Einen eigenen wählst du beim Modell unter «Modell und Varianten». Vor allem Gleitzahl und Sinken unterscheiden sich. Achtung: «Klassisch» kann bei mehreren Knicken einen zu schwachen Holm ergeben.",
     models: "Modelle",
     noModelFolder: "Kein fester Ordner",
     modelsNote: "Hier beginnt Liftoff beim Öffnen und beim ersten Sichern.",
@@ -543,8 +545,11 @@ const de = {
     releases: "Downloads öffnen",
     close: "Schliessen",
   },
-  classicMode: "Klassisch gerechnet",
-  classicModeHint: "Liftoff rechnet wie die alte Version, samt ihren Fehlern. Klicken öffnet die Einstellungen.",
+  calculationModes: { modern: "Neu", classic: "Klassisch" },
+  modeHints: {
+    modern: "Liftoff rechnet mit behobenen Fehlern. Klicken, um den Modus für dieses Modell zu ändern.",
+    classic: "Liftoff rechnet wie die alte Version, samt ihren Fehlern. Klicken, um den Modus für dieses Modell zu ändern.",
+  },
   about: {
     slogan: "Modellsegler entwerfen, rechnen, bauen und fliegen.",
     beta: "Beta",
@@ -678,6 +683,9 @@ const en: Texts = {
   modelDetails: {
     title: "Model and variants",
     modelDescription: "Description of the model",
+    calculationMode: "Calculation mode",
+    modeAsInSettings: (mode) => `As in the settings (${mode})`,
+    modeNote: "Applies to all variants. \"Classic\" calculates like the old Liftoff, including its errors. With several panel breaks, the spar can then be too weak.",
     variants: "Variants",
     name: "Name",
     description: "Description",
@@ -944,7 +952,6 @@ const en: Texts = {
     turnHint: "Drag the model in the preview to turn it. A double-click resets it.",
     pdfHint: "This preview is exactly what gets printed. The print dialog can also save it as PDF.",
     madeWith: "Calculated with Liftoff",
-    classicMode: "classic calculation mode",
     page: (page, count) => `Page ${page} of ${count}`,
     names: {
       design: "Model design",
@@ -1138,7 +1145,7 @@ const en: Texts = {
       classic: ["Classic", "Like the old Liftoff, including its errors. Good for comparing with earlier results."],
     },
     modeNote:
-      "Applies to all models at once. The models themselves do not change. Mostly glide ratio and sink rate differ. Caution: with several panel breaks, \"Classic\" can give a spar that is too weak.",
+      "Applies to all models without a calculation mode of their own. You choose that in the model under \"Model and variants\". Mostly glide ratio and sink rate differ. Caution: with several panel breaks, \"Classic\" can give a spar that is too weak.",
     models: "Models",
     noModelFolder: "No fixed folder",
     modelsNote: "Liftoff starts here when you open a model or save it for the first time.",
@@ -1180,8 +1187,11 @@ const en: Texts = {
     releases: "Open Downloads",
     close: "Close",
   },
-  classicMode: "Classic calculation",
-  classicModeHint: "Liftoff calculates like the old version, including its errors. Click to open the settings.",
+  calculationModes: { modern: "New", classic: "Classic" },
+  modeHints: {
+    modern: "Liftoff calculates with the old errors fixed. Click to change the mode of this model.",
+    classic: "Liftoff calculates like the old version, including its errors. Click to change the mode of this model.",
+  },
   about: {
     slogan: "Design, calculate, build and fly model gliders.",
     beta: "Beta",
