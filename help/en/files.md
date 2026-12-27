@@ -19,6 +19,7 @@ If both folders are in your cloud, you have everything on several computers. New
 
 - You always work on one model. When you go back to "Models", it stays open with all changes. When you close it or quit, Liftoff asks whether you want to save.
 - "Recently opened" lists your last ten models. If one is missing, its file was moved or deleted. Then use "Open…".
+- You change the name of the model at the top left. The next time you save, the file gets this name too, unless another file there already has it.
 - A dot next to the name means there are unsaved changes.
 - Samples always stay as they are. Saving creates a model of your own.
 - If another program changed the file in the meantime, Liftoff asks before it overwrites it.

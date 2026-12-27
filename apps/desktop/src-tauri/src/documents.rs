@@ -247,15 +247,21 @@ impl Documents {
         self.id_of(path).is_some()
     }
 
+    /// The file gets the name too, as soon as the model is saved.
+    pub fn rename(&mut self, id: DocumentId, name: String) {
+        if let Some(document) = self.open.get_mut(&id) {
+            document.file.name = name;
+        }
+    }
+
     /// Folder and file name for the save dialog.
     pub fn suggested_place(&self, id: DocumentId) -> Option<(Option<PathBuf>, String)> {
         let document = self.open.get(&id)?;
-        let name = document.file.name.replace(['/', '\\', ':'], "-");
-        Some((document.folder.clone(), format!("{name}.{MODEL_EXTENSION}")))
+        Some((document.folder.clone(), file_name_for(&document.file.name)))
     }
 
     /// Writes the model. A model that gets a new place also gets a new name, and a new id if it is
-    /// a copy.
+    /// a copy. The file of a renamed model gets the new name if no other file has it.
     pub fn save(
         &mut self,
         id: DocumentId,
@@ -271,6 +277,7 @@ impl Documents {
             return Err(FileProblem::OpenElsewhere);
         }
 
+        let mut place = path.clone();
         let mut file = document.file.clone();
         file.variants = variants;
         for variant in &mut file.variants {
@@ -286,6 +293,12 @@ impl Documents {
                 if is_changed && !may_overwrite_changes {
                     return Err(FileProblem::ChangedOutside);
                 }
+                if !is_named(&stored.content, &file.name) {
+                    let renamed = place_in(path.parent().unwrap_or(path), &file.name);
+                    if !renamed.exists() {
+                        place = renamed;
+                    }
+                }
             }
             stored => {
                 if stored.is_some() {
@@ -299,11 +312,14 @@ impl Documents {
             WriteError::NewerVersion(_) => FileProblem::NewerVersion,
             WriteError::Invalid(_) => FileProblem::Invalid,
         })?;
-        write_file(path, content.as_bytes())?;
+        write_file(&place, content.as_bytes())?;
+        if place != *path && path.exists() {
+            fs::remove_file(path)?;
+        }
         document.file = file;
         document.folder = path.parent().map(Path::to_owned);
         document.stored = Some(Stored {
-            path: path.canonicalize()?,
+            path: place.canonicalize()?,
             content: content.into_bytes(),
         });
         self.view(id).ok_or(FileProblem::Inaccessible)
@@ -618,7 +634,13 @@ fn rename_airfoils(file: &mut ModelFile, renamed: &[Renamed]) {
 
 /// Where the copy of an old model goes if nothing is in the way.
 pub fn place_in(folder: &Path, name: &str) -> PathBuf {
-    folder.join(format!("{name}.{MODEL_EXTENSION}"))
+    folder.join(file_name_for(name))
+}
+
+/// Without the characters that Windows does not allow in file names.
+fn file_name_for(name: &str) -> String {
+    let name = name.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-");
+    format!("{name}.{MODEL_EXTENSION}")
 }
 
 fn free_place(folder: &Path, name: &str) -> PathBuf {
@@ -627,6 +649,10 @@ fn free_place(folder: &Path, name: &str) -> PathBuf {
         .chain(numbered)
         .find(|place| !place.exists())
         .expect("there is always another number")
+}
+
+fn is_named(content: &[u8], name: &str) -> bool {
+    matches!(liftoff_file::read(content), Ok(LiftoffFile::Model(file)) if file.name == name)
 }
 
 /// The old Liftoff keeps its airfoils in a folder next to the models.
@@ -788,6 +814,34 @@ pub mod tests {
         let airfoils = &documents.open[&model.id].file.airfoils;
         assert!(airfoils.keys().eq(["JX-GT3-100"]));
         assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_renamed_model_renames_its_file_but_never_replaces_another_one() {
+        let folder = TestFolder::new();
+        let mut documents = test_documents();
+        let model = sample(&mut documents);
+        let first = folder.file("First.liftoff");
+        documents
+            .save(model.id, model.variants.clone(), &first, false)
+            .unwrap();
+
+        documents.rename(model.id, "Second".to_owned());
+        documents
+            .save(model.id, model.variants.clone(), &first, false)
+            .unwrap();
+        let second = folder.file("Second.liftoff").canonicalize().unwrap();
+        assert_eq!(documents.path(model.id), Some(second.as_path()));
+        assert!(!first.exists());
+
+        fs::write(folder.file("Taken.liftoff"), "other").unwrap();
+        documents.rename(model.id, "Taken".to_owned());
+        let saved = documents
+            .save(model.id, model.variants, &second, false)
+            .unwrap();
+        assert_eq!(saved.name, "Taken");
+        assert_eq!(documents.path(model.id), Some(second.as_path()));
+        assert_eq!(fs::read(folder.file("Taken.liftoff")).unwrap(), b"other");
     }
 
     #[test]

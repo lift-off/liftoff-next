@@ -316,3 +316,15 @@ test("a new suggestion is no unsaved change and no undo step", () => {
   assert.ok(!doc.isUnsaved);
   assert.equal(doc.history.variant.design.wingLoadingGPerDm2, 40);
 });
+
+test("a new name has to be saved, an empty one is ignored", () => {
+  const doc = new ModelDocument(openModel(variant), "file");
+  const { name } = doc;
+  doc.rename("  ");
+  assert.equal(doc.name, name);
+  assert.equal(doc.isUnsaved, false);
+  doc.rename(" Thermikschreck ");
+  assert.equal(doc.name, "Thermikschreck");
+  assert.equal(doc.savedName, name);
+  assert.equal(doc.isUnsaved, true);
+});

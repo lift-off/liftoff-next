@@ -12,7 +12,7 @@ Mit Liftoff legst du ein Segelflugmodell aus: Du beginnst mit wenigen Zahlen, un
 
 Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
 
-Im Menü «Hilfe» startest du den «Rundgang» mit vier Hinweisen. «Willkommen» zeigt noch einmal die Seite vom ersten Start.
+Im Menü «Hilfe» startest du den «Rundgang». Er führt mit kurzen Hinweisen durch alle Seiten eines Modells. «Willkommen» zeigt noch einmal die Seite vom ersten Start.
 
 ## Dein eigenes Modell
 
