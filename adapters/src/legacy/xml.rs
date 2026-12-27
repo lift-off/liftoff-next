@@ -21,6 +21,8 @@ pub enum ImportError {
     NoUsableVariant,
     /// The airfoil has too few points for an upper and a lower side.
     NoOutline,
+    /// The file has no polar with at least one point.
+    NoPolars,
 }
 
 impl fmt::Display for ImportError {
@@ -31,6 +33,7 @@ impl fmt::Display for ImportError {
             Self::InvalidNumber { field, text } => write!(f, "{field}: \"{text}\" is no number"),
             Self::NoUsableVariant => write!(f, "no variant has a complete wing"),
             Self::NoOutline => write!(f, "the airfoil has no upper and lower side"),
+            Self::NoPolars => write!(f, "the file has no polars"),
         }
     }
 }
@@ -105,7 +108,7 @@ pub(super) fn attribute_number(node: Node<'_, '_>, name: &str) -> Result<f64, Im
     })
 }
 
-fn number(field: &str, text: Option<&str>) -> Result<Option<f64>, ImportError> {
+pub(super) fn number(field: &str, text: Option<&str>) -> Result<Option<f64>, ImportError> {
     let text = text.unwrap_or_default().trim();
     if text.is_empty() {
         return Ok(None);
