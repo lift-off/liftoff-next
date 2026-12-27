@@ -61,7 +61,7 @@ Decided: the desktop app goes public as a beta. Proposed is how:
 Once:
 
 1. `tools/release/tauri.sh signer generate -w ~/.tauri/liftoff.key` creates the update key. Keep a copy of the key and its password in a safe place. Without them, installed apps never accept another update.
-2. Put the content of `liftoff.key.pub` into `plugins.updater.pubkey` in `tauri.conf.json`.
+2. Put the content of `liftoff.key.pub` into `plugins.updater.pubkey` in `tauri.conf.json`. Done for the key `ECF2B16A6694EE68`.
 3. Set the GitHub secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 4. `rustup target add x86_64-apple-darwin`
 
