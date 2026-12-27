@@ -48,10 +48,10 @@ export class Panel {
   update(state: PanelState): void {
     if (state.view !== this.#state?.view || state.t !== this.#state.t) this.#slider = undefined;
     this.#state = state;
-    this.#root.hidden = state.view === "form";
+    this.#root.hidden = state.view === "form" || state.view === "design";
     this.#root.dataset["view"] = state.view;
     const { view, result } = state;
-    if (view === "form" || !result) return;
+    if (this.#root.hidden || !result) return;
     const { stability, performance, spar, problem, sparProblem } = result;
     if (view === "centerOfGravity") this.#show(stability && this.#centerOfGravity(stability), problem);
     if (view === "performance") this.#show(performance && this.#performance(performance), problem);

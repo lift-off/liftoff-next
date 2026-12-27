@@ -7,6 +7,7 @@ import type { Term, Texts } from "./texts.ts";
 /** In the order of the contents. Each page is a file in `help/de` and `help/en`. */
 export const HELP_PAGES = [
   "first-steps",
+  "quick-design",
   "shape",
   "center-of-gravity",
   "performance",
@@ -24,6 +25,7 @@ export type HelpPageName = (typeof HELP_PAGES)[number];
 export type HelpTarget = HelpPageName | `${HelpPageName}#${string}`;
 
 export const VIEW_HELP: Record<View, HelpTarget> = {
+  design: "quick-design",
   form: "shape",
   centerOfGravity: "center-of-gravity",
   performance: "performance",
@@ -33,6 +35,8 @@ export const VIEW_HELP: Record<View, HelpTarget> = {
 
 export const TERM_HELP: Record<Term, HelpTarget> = {
   airfoil: "airfoils#choose",
+  wingspanMm: "quick-design#size",
+  massWithoutWing: "quick-design#weight",
   positionMm: "shape#position",
   chordMm: "shape#chord",
   sweepOffsetMm: "shape#sweep",

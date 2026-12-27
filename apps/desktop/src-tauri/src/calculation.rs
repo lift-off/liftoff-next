@@ -1,4 +1,4 @@
-use liftoff_adapters::liftoff_file::{HorizontalTail, Section, UnknownFields, Variant};
+use liftoff_adapters::liftoff_file::Variant;
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristicsByName;
 use liftoff_core::design::{self, Design};
 use liftoff_core::error::{CalculationError, Input};
@@ -11,10 +11,14 @@ use liftoff_core::spar::{JoinerSizes, SparStation, spar};
 use liftoff_core::units::Millimeters;
 use serde::Serialize;
 
+use crate::suggestions::{Suggestions, renew_suggestions};
+
 /// What the editor shows. A part is missing if it cannot be calculated, `problem` tells why.
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DesignResult {
+    /// The results already count with these.
+    suggestions: Suggestions,
     #[serde(skip_serializing_if = "Option::is_none")]
     overview: Option<Overview>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -36,6 +40,10 @@ pub struct DesignResult {
 #[serde(rename_all = "camelCase")]
 struct Overview {
     mass_g: f64,
+    /// Leaves out the usual mass of such a wing.
+    mass_without_wing_g: f64,
+    /// A rule of thumb for this wing loading.
+    usual_airfoil_thickness_percent: f64,
     area_dm2: f64,
     aspect_ratio: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -257,6 +265,8 @@ pub fn design_model(
     airfoils: &AirfoilCharacteristicsByName,
     mode: CalculationMode,
 ) -> DesignResult {
+    let mut variant = variant.clone();
+    let suggestions = renew_suggestions(&mut variant, airfoils, mode);
     let mut variant = variant.to_domain();
     variant.wing_joiner.get_or_insert(WingJoinerShape::Round);
     let (spar, spar_problem) = match spar(&variant, mode) {
@@ -270,6 +280,7 @@ pub fn design_model(
         Err(error) => (None, Some(error.into())),
     };
     let result = DesignResult {
+        suggestions,
         spar,
         spar_problem,
         ..DesignResult::default()
@@ -287,6 +298,8 @@ pub fn design_model(
     let result = DesignResult {
         overview: Some(Overview {
             mass_g: design.mass_g.0,
+            mass_without_wing_g: (design.mass_g - design.usual_wing_mass_g).0.max(0.0),
+            usual_airfoil_thickness_percent: design.usual_airfoil_thickness_percent.0,
             area_dm2: design.wing.area_dm2.0,
             aspect_ratio: design.wing.aspect_ratio,
             best_glide_ratio: best_glide_ratio(&design.performance.points),
@@ -449,30 +462,6 @@ fn joiner_result(sizes: &JoinerSizes) -> JoinerResult {
     }
 }
 
-/// A rectangular tail of the size that the design calculation asks for.
-pub fn suggested_tail(
-    variant: &Variant,
-    airfoils: &AirfoilCharacteristicsByName,
-    mode: CalculationMode,
-) -> Option<HorizontalTail> {
-    let design = design::design_model(&variant.to_domain(), airfoils, mode).ok()?;
-    let tail = design.horizontal_tail;
-    let chord_mm = tail.mean_chord_mm.0.round();
-    let root_chord_mm = variant.wing.sections.first()?.chord_mm;
-    let section = |position_mm: f64| Section {
-        position_mm,
-        chord_mm,
-        sweep_offset_mm: Some(0.0),
-        ..Section::default()
-    };
-    Some(HorizontalTail {
-        // The tail arm goes from quarter chord to quarter chord.
-        distance_from_wing_mm: (tail.tail_arm_mm.0 + (root_chord_mm - chord_mm) / 4.0).round(),
-        sections: vec![section(0.0), section((tail.wingspan_mm.0 / 2.0).round())],
-        unknown: UnknownFields::new(),
-    })
-}
-
 /// Points outside the polars look better than they are. If the best one is such a point, this
 /// returns the best covered point and marks it as uncertain.
 fn best_glide_ratio(points: &[PerformancePoint]) -> Option<BestGlideRatio> {
@@ -507,7 +496,7 @@ mod tests {
             .map(|file| {
                 let OpenModel {
                     id, mut variants, ..
-                } = documents.open_sample(file);
+                } = documents.open_unsaved(file);
                 let variant = variants.swap_remove(0);
                 let airfoils = documents.characteristics(id, &variant).unwrap().clone();
                 (variant, airfoils)
@@ -586,15 +575,31 @@ mod tests {
     }
 
     #[test]
-    fn the_suggested_tail_gives_a_stable_model() {
+    fn a_missing_tail_is_suggested_and_gives_a_stable_model() {
         for (mut variant, airfoils) in sample_variants() {
             variant.horizontal_tail = None;
-            let without = design_model(&variant, &airfoils, MODE);
-            assert_eq!(without.problem, Some(Problem::MissingHorizontalTail));
-            variant.horizontal_tail = suggested_tail(&variant, &airfoils, MODE);
-            let stability = design_model(&variant, &airfoils, MODE).stability.unwrap();
+            let result = design_model(&variant, &airfoils, MODE);
+            assert!(result.suggestions.horizontal_tail.is_some());
+            let stability = result.stability.unwrap();
             assert!(stability.centers_of_gravity_mm.safe < stability.neutral_point_mm);
         }
+    }
+
+    #[test]
+    fn a_new_model_has_all_flight_results() {
+        let mut documents = test_documents();
+        let model = documents.open_unsaved(samples::new_model("New".to_owned()));
+        assert!(model.missing_airfoils.is_empty());
+        let variant = &model.variants[0];
+        let airfoils = documents.characteristics(model.id, variant).unwrap();
+        let result = design_model(variant, airfoils, MODE);
+        assert_eq!(result.problem, None);
+        let stability = result.stability.unwrap();
+        assert!(stability.centers_of_gravity_mm.safe < stability.neutral_point_mm);
+        let overview = result.overview.unwrap();
+        assert!(overview.best_glide_ratio.is_some());
+        // The suggested wing loading is rounded.
+        assert!((overview.mass_without_wing_g - 900.0).abs() < 3.0);
     }
 
     #[test]
@@ -618,7 +623,7 @@ mod tests {
         let glide_ratio = |mode| {
             let mut documents = test_documents();
             documents.set_mode(mode);
-            let model = documents.open_sample(samples::files().swap_remove(0));
+            let model = documents.open_unsaved(samples::files().swap_remove(0));
             let variant = &model.variants[0];
             let airfoils = documents.characteristics(model.id, variant).unwrap();
             let result = design_model(variant, airfoils, mode);

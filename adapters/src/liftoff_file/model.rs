@@ -57,6 +57,7 @@ pub struct Variant {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub wing: Wing,
+    /// `None` means: Liftoff suggests one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub horizontal_tail: Option<HorizontalTail>,
     pub design: Design,
@@ -118,6 +119,10 @@ pub struct Section {
 pub struct Design {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wing_loading_g_per_dm2: Option<f64>,
+    /// Everything but the wing. Liftoff suggests a wing loading from it if none is entered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mass_without_wing_g: Option<f64>,
+    /// `None` means: Liftoff uses the recommended one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub static_margin_percent: Option<f64>,
     /// Lift coefficient the center of gravity is designed for.

@@ -14,6 +14,7 @@ pub struct Labels {
     quit: String,
     file: String,
     models: String,
+    new_model: String,
     open: String,
     import: String,
     save: String,
@@ -28,6 +29,7 @@ pub struct Labels {
     paste: String,
     select_all: String,
     view: String,
+    design: String,
     form: String,
     center_of_gravity: String,
     performance: String,
@@ -80,6 +82,7 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .build()?;
     let file = SubmenuBuilder::new(app, &labels.file)
         .item(&item("models", &labels.models, Some("CmdOrCtrl+Shift+O"))?)
+        .item(&item("newModel", &labels.new_model, Some("CmdOrCtrl+N"))?)
         .item(&item("open", &labels.open, Some("CmdOrCtrl+O"))?)
         .item(&item("import", &labels.import, None)?)
         .separator()
@@ -100,25 +103,26 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .select_all_with_text(&labels.select_all)
         .build()?;
     let view = SubmenuBuilder::new(app, &labels.view)
-        .item(&item("form", &labels.form, Some("CmdOrCtrl+1"))?)
+        .item(&item("design", &labels.design, Some("CmdOrCtrl+1"))?)
+        .item(&item("form", &labels.form, Some("CmdOrCtrl+2"))?)
         .item(&item(
             "centerOfGravity",
             &labels.center_of_gravity,
-            Some("CmdOrCtrl+2"),
+            Some("CmdOrCtrl+3"),
         )?)
         .item(&item(
             "performance",
             &labels.performance,
-            Some("CmdOrCtrl+3"),
+            Some("CmdOrCtrl+4"),
         )?)
-        .item(&item("spar", &labels.spar, Some("CmdOrCtrl+4"))?)
+        .item(&item("spar", &labels.spar, Some("CmdOrCtrl+5"))?)
         .item(&item(
             "wingJoiner",
             &labels.wing_joiner,
-            Some("CmdOrCtrl+5"),
+            Some("CmdOrCtrl+6"),
         )?)
         .separator()
-        .item(&item("airfoils", &labels.airfoils, Some("CmdOrCtrl+6"))?)
+        .item(&item("airfoils", &labels.airfoils, Some("CmdOrCtrl+7"))?)
         .separator()
         .item(&item("zoomIn", &labels.zoom_in, Some(ZOOM_IN_KEYS))?)
         .item(&item("zoomOut", &labels.zoom_out, Some("CmdOrCtrl+-"))?)

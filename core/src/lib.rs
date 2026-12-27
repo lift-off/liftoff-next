@@ -13,4 +13,5 @@ pub mod neutral_point;
 pub mod performance;
 mod planform;
 pub mod spar;
+pub mod suggestion;
 pub mod units;

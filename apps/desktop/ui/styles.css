@@ -233,6 +233,43 @@ button:disabled {
   margin-top: 24px;
 }
 
+.start-card {
+  width: 100%;
+  max-width: 718px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--selected);
+  text-align: left;
+  white-space: normal;
+}
+
+.start-card i {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 3px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  font: 300 27px/1 system-ui;
+}
+
+.start-card b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.start-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .recent-models {
   max-width: 718px;
   overflow: hidden;
@@ -642,6 +679,111 @@ dialog p {
 
 .panel[data-view="performance"] > div:last-child {
   flex-basis: 420px;
+}
+
+.next-steps {
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+  padding: 11px 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.next-steps h2 {
+  margin: 0 0 8px;
+}
+
+.next-steps > .link {
+  margin-top: 8px;
+}
+
+@media (max-height: 720px) {
+  .next-steps {
+    max-height: 26%;
+  }
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 1180px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.step {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: start;
+  gap: 3px;
+  padding: 9px 11px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+  white-space: normal;
+}
+
+.step:hover:enabled {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.step b {
+  font-weight: 600;
+}
+
+.step small {
+  min-height: 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.step small:not(:empty)::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.step.rough small::before {
+  border-color: var(--primary);
+}
+
+.step.done small::before {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.step.todo small {
+  color: var(--error);
+}
+
+.step span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.step em {
+  margin-top: 4px;
+  color: var(--primary);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* The steps leave little room for the model. */
+@media (max-width: 1300px), (max-height: 720px) {
+  #model:has(.next-steps:not([hidden])) #model-hint {
+    display: none;
+  }
 }
 
 .panel h3 {
@@ -1177,6 +1319,62 @@ dialog p {
   flex-basis: 100%;
   text-align: right;
   color: var(--error);
+}
+
+/* A long name must not push the field into the next line. */
+#quick-inputs .row:has(.field) > span:first-child {
+  flex: 1 1 0;
+}
+
+#quick-inputs .field {
+  width: 98px;
+}
+
+.row small.quiet {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.row.note {
+  color: var(--muted);
+}
+
+.tag {
+  min-height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.tag:disabled,
+.tag.suggested {
+  background: var(--selected);
+  color: var(--ink);
+  opacity: 1;
+}
+
+.row .tag {
+  margin: 1px 0 2px -2px;
+}
+
+.row .tag:enabled {
+  padding-left: 2px;
+}
+
+.field input.suggested {
+  font-style: italic;
+}
+
+.picker h2 {
+  margin: 0;
+}
+
+.more-values summary {
+  padding: 6px 0;
+  font-weight: 600;
 }
 
 .row select {

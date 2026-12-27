@@ -27,6 +27,8 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Variante | variant | `Variant` | Eine Auslegung des Modells, z.B. mit anderem Profil | variante, im UI «Version» |
 | Rechenmodus | calculation mode | `CalculationMode` | «Neu» (modern) oder «Klassisch Liftoff, inkl. Fehler» (classic) | neu |
 | Auslegung | design calculation | `designModel` | Rechnet Schwerpunkt, Leitwerke und Leistung aus den Eingaben | AuslegungBerechnen |
+| Schnelle Auslegung, im UI «Auslegung» | quick design | `QuickDesign` | Erste Ansicht eines Modells. Wenige Eingaben ergeben ein grobes Modell | Basisdaten |
+| Vorschlag | suggestion | `Suggestions` | Wert, den der Nutzer noch nicht festgelegt hat. Er folgt den anderen Eingaben und steht nicht in der Datei | fehlt |
 
 ### Wing and geometry
 
@@ -91,6 +93,8 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Rumpf- und Interferenzwiderstand | fuselage and interference drag | `fuselageDragCoefficient` | Pauschale nach Torunski | cw |
 | Fluggewicht | flying weight | `massG` | Masse in Gramm | G |
 | Flächenbelastung | wing loading | `wingLoadingGPerDm2` | Masse pro Flügelfläche | Flaechenbelastung |
+| Gewicht ohne Flügel | mass without wing | `massWithoutWingG` | Rumpf, Leitwerk, Akku und Technik. Daraus schlägt Liftoff die Flächenbelastung vor | G |
+| Übliche Flügelmasse | usual wing mass | `usualWingMassG` | Faustregel des alten Liftoff aus Spannweite und Streckung | GFF |
 | Flächenbelastung nach FAI | FAI wing loading | `faiWingLoadingGPerDm2` | Masse pro Flügel- und HLW-Fläche | FAI |
 | Gleitzahl | glide ratio | `glideRatio` | Strecke durch Höhenverlust | E |
 | Sinkgeschwindigkeit | sink rate | `sinkRateMPerS` | Höhenverlust pro Sekunde | Vs |

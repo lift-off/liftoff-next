@@ -1,12 +1,12 @@
 # Erste Schritte
 
-Mit Liftoff legst du ein Segelflugmodell aus: Du zeichnest den Flügel, und Liftoff rechnet Schwerpunkt, Leistung, Holm und Steckung.
+Mit Liftoff legst du ein Segelflugmodell aus: Du beginnst mit wenigen Zahlen, und Liftoff rechnet Schwerpunkt, Leistung, Holm und Steckung.
 
 ## Zum Ausprobieren
 
 1. Öffne unter «Modelle» ein Beispiel, zum Beispiel die Quasar E.
-2. Ziehe in der Zeichnung an einem Punkt. Unten ändern sich die Werte sofort mit.
-3. Wechsle links die Ansicht: Form, Schwerpunkt, Leistung, Holm und Steckung zeigen immer denselben Flügel.
+2. Ändere rechts die Spannweite. Unten ändern sich die Werte sofort mit.
+3. Wechsle links die Ansicht: Auslegung, Form, Schwerpunkt, Leistung, Holm und Steckung zeigen immer denselben Flügel.
 4. Mit «Widerrufen» kommst du jederzeit zurück.
 5. «‹ Modelle» links oben führt zurück zu allen Modellen.
 
@@ -14,15 +14,15 @@ Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
 
 ## Dein eigenes Modell
 
-1. Öffne ein Beispiel, das deinem Modell ähnlich ist, oder [übernimm ein altes Modell](files.md#old-models).
-2. Bringe den Flügel in [Form](shape.md): Spannweite, Tiefen, Knicke und Pfeilung.
-3. Wähle für Wurzel und Randbogen ein [Profil](airfoils.md).
-4. Trage die [Flächenbelastung](performance.md#wing-loading) ein.
+1. Klicke unter «Modelle» auf «Neues Modell», oder [übernimm ein altes Modell](files.md#old-models).
+2. Trage in der [Auslegung](quick-design.md) Spannweite, Gewicht und Profil ein. Den Rest schlägt Liftoff vor.
+3. Verfeinere die [Form](shape.md): Tiefen, Knicke und Pfeilung.
+4. Passe bei Bedarf das [Höhenleitwerk](shape.md#tail) an.
 5. Lies den [Schwerpunkt](center-of-gravity.md) ab und wähle die Stufe «Sicher» für den Erstflug.
 6. Lege den [Holm](spar.md) und die [Steckung](wing-joiner.md) aus.
 7. Drucke die [Berichte](reports.md) für die Werkstatt.
 
-Das Beispiel bleibt unverändert. Beim ersten Sichern fragt Liftoff nach einem Ort für dein Modell.
+Du kannst auch mit einem Beispiel beginnen, das deinem Modell ähnlich ist. Das Beispiel bleibt unverändert. Beim ersten Sichern fragt Liftoff nach einem Ort für dein Modell.
 
 <a id="updates"></a>
 ## Updates

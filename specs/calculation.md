@@ -72,6 +72,12 @@ Proposed, and implemented this way in modern mode:
 - Where the polars end, the nearest value is used and the point is marked as outside the polars. Classic mode ends the table if a polar is missing.
 - The spar table ends at the wing tip. The old one goes on for up to 100 mm.
 
+Missing inputs are suggested, in both modes:
+
+- **Wing loading:** from the mass without the wing plus the usual mass of a wing, `0.43 * (b^0.25 + AR^0.333)` kg/m² with the wingspan `b` in m and the aspect ratio `AR`. This rule comes from `calcflaechenbelastung.pas` of the old Liftoff, which names no source.
+- **Static margin:** the recommended one after Perseke.
+- **Horizontal tail:** rectangular, in the size and at the distance from the design calculation.
+
 The static margin refers to the area-bisecting chord in both modes until the question below is decided.
 
 ## How we check the modern mode
@@ -89,6 +95,8 @@ Formulas are derived new from the literature, not copied from the old code. This
 Questions for an experienced model builder:
 
 - Does the static margin refer to the area-bisecting chord (old Liftoff) or to the mean aerodynamic chord (common today)? For the Quasar E the difference is about 1.8 mm. Proposed: mean aerodynamic chord in modern mode, area-bisecting chord in classic mode.
+- Does the usual mass of a wing still fit today's building methods? For 2.5 m and an aspect ratio of 15 it gives about 16 g/dm².
+- Is a new model with 2.5 m, 900 g without the wing and the JX-GT3-100 a good start?
 - Do we still need three levels for the center of gravity (safe, glide, speed)?
 
 Other:

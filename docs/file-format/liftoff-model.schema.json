@@ -93,6 +93,7 @@
         },
         "horizontalTail": {
           "type": "object",
+          "description": "Missing means: Liftoff suggests one.",
           "required": [
             "distanceFromWingMm",
             "sections"
@@ -112,11 +113,17 @@
           "properties": {
             "wingLoadingGPerDm2": {
               "type": "number",
-              "exclusiveMinimum": 0
+              "exclusiveMinimum": 0,
+              "description": "Missing means: Liftoff suggests a value from massWithoutWingG."
+            },
+            "massWithoutWingG": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Everything but the wing. Used only if wingLoadingGPerDm2 is missing."
             },
             "staticMarginPercent": {
               "type": "number",
-              "description": "Percent of the reference chord."
+              "description": "Percent of the reference chord. Missing means: Liftoff uses the recommended one."
             },
             "liftCoefficient": {
               "type": "number",

@@ -9,6 +9,7 @@ mod panel_break;
 mod recent;
 mod samples;
 mod settings;
+mod suggestions;
 mod sweep;
 mod updates;
 mod wind_tunnel;
@@ -42,6 +43,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::open_samples,
+            commands::create_model,
             commands::search_airfoils,
             commands::airfoil_details,
             commands::import_airfoils,
@@ -56,7 +58,6 @@ fn main() {
             commands::close_model,
             commands::design_model,
             commands::airfoil_outline,
-            commands::suggested_tail,
             commands::insert_panel_break,
             commands::set_menu,
             commands::settings,

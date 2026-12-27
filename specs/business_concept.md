@@ -58,6 +58,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - The drawing is the workspace. It looks like a building plan on grid paper and is always up to date.
 - Each platform feels native.
 - On the desktop, the user opens one model and then works only on that one. The sidebar shows the views of this model, not the other models.
+- A new model starts with a quick design: wingspan, weight and airfoil are enough, Liftoff suggests the rest. The user then refines the same model step by step. There is no wizard. Marc liked the draft on 27 December 2026 and wants the results above the next steps. He has not tried it in the app yet.
 - On the desktop, the sidebar always uses the full height. The input area on the right is always visible.
 - Sample models stand out only while the user has no own models.
 - Technical functions are explained in everyday language.
@@ -81,7 +82,7 @@ The [UI concept](https://claude.ai/artifact/GAe2s6dceHHPcYQ5rKJpRj) shows the sc
 - After the import, show old and new results side by side, with the reason for each difference.
 - Find three to five testers in model building forums early, and show them previews.
 - Overlay variants in one drawing and in one polar chart.
-- Undo, search, and a wizard for new models.
+- Undo and search.
 - Export STEP and 3MF after the first release.
 - Offer MCP on top of the command line.
 

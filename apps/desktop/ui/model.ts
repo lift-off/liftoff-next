@@ -13,15 +13,37 @@ export interface Section {
 export interface HorizontalTail {
   distanceFromWingMm: number;
   sections: Section[];
+  /** Not in the file. The backend suggested this tail, so it follows the other inputs. */
+  isSuggested?: boolean;
 }
 
-/** Imported variants may lack a tail and inputs. */
+export interface DesignInputs {
+  wingLoadingGPerDm2?: number;
+  /** Everything but the wing. The wing loading then is a suggestion. */
+  massWithoutWingG?: number;
+  staticMarginPercent?: number;
+  liftCoefficient?: number;
+  /** Without one, the backend suggests a value. */
+  tailArmMm?: number;
+  /** The marks are not in the file. */
+  isWingLoadingSuggested?: boolean;
+  isStaticMarginSuggested?: boolean;
+}
+
+/** For the inputs that the user has not decided. */
+export interface Suggestions {
+  wingLoadingGPerDm2?: number;
+  staticMarginPercent?: number;
+  horizontalTail?: HorizontalTail;
+}
+
+/** Imported variants may lack inputs. */
 export interface Variant {
   id: string;
   name: string;
   wing: { sections: Section[] };
   horizontalTail?: HorizontalTail;
-  design: { wingLoadingGPerDm2?: number; staticMarginPercent?: number; liftCoefficient?: number };
+  design: DesignInputs;
   neutralPoint?: { minLiftCoefficient?: number; maxLiftCoefficient?: number };
   spar?: { construction?: SparConstruction; maxLiftCoefficient?: number; maxSpeedMPerS?: number };
   wingJoiner?: { shape?: JoinerShape };
@@ -31,9 +53,9 @@ export type SparConstruction = "carbon" | "pine";
 export type JoinerShape = "round" | "rectangular";
 
 /** What the window shows about the open variant. */
-export type View = "form" | "centerOfGravity" | "performance" | "spar" | "wingJoiner";
+export type View = "design" | "form" | "centerOfGravity" | "performance" | "spar" | "wingJoiner";
 
-export const VIEWS: View[] = ["form", "centerOfGravity", "performance", "spar", "wingJoiner"];
+export const VIEWS: View[] = ["design", "form", "centerOfGravity", "performance", "spar", "wingJoiner"];
 
 export function isStrengthView(view: View): boolean {
   return view === "spar" || view === "wingJoiner";
@@ -78,6 +100,8 @@ export interface DragTarget {
 }
 
 const MIN_PANEL_WIDTH_MM = 5;
+/** Of the half span, for a break that Liftoff inserts. */
+const USUAL_BREAK_POSITION = 0.56;
 const MAX_POSITION_MM = 5000;
 const CHORD_RANGE: Range = [10, 1000];
 const SWEEP_RANGE: Range = [-1000, 1000];
@@ -137,7 +161,132 @@ export function generalField(variant: Variant, field: GeneralField): number | un
 export function withGeneralField(variant: Variant, field: GeneralField, value: number): Variant {
   const { group, key } = INPUTS[field];
   if (group === "horizontalTail" && !variant.horizontalTail) return variant;
+  if (group === "horizontalTail") variant = withDecidedTail(variant);
+  if (field === "wingLoadingGPerDm2") {
+    const { massWithoutWingG, isWingLoadingSuggested, ...design } = variant.design;
+    variant = { ...variant, design };
+  }
+  if (field === "staticMarginPercent") {
+    const { isStaticMarginSuggested, ...design } = variant.design;
+    variant = { ...variant, design };
+  }
   return { ...variant, [group]: { ...variant[group], [key]: value } };
+}
+
+/** The user changed the tail, so from now on it stays as it is. */
+function withDecidedTail(variant: Variant): Variant {
+  if (!variant.horizontalTail) return variant;
+  const { isSuggested, ...horizontalTail } = variant.horizontalTail;
+  return { ...variant, horizontalTail };
+}
+
+/** Replaces older suggestions, but nothing that the user decided. */
+export function withSuggestions(variant: Variant, suggestions: Suggestions): Variant {
+  const { wingLoadingGPerDm2, staticMarginPercent, horizontalTail } = suggestions;
+  const design = { ...variant.design };
+  if (wingLoadingGPerDm2 !== undefined && (design.wingLoadingGPerDm2 === undefined || design.isWingLoadingSuggested)) {
+    Object.assign(design, { wingLoadingGPerDm2, isWingLoadingSuggested: true });
+  }
+  if (staticMarginPercent !== undefined && (design.staticMarginPercent === undefined || design.isStaticMarginSuggested)) {
+    Object.assign(design, { staticMarginPercent, isStaticMarginSuggested: true });
+  }
+  if (horizontalTail === undefined || (variant.horizontalTail && !hasSuggestedTail(variant))) return { ...variant, design };
+  return { ...variant, design, horizontalTail: { ...horizontalTail, isSuggested: true } };
+}
+
+export function hasSuggestedTail(variant: Variant): boolean {
+  return variant.horizontalTail?.isSuggested === true;
+}
+
+export function withSuggestedTail(variant: Variant): Variant {
+  const { horizontalTail, ...rest } = variant;
+  return rest;
+}
+
+export function withMassWithoutWing(variant: Variant, massWithoutWingG: number): Variant {
+  return { ...variant, design: { ...variant.design, massWithoutWingG, isWingLoadingSuggested: true } };
+}
+
+export function withSuggestedStaticMargin(variant: Variant): Variant {
+  return { ...variant, design: { ...variant.design, isStaticMarginSuggested: true } };
+}
+
+export function withTailArm(variant: Variant, tailArmMm: number): Variant {
+  return { ...variant, design: { ...variant.design, tailArmMm } };
+}
+
+export function withSuggestedTailArm(variant: Variant): Variant {
+  const { tailArmMm, ...design } = variant.design;
+  return { ...variant, design };
+}
+
+export function wingspanMm({ wing }: Variant): number {
+  return 2 * wing.sections.at(-1)!.positionMm;
+}
+
+export function aspectRatio(variant: Variant): number {
+  const { sections } = variant.wing;
+  const areaMm2 = sections.slice(1).reduce((sum, outer, i) => {
+    const inner = sections[i]!;
+    return sum + (outer.positionMm - inner.positionMm) * (outer.chordMm + inner.chordMm);
+  }, 0);
+  return wingspanMm(variant) ** 2 / areaMm2;
+}
+
+/** Nobody has entered a sweep yet. */
+export function isRoughWing({ wing }: Variant): boolean {
+  return wing.sections.slice(1).every((s) => s.isSweepOffsetDerived);
+}
+
+/** Without entered sweep offsets, the quarter-chord line stays straight. */
+function withRoughSections(variant: Variant, sections: Section[]): Variant {
+  if (!isRoughWing(variant)) return withSections(variant, "wing", sections);
+  const rootChordMm = sections[0]!.chordMm;
+  const straight = sections.map((s, i) => (i === 0 ? s : { ...s, sweepOffsetMm: (rootChordMm - s.chordMm) / 4 }));
+  return withSectionList(variant, "wing", straight);
+}
+
+export function withRoughSection(variant: Variant, index: number, change: Partial<Section>): Variant {
+  return withRoughSections(variant, variant.wing.sections.map((s, i) => (i === index ? { ...s, ...change } : s)));
+}
+
+/** The whole wing grows or shrinks and keeps its shape. */
+export function withWingspan(variant: Variant, value: number): Variant {
+  const factor = value / wingspanMm(variant);
+  const last = variant.wing.sections.length - 1;
+  const sections = variant.wing.sections.map((s, i) => ({
+    ...s,
+    positionMm: i === last ? value / 2 : Math.round(s.positionMm * factor),
+    chordMm: Math.round(s.chordMm * factor),
+    sweepOffsetMm: Math.round(s.sweepOffsetMm * factor),
+  }));
+  return withRoughSections(variant, sections);
+}
+
+/** Only the chords change, and with them the sweep. */
+export function withAspectRatio(variant: Variant, value: number): Variant {
+  const factor = aspectRatio(variant) / value;
+  const sections = variant.wing.sections.map((s) => ({
+    ...s,
+    chordMm: Math.round(s.chordMm * factor),
+    sweepOffsetMm: Math.round(s.sweepOffsetMm * factor),
+  }));
+  return withRoughSections(variant, sections);
+}
+
+/** Between a wing without a break and one with a single break. */
+export function withToggledBreak(variant: Variant): Variant {
+  const { sections } = variant.wing;
+  const [root, tip] = [sections[0]!, sections.at(-1)!];
+  if (sections.length > 2) return withRoughSections(variant, [root, tip]);
+  const between = (from: number, to: number) => Math.round(from + (to - from) * USUAL_BREAK_POSITION);
+  const panelBreak: Section = {
+    positionMm: between(root.positionMm, tip.positionMm),
+    chordMm: between(root.chordMm, tip.chordMm),
+    sweepOffsetMm: between(root.sweepOffsetMm, tip.sweepOffsetMm),
+    ...(isRoughWing(variant) ? { isSweepOffsetDerived: true } : {}),
+  };
+  return withRoughSections(variant, [root, panelBreak, tip]);
 }
 
 export function sparConstruction(variant: Variant): SparConstruction {
@@ -204,6 +353,7 @@ export function withSections(variant: Variant, surface: Surface, sections: Secti
 }
 
 function withSectionList(variant: Variant, surface: Surface, sections: Section[]): Variant {
+  if (surface === "horizontalTail") variant = withDecidedTail(variant);
   return { ...variant, [surface]: { ...variant[surface], sections } };
 }
 
@@ -226,6 +376,18 @@ export function withAirfoil(variant: Variant, index: number, airfoil: string | u
     return airfoil === undefined ? rest : { ...rest, airfoil };
   });
   return withSectionList(variant, "wing", sections);
+}
+
+/** Uses one airfoil for the whole wing, built as thick as it is. */
+export function withWingAirfoil(variant: Variant, airfoil: string, thicknessPercent: number | undefined): Variant {
+  const { sections } = variant.wing;
+  const changed = sections.map((section, i) => {
+    const { airfoil: _, thicknessPercent: before, ...rest } = section;
+    if (isPanelBreak(sections, i)) return rest;
+    const thickness = thicknessPercent ?? before;
+    return { ...rest, airfoil, ...(thickness === undefined ? {} : { thicknessPercent: thickness }) };
+  });
+  return withSectionList(variant, "wing", changed);
 }
 
 export function withReplacedAirfoil(variant: Variant, from: string, to: string): Variant {

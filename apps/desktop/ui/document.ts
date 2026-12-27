@@ -1,11 +1,11 @@
 import type { Note, OpenModel } from "./backend.ts";
-import { sectionsOf, withReplacedAirfoil } from "./model.ts";
-import type { Selection, Variant } from "./model.ts";
+import { sectionsOf, withReplacedAirfoil, withSuggestions } from "./model.ts";
+import type { Selection, Suggestions, Variant } from "./model.ts";
 
 const MAX_UNDO_STEPS = 200;
 
-/** `imported` and `sample` have no file yet. */
-export type Origin = "file" | "imported" | "sample";
+/** `imported`, `new` and `sample` have no file yet. */
+export type Origin = "file" | "imported" | "new" | "sample";
 
 /** An open model. Each variant has its own undo history. */
 export class ModelDocument {
@@ -53,7 +53,15 @@ export class ModelDocument {
   }
 
   get isUnsaved(): boolean {
-    return this.#origin === "imported" || this.isEdited;
+    return this.#origin === "imported" || this.#origin === "new" || this.isEdited;
+  }
+
+  /** Suggestions are no change by the user, so they need no undo and no saving. */
+  settle(history: VariantHistory, suggestions: Suggestions): void {
+    const index = this.histories.indexOf(history);
+    const isSaved = this.#saved[index] === history.variant;
+    history.settle(suggestions);
+    if (isSaved) this.#saved = this.#saved.with(index, history.variant);
   }
 
   /** `variants` are the ones that were sent. The user may have changed more since. */
@@ -115,6 +123,11 @@ export class VariantHistory {
     } else {
       this.#show(variant);
     }
+  }
+
+  settle(suggestions: Suggestions): void {
+    const settled = withSuggestions(this.#variant, suggestions);
+    if (!same(settled, this.#variant)) this.#show(settled);
   }
 
   undo(): void {
