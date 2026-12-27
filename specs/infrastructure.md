@@ -39,6 +39,8 @@ Proposed: GitHub Actions for tests and for the packages for Windows and Linux. T
 
 - No AppImage. It would ship the web view itself, and we would have to patch it.
 - Downloads are on GitHub Releases, which saves space on Hostpoint. `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb` and `Liftoff.rpm` keep their names, so the website can link `releases/latest/download/<name>`.
+- Decided: the DMG window and the Windows setup look like the blueprint of the app. The images are in `apps/desktop/src-tauri/installer`. The setup speaks German or English, like the system. Linux packages have no window of their own, only an icon and a description.
+- `gh workflow run release-builds.yml -f windows_only=true` builds only the setup, for tests. It also works without the update key.
 - The Linux packages are built on Ubuntu 22.04, because they need at least the system libraries of the build.
 - Without a paid certificate, Windows shows a warning at the first start.
 - Builds in GitHub Actions are free for public repositories. While the repository is private, a monthly limit applies.

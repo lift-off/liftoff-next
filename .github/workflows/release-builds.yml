@@ -4,6 +4,10 @@ name: Release builds
 # macOS is built on a Mac with tools/release/build_macos.sh, because minutes on macOS count ten times.
 on:
   workflow_dispatch:
+    inputs:
+      windows_only:
+        description: Only Windows, to test the setup
+        type: boolean
 
 permissions:
   contents: read
@@ -12,14 +16,11 @@ jobs:
   build:
     strategy:
       matrix:
-        include:
-          - name: windows
-            os: windows-latest
-            bundles: nsis
-          # An old system, because the app needs at least the libraries of the system that built it.
-          - name: linux
-            os: ubuntu-22.04
-            bundles: deb,rpm
+        # Linux: an old system, because the app needs at least the libraries of the system that built it.
+        include: >-
+          ${{ fromJSON(inputs.windows_only
+          && '[{"name":"windows","os":"windows-latest","bundles":"nsis"}]'
+          || '[{"name":"windows","os":"windows-latest","bundles":"nsis"},{"name":"linux","os":"ubuntu-22.04","bundles":"deb,rpm"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -48,6 +49,10 @@ jobs:
           version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -1)"
           mkdir packages
           find target/release/bundle -type f \( -name '*-setup.exe' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} packages \;
+          if [[ -z "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            echo "::warning::No update key, so these packages are only for tests. publish.sh refuses them."
+            exit 0
+          fi
           for package in packages/*; do
             tools/release/tauri.sh signer sign --app-version "$version" "$package" > /dev/null
           done
