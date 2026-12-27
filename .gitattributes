@@ -1,1 +1,3 @@
 *.bin binary
+# Bash cannot read the line endings that Git on Windows would write.
+*.sh text eol=lf

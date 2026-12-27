@@ -1,0 +1,59 @@
+name: Release builds
+
+# Builds the packages for Windows and Linux. tools/release/publish.sh fetches them. This creates no release.
+# macOS is built on a Mac with tools/release/build_macos.sh, because minutes on macOS count ten times.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            bundles: nsis
+          # An old system, because the app needs at least the libraries of the system that built it.
+          - name: linux
+            os: ubuntu-22.04
+            bundles: deb,rpm
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Libraries for the web view
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev
+      - name: Desktop UI
+        run: npm ci && npm run build
+        working-directory: apps/desktop
+      - name: App and packages
+        run: ../../tools/release/tauri.sh build --ci --bundles ${{ matrix.bundles }} -- --locked
+        working-directory: apps/desktop
+      # A step of its own, so that the build scripts of the dependencies never see the key.
+      - name: Sign the updates
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -1)"
+          mkdir packages
+          find target/release/bundle -type f \( -name '*-setup.exe' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} packages \;
+          for package in packages/*; do
+            tools/release/tauri.sh signer sign --app-version "$version" "$package" > /dev/null
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: packages
+          if-no-files-found: error
+          retention-days: 5
