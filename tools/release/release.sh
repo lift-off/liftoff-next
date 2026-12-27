@@ -18,8 +18,8 @@ COMMIT="$(git rev-parse HEAD)"
 
 # The newest build of this commit that has not failed.
 find_run() {
-  gh run list --workflow "$WORKFLOW" --commit "$COMMIT" --limit 5 --json databaseId,status,conclusion \
-    --jq '[.[] | select(.status != "completed" or .conclusion == "success")][0].databaseId // empty'
+  gh run list --workflow "$WORKFLOW" --commit "$COMMIT" --limit 5 --json databaseId,displayTitle,status,conclusion \
+    --jq '[.[] | select(.displayTitle == "Release builds" and (.status != "completed" or .conclusion == "success"))][0].databaseId // empty'
 }
 
 RUN="$(find_run)"
