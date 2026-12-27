@@ -30,6 +30,8 @@ pub struct AppState {
     documents: Mutex<Documents>,
     settings: Mutex<SettingsStore>,
     recent: Mutex<RecentModels>,
+    /// What the help window shows when it opens. The UI knows the pages.
+    help_target: Mutex<String>,
     /// Chosen by the user since the start.
     airfoil_folders: Mutex<Vec<PathBuf>>,
 }
@@ -40,6 +42,7 @@ impl AppState {
             documents: Mutex::new(documents),
             settings: Mutex::new(settings),
             recent: Mutex::new(recent),
+            help_target: Mutex::default(),
             airfoil_folders: Mutex::default(),
         }
     }
@@ -523,6 +526,46 @@ pub fn show_airfoil_folder(state: State<AppState>) -> Result<(), FileProblem> {
 #[tauri::command(async)]
 pub fn show_window(app: AppHandle, window: SmallWindow, title: String) -> Result<(), String> {
     windows::show(&app, window, &title).map_err(|error| error.to_string())
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct HelpRequest {
+    target: String,
+    /// The user changed the view and did not ask for help.
+    is_following: bool,
+}
+
+/// Must not run on the main thread, like `show_window`.
+#[tauri::command(async)]
+pub fn show_help(
+    app: AppHandle,
+    state: State<AppState>,
+    target: String,
+    title: String,
+) -> Result<(), String> {
+    lock(&state.help_target).clone_from(&target);
+    send_to_help(&app, target, false).map_err(|error| error.to_string())?;
+    windows::show(&app, SmallWindow::Help, &title).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn follow_in_help(app: AppHandle, target: String) -> Result<(), String> {
+    send_to_help(&app, target, true).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn help_target(state: State<AppState>) -> String {
+    lock(&state.help_target).clone()
+}
+
+/// Reaches nobody if the window is closed.
+fn send_to_help(app: &AppHandle, target: String, is_following: bool) -> tauri::Result<()> {
+    let request = HelpRequest {
+        target,
+        is_following,
+    };
+    app.emit_to(SmallWindow::Help.label(), "help", request)
 }
 
 /// Opens a web page in the browser of the user.

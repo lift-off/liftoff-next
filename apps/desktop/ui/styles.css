@@ -206,7 +206,7 @@ button:disabled {
 
 /* The window buttons lie over the left end of the toolbar. */
 [data-os="mac"] #models > .toolbar,
-[data-os="mac"] .sidebar[hidden] ~ .help > .toolbar {
+[data-os="mac"] .help > .toolbar {
   padding-left: 88px;
 }
 
@@ -1028,35 +1028,6 @@ dialog p {
 
 .help-button {
   font-size: 15px;
-}
-
-.help {
-  width: 380px;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.help .icon {
-  font-size: 19px;
-}
-
-/* The help lies over the drawing in narrow windows, but never over the inputs on the right. */
-@media (max-width: 1500px) {
-  .help {
-    position: fixed;
-    inset: 0 auto 0 200px;
-    z-index: 1;
-    box-shadow: 12px 0 34px #0003;
-  }
-
-  /* The cards on the models page adapt to the width. */
-  .sidebar[hidden] ~ .help {
-    position: static;
-    box-shadow: none;
-  }
 }
 
 .help-body {
@@ -1916,7 +1887,6 @@ span.compared {
   }
 
   .sidebar,
-  .help,
   .toolbar,
   .report-list {
     display: none;

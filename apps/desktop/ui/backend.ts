@@ -1,3 +1,4 @@
+import type { HelpTarget } from "./help.ts";
 import type { HorizontalTail, Section, StabilityLevel, Variant } from "./model.ts";
 import type { Language, Texts } from "./texts.ts";
 
@@ -355,6 +356,18 @@ export const onSettings = (handler: (settings: Settings) => void) =>
   window.__TAURI__.event.listen<Settings>("settings", (event) => handler(event.payload));
 
 export const showWindow = (window: "about" | "settings", title: string) => invoke<void>("show_window", { window, title });
+
+/** Opens the help window at this place or brings it to the front. */
+export const showHelp = (target: HelpTarget, title: string) => invoke<void>("show_help", { target, title });
+
+/** Tells an open help window which page belongs to the new view. */
+export const followInHelp = (target: HelpTarget) => invoke<void>("follow_in_help", { target });
+
+/** What the help window has to show when it opens. */
+export const helpTarget = () => invoke<HelpTarget>("help_target");
+
+export const onHelp = (handler: (request: { target: HelpTarget; isFollowing: boolean }) => void) =>
+  window.__TAURI__.event.listen<{ target: HelpTarget; isFollowing: boolean }>("help", (event) => handler(event.payload));
 
 /** Opens the browser of the user. */
 export const openLink = (url: string) => invoke<void>("open_link", { url });
