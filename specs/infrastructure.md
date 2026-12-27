@@ -83,7 +83,7 @@ The landing page is in `landing_page`: static files in German and English, witho
 - The first run saves the old `index.html` as an artifact for 90 days. It stops if a `.htaccess` is already on the server, or if the account starts in the wrong folder.
 - At the end it checks that the page and the old downloads answer.
 
-The desktop versions come first as a public beta. The page says so at the download. Contact is through GitHub issues, with marc@idev.ch for people without a GitHub account. The download buttons have no link until the first release is public.
+The desktop versions come first as a public beta. The page says so at the download. Contact is through GitHub issues, with liftoff@idev.ch for people without a GitHub account. The download buttons have no link until the first release is public.
 
 The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`. The old program and its change log also link to `/liftoff`, `/liftoff/upgrade` and `/aerodesign/help`. These addresses forward to the start page. `/umstieg` is for users of the old Liftoff, see [Updates](#updates).
 
