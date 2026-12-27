@@ -21,9 +21,22 @@
       }
     ]
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/lift-off/liftoff-next/releases/latest/download/latest.json"],
+      "pubkey": "",
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
-    "active": false,
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "deb", "rpm"],
     "resources": { "../../../data/airfoils": "airfoils" },
-    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "linux": {
+      "deb": { "depends": ["libssl3"] },
+      "rpm": { "depends": ["libssl.so.3()(64bit)"] }
+    }
   }
 }

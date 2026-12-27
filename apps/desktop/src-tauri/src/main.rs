@@ -9,6 +9,7 @@ mod panel_break;
 mod samples;
 mod settings;
 mod sweep;
+mod updates;
 mod wind_tunnel;
 mod windows;
 
@@ -17,10 +18,12 @@ use tauri::{Emitter, Manager, WindowEvent};
 
 use documents::{AirfoilFolders, Documents};
 use settings::SettingsStore;
+use updates::Updates;
 
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let airfoils = app.path().resolve("airfoils", BaseDirectory::Resource)?;
             let data = app.path().app_data_dir()?;
@@ -31,6 +34,7 @@ fn main() {
             })?;
             documents.set_mode(settings.settings().preferences.calculation_mode.into());
             app.manage(commands::AppState::new(documents, settings));
+            app.manage(Updates::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -56,7 +60,13 @@ fn main() {
             commands::reset_folder,
             commands::show_airfoil_folder,
             commands::show_window,
-            commands::open_link
+            commands::open_link,
+            commands::automatic_update,
+            commands::find_update,
+            commands::skip_update,
+            commands::download_update,
+            commands::install_update,
+            commands::set_automatic_updates
         ])
         .on_menu_event(|app, event| {
             let id = event.id().as_ref();
