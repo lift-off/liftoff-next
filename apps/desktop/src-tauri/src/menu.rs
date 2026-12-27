@@ -20,6 +20,12 @@ pub struct Labels {
     save: String,
     save_as: String,
     print: String,
+    send: String,
+    delete_model: String,
+    import_wing: String,
+    import_tail: String,
+    export_wing: String,
+    export_tail: String,
     close: String,
     edit: String,
     undo: String,
@@ -50,6 +56,8 @@ pub struct Labels {
     help: String,
     help_here: String,
     first_steps: String,
+    website: String,
+    support: String,
 }
 
 /// macOS compares the typed character, so this works on every keyboard layout.
@@ -81,6 +89,13 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         // The native entry would quit without asking about unsaved changes.
         .item(&item("quit", &labels.quit, Some("CmdOrCtrl+Q"))?)
         .build()?;
+    let wing_designer = SubmenuBuilder::new(app, "Wing Designer")
+        .item(&item("importWing", &labels.import_wing, None)?)
+        .item(&item("importTail", &labels.import_tail, None)?)
+        .separator()
+        .item(&item("exportWing", &labels.export_wing, None)?)
+        .item(&item("exportTail", &labels.export_tail, None)?)
+        .build()?;
     let file = SubmenuBuilder::new(app, &labels.file)
         .item(&item("models", &labels.models, Some("CmdOrCtrl+Shift+O"))?)
         .item(&item("newModel", &labels.new_model, Some("CmdOrCtrl+N"))?)
@@ -90,8 +105,11 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .item(&item("save", &labels.save, Some("CmdOrCtrl+S"))?)
         .item(&item("saveAs", &labels.save_as, Some("CmdOrCtrl+Shift+S"))?)
         .separator()
+        .item(&wing_designer)
+        .item(&item("send", &labels.send, None)?)
         .item(&item("print", &labels.print, Some("CmdOrCtrl+P"))?)
         .separator()
+        .item(&item("deleteModel", &labels.delete_model, None)?)
         .item(&item("close", &labels.close, Some("CmdOrCtrl+W"))?)
         .build()?;
     let edit = SubmenuBuilder::new(app, &labels.edit)
@@ -150,6 +168,9 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
     let help = SubmenuBuilder::new(app, &labels.help)
         .item(&item("help", &labels.help_here, Some("F1"))?)
         .item(&item("firstSteps", &labels.first_steps, None)?)
+        .separator()
+        .item(&item("website", &labels.website, None)?)
+        .item(&item("support", &labels.support, None)?)
         .build()?;
 
     MenuBuilder::new(app)

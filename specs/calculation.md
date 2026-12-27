@@ -52,6 +52,7 @@ Line numbers refer to `src` in [lift-off/liftoff](https://github.com/lift-off/li
 | Spar width uses variables without a start value | `varianten.pas:1541` | Result can depend on memory content | Proven |
 | Calculating changes the input: root chord +0.1 mm, polar +0.001 | Several places | The order of clicks can change the result | Proven |
 | Inch times 6.452 instead of 25.4 | `WingDesignerInterface.pas:96` | Imported dimensions about four times too small | Proven |
+| A trailing edge sweep in mm is ignored | `WingDesignerInterface.pas`, `PE` | Imported sweep wrong | Proven |
 
 Classic mode cannot copy the errors that depend on memory content or on the order of clicks.
 

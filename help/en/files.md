@@ -2,7 +2,7 @@
 
 A model is a file that ends in .liftoff. It holds all variants and all airfoils that the model needs.
 
-The files are where you save them. You can copy them, send them and keep them in a folder of your cloud.
+The files are where you save them. You can copy them, send them and keep them in a folder of your cloud. When Liftoff is installed, a double click opens the model.
 
 <a id="folders"></a>
 ## Folders
@@ -44,3 +44,17 @@ The button "…" next to them opens "Model and variants". Here you can:
 - describe the model and each variant
 
 "Cancel" leaves everything as it was. The changes reach the file only when you save.
+
+<a id="send"></a>
+## Send and delete
+
+- "Send by E-Mail…" in the menu "File" opens a new e-mail and shows you the file. Drag it into the e-mail. Whoever gets it only needs Liftoff, because the airfoils are included.
+- "Delete Model…" also deletes the file, and for good. An old .mdl file that the model came from stays.
+
+<a id="wing-designer"></a>
+## Wing Designer
+
+Liftoff reads and writes files of the STEP-FOUR Wing Designer (.s4w). You find this in the menu "File" under "Wing Designer", for the wing and for the horizontal tail.
+
+- **Import:** replaces the shape in the open variant. The spar width and the distance of the tail are not in the file and stay as they are. If Liftoff does not know an airfoil, the present one stays. "Undo" brings the old shape back.
+- **Export:** writes chords, thicknesses, sweep and the names of the airfoils. Wing Designer needs the coordinates of the airfoils as files of their own. You export them on the page [Airfoils](airfoils.md#edit).

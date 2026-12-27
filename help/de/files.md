@@ -2,7 +2,7 @@
 
 Ein Modell ist eine Datei mit der Endung .liftoff. Sie enthält alle Varianten und alle Profile, die das Modell braucht.
 
-Die Dateien liegen dort, wo du sie sicherst. Du kannst sie kopieren, verschicken und in einem Ordner deiner Cloud ablegen.
+Die Dateien liegen dort, wo du sie sicherst. Du kannst sie kopieren, verschicken und in einem Ordner deiner Cloud ablegen. Ist Liftoff installiert, öffnet ein Doppelklick das Modell.
 
 <a id="folders"></a>
 ## Ordner
@@ -44,3 +44,17 @@ Der Knopf «…» daneben öffnet «Modell und Varianten». Hier kannst du:
 - das Modell und jede Variante beschreiben
 
 «Abbrechen» lässt alles, wie es war. In der Datei stehen die Änderungen erst nach dem Sichern.
+
+<a id="send"></a>
+## Verschicken und löschen
+
+- «Per E-Mail senden…» im Menü «Ablage» öffnet eine neue E-Mail und zeigt dir die Datei. Ziehe sie in die E-Mail. Wer sie bekommt, braucht nur Liftoff, denn die Profile sind dabei.
+- «Modell löschen…» löscht auch die Datei, und zwar endgültig. Eine alte .mdl-Datei, aus der das Modell entstand, bleibt.
+
+<a id="wing-designer"></a>
+## Wing Designer
+
+Liftoff liest und schreibt Dateien des STEP-FOUR Wing Designer (.s4w). Du findest das im Menü «Ablage» unter «Wing Designer», je für Flügel und Höhenleitwerk.
+
+- **Importieren:** ersetzt die Form in der offenen Variante. Holmbreite und Abstand des Leitwerks stehen nicht in der Datei und bleiben, wie sie sind. Kennt Liftoff ein Profil nicht, bleibt das bisherige. «Widerrufen» bringt die alte Form zurück.
+- **Exportieren:** schreibt Tiefen, Dicken, Pfeilung und die Namen der Profile. Die Koordinaten der Profile braucht Wing Designer als eigene Dateien. Du exportierst sie auf der Seite [Profile](airfoils.md#edit).

@@ -99,6 +99,11 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - An import looks for the airfoils next to the model, in a folder `airfoils` next to it and then in the library. If one is still missing, the user can choose a folder or replace it. The search then starts with the missing name.
 - The airfoil library is a Tauri resource, so its files lie next to the program.
 - Center of gravity and neutral point come from the complete geometry with the sweep offsets.
+- A Wing Designer file replaces the shape of the wing or of the horizontal tail in the open variant, and undo brings it back. What the file does not have stays: spar width, distance of the tail, and an airfoil that nobody knows.
+- An export for Wing Designer names the airfoils, but not their folder. Their outlines are exported on the airfoil page.
+- Installing Liftoff connects `.liftoff` files with it, but not `.mdl`, because the old Liftoff may still be in use. On Windows and Linux a double click starts another window of its own.
+- Deleting a model deletes its file for good, as in the old Liftoff. The question says so. Samples cannot be deleted.
+- To send a model, Liftoff opens an empty e-mail and shows the file in its folder. A link cannot attach a file, and every system has another way to do it.
 
 - The app starts with a page of all open models and samples. Opening one shows the sidebar with its views, airfoils and reports. "Models" leads back, and the model stays open with its unsaved changes.
 - The models page also lists the last ten saved models. Only their paths are stored, in `recent.json` in the data folder of the app. The list never reads the models, because that could download them from a cloud.
@@ -196,7 +201,7 @@ As a test, the 22 old model files were converted to the draft format and back. T
 | Format | Direction | When |
 |---|---|---|
 | `.mdl`, `.airfoil` (old Liftoff) | Import | First release |
-| KOO, PEF, PLR, Wing Designer | As in the old Liftoff | First release |
+| KOO, PEF, PLR, Wing Designer (`.s4w`) | As in the old Liftoff | First release |
 | `.dat` (Selig, Lednicer), XFOIL polars | Import, export | First release |
 | XFLR5 and flow5, DXF, SVG, CSV, JSON | Export | First release |
 | STEP, 3MF | Export | Later |

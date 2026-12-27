@@ -14,6 +14,9 @@ mod sweep;
 mod updates;
 mod wind_tunnel;
 mod windows;
+mod wing_designer;
+
+use std::path::PathBuf;
 
 use tauri::path::BaseDirectory;
 use tauri::{Emitter, Manager, WindowEvent};
@@ -37,7 +40,15 @@ fn main() {
             })?;
             documents.set_mode(settings.settings().preferences.calculation_mode.into());
             let recent = RecentModels::open(data.join("recent.json"));
-            app.manage(commands::AppState::new(documents, settings, recent));
+            let state = commands::AppState::new(documents, settings, recent);
+            // Windows and Linux name a double-clicked file here. macOS sends an event.
+            state.request(
+                std::env::args_os()
+                    .skip(1)
+                    .map(PathBuf::from)
+                    .filter(|p| p.is_file()),
+            );
+            app.manage(state);
             app.manage(Updates::default());
             Ok(())
         })
@@ -62,9 +73,14 @@ fn main() {
             commands::open_files,
             commands::recent_models,
             commands::open_recent,
+            commands::open_requested,
             commands::find_airfoils,
             commands::save_model,
             commands::close_model,
+            commands::delete_model,
+            commands::show_model_file,
+            commands::import_from_wing_designer,
+            commands::export_to_wing_designer,
             commands::design_model,
             commands::airfoil_outline,
             commands::insert_panel_break,
@@ -107,6 +123,15 @@ fn main() {
                 window.app_handle().exit(0);
             }
         })
-        .run(tauri::generate_context!())
-        .expect("the main window can be created");
+        .build(tauri::generate_context!())
+        .expect("the main window can be created")
+        .run(|_app, _event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = _event {
+                let paths = urls.iter().filter_map(|url| url.to_file_path().ok());
+                _app.state::<commands::AppState>().request(paths);
+                // The UI also asks when it starts, so it misses nothing.
+                let _ = _app.emit_to(windows::MAIN, "open-requested", ());
+            }
+        });
 }
