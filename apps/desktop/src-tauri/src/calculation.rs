@@ -36,6 +36,28 @@ pub struct DesignResult {
     spar_problem: Option<Problem>,
 }
 
+/// To compare two calculations of a model.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KeyFigures {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub safe_center_of_gravity_mm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub best_glide_ratio: Option<f64>,
+}
+
+impl DesignResult {
+    pub fn key_figures(&self) -> KeyFigures {
+        let stability = self.stability.as_ref();
+        let overview = self.overview.as_ref();
+        let best_glide_ratio = overview.and_then(|o| o.best_glide_ratio.as_ref());
+        KeyFigures {
+            safe_center_of_gravity_mm: stability.map(|s| s.centers_of_gravity_mm.safe),
+            best_glide_ratio: best_glide_ratio.map(|g| g.value),
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Overview {

@@ -21,6 +21,8 @@ export class ModelDocument {
   histories: readonly VariantHistory[];
   notes: Note[];
   #model: OpenModel;
+  #name: string;
+  #savedName: string;
   #origin: Origin;
   #description: string;
   /** The backend changed one of its airfoils since the last save. */
@@ -29,6 +31,7 @@ export class ModelDocument {
 
   constructor(model: OpenModel, origin: Origin) {
     this.#model = model;
+    this.#name = this.#savedName = model.name;
     this.#origin = origin;
     this.notes = model.notes;
     this.histories = model.variants.map((variant) => new VariantHistory(variant));
@@ -42,7 +45,16 @@ export class ModelDocument {
   }
 
   get name(): string {
-    return this.#model.name;
+    return this.#name;
+  }
+
+  get savedName(): string {
+    return this.#savedName;
+  }
+
+  /** An empty name changes nothing. */
+  rename(name: string): void {
+    this.#name = name.trim() || this.#name;
   }
 
   get description(): string {
@@ -65,7 +77,7 @@ export class ModelDocument {
 
   get isEdited(): boolean {
     const { description, variants } = this.#saved;
-    if (this.#isAirfoilChanged || this.#description !== description || this.histories.length !== variants.size) return true;
+    if (this.#name !== this.#savedName || this.#isAirfoilChanged || this.#description !== description || this.histories.length !== variants.size) return true;
     const saved = [...variants];
     return this.histories.some((history, i) => history !== saved[i]![0] || history.variant !== saved[i]![1]);
   }
@@ -85,6 +97,7 @@ export class ModelDocument {
   /** `variants` are the ones that were sent. The user may have changed more since. */
   markSaved(model: OpenModel, variants: Variant[]): void {
     this.#model = model;
+    this.#name = this.#savedName = model.name;
     this.#origin = "file";
     this.#isAirfoilChanged = false;
     this.#saved = {

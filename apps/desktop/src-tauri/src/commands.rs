@@ -22,9 +22,11 @@ use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
-    AirfoilSource, DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION,
-    OpenModel, write_file,
+    AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, MODEL_EXTENSION,
+    OLD_MODEL_EXTENSION, OpenModel, file_name, write_file,
 };
+use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView};
+use crate::own_models::{self, OwnModel};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::trash_can::move_to_trash;
@@ -43,6 +45,8 @@ pub struct AppState {
     airfoil_folders: Mutex<Vec<PathBuf>>,
     /// Files that the system wants Liftoff to open.
     requested: Mutex<Vec<PathBuf>>,
+    /// What the welcome page shows.
+    old_liftoff: Mutex<OldLiftoff>,
 }
 
 impl AppState {
@@ -54,6 +58,7 @@ impl AppState {
             help_target: Mutex::default(),
             airfoil_folders: Mutex::default(),
             requested: Mutex::default(),
+            old_liftoff: Mutex::default(),
         }
     }
 
@@ -84,13 +89,6 @@ impl AppState {
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FailedFile {
-    file_name: String,
-    problem: FileProblem,
 }
 
 #[derive(Default, Serialize)]
@@ -340,13 +338,9 @@ pub fn about() -> About {
 
 /// Lets the user choose models. Empty if the user cancels.
 #[tauri::command(async)]
-pub fn open_files(app: AppHandle, state: State<AppState>, only_old: bool) -> OpenedFiles {
-    let extensions: &[&str] = if only_old {
-        &[OLD_MODEL_EXTENSION]
-    } else {
-        &[MODEL_EXTENSION, OLD_MODEL_EXTENSION]
-    };
-    let mut dialog = app.dialog().file().add_filter("Liftoff", extensions);
+pub fn open_files(app: AppHandle, state: State<AppState>) -> OpenedFiles {
+    let extensions = [MODEL_EXTENSION, OLD_MODEL_EXTENSION];
+    let mut dialog = app.dialog().file().add_filter("Liftoff", &extensions);
     if let Some(folder) = &state.settings().settings().model_folder {
         dialog = dialog.set_directory(folder);
     }
@@ -365,10 +359,7 @@ fn open_paths(state: &AppState, paths: impl Iterator<Item = PathBuf>) -> OpenedF
                 state.remember(model.id);
                 opened.models.push(model);
             }
-            Err(problem) => opened.failed.push(FailedFile {
-                file_name: file_name(&path),
-                problem,
-            }),
+            Err(problem) => opened.failed.push(FailedFile::new(&path, problem)),
         }
     }
     opened
@@ -381,36 +372,126 @@ pub fn open_requested(state: State<AppState>) -> OpenedFiles {
     open_paths(&state, paths.into_iter())
 }
 
-#[derive(Serialize)]
-pub struct RecentModel {
-    path: PathBuf,
-    name: String,
-    /// Only the name of the folder.
-    folder: String,
+/// Looks where the old Liftoff keeps its files on this computer. `None` if there is nothing to
+/// copy. `own_version` marks the name of a changed airfoil.
+#[tauri::command(async)]
+pub fn find_old_liftoff(state: State<AppState>, own_version: String) -> Option<OldLiftoffView> {
+    let found = old_liftoff::installed_files()?;
+    let view = look_at(&state, found, &own_version);
+    (!view.is_empty()).then_some(view)
 }
 
-/// The last models that are not open now. Leaves out files that are gone or on a missing drive.
+/// Lets the user choose a folder with files of the old Liftoff. `None` if the user cancels.
 #[tauri::command(async)]
-pub fn recent_models(state: State<AppState>) -> Vec<RecentModel> {
-    let mut paths = lock(&state.recent).models().to_vec();
-    {
-        let documents = state.documents();
-        paths.retain(|path| !documents.is_open(path));
+pub fn choose_old_liftoff(
+    app: AppHandle,
+    state: State<AppState>,
+    own_version: String,
+) -> Option<OldLiftoffView> {
+    let folder = to_path(app.dialog().file().blocking_pick_folder()?)?;
+    Some(look_at(
+        &state,
+        old_liftoff::files_in(&folder),
+        &own_version,
+    ))
+}
+
+fn look_at(state: &AppState, files: old_liftoff::Files, own_version: &str) -> OldLiftoffView {
+    // Without the locks, so that the rest of the app stays usable.
+    let library = state.documents().library().clone();
+    let target = state.settings().model_folder().to_owned();
+    let (old, view) = OldLiftoff::read(files, &library, own_version, &target);
+    *lock(&state.old_liftoff) = old;
+    view
+}
+
+#[derive(Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CopiedFiles {
+    #[serde(flatten)]
+    files: OpenedFiles,
+    /// Positions of the models that are not in `files`.
+    failed_models: Vec<usize>,
+    /// Names in the library.
+    airfoils: Vec<String>,
+}
+
+/// Copies the chosen models and maybe the own airfoils of the old Liftoff. `models` are positions
+/// in the list of the last look.
+#[tauri::command(async)]
+pub fn copy_old_liftoff(
+    state: State<AppState>,
+    models: Vec<usize>,
+    with_airfoils: bool,
+    own_version: String,
+) -> Result<CopiedFiles, FileProblem> {
+    let old = lock(&state.old_liftoff);
+    let target = state.settings().model_folder().to_owned();
+    let mut copied = CopiedFiles::default();
+    let mut renamed = Vec::new();
+    if with_airfoils {
+        let own = old.own_airfoils();
+        let report = state.documents().import_own_airfoils(own, &own_version)?;
+        renamed = report.renamed;
+        copied.airfoils = report.imported;
+        let failed = report.failed.iter();
+        let failed = failed.map(|(path, _)| FailedFile::new(path, FileProblem::Unreadable));
+        copied.files.failed.extend(failed);
     }
-    paths.retain(|path| path.exists());
-    let text = |name: Option<&OsStr>| name.unwrap_or_default().to_string_lossy().into_owned();
-    let models = paths.into_iter().map(|path| RecentModel {
-        name: text(path.file_stem()),
-        folder: text(path.parent().and_then(Path::file_name)),
-        path,
+    for index in models {
+        let Some(path) = old.model(index) else {
+            continue;
+        };
+        let result = state
+            .documents()
+            .copy_old_model(path, old.airfoils(), &renamed, &target);
+        match result {
+            Ok(model) => {
+                state.remember(model.id);
+                copied.files.models.push(model);
+            }
+            Err(problem) => {
+                copied.files.failed.push(FailedFile::new(path, problem));
+                copied.failed_models.push(index);
+            }
+        }
+    }
+    Ok(copied)
+}
+
+/// The welcome page does not appear again by itself.
+#[tauri::command(async)]
+pub fn end_welcome(state: State<AppState>) -> Result<(), FileProblem> {
+    if state.settings().settings().is_welcomed {
+        return Ok(());
+    }
+    Ok(change_settings(&state, |settings| {
+        settings.is_welcomed = true;
+    })?)
+}
+
+/// The models in the folder for models and the last ones from other places.
+#[tauri::command(async)]
+pub fn own_models(state: State<AppState>) -> Vec<OwnModel> {
+    let folder = state.settings().model_folder().to_owned();
+    let recent = lock(&state.recent).models().to_vec();
+    let mode = state.documents().mode();
+    let paths = own_models::paths(&folder, &recent).into_iter();
+    let models = paths.filter_map(|path| {
+        let document_id = state.documents().id_of(&path);
+        let mut model = OwnModel::read(path, &folder, mode)?;
+        model.document_id = document_id;
+        Some(model)
     });
     models.collect()
 }
 
-/// Opens a model from the list of `recent_models`, and no other file.
+/// Opens a model from the list of `own_models`, and no other file.
 #[tauri::command(async)]
-pub fn open_recent(state: State<AppState>, path: PathBuf) -> OpenedFiles {
-    let is_known = lock(&state.recent).models().contains(&path);
+pub fn open_own_model(state: State<AppState>, path: PathBuf) -> OpenedFiles {
+    let folder = state.settings().model_folder().to_owned();
+    let recent = lock(&state.recent).models().to_vec();
+    let is_known = own_models::paths(&folder, &recent).contains(&path);
     open_paths(&state, is_known.then_some(path).into_iter())
 }
 
@@ -440,10 +521,12 @@ pub fn save_model(
     app: AppHandle,
     state: State<AppState>,
     id: DocumentId,
+    name: String,
     variants: Vec<Variant>,
     is_copy: bool,
     may_overwrite_changes: bool,
 ) -> Result<Option<OpenModel>, FileProblem> {
+    state.documents().rename(id, name);
     let known = state.documents().path(id).map(Path::to_owned);
     let (path, may_overwrite_changes) = match known {
         Some(path) if !is_copy => (path, may_overwrite_changes),
@@ -464,17 +547,19 @@ fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<Pa
     let (folder, name) = state.documents().suggested_place(id)?;
     // A saved model stays in its folder. The one of an imported model says little about the new place.
     let is_saved = state.documents().path(id).is_some();
-    let chosen = state.settings().settings().model_folder.clone();
-    let folder = if is_saved { folder } else { chosen.or(folder) };
+    let folder = folder.filter(|_| is_saved).unwrap_or_else(|| {
+        let models = state.settings().model_folder().to_owned();
+        // Without the folder, the dialog simply starts somewhere else.
+        let _ = std::fs::create_dir_all(&models);
+        models
+    });
     loop {
-        let mut dialog = app
+        let dialog = app
             .dialog()
             .file()
             .add_filter("Liftoff", &[MODEL_EXTENSION])
-            .set_file_name(&name);
-        if let Some(folder) = &folder {
-            dialog = dialog.set_directory(folder);
-        }
+            .set_file_name(&name)
+            .set_directory(&folder);
         let path = to_path(dialog.blocking_save_file()?)?;
         if path.extension().is_some_and(|e| e == MODEL_EXTENSION) {
             return Some(path);
@@ -604,9 +689,12 @@ pub struct SettingsView {
     #[serde(flatten)]
     preferences: Preferences,
     model_folder: Option<PathBuf>,
+    /// Where models go without a dialog.
+    model_target: PathBuf,
     airfoil_folder: PathBuf,
     is_default_airfoil_folder: bool,
     automatic_updates: bool,
+    is_welcomed: bool,
 }
 
 impl SettingsView {
@@ -615,9 +703,11 @@ impl SettingsView {
         Self {
             preferences: settings.preferences.clone(),
             model_folder: settings.model_folder.clone(),
+            model_target: store.model_folder().to_owned(),
             airfoil_folder: store.airfoil_folder().to_owned(),
             is_default_airfoil_folder: settings.airfoil_folder.is_none(),
             automatic_updates: settings.updates.automatic,
+            is_welcomed: settings.is_welcomed,
         }
     }
 }
@@ -858,11 +948,6 @@ fn show_in_folder(path: &Path) -> io::Result<()> {
 
 fn to_path(path: FilePath) -> Option<PathBuf> {
     path.into_path().ok()
-}
-
-fn file_name(path: &Path) -> String {
-    let name = path.file_name().unwrap_or_default();
-    name.to_string_lossy().into_owned()
 }
 
 #[cfg(test)]

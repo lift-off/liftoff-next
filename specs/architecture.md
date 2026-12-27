@@ -91,7 +91,8 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 
 Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
-- An import always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
+- The name of the model is in the sidebar and can be changed there. A new model asks for it at once. The next save renames the file too, unless another file has that name.
+- An opened `.mdl` file always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
 - Saving a model under another name gives a copy with its own `id`. A model that starts from a sample gets its own `id` too.
 - The app writes to a temporary file first and then replaces the old one. A crash never leaves half a model.
 - If another program changed the file since Liftoff read it, Liftoff asks before it overwrites the file.
@@ -106,7 +107,9 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - To send a model, Liftoff opens an empty e-mail and shows the file in its folder. A link cannot attach a file, and every system has another way to do it.
 
 - The app starts with a page of all open models and samples. Opening one shows the sidebar with its views, airfoils and reports. "Models" leads back, and the model stays open with its unsaved changes.
-- The models page also lists the last ten saved models. Only their paths are stored, in `recent.json` in the data folder of the app. The list never reads the models, because that could download them from a cloud.
+- Decided by Marc: the models page has one list "My models". It shows every model in the folder for models and its subfolders, three levels deep, and the last ten from other places with the name of their folder. Recently used ones come first, unsaved new ones stand before them. The samples follow.
+- The list reads every file for its picture. In a cloud folder this can download the files. Paths of the last models are in `recent.json` in the data folder of the app.
+- Decided by Marc: a toolbar holds only the main action of its page and the help. Rare actions are in the menu. Content opens with a click on its card.
 - "New model" starts with a few inputs from `samples/new-model.liftoff`. Everything else is a suggestion.
 - The first view of a model is the quick design. It has the few inputs of a rough design, then the results, and below them one card per next step. The cards say what is rough, decided or missing.
 - One dialog holds the descriptions of the model and its variants, and adds, copies, renames and deletes variants. Nothing changes until the user confirms. A deleted variant cannot be undone, all else can. A new variant starts like a new model.
@@ -123,6 +126,20 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 | `serde_json` | Settings file. The file formats use it anyway |
 | `trash` | Moves a file to the trash of each system. This needs system calls that our own code must not make, because it forbids `unsafe`. It brings one more small package, on Linux only |
 | `tauri-plugin-updater` | Checks the signature of an update and installs it on each system. Part of Tauri. It brings an HTTP client, but no TLS of its own |
+
+### First start and old models
+
+Decided by Marc: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `old_liftoff.rs`, `welcome.ts` and `tour.ts`.
+
+- The first start shows a welcome page. If the old Liftoff left files on this computer, it offers to copy them. Otherwise it greets a new user. Leaving the page stores `isWelcomed` in the settings.
+- Only on Windows does Liftoff know where to look: `%APPDATA%\LiftOff\Models` and `STEPFOUR\airfoils` in the common program files, also in the `VirtualStore` of the user. Elsewhere the user chooses a folder with copies. It is searched three levels deep.
+- Own and shipped airfoils lie in the same old folder. An airfoil belongs to the user if the library has none with the same name, coordinates and polars.
+- A changed airfoil with a known name comes as "RG 15 (own version)", and the copied models use it. The shipped one stays.
+- The models go to the folder for models from the settings, or to `Liftoff` in the documents. Nothing is replaced, a second copy gets a number.
+- The page compares center of gravity and best glide ratio of the first variant in both calculation modes. The user can keep the classic mode.
+- Decided by Marc: the welcome page offers four equal choices: a new model with a tour, the models of the old Liftoff, a sample, or a start without a tour. The paths of the old files stay hidden until the user asks for them.
+- The tour shows short hints next to the real controls on every page of a model. The app stays usable, and the tour goes along when the user opens another page. The help menu starts the tour and the welcome page again.
+- The VirtualStore and the whole way on Windows are not tested yet.
 
 ### Settings and small windows
 

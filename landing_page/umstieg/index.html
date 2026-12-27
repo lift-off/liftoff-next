@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Das neue Liftoff ist da – Liftoff</title>
+    <link rel="icon" type="image/svg+xml" href="../img/icon-small.svg" />
+    <link rel="stylesheet" type="text/css" href="umstieg.css" />
+    <script type="text/javascript">
+      // The old Liftoff opens the same address for all languages.
+      var language = navigator.language || navigator.userLanguage || "de";
+      if (location.search === "?update" && language.toLowerCase().indexOf("de") !== 0) location.replace("en.html");
+    </script>
+  </head>
+  <body>
+    <div class="blueprint">
+      <div class="page">
+        <p class="languages"><strong>Deutsch</strong><a href="en.html" lang="en">English</a></p>
+        <p class="brand"><a href="../index.html">Liftoff</a></p>
+        <h1>Das neue Liftoff ist da</h1>
+        <p class="lead">Wir haben Liftoff von Grund auf neu gebaut. Du ziehst den Flügel direkt in der Zeichnung und siehst sofort, wie sich Schwerpunkt und Leistung ändern. Weiterhin gratis und Open Source.</p>
+        <img class="plan" src="plan.jpg" width="1520" height="290" alt="Plan des Seglers Nimbus 4 von oben mit Massen" />
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="old-windows" id="old-windows">
+        <strong>Dein Windows ist zu alt für das neue Liftoff.</strong><br />
+        Dein altes Liftoff läuft hier weiter wie bisher. Auf einem neueren Computer kannst du deine Modelle weiter benutzen, siehe unten.
+      </div>
+      <script type="text/javascript">
+        if (/Windows NT [56]\.|Windows 9/.test(navigator.userAgent)) document.getElementById("old-windows").style.display = "block";
+      </script>
+
+      <h2>Neues Liftoff laden</h2>
+      <p>Du brauchst Windows 10 oder 11 mit 64 Bit. Windows XP, Vista, 7 und 8 und Windows mit 32 Bit gehen nicht mehr.</p>
+      <!-- At the release: href="https://github.com/lift-off/liftoff-next/releases/latest/download/Liftoff-setup.exe" and the text of the button. -->
+      <p><a class="button">Download folgt</a></p>
+      <p class="muted">Für Mac und Linux findest du es auf der <a href="../index.html#download">Startseite</a>.</p>
+
+      <h2>Deine Modelle kommen mit</h2>
+      <ol>
+        <li>Lade das neue Liftoff und installiere es.</li>
+        <li>Öffne es. Es findet deine alten Modelle und deine eigenen Profile.</li>
+        <li>Wähle aus, was du übernehmen möchtest.</li>
+      </ol>
+      <p>Das neue Liftoff kopiert nur. Deine alten Dateien bleiben unverändert. Das alte Liftoff kannst du weiter benutzen oder deinstallieren.</p>
+
+      <h2>Auf einen anderen Computer umziehen</h2>
+      <p>Kopiere diesen Ordner, zum Beispiel auf einen USB-Stick. Das neue Liftoff liest ihn auch auf Mac und Linux.</p>
+      <p class="path">%APPDATA%\LiftOff\Models</p>
+      <p class="muted">Gib die Zeile in die Adresszeile des Explorers ein, dann öffnet sich der Ordner.</p>
+
+      <h2>Beim alten Liftoff bleiben</h2>
+      <p>Das ist in Ordnung. Hat es sich gerade geschlossen, öffne es einfach wieder. Das neue Liftoff kannst du jederzeit selbst zusätzlich installieren.</p>
+      <p>So schaltest du den Hinweis ab: Klicke im alten Liftoff im Menü «?» auf «Automatisch auf neue Programmversionen prüfen».</p>
+    </div>
+
+    <div class="footer">
+      <div class="page"><a href="../index.html">www.idev.ch</a> &nbsp; Marc Dürst, <a href="mailto:marc@idev.ch">marc@idev.ch</a></div>
+    </div>
+  </body>
+</html>
