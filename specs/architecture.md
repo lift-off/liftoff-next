@@ -168,6 +168,7 @@ Decided: the help is part of the app, can be opened from everywhere and is writt
 - The help is a window of its own next to the main window, so it covers neither the drawing nor the inputs. Without room on the screen it lies over the right edge, and the user can move it. It stays above the main window.
 - When the user changes the view, an open help window shows the page of the new view. Only the first steps stay, because they lead through several views.
 - Statements that a model builder still has to check are in [docs/help-review.md](../docs/help-review.md).
+- Decided: the views, reports and help pages of spar and joiner carry a calm grey note. It says that the formulas are those of the old Liftoff and that no safety margin is included. It does not depend on the review.
 
 ### Airfoil library
 

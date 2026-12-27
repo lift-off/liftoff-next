@@ -2,6 +2,8 @@
 
 Liftoff rechnet mit bewährten Formeln aus der Modellflugliteratur. Hier steht, was die Rechnung kann, was sie annimmt und woher die Formeln stammen.
 
+Liftoff rechnet, das Ergebnis baust du. Wie nahe dein Modell an die Werte kommt, hängt stark davon ab, wie genau du baust.
+
 <a id="steps"></a>
 ## Zwei Rechnungen
 

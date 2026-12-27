@@ -872,12 +872,13 @@ dialog p {
   color: var(--error);
 }
 
-.warning {
+.strength-note {
   flex: 1 1 100%;
   padding: 6px 10px;
-  border-left: 3px solid var(--error);
+  border-left: 3px solid var(--muted);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--error) 10%, transparent);
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -2082,7 +2083,7 @@ span.compared {
   font-weight: 600;
 }
 
-.sheet .warning {
+.sheet .strength-note {
   flex: none;
   margin-bottom: 3mm;
   padding: 1.5mm 3mm;

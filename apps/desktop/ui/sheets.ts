@@ -430,7 +430,7 @@ function sectionsTable({ variant, t, format }: ReportInput, surface: "wing" | "h
   return node;
 }
 
-/** A long table over several sheets, each with the warning. The introduction stands on the first one. */
+/** A long table over several sheets, each with the note. The introduction stands on the first one. */
 function strengthPages({ t }: ReportInput, intro: Child[], heads: Head[], rows: Row[], className: string): Child[][] {
   const pages: Child[][] = [];
   let at = 0;
@@ -438,8 +438,8 @@ function strengthPages({ t }: ReportInput, intro: Child[], heads: Head[], rows: 
     const count = at === 0 ? SPAR_ROWS.first : SPAR_ROWS.next;
     const part = table(heads, rows.slice(at, at + count));
     if (className) part.classList.add(className);
-    const warning = element("p", { className: "warning", textContent: t.strengthWarning });
-    pages.push([warning, ...(at === 0 ? intro : []), part]);
+    const note = element("p", { className: "strength-note", textContent: t.strengthNote });
+    pages.push([note, ...(at === 0 ? intro : []), part]);
     at += count;
   } while (at < rows.length);
   return pages;
