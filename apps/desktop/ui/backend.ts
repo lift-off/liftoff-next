@@ -277,12 +277,16 @@ export interface CopiedFiles extends OpenedFiles {
   airfoils: string[];
 }
 
-/** A model that the user worked on before. */
-export interface RecentModel {
+/** A file in the folder for models, or one that the user worked on in another place. */
+export interface OwnModel {
   path: string;
   name: string;
-  /** Only the name of the folder. */
-  folder: string;
+  /** Only the name. `null` for a model that is directly in the folder for models. */
+  folder: string | null;
+  /** `null` if the model is not open. */
+  documentId: number | null;
+  /** `null` if the file cannot be read. */
+  preview: { variant: Variant; suggestions: Suggestions; variantCount: number } | null;
 }
 
 export interface AirfoilImport {
@@ -463,9 +467,10 @@ export const copyOldLiftoff = (models: number[], withAirfoils: boolean, ownVersi
 export const endWelcome = () => invoke<void>("end_welcome");
 
 /** Without the open models. The last one comes first. */
-export const recentModels = () => invoke<RecentModel[]>("recent_models");
+/** The last used ones come first. */
+export const ownModels = () => invoke<OwnModel[]>("own_models");
 
-export const openRecent = (path: string) => invoke<OpenedFiles>("open_recent", { path });
+export const openOwnModel = (path: string) => invoke<OpenedFiles>("open_own_model", { path });
 
 /** Lets the user choose a folder. `null` means canceled. */
 export const findAirfoils = (ids: number[]) => invoke<OpenModel[] | null>("find_airfoils", { ids });

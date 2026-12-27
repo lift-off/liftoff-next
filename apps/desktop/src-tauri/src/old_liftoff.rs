@@ -5,14 +5,13 @@ use std::{env, fs};
 
 use liftoff_adapters::airfoil_library::{AirfoilLibrary, OwnAirfoil, own_airfoils};
 use liftoff_adapters::liftoff_file::{ModelFile, Variant};
-use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::model::CalculationMode;
 use serde::Serialize;
 
 use crate::calculation::{KeyFigures, design_model};
 use crate::documents::{
     FailedFile, FileProblem, OLD_AIRFOIL_EXTENSION, OLD_MODEL_EXTENSION, OldAirfoils,
-    airfoil_names, has_extension, missing_airfoils, place_in, read_old_model,
+    file_characteristics, has_extension, missing_airfoils, place_in, read_old_model,
 };
 use crate::sweep::fill_missing_offsets;
 
@@ -149,12 +148,7 @@ impl OldModelView {
 
 /// An imported file holds all airfoils that anybody has.
 fn key_figures(file: &ModelFile, variant: &Variant, mode: CalculationMode) -> KeyFigures {
-    let names = airfoil_names(std::slice::from_ref(variant)).into_iter();
-    let airfoils = names.filter_map(|name| {
-        let airfoil = file.airfoils.get(&name)?.to_domain();
-        Some((name, AirfoilCharacteristics::new(&airfoil, mode).ok()?))
-    });
-    design_model(variant, &airfoils.collect(), mode).key_figures()
+    design_model(variant, &file_characteristics(file, variant, mode), mode).key_figures()
 }
 
 /// Where the old Liftoff keeps the files of this user. `None` on systems other than Windows.
@@ -209,8 +203,8 @@ fn collect(folder: &Path, depth: u32, files: &mut Files) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::documents::Documents;
     use crate::documents::tests::{TestFolder, folders, old_models};
+    use crate::documents::{Documents, airfoil_names};
 
     const LABEL: &str = "own version";
 
