@@ -33,10 +33,27 @@
     "active": true,
     "targets": ["app", "dmg", "nsis", "deb", "rpm"],
     "resources": { "../../../data/airfoils": "airfoils" },
-    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "icon": ["icons/icon.png", "icons/128x128.png", "icons/32x32.png", "icons/icon.icns", "icons/icon.ico"],
+    "category": "Utility",
+    "publisher": "Marc Dürst",
+    "copyright": "© 2026 Marc Dürst",
+    "homepage": "https://www.idev.ch",
+    "license": "Apache-2.0",
+    "shortDescription": "Design model gliders",
+    "longDescription": "Liftoff calculates the center of gravity, the performance, the spar and the wing joiner of model gliders. It has a library of airfoils and prints reports for the workshop.",
+    "windows": {
+      "nsis": {
+        "languages": ["English", "German"],
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/windows-sidebar.bmp",
+        "headerImage": "installer/windows-header.bmp",
+        "installerHooks": "installer/windows-hooks.nsh"
+      }
+    },
     "linux": {
-      "deb": { "depends": ["libssl3"] },
-      "rpm": { "depends": ["libssl.so.3()(64bit)"] }
+      "deb": { "depends": ["libssl3"], "desktopTemplate": "installer/liftoff.desktop" },
+      "rpm": { "depends": ["libssl.so.3()(64bit)"], "desktopTemplate": "installer/liftoff.desktop" }
     }
   }
 }
