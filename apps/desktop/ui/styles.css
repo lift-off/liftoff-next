@@ -516,7 +516,7 @@ dialog p {
   font-variant-numeric: tabular-nums;
 }
 
-.panel svg .strong,
+.panel svg text.strong,
 .panel svg .chart-value {
   fill: var(--ink);
   font-weight: 600;
