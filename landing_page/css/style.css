@@ -496,9 +496,20 @@ section {
   color: var(--muted);
 }
 
-.platforms .button {
-  display: block;
+.files {
+  display: flex;
+  gap: 10px;
+}
+
+.files .button {
+  flex: 1;
+  background: var(--blue);
+  color: #fff;
   text-align: center;
+}
+
+.files .button:hover {
+  background: #084bb3;
 }
 
 .platforms ol {
@@ -758,13 +769,6 @@ section {
   max-width: 64ch;
   margin: 0 0 20px;
   color: var(--muted);
-}
-
-/* The file does not exist yet. Adding a link makes this a normal button. */
-.button:not([href]) {
-  background: var(--ground);
-  color: var(--muted);
-  font-weight: 400;
 }
 
 /* The old Liftoff, on purpose less visible than the new one */
