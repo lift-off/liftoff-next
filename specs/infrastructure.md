@@ -63,9 +63,9 @@ For each version:
 
 The landing page is in `landing_page`: static files in German and English, without a build. The workflow `deploy-landing-page.yml` uploads it by FTP, started by hand. It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
 
-The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`.
+The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`. The old program and its change log also link to `/liftoff`, `/liftoff/upgrade` and `/aerodesign/help`. These addresses forward to the start page.
 
-Proposed: the address is idev.ch, and the page replaces the current one. Later the site also holds the documentation, the file format schema and new airfoil data. If the site is down, the app keeps working.
+The address is idev.ch. The page replaces the current one, but only when Marc says that Liftoff is ready. Proposed: later the site also holds the documentation, the file format schema and new airfoil data. If the site is down, the app keeps working.
 
 ## Updates
 
