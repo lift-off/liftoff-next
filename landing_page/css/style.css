@@ -459,6 +459,156 @@ section {
   color: #cad8f3;
 }
 
+/* Comparison with the old Liftoff */
+
+.more-title,
+.fixes-title {
+  margin: 72px 0 0;
+  font-size: 1.6rem;
+}
+
+.more {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.more th,
+.more td {
+  padding: 13px 24px 13px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.more thead th {
+  font-size: 0.95rem;
+}
+
+.more tbody th {
+  width: 20%;
+}
+
+.more td:nth-child(2) {
+  width: 30%;
+  color: var(--muted);
+}
+
+.more thead th:last-child {
+  color: var(--blue);
+}
+
+.more-note,
+.mode-note {
+  max-width: 72ch;
+  margin: 24px 0 0;
+  color: var(--muted);
+}
+
+/* Calculation modes: the line above each mode is its line in the chart */
+
+.mode-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 40px;
+}
+
+.mode-choice > div {
+  padding-top: 20px;
+  border-top: 4px solid var(--blue);
+}
+
+.mode-choice > .mode-classic {
+  border-top: 4px dashed #74839f;
+}
+
+.mode-choice h3 {
+  font-size: 1.6rem;
+}
+
+.mode-choice p,
+.thickness p,
+.fixes p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.thickness {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 48px;
+  align-items: center;
+  margin: 64px 0 0;
+}
+
+.thickness h3 {
+  font-size: 1.25rem;
+}
+
+.thickness svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--muted);
+}
+
+.thickness .grid {
+  stroke: var(--rule);
+}
+
+.thickness .value {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.thickness polyline {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.thickness polyline.new {
+  stroke: var(--blue);
+}
+
+.thickness polyline.old {
+  stroke: #74839f;
+  stroke-dasharray: 7 5;
+}
+
+.thickness circle.new {
+  fill: var(--blue);
+}
+
+.thickness circle.old {
+  fill: #74839f;
+}
+
+.thickness .gap {
+  fill: var(--blue);
+  fill-opacity: 0.08;
+}
+
+.chart-narrow {
+  display: none;
+}
+
+.fixes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px 48px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fixes h4 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
 /* Downloads */
 
 .download h2 + .intro {
@@ -844,6 +994,15 @@ footer p {
   .platforms ol {
     max-width: 60ch;
   }
+
+  .thickness {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .fixes {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 700px) {
@@ -877,6 +1036,44 @@ footer p {
 
   .feature:not(.half) .picture {
     height: 170px;
+  }
+
+  .mode-choice,
+  .fixes {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .chart-wide {
+    display: none;
+  }
+
+  .chart-narrow {
+    display: block;
+  }
+
+  .more thead {
+    display: none;
+  }
+
+  .more tr {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .more tbody th,
+  .more td,
+  .more td:nth-child(2) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .more td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
   }
 
   .feedback {
