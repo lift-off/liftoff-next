@@ -15,4 +15,4 @@ pub use airfoil_name::{AirfoilNameMatch, find_airfoil_name};
 pub use model::{ImportNote, ImportedModel, import_model};
 pub use text_files::{KooAirfoil, export_koo, import_koo, import_pef, import_plr};
 pub use xml::ImportError;
-pub(crate) use xml::decode;
+pub(crate) use xml::{decode, number};

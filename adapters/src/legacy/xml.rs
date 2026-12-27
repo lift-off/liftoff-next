@@ -29,7 +29,7 @@ impl fmt::Display for ImportError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Xml(e) => write!(f, "cannot read the file: {e}"),
-            Self::WrongFileType { expected } => write!(f, "expected a file with <{expected}>"),
+            Self::WrongFileType { expected } => write!(f, "expected a file with \"{expected}\""),
             Self::InvalidNumber { field, text } => write!(f, "{field}: \"{text}\" is no number"),
             Self::NoUsableVariant => write!(f, "no variant has a complete wing"),
             Self::NoOutline => write!(f, "the airfoil has no upper and lower side"),
@@ -108,7 +108,7 @@ pub(super) fn attribute_number(node: Node<'_, '_>, name: &str) -> Result<f64, Im
     })
 }
 
-pub(super) fn number(field: &str, text: Option<&str>) -> Result<Option<f64>, ImportError> {
+pub(crate) fn number(field: &str, text: Option<&str>) -> Result<Option<f64>, ImportError> {
     let text = text.unwrap_or_default().trim();
     if text.is_empty() {
         return Ok(None);
