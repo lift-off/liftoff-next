@@ -48,6 +48,7 @@ pub struct Labels {
     theme: String,
     model: String,
     model_details: String,
+    compare_variants: String,
     insert_break: String,
     delete_break: String,
     window: String,
@@ -155,6 +156,7 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .build()?;
     let model = SubmenuBuilder::new(app, &labels.model)
         .item(&item("modelDetails", &labels.model_details, None)?)
+        .item(&item("compareVariants", &labels.compare_variants, None)?)
         .separator()
         .item(&item(
             "insertBreak",

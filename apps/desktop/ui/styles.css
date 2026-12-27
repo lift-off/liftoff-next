@@ -2395,3 +2395,100 @@ span.compared {
     break-after: auto;
   }
 }
+
+.comparison-choice {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.comparison-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.comparison-choice label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comparison-choice input {
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.comparison-table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 24px 28px;
+}
+
+.comparison-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.comparison-table th,
+.comparison-table td {
+  min-width: 120px;
+  max-width: 220px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 400;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.comparison-table thead > tr > * {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 12px;
+  font-weight: 600;
+}
+
+.comparison-table tr > :first-child {
+  position: sticky;
+  left: 0;
+  min-width: 240px;
+  max-width: 300px;
+  padding-left: 0;
+  text-align: left;
+}
+
+.comparison-table thead > tr > :first-child {
+  z-index: 2;
+}
+
+.comparison-table .group th {
+  padding-top: 20px;
+  font-weight: 600;
+}
+
+.comparison-table th small {
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.comparison-table .different td {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.comparison-hint {
+  max-width: 460px;
+  padding-top: 28px;
+}
+
+.comparison-hint button {
+  margin-top: 14px;
+}

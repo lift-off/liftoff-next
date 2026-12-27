@@ -40,7 +40,7 @@ Die Ergebnisse können vom alten Liftoff abweichen, weil mehrere alte Fehler beh
 <a id="variants"></a>
 ## Varianten
 
-Eine Variante ist eine Auslegung desselben Modells, zum Beispiel mit anderem Profil. Du wechselst sie links unter dem Namen. Der [Bericht](reports.md) «Variantenvergleich» stellt sie nebeneinander.
+Eine Variante ist eine Auslegung desselben Modells, zum Beispiel mit anderem Profil. Du wechselst sie links unter dem Namen. Der [Vergleich](files.md#compare) stellt sie nebeneinander.
 
 Der Knopf «…» daneben öffnet «Modell und Varianten». Hier kannst du:
 
@@ -49,6 +49,17 @@ Der Knopf «…» daneben öffnet «Modell und Varianten». Hier kannst du:
 - das Modell und jede Variante beschreiben
 
 «Abbrechen» lässt alles, wie es war. In der Datei stehen die Änderungen erst nach dem Sichern.
+
+<a id="compare"></a>
+## Varianten vergleichen
+
+«Vergleich» in der Seitenleiste zeigt die Varianten des Modells nebeneinander: eine Spalte pro Variante, mit deinen Eingaben und den gerechneten Werten.
+
+- Oben wählst du, welche Varianten du vergleichst.
+- «Identische Werte ausblenden» lässt nur Zeilen stehen, die sich unterscheiden. Dabei zählen die Werte, wie sie in der Tabelle stehen, also gerundet.
+- Unterschiede sind farbig. Ein Strich heisst, dass es den Wert bei dieser Variante nicht gibt.
+
+Knicke vergleicht Liftoff der Reihe nach, von der Wurzel aus.
 
 <a id="send"></a>
 ## Umbenennen, kopieren, verschicken und löschen

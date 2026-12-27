@@ -115,6 +115,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - "New model" starts with a few inputs from `samples/new-model.liftoff`. Everything else is a suggestion.
 - The first view of a model is the quick design. It has the few inputs of a rough design, then the results, and below them one card per next step. The cards say what is rough, decided or missing.
 - One dialog holds the descriptions of the model and its variants, and adds, copies, renames and deletes variants. Nothing changes until the user confirms. A deleted variant cannot be undone, all else can. A new variant starts like a new model.
+- Decided by Marc: a page compares the variants of a model, one column per variant, with inputs and results by topic. The user chooses the variants and can hide identical values. Two values are identical if they look the same after rounding. Breaks are compared by their order from the root. The printed comparison stays short.
 - There is no second set of data for the quick design. It changes the same variant as the other views. A new wingspan scales the whole wing, a new aspect ratio only the chords. Without entered sweep offsets the quarter-chord line stays straight.
 - Suggestions carry a mark in the UI, so that they follow the other inputs. A changed value loses its mark. Saving removes all marked values, and a new suggestion is no unsaved change.
 - The five other views show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.

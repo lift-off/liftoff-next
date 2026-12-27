@@ -1,4 +1,6 @@
 import { AirfoilPage } from "./airfoils.ts";
+import { ComparisonPage } from "./comparison.ts";
+import type { ComparedVariant } from "./comparison.ts";
 import {
   airfoilDetails,
   airfoilOutline,
@@ -211,6 +213,10 @@ const welcome = new Welcome(byId("welcome"), hero.history.variant, {
 
 const reportLook = newLook(true);
 const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
+const comparisonPage = new ComparisonPage(byId("comparison"), {
+  close: () => closeComparison(),
+  editVariants: () => void exclusively(editModelDetails),
+});
 
 /** What an open help window was last told to show. */
 let followedHelp: HelpTarget | undefined;
@@ -221,6 +227,7 @@ onOpenHelp((target) => {
 function currentHelp(): HelpTarget {
   if (modelsPage.isOpen || welcome.isOpen) return "first-steps";
   if (airfoilPage.isOpen) return "airfoils";
+  if (comparisonPage.isOpen) return "files#compare";
   return reportPage.isOpen ? "reports" : VIEW_HELP[view];
 }
 
@@ -237,23 +244,49 @@ function isInModel(): boolean {
 
 /** Another page covers the drawing. */
 function isCovered(): boolean {
-  return !isInModel() || airfoilPage.isOpen || reportPage.isOpen;
+  return !isInModel() || airfoilPage.isOpen || reportPage.isOpen || comparisonPage.isOpen;
+}
+
+/** All variants of the model with their results. */
+function resultsOf(doc: ModelDocument): Promise<ComparedVariant[]> {
+  return Promise.all(
+    doc.variants.map(async (variant) => {
+      const result = await designOf(doc.id, variant);
+      return { variant: withSuggestions(variant, result.suggestions ?? {}), result };
+    }),
+  );
+}
+
+async function openComparison(): Promise<void> {
+  finishInput();
+  const doc = current;
+  const { variant } = doc.history;
+  const variants = await resultsOf(doc);
+  if (doc !== current || variant !== doc.history.variant || !isInModel()) return;
+  airfoilPage.close();
+  reportPage.close();
+  byId("model").hidden = true;
+  comparisonPage.open({ modelName: doc.name, variants, t: texts[language], format });
+  renderFrame();
+}
+
+function closeComparison(): void {
+  comparisonPage.close();
+  byId("model").hidden = false;
+  renderFrame();
+  update();
 }
 
 async function openReports(): Promise<void> {
   finishInput();
   const doc = current;
   const { variant } = doc.history;
-  const variants = await Promise.all(
-    doc.variants.map(async (other) => {
-      const result = await designOf(doc.id, other);
-      return { variant: withSuggestions(other, result.suggestions ?? {}), result };
-    }),
-  );
+  const variants = await resultsOf(doc);
   const shown = variants[doc.variants.indexOf(variant)]!;
   const rootOutline = await loadOutline(doc.id, variant.wing.sections[0]!.airfoil);
   if (doc !== current || variant !== doc.history.variant || !isInModel()) return;
   airfoilPage.close();
+  comparisonPage.close();
   byId("model").hidden = true;
   const t = texts[language];
   reportPage.open({
@@ -299,6 +332,7 @@ async function useForWholeWing(airfoil: string): Promise<void> {
 function openAirfoils(missing?: string, isWholeWing = false): void {
   finishInput();
   reportPage.close();
+  comparisonPage.close();
   missingToReplace = missing;
   const { sections } = current.history.variant.wing;
   const index = isWholeWing ? 0 : wingSection();
@@ -552,6 +586,7 @@ function show(doc: ModelDocument, history = doc.history): void {
   modelsPage.close();
   airfoilPage.close();
   reportPage.close();
+  comparisonPage.close();
   byId("model").hidden = false;
   current = doc;
   current.history = history;
@@ -577,6 +612,7 @@ function leaveModel(): void {
   tour.stop();
   airfoilPage.close();
   reportPage.close();
+  comparisonPage.close();
   byId("model").hidden = true;
 }
 
@@ -970,6 +1006,7 @@ function showView(selected: View): void {
   if ((selected === "design") !== (view === "design")) look.is3d = selected === "design";
   view = selected;
   reportPage.close();
+  comparisonPage.close();
   closeAirfoils();
 }
 
@@ -1022,10 +1059,12 @@ async function applySettings(changed: Settings): Promise<void> {
   renderFrame();
   update();
   if (reportPage.isOpen) void openReports();
+  if (comparisonPage.isOpen) void openComparison();
 }
 
 /** Line icons for a box of 34 by 26. */
-const ICONS: Record<View | "models" | "reports" | "airfoils", string> = {
+const ICONS: Record<View | "models" | "comparison" | "reports" | "airfoils", string> = {
+  comparison: "M4 4H14V22H4ZM20 4H30V22H20ZM4 10H14M20 10H30M4 16H14M20 16H30",
   models: "M5 3H15V11H5ZM19 3H29V11H19ZM5 15H15V23H5ZM19 15H29V23H19Z",
   design: "M3 21L24 3L30 8L10 23H3ZM19 7L25 12",
   form: "M2 8L32 4V13L2 20Z",
@@ -1090,8 +1129,11 @@ function renderFrame(): void {
     if (!reportPage.isOpen) void openReports();
   });
   reports.id = "show-reports";
+  const comparison = sidebarButton("comparison", t.comparison.short, comparisonPage.isOpen, () => menuActions["compareVariants"]!());
+  comparison.title = t.comparison.title;
   byId("views").replaceChildren(
     ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && !isCovered(), () => showView(name))),
+    comparison,
     reports,
   );
 
@@ -1211,6 +1253,9 @@ const menuActions: Record<string, () => void> = {
   website: () => void openLink(WEBSITE),
   support: () => void openLink(`mailto:${SUPPORT_ADDRESS}?subject=Liftoff`),
   modelDetails: inModel(() => void exclusively(editModelDetails)),
+  compareVariants: inModel(() => {
+    if (!comparisonPage.isOpen) void openComparison();
+  }),
   insertBreak: inDrawing(insertBreakInWidestPanel),
   deleteBreak: inDrawing(deleteBreak),
 };
