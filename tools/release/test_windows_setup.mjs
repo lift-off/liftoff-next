@@ -1,0 +1,220 @@
+// Installs the Windows setup like a user, starts the app and looks at it. Only for a computer that is thrown away
+// afterwards, such as a runner of GitHub, because it writes to the folders of the user.
+//
+//   node tools/release/test_windows_setup.mjs <setup.exe> <folder for the pictures>
+//
+// Uses the debugging port of WebView2 to read the page. Needs no packages.
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const [setup, pictures] = process.argv.slice(2).map((path) => resolve(path));
+const PORT = 9222;
+const SHIPPED_AIRFOILS = 2304;
+const MAX_START_SECONDS = 20;
+const MAX_SEARCH_SECONDS = 20;
+
+const program = join(process.env.LOCALAPPDATA, "Liftoff");
+const app = join(program, "liftoff-desktop.exe");
+const data = join(process.env.APPDATA, "ch.idev.liftoff");
+const oldModels = join(process.env.APPDATA, "LiftOff", "Models");
+const documents = powershell("[Environment]::GetFolderPath('MyDocuments')");
+const ownModel = join(documents, "Liftoff", "Setup test.liftoff");
+const ownAirfoil = join(data, "airfoils", "Setup test.liftoff");
+const results = [];
+
+function powershell(script) {
+  return execFileSync("powershell", ["-NoProfile", "-Command", script], { encoding: "utf8" }).trim();
+}
+
+function check(name, isOk, detail = "") {
+  results.push({ name, isOk, detail });
+  console.log(`${isOk ? "ok    " : "FAILED"} ${name}${detail && ` (${detail})`}`);
+}
+
+function run(file, args) {
+  // The uninstaller takes everything after _?= as the folder, without quotes.
+  return spawnSync(file, args, { windowsVerbatimArguments: true, timeout: 180_000 }).status;
+}
+
+function screenshot(name) {
+  powershell(`Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+    [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $i.Save('${join(pictures, `${name}.png`)}')`);
+}
+
+function countFiles(folder) {
+  return existsSync(folder) ? readdirSync(folder, { recursive: true }).filter((f) => f.endsWith(".liftoff")).length : 0;
+}
+
+/** The main window of the app, as WebView2 shows it. */
+class Page {
+  #socket;
+  #answers = new Map();
+  #id = 0;
+
+  static async connect(seconds) {
+    const end = Date.now() + seconds * 1000;
+    while (Date.now() < end) {
+      const pages = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => []);
+      const main = pages.find(({ type, title }) => type === "page" && title.startsWith("Liftoff"));
+      if (main) {
+        const page = new Page();
+        page.#socket = new WebSocket(main.webSocketDebuggerUrl);
+        page.#socket.onmessage = ({ data }) => {
+          const { id, result } = JSON.parse(data);
+          page.#answers.get(id)?.(result);
+        };
+        await new Promise((done, failed) => {
+          page.#socket.onopen = done;
+          page.#socket.onerror = failed;
+        });
+        return page;
+      }
+      await sleep(100);
+    }
+    throw new Error("The window did not open.");
+  }
+
+  #send(method, params = {}) {
+    const id = ++this.#id;
+    this.#socket.send(JSON.stringify({ id, method, params }));
+    const answer = new Promise((done) => this.#answers.set(id, done));
+    const limit = sleep(10_000, undefined, { ref: false }).then(() => Promise.reject(new Error("The page hangs.")));
+    return Promise.race([answer, limit]);
+  }
+
+  async read(expression) {
+    return (await this.#send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
+  }
+
+  /** Seconds until the expression is true, `undefined` if it never is. */
+  async waitFor(expression, seconds) {
+    const start = Date.now();
+    while (Date.now() - start < seconds * 1000) {
+      if (await this.read(expression)) return (Date.now() - start) / 1000;
+      await sleep(100);
+    }
+    return undefined;
+  }
+
+  async picture(name) {
+    const { data } = await this.#send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(pictures, `${name}.png`), Buffer.from(data, "base64"));
+  }
+}
+
+/** WebView2 ignores its environment variable if the app runs as administrator, as on the runners of GitHub. */
+function openDebuggingPort() {
+  const key = "HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments";
+  execFileSync("reg", ["add", key, "/v", "liftoff-desktop.exe", "/d", `--remote-debugging-port=${PORT}`, "/f"]);
+}
+
+/** Stops the app also if a check in between fails. */
+async function withApp(command, args, look) {
+  const start = Date.now();
+  spawn(command, args, { detached: true, stdio: "ignore", windowsVerbatimArguments: true });
+  try {
+    const page = await Page.connect(MAX_START_SECONDS);
+    await look(page, () => ((Date.now() - start) / 1000).toFixed(1));
+    check("The app still runs", isRunning());
+  } catch (error) {
+    screenshot(`error-${results.length}`);
+    throw error;
+  } finally {
+    spawnSync("taskkill", ["/IM", "liftoff-desktop.exe", "/T", "/F"]);
+    await sleep(2000);
+  }
+}
+
+function isRunning() {
+  return spawnSync("tasklist", ["/FI", "IMAGENAME eq liftoff-desktop.exe"], { encoding: "utf8" }).stdout.includes("liftoff-desktop");
+}
+
+async function step(name, action) {
+  console.log(`\n${name}`);
+  try {
+    await action();
+  } catch (error) {
+    check(name, false, error.message);
+  }
+}
+
+function install() {
+  check("The setup ends without an error", run(setup, ["/S"]) === 0);
+  check("The app is installed", existsSync(app));
+  const count = countFiles(join(program, "airfoils"));
+  check("All airfoils are installed", count === SHIPPED_AIRFOILS, `${count}`);
+}
+
+mkdirSync(pictures, { recursive: true });
+openDebuggingPort();
+cpSync("adapters/tests/legacy_models", oldModels, { recursive: true });
+const oldNames = readdirSync(oldModels).filter((name) => name.endsWith(".mdl"));
+
+await step("The setup shows its first page", async () => {
+  powershell("(New-Object -ComObject Shell.Application).MinimizeAll()");
+  const process = spawn(setup, [], { stdio: "ignore" });
+  await sleep(6000);
+  screenshot("1-setup");
+  check("The setup is open", process.exitCode === null);
+  spawnSync("taskkill", ["/PID", `${process.pid}`, "/T", "/F"]);
+  await sleep(1000);
+});
+
+await step("Install", install);
+
+await step("First start with models of the old Liftoff", () =>
+  withApp(app, [], async (page, seconds) => {
+    check("The window opens", true, `${seconds()} s`);
+    check("The welcome page is there", (await page.waitFor(`document.getElementById("old-choice") !== null`, 10)) !== undefined, `${seconds()} s`);
+    const isFound = (await page.waitFor(`document.querySelector("#old-choice.is-found") !== null`, MAX_SEARCH_SECONDS)) !== undefined;
+    check("The old models are found", isFound, `${seconds()} s after the start`);
+    screenshot("2-first-start");
+    await page.read(`document.getElementById("old-choice").click()`);
+    await page.waitFor(`document.querySelector(".welcome-box.found") !== null`, 10);
+    await page.picture("3-old-models");
+    const text = (await page.read("document.body.innerText")) ?? "";
+    const missing = oldNames.map((name) => name.slice(0, -4).trim()).filter((name) => !text.includes(name));
+    check("The old models are listed", missing.length === 0, missing.join(", ") || `${oldNames.length}`);
+  }),
+);
+
+await step("Open a model with a double click", () => {
+  mkdirSync(join(documents, "Liftoff"), { recursive: true });
+  cpSync("apps/desktop/src-tauri/samples/asw-15b.liftoff", ownModel);
+  const { name } = JSON.parse(readFileSync(ownModel, "utf8"));
+  return withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
+    const wait = await page.waitFor(`document.getElementById("title").value === ${JSON.stringify(name)}`, 30);
+    await sleep(1000);
+    await page.picture("4-model");
+    check("The model opens", wait !== undefined, name);
+    check("The model is drawn", await page.read(`document.querySelectorAll("#model-3d *").length > 20`));
+  });
+});
+
+await step("Install again over the app", () => {
+  mkdirSync(join(data, "airfoils"), { recursive: true });
+  cpSync(ownModel, ownAirfoil);
+  install();
+  check("Own files stay", existsSync(ownModel) && existsSync(ownAirfoil));
+});
+
+await step("Uninstall", () => {
+  run(join(program, "uninstall.exe"), ["/S", `_?=${program}`]);
+  check("The app is gone", !existsSync(app) && countFiles(program) === 0);
+  check("Own models and airfoils stay", existsSync(ownModel) && existsSync(ownAirfoil));
+  check("The settings stay", existsSync(join(data, "settings.json")));
+  check("The files of the old Liftoff stay", readdirSync(oldModels).filter((name) => name.endsWith(".mdl")).length === oldNames.length);
+});
+
+const failed = results.filter(({ isOk }) => !isOk);
+const table = results.map(({ name, isOk, detail }) => `| ${isOk ? "✅" : "❌"} | ${name} | ${detail} |`);
+const summary = ["| | Check | |", "|---|---|---|", ...table].join("\n");
+writeFileSync(join(pictures, "result.md"), `${summary}\n`);
+if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`, { flag: "a" });
+console.log(`\n${results.length - failed.length} of ${results.length} checks passed`);
+process.exit(failed.length > 0 ? 1 : 0);

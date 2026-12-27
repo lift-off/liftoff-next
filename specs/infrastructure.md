@@ -72,10 +72,10 @@ For each version:
 
 1. Set the version in `Cargo.toml`. Write what changed for users to `docs/releases/<version>.de.md` and `<version>.en.md`. Push to `main`.
 2. `tools/release/release.sh` runs these steps:
-   - `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release.
+   - `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release. Then `tools/release/test_windows_setup.mjs` installs the setup, starts the app with models of the old Liftoff, opens a model, installs again and uninstalls, on Windows Server and on Windows 11 for ARM. It stops the release if something fails and keeps pictures. It cannot check the warnings of Edge and SmartScreen, printing, and the speed of a normal computer.
    - `tools/release/build_macos.sh` builds, signs and notarizes the macOS app. At the end it installs the app from the DMG like a user and checks it.
    - `tools/release/publish.sh` checks that all files belong to this commit and creates a draft.
-3. Install the files of the draft and start them. Then `tools/release/go_live.sh` publishes the draft and checks the public downloads. Installed apps see the version from then on.
+3. Look at the pictures of the Windows test. Install the DMG of the draft and start it. Then `tools/release/go_live.sh` publishes the draft and checks the public downloads. Installed apps see the version from then on.
 
 All files in the app need plain ASCII names. The Finder writes accents in another form when it copies the app, and macOS then calls it damaged.
 
