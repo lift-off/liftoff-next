@@ -197,7 +197,21 @@ export interface Settings extends Preferences {
   /** Airfoils that the user imported. */
   airfoilFolder: string;
   isDefaultAirfoilFolder: boolean;
+  automaticUpdates: boolean;
 }
+
+export interface AvailableUpdate {
+  version: string;
+  currentVersion: string;
+  /** Markdown. Can be empty. */
+  changes: Record<Language, string>;
+}
+
+export type UpdateProblem =
+  | { kind: "notInstalled" | "unreachable" | "untrusted" }
+  /** The present version is now at `path`. */
+  | { kind: "appMoved"; path: string }
+  | { kind: "failed"; details: string };
 
 /** What the about window shows about this build. */
 export interface About {
@@ -336,6 +350,25 @@ export const showWindow = (window: "about" | "settings", title: string) => invok
 
 /** Opens the browser of the user. */
 export const openLink = (url: string) => invoke<void>("open_link", { url });
+
+/** Asks GitHub at most once a day. `null` if there is nothing to tell. */
+export const automaticUpdate = () => invoke<AvailableUpdate | null>("automatic_update");
+
+/** `null` if the app is up to date. Rejects with an `UpdateProblem`, like the next two. */
+export const findUpdate = () => invoke<AvailableUpdate | null>("find_update");
+
+export const downloadUpdate = () => invoke<void>("download_update");
+
+/** Ends the app, so nothing may be unsaved. */
+export const installUpdate = () => invoke<void>("install_update");
+
+export const skipUpdate = (version: string) => invoke<void>("skip_update", { version });
+
+export const setAutomaticUpdates = (isOn: boolean) => invoke<void>("set_automatic_updates", { isOn });
+
+/** `null` if the size is unknown. */
+export const onUpdateProgress = (handler: (percent: number | null) => void) =>
+  window.__TAURI__.event.listen<number | null>("update-progress", (event) => handler(event.payload));
 
 /** The chord is for the speeds of the polars. `null` if nobody has the airfoil. */
 export const airfoilDetails = (id: number, name: string, chordMm: number) =>

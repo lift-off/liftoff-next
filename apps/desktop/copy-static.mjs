@@ -1,6 +1,6 @@
 import { copyFileSync, cpSync } from "node:fs";
 
-for (const file of ["index.html", "about.html", "settings.html", "styles.css", "windows.css"]) {
+for (const file of ["index.html", "about.html", "settings.html", "styles.css", "windows.css", "updates.css"]) {
   copyFileSync(new URL(`ui/${file}`, import.meta.url), new URL(`dist/${file}`, import.meta.url));
 }
 copyFileSync(new URL("../../assets/app-icon/liftoff.svg", import.meta.url), new URL("dist/icon.svg", import.meta.url));

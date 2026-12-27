@@ -1,4 +1,4 @@
-import { changePreferences, chooseFolder, resetFolder, showAirfoilFolder } from "./backend.ts";
+import { changePreferences, chooseFolder, resetFolder, setAutomaticUpdates, showAirfoilFolder } from "./backend.ts";
 import type { FileProblem, Preferences, Settings } from "./backend.ts";
 import { byId, element } from "./dom.ts";
 import { runSmallWindow } from "./smallwindow.ts";
@@ -71,7 +71,15 @@ function general(): HTMLElement[] {
       choice(s.theme, [[null, s.automatic], ["paper", s.light], ["blueprint", s.dark]], settings.theme, (theme) => change({ theme })),
     ),
     footnote(s.generalNote),
+    automaticUpdates(),
+    footnote(s.updatesNote),
   ];
+}
+
+function automaticUpdates(): HTMLElement {
+  const input = element("input", { type: "checkbox", checked: settings.automaticUpdates });
+  input.addEventListener("change", () => void run(setAutomaticUpdates(input.checked)));
+  return group(element("label", { className: "setting" }, element("span", { textContent: t.settings.automaticUpdates }), input));
 }
 
 function calculation(): HTMLElement[] {
