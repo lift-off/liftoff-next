@@ -7,27 +7,34 @@ import {
   closeWindow,
   createModel,
   deleteAirfoil,
+  deleteModel,
   describeModel,
   designModel,
   exportAirfoil,
+  exportToWingDesigner,
   findAirfoils,
   followInHelp,
   importAirfoils,
+  importFromWingDesigner,
   insertPanelBreak,
   loadAirfoil,
   newAirfoil,
   loadSettings,
   onCloseRequested,
   onMenu,
+  onOpenRequested,
   onSettings,
   openFiles,
+  openLink,
   openRecent,
+  openRequested,
   openSamples,
   recentModels,
   reloadModels,
   saveModel,
   setMenu,
   showHelp,
+  showModelFile,
   showWindow,
 } from "./backend.ts";
 import type { Airfoil, AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
@@ -66,6 +73,8 @@ import { UpdateCard } from "./updates.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
+const WEBSITE = "https://www.idev.ch";
+const SUPPORT_ADDRESS = "marc@idev.ch";
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
   { term: "centerOfGravityMm", unit: "mm", decimals: 0, value: (r) => r.stability?.centersOfGravityMm[level] },
@@ -515,6 +524,7 @@ async function exclusively(action: () => Promise<unknown>): Promise<void> {
   } finally {
     isBusy = false;
   }
+  void openRequestedFiles();
 }
 
 function tell(message: string): Promise<unknown> {
@@ -533,6 +543,15 @@ async function open(files: Promise<OpenedFiles>): Promise<void> {
     const { fileProblems } = texts[language];
     await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
   }
+}
+
+let hasOpenRequest = true;
+
+/** Opens double-clicked files as soon as no dialog is open. */
+async function openRequestedFiles(): Promise<void> {
+  if (!hasOpenRequest || isBusy) return;
+  hasOpenRequest = false;
+  await exclusively(() => open(openRequested()));
 }
 
 async function chooseAirfoilFolder(): Promise<void> {
@@ -670,10 +689,77 @@ async function close(): Promise<void> {
     return;
   }
   if (!(await maySafelyClose([doc]))) return;
+  await closeModel(doc.id);
+  forget(doc);
+}
+
+function forget(doc: ModelDocument): void {
   documents = documents.filter((other) => other !== doc);
   current = documents[0]!;
-  await closeModel(doc.id);
   showModels();
+}
+
+async function deleteCurrentModel(): Promise<void> {
+  const doc = current;
+  const t = texts[language];
+  if (doc.origin === "sample") {
+    await tell(t.sampleStays);
+    return;
+  }
+  const question = doc.origin === "file" ? t.askDeleteModel(doc.name) : t.askDiscardModel(doc.name);
+  if ((await ask(question, [t.modelDetails.delete, t.cancel])) !== 0) return;
+  try {
+    await deleteModel(doc.id);
+  } catch (error) {
+    await tell(problemOf(error));
+    return;
+  }
+  forget(doc);
+}
+
+/** Mail programs take no file from a link, so the user drags it into the message. */
+async function sendModel(): Promise<void> {
+  const doc = current;
+  const t = texts[language];
+  if (doc.isUnsaved || doc.origin !== "file") {
+    if ((await ask(t.saveToSend, [t.cancel, t.save])) !== 1 || !(await save(doc))) return;
+  }
+  if ((await ask(t.sendHint, [t.cancel, t.sendNow])) !== 1) return;
+  try {
+    await openLink(`mailto:?subject=${encodeURIComponent(doc.name)}`);
+    await showModelFile(doc.id);
+  } catch (error) {
+    await tell(problemOf(error));
+  }
+}
+
+async function importShape(surface: Surface): Promise<void> {
+  const doc = current;
+  try {
+    const variant = await importFromWingDesigner(doc.id, doc.history.variant, surface);
+    if (!variant) return;
+    showView("form");
+    change(variant);
+    select({ surface, index: 0 });
+    if (surface === "horizontalTail") await tell(texts[language].checkTailDistance);
+  } catch (error) {
+    await tell(problemOf(error));
+  }
+}
+
+async function exportShape(surface: Surface): Promise<void> {
+  const t = texts[language];
+  const { variant } = current.history;
+  if (sectionsOf(variant, surface).length === 0) {
+    await tell(t.noTail);
+    return;
+  }
+  const part = t.surfaces[surface];
+  try {
+    await exportToWingDesigner(variant, surface, `${current.name} ${part}`);
+  } catch (error) {
+    await tell(problemOf(error));
+  }
 }
 
 async function quit(): Promise<void> {
@@ -889,6 +975,12 @@ const menuActions: Record<string, () => void> = {
     else void openReports();
   }),
   close: inModel(() => void exclusively(close)),
+  send: inModel(() => void exclusively(sendModel)),
+  deleteModel: inModel(() => void exclusively(deleteCurrentModel)),
+  importWing: inModel(() => void exclusively(() => importShape("wing"))),
+  importTail: inModel(() => void exclusively(() => importShape("horizontalTail"))),
+  exportWing: inModel(() => void exclusively(() => exportShape("wing"))),
+  exportTail: inModel(() => void exclusively(() => exportShape("horizontalTail"))),
   quit: () => void exclusively(quit),
   ...Object.fromEntries(VIEWS.map((name) => [name, inModel(() => showView(name))])),
   undo: () => travel("undo"),
@@ -905,6 +997,8 @@ const menuActions: Record<string, () => void> = {
   zoomReset: inDrawing(() => zoom("reset")),
   help: () => openHelp(currentHelp()),
   firstSteps: () => openHelp("first-steps"),
+  website: () => void openLink(WEBSITE),
+  support: () => void openLink(`mailto:${SUPPORT_ADDRESS}?subject=Liftoff`),
   modelDetails: inModel(() => void exclusively(editModelDetails)),
   insertBreak: inDrawing(insertBreakInWidestPanel),
   deleteBreak: inDrawing(deleteBreak),
@@ -912,5 +1006,10 @@ const menuActions: Record<string, () => void> = {
 void onCloseRequested(() => void exclusively(quit));
 void onMenu((id) => menuActions[id]?.());
 void onSettings((changed) => void applySettings(changed));
+void onOpenRequested(() => {
+  hasOpenRequest = true;
+  void openRequestedFiles();
+});
 
 showModels();
+void openRequestedFiles();

@@ -1,5 +1,5 @@
 import type { HelpTarget } from "./help.ts";
-import type { Section, StabilityLevel, Suggestions, Variant } from "./model.ts";
+import type { Section, StabilityLevel, Suggestions, Surface, Variant } from "./model.ts";
 import type { Language, Texts } from "./texts.ts";
 
 /** A part is missing if it cannot be calculated. `problem` tells why. */
@@ -426,7 +426,7 @@ export const helpTarget = () => invoke<HelpTarget>("help_target");
 export const onHelp = (handler: (request: { target: HelpTarget; isFollowing: boolean }) => void) =>
   window.__TAURI__.event.listen<{ target: HelpTarget; isFollowing: boolean }>("help", (event) => handler(event.payload));
 
-/** Opens the browser of the user. */
+/** Opens the browser for `https:` and the mail program for `mailto:`. */
 export const openLink = (url: string) => invoke<void>("open_link", { url });
 
 /** Asks GitHub at most once a day. `null` if there is nothing to tell. */
@@ -460,6 +460,12 @@ export const recentModels = () => invoke<RecentModel[]>("recent_models");
 
 export const openRecent = (path: string) => invoke<OpenedFiles>("open_recent", { path });
 
+/** The files that the user double-clicked. */
+export const openRequested = () => invoke<OpenedFiles>("open_requested");
+
+/** There is something for `openRequested`. */
+export const onOpenRequested = (handler: () => void) => window.__TAURI__.event.listen("open-requested", handler);
+
 /** Lets the user choose a folder. `null` means canceled. */
 export const findAirfoils = (ids: number[]) => invoke<OpenModel[] | null>("find_airfoils", { ids });
 
@@ -468,6 +474,20 @@ export const saveModel = (id: number, variants: Variant[], isCopy: boolean, mayO
   invoke<OpenModel | null>("save_model", { id, variants, isCopy, mayOverwriteChanges });
 
 export const closeModel = (id: number) => invoke<void>("close_model", { id });
+
+/** Deletes the file too, if there is one. Rejects with a `FileProblem`. */
+export const deleteModel = (id: number) => invoke<void>("delete_model", { id });
+
+/** Shows the file of a saved model in the file manager. Rejects with a `FileProblem`. */
+export const showModelFile = (id: number) => invoke<void>("show_model_file", { id });
+
+/** Lets the user choose the file. `null` means canceled. Rejects with a `FileProblem`. */
+export const importFromWingDesigner = (id: number, variant: Variant, surface: Surface) =>
+  invoke<Variant | null>("import_from_wing_designer", { id, variant, surface });
+
+/** Asks for the place. Gives false if the user cancels. Rejects with a `FileProblem`. */
+export const exportToWingDesigner = (variant: Variant, surface: Surface, fileName: string) =>
+  invoke<boolean>("export_to_wing_designer", { variant, surface, fileName });
 
 export const designModel = (id: number, variant: Variant) => invoke<DesignResult>("design_model", { id, variant });
 

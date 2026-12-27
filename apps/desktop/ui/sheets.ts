@@ -196,9 +196,9 @@ function polarsPage({ t, format }: ReportInput, { points, allroundIndex, thermal
     ...(points.some((p) => p.isUncertain) ? [note(t.uncertainPoints)] : []),
     element("h3", { textContent: performanceIndex[0]! }),
     facts([
-      ["Allround", format(allroundIndex, 1, 1)],
-      [t.thermal, format(thermalIndex, 1, 1)],
-      ["Speed", format(speedIndex, 1, 1)],
+      ["Allround", format(allroundIndex, 2, 2)],
+      [t.thermal, format(thermalIndex, 2, 2)],
+      ["Speed", format(speedIndex, 2, 2)],
     ]),
     note(performanceIndex[1]!),
   ];
@@ -384,9 +384,9 @@ function comparisonPage({ variants, t, format }: ReportInput): Child[] {
         optional(overview?.areaDm2, 1),
         optional(overview?.massG, 0),
         (best?.isUncertain ? "≥ " : "") + optional(best?.value, 1),
-        optional(index?.allroundIndex, 1),
-        optional(index?.thermalIndex, 1),
-        optional(index?.speedIndex, 1),
+        optional(index?.allroundIndex, 2),
+        optional(index?.thermalIndex, 2),
+        optional(index?.speedIndex, 2),
       ],
     };
   });

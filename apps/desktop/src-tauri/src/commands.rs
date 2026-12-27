@@ -13,6 +13,7 @@ use liftoff_adapters::airfoil_library::{
     read_airfoil_file as read_file_of_airfoil,
 };
 use liftoff_adapters::liftoff_file::{Airfoil, Polar, Section, Variant};
+use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::units::Millimeters;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State, Wry};
@@ -28,6 +29,7 @@ use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
+use crate::wing_designer::{self, Surface};
 use crate::{menu, panel_break, samples, wind_tunnel};
 
 pub struct AppState {
@@ -38,6 +40,8 @@ pub struct AppState {
     help_target: Mutex<String>,
     /// Chosen by the user since the start.
     airfoil_folders: Mutex<Vec<PathBuf>>,
+    /// Files that the system wants Liftoff to open.
+    requested: Mutex<Vec<PathBuf>>,
 }
 
 impl AppState {
@@ -48,7 +52,13 @@ impl AppState {
             recent: Mutex::new(recent),
             help_target: Mutex::default(),
             airfoil_folders: Mutex::default(),
+            requested: Mutex::default(),
         }
+    }
+
+    /// The UI gets the files with `open_requested`.
+    pub fn request(&self, paths: impl IntoIterator<Item = PathBuf>) {
+        lock(&self.requested).extend(paths);
     }
 
     fn documents(&self) -> MutexGuard<'_, Documents> {
@@ -363,6 +373,13 @@ fn open_paths(state: &AppState, paths: impl Iterator<Item = PathBuf>) -> OpenedF
     opened
 }
 
+/// Opens what the user double-clicked. Empty if there is nothing new.
+#[tauri::command(async)]
+pub fn open_requested(state: State<AppState>) -> OpenedFiles {
+    let paths = std::mem::take(&mut *lock(&state.requested));
+    open_paths(&state, paths.into_iter())
+}
+
 #[derive(Serialize)]
 pub struct RecentModel {
     path: PathBuf,
@@ -474,6 +491,68 @@ fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<Pa
 #[tauri::command]
 pub fn close_model(state: State<AppState>, id: DocumentId) {
     state.documents().close(id);
+}
+
+/// Deletes the file of a model and closes the model.
+#[tauri::command(async)]
+pub fn delete_model(state: State<AppState>, id: DocumentId) -> Result<(), FileProblem> {
+    let mut documents = state.documents();
+    if let Some(path) = documents.path(id) {
+        match fs::remove_file(path) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error.into()),
+            _ => {}
+        }
+    }
+    documents.close(id);
+    Ok(())
+}
+
+/// Shows the file of a saved model in the file manager of the system.
+#[tauri::command(async)]
+pub fn show_model_file(state: State<AppState>, id: DocumentId) -> Result<(), FileProblem> {
+    let path = state.documents().path(id).map(Path::to_owned);
+    Ok(show_in_folder(&path.ok_or(FileProblem::Inaccessible)?)?)
+}
+
+/// Lets the user choose a Wing Designer file and takes over its shape. `None` if the user cancels.
+#[tauri::command(async)]
+pub fn import_from_wing_designer(
+    app: AppHandle,
+    state: State<AppState>,
+    id: DocumentId,
+    mut variant: Variant,
+    surface: Surface,
+) -> Result<Option<Variant>, FileProblem> {
+    let dialog = app.dialog().file();
+    let dialog = dialog.add_filter("Wing Designer", &["s4w", "S4W"]);
+    let Some(path) = dialog.blocking_pick_file().and_then(to_path) else {
+        return Ok(None);
+    };
+    let sections = import_wing_designer(&fs::read(path)?).map_err(|_| FileProblem::Unreadable)?;
+    let documents = state.documents();
+    let is_known = |name: &str| documents.airfoil(id, name).is_some();
+    wing_designer::replace(&mut variant, surface, sections, is_known);
+    Ok(Some(variant))
+}
+
+/// Writes the wing or the tail for Wing Designer. False if the user cancels.
+#[tauri::command(async)]
+pub fn export_to_wing_designer(
+    app: AppHandle,
+    variant: Variant,
+    surface: Surface,
+    file_name: String,
+) -> Result<bool, FileProblem> {
+    let sections = wing_designer::sections(&variant, surface).ok_or(FileProblem::Invalid)?;
+    let dialog = app.dialog().file();
+    let dialog = dialog
+        .add_filter("Wing Designer", &["s4w"])
+        .set_file_name(format!("{}.s4w", file_name_for(&file_name)));
+    let Some(path) = dialog.blocking_save_file().and_then(to_path) else {
+        return Ok(false);
+    };
+    write_file(&path, &export_wing_designer(&variant.name, sections))?;
+    Ok(true)
 }
 
 #[tauri::command]
@@ -667,10 +746,10 @@ fn send_to_help(app: &AppHandle, target: String, is_following: bool) -> tauri::R
     app.emit_to(SmallWindow::Help.label(), "help", request)
 }
 
-/// Opens a web page in the browser of the user.
+/// Opens a web page in the browser of the user, or a new message in the mail program.
 #[tauri::command(async)]
 pub fn open_link(url: String) -> Result<(), FileProblem> {
-    if !url.starts_with("https://") {
+    if !["https://", "mailto:"].iter().any(|s| url.starts_with(s)) {
         return Err(FileProblem::Invalid);
     }
     Ok(open_in_system(OsStr::new(&url))?)
@@ -741,6 +820,31 @@ fn open_in_system(target: &OsStr) -> io::Result<()> {
     };
     // Not every system gives a useful exit code.
     Command::new(program).arg(target).status().map(|_| ())
+}
+
+/// Selects the file where the system can do that. Otherwise only its folder opens.
+fn show_in_folder(path: &Path) -> io::Result<()> {
+    #[cfg(target_os = "macos")]
+    return Command::new("open")
+        .arg("-R")
+        .arg(path)
+        .status()
+        .map(|_| ());
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        // Explorer does not understand the usual quotes around the whole argument. It also does not
+        // know the prefix of complete paths.
+        let path = path.to_string_lossy();
+        let path = path.strip_prefix(r"\\?\").unwrap_or(&path);
+        let argument = format!("/select,\"{path}\"");
+        Command::new("explorer")
+            .raw_arg(argument)
+            .status()
+            .map(|_| ())
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    open_in_system(path.parent().unwrap_or(path).as_os_str())
 }
 
 fn to_path(path: FilePath) -> Option<PathBuf> {

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { OpenModel } from "../ui/backend.ts";
 import { polarChart } from "../ui/charts.ts";
@@ -334,4 +335,11 @@ test("a new suggestion is no unsaved change and no undo step", () => {
   doc.history.undo();
   assert.ok(!doc.isUnsaved);
   assert.equal(doc.history.variant.design.wingLoadingGPerDm2, 40);
+});
+
+test("the menu gets exactly the labels that it needs", () => {
+  const source = readFileSync(new URL("../src-tauri/src/menu.rs", import.meta.url), "utf8");
+  const struct = /pub struct Labels \{(.*?)\n\}/s.exec(source)![1]!;
+  const wanted = [...struct.matchAll(/(\w+): String/g)].map(([, name]) => name!.replace(/_(.)/g, (_, c: string) => c.toUpperCase()));
+  for (const { menu } of Object.values(texts)) assert.deepEqual(Object.keys(menu).sort(), wanted.toSorted());
 });

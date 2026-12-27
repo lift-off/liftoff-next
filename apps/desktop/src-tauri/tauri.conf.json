@@ -34,9 +34,24 @@
     "targets": ["app", "dmg", "nsis", "deb", "rpm"],
     "resources": { "../../../data/airfoils": "airfoils" },
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "fileAssociations": [
+      {
+        "ext": ["liftoff"],
+        "name": "Liftoff model",
+        "description": "Liftoff model",
+        "role": "Editor",
+        "mimeType": "application/x-liftoff"
+      }
+    ],
     "linux": {
-      "deb": { "depends": ["libssl3"] },
-      "rpm": { "depends": ["libssl.so.3()(64bit)"] }
+      "deb": { 
+        "depends": ["libssl3"],
+        "files": { "/usr/share/mime/packages/liftoff.xml": "linux/liftoff-mime.xml" }
+      },
+      "rpm": { 
+        "depends": ["libssl.so.3()(64bit)"],
+        "files": { "/usr/share/mime/packages/liftoff.xml": "linux/liftoff-mime.xml" }
+      }
     }
   }
 }
