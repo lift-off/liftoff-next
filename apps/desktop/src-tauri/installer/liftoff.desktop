@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+GenericName=Model glider design
+GenericName[de]=Auslegung von Segelflugmodellen
+Comment={{comment}}
+Comment[de]=Segelflugmodelle auslegen
+Exec={{exec}}{{exec_arg}}
+Icon={{icon}}
+StartupWMClass={{exec}}
+Categories={{categories}}
+Terminal=false
+{{#if mime_type}}
+MimeType={{mime_type}}
+{{/if}}
