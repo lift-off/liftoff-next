@@ -130,20 +130,28 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
     else current.history.change(withAirfoil(current.history.variant, wingSection(), airfoil));
     closeAirfoils();
   },
-  close: () => closeAirfoils(),
+  close: () => {
+    if (airfoilPage.isLibrary) showModels();
+    else closeAirfoils();
+  },
   create: () => void exclusively(async () => openAirfoilEditor("", true, await newAirfoil())),
   edit: (name, isCopy) =>
     void exclusively(async () => {
-      const airfoil = await loadAirfoil(current.id, name);
+      const airfoil = await loadAirfoil(airfoilOwner(), name);
       if (airfoil) await openAirfoilEditor(isCopy ? texts[language].modelDetails.copyOf(name) : name, isCopy, airfoil);
     }),
   export: (name) =>
-    void exclusively(() => exportAirfoil(current.id, name).catch((error: unknown) => tell(problemOf(error)))),
+    void exclusively(() => exportAirfoil(airfoilOwner(), name).catch((error: unknown) => tell(problemOf(error)))),
   delete: (name) => void exclusively(() => deleteOwnAirfoil(name)),
   importAirfoils: (fromFolder) => void exclusively(() => importOwnAirfoils(fromFolder)),
   polarsAdded: update,
 });
 let missingToReplace: string | undefined;
+
+/** The model whose airfoils the page shows. Without one, only the library changes. */
+function airfoilOwner(): number | undefined {
+  return airfoilPage.isLibrary ? undefined : current.id;
+}
 
 const quickDesign = new QuickDesign(byId("quick-inputs"), byId("next-steps"), {
   change,
@@ -165,6 +173,7 @@ const modelsPage = new ModelsPage(byId("models"), {
   show: showFromStart,
   create: () => void fileActions.newModel(),
   openFile: ({ path }) => void exclusively(() => open(openOwnModel(path))),
+  showAirfoils: showAirfoilLibrary,
 });
 
 const tour = new Tour({
@@ -218,7 +227,7 @@ function zoom(factor: number | "reset"): void {
 
 /** The other pages are about no single model. */
 function isInModel(): boolean {
-  return !modelsPage.isOpen && !welcome.isOpen;
+  return !modelsPage.isOpen && !welcome.isOpen && !airfoilPage.isLibrary;
 }
 
 /** Another page covers the drawing. */
@@ -291,16 +300,18 @@ function openAirfoils(missing?: string, isWholeWing = false): void {
   const { chordMm, airfoil } = sections[index]!;
   byId("model").hidden = true;
   airfoilPage.open({
-    documentId: current.id,
-    documentName: current.name,
-    variants: current.variants,
-    place: {
-      section: sectionName(texts[language], sections.length, index),
-      chordMm,
-      current: airfoil !== undefined && current.missingAirfoils.includes(airfoil) ? undefined : airfoil,
-      missing,
-      isWholeWing,
-      canBlend: airfoil !== undefined && isPanelBreak(sections, index),
+    model: {
+      id: current.id,
+      name: current.name,
+      variants: current.variants,
+      place: {
+        section: sectionName(texts[language], sections.length, index),
+        chordMm,
+        current: airfoil !== undefined && current.missingAirfoils.includes(airfoil) ? undefined : airfoil,
+        missing,
+        isWholeWing,
+        canBlend: airfoil !== undefined && isPanelBreak(sections, index),
+      },
     },
     t: texts[language],
     format,
@@ -574,6 +585,14 @@ function showModels(): void {
   void updateOwnFiles();
 }
 
+function showAirfoilLibrary(): void {
+  leaveModel();
+  welcome.close();
+  modelsPage.close();
+  airfoilPage.open({ model: undefined, t: texts[language], format });
+  renderFrame();
+}
+
 /** `isLater` starts with the import from the old Liftoff. */
 function openWelcome(isLater: boolean): void {
   if (isBusy) return;
@@ -677,7 +696,7 @@ function problemOf(error: unknown): string {
 }
 
 async function openAirfoilEditor(name: string, isNew: boolean, airfoil: Airfoil): Promise<void> {
-  const saved = await editAirfoil({ documentId: current.id, name, isNew, airfoil, t: texts[language], format });
+  const saved = await editAirfoil({ documentId: airfoilOwner(), name, isNew, airfoil, t: texts[language], format });
   if (!saved) return;
   if (saved.isInModel) current.markAirfoilChanged();
   outlines.clear();
@@ -1107,9 +1126,11 @@ const menuActions: Record<string, () => void> = {
   checkForUpdates: () => void updateCard.check(),
   settings: openSettings,
   theme: toggleTheme,
-  airfoils: inModel(() => {
-    if (!airfoilPage.isOpen) openAirfoils();
-  }),
+  airfoils: () => {
+    if (airfoilPage.isOpen) return;
+    if (isInModel()) openAirfoils();
+    else showAirfoilLibrary();
+  },
   zoomIn: inDrawing(() => zoom(ZOOM_STEP)),
   zoomOut: inDrawing(() => zoom(1 / ZOOM_STEP)),
   zoomReset: inDrawing(() => zoom("reset")),

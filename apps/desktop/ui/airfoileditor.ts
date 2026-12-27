@@ -18,7 +18,8 @@ const DRAG_DECIMALS = 4;
 const HANDLE_RADIUS = 14;
 
 export interface AirfoilEditorState {
-  documentId: number;
+  /** `undefined` changes only the library. */
+  documentId: number | undefined;
   /** Empty for a new airfoil without a name. */
   name: string;
   isNew: boolean;

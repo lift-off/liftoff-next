@@ -4,6 +4,7 @@ import { element } from "./dom.ts";
 import { helpButton } from "./help.ts";
 import { withSuggestions } from "./model.ts";
 import type { Variant } from "./model.ts";
+import { overviewSwitch } from "./overview.ts";
 import { FROM_THE_SIDE, drawModel, solidOf } from "./solid.ts";
 import type { Texts } from "./texts.ts";
 
@@ -13,6 +14,7 @@ export interface ModelsPageEvents {
   show(doc: ModelDocument): void;
   create(): void;
   openFile(model: OwnModel): void;
+  showAirfoils(): void;
 }
 
 export interface ModelsPageState {
@@ -95,16 +97,15 @@ export class ModelsPage {
     const withoutFile = documents.filter(({ id, origin }) => origin !== "sample" && !files?.some(({ documentId }) => documentId === id));
     const own = [...withoutFile.toReversed().map((doc) => openCard(doc)), ...(files ?? []).map(fileCard)];
     const isEmpty = files !== undefined && own.length === 0;
-    const title = element("h1", { textContent: t.models });
     const toolbar = element(
       "header",
       { className: "toolbar" },
-      title,
+      overviewSwitch(t, "models", () => this.#events.showAirfoils()),
       element("span", { className: "spacer" }),
       ...(isEmpty ? [] : [create]),
       helpButton(t, "first-steps"),
     );
-    for (const node of [toolbar, title]) node.dataset["tauriDragRegion"] = "";
+    toolbar.dataset["tauriDragRegion"] = "";
     this.#root.replaceChildren(
       toolbar,
       element(

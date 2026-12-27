@@ -123,11 +123,11 @@ pub fn describe_model(state: State<AppState>, id: DocumentId, description: Strin
     state.documents().describe(id, &description);
 }
 
-/// Finds airfoils of the model and of the library. An empty text finds all.
+/// Finds airfoils of the model, if there is one, and of the library. An empty text finds all.
 #[tauri::command(async)]
 pub fn search_airfoils(
     state: State<AppState>,
-    id: DocumentId,
+    id: Option<DocumentId>,
     variants: Vec<Variant>,
     text: String,
     thickness: ThicknessRange,
@@ -140,7 +140,7 @@ pub fn search_airfoils(
 #[tauri::command(async)]
 pub fn airfoil_details(
     state: State<AppState>,
-    id: DocumentId,
+    id: Option<DocumentId>,
     name: String,
     chord_mm: f64,
 ) -> Option<AirfoilDetails> {
@@ -155,7 +155,11 @@ pub fn airfoil_details(
 
 /// The complete airfoil for the editor.
 #[tauri::command(async)]
-pub fn load_airfoil(state: State<AppState>, id: DocumentId, name: String) -> Option<Airfoil> {
+pub fn load_airfoil(
+    state: State<AppState>,
+    id: Option<DocumentId>,
+    name: String,
+) -> Option<Airfoil> {
     state.documents().airfoil(id, &name)
 }
 
@@ -169,7 +173,7 @@ pub fn new_airfoil() -> Airfoil {
 #[tauri::command(async)]
 pub fn save_airfoil(
     state: State<AppState>,
-    id: DocumentId,
+    id: Option<DocumentId>,
     name: String,
     airfoil: Airfoil,
     is_new: bool,
@@ -212,7 +216,7 @@ pub fn read_airfoil_file(app: AppHandle, has_polars: bool) -> Result<Option<Airf
 pub fn export_airfoil(
     app: AppHandle,
     state: State<AppState>,
-    id: DocumentId,
+    id: Option<DocumentId>,
     name: String,
 ) -> Result<bool, FileProblem> {
     let airfoil = state.documents().airfoil(id, &name);
@@ -291,7 +295,7 @@ pub fn import_airfoils(
 #[tauri::command(async)]
 pub fn compute_polars(
     state: State<AppState>,
-    id: DocumentId,
+    id: Option<DocumentId>,
     name: String,
 ) -> Result<bool, FileProblem> {
     let Some(airfoil) = state.documents().airfoil(id, &name) else {
