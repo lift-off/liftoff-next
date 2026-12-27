@@ -6,7 +6,10 @@ use std::ffi::OsStr;
 use std::fmt;
 use std::fs::{self, OpenOptions};
 use std::io::{self, ErrorKind, Write};
+use std::num::NonZero;
+use std::panic::resume_unwind;
 use std::path::{Path, PathBuf};
+use std::thread;
 
 use serde::Deserialize;
 
@@ -141,6 +144,10 @@ impl AirfoilLibrary {
 
     /// Looks up a name from an old model file.
     pub fn find(&self, name: &str) -> AirfoilNameMatch<'_> {
+        // Comparing in other ways is slow for thousands of names.
+        if let Some(entry) = self.entries.iter().find(|e| e.name == name) {
+            return AirfoilNameMatch::Found(&entry.name);
+        }
         let names: Vec<_> = self.entries.iter().map(|e| e.name.as_str()).collect();
         find_airfoil_name(name, &names)
     }
@@ -354,27 +361,46 @@ pub fn import_own_versions(
 
 /// What [`import_own_versions`] would import. Leaves out files that cannot be read.
 pub fn own_airfoils(paths: &[PathBuf], library: &AirfoilLibrary, label: &str) -> Vec<OwnAirfoil> {
-    let own = paths.iter().filter_map(|path| {
-        let (names, airfoil) = read_foreign_airfoil(path).ok()?;
-        if names
-            .iter()
-            .any(|name| has_airfoil(library, name, &airfoil))
-        {
-            return None;
-        }
-        let free = names.iter().find(|name| is_unknown(library, name));
-        let mut versions =
-            own_version_names(&names[0], label).take_while(|name| !is_unknown(library, name));
-        if free.is_none() && versions.any(|name| has_airfoil(library, &name, &airfoil)) {
-            return None;
-        }
-        Some(OwnAirfoil {
-            path: path.clone(),
-            name: free.unwrap_or(&names[0]).clone(),
-            is_changed: free.is_none(),
-        })
-    });
-    own.collect()
+    // The old Liftoff has thousands of small files, and a virus scanner checks each one.
+    let threads = thread::available_parallelism().map_or(1, NonZero::get);
+    let share = paths.len().div_ceil(threads).max(1);
+    thread::scope(|scope| {
+        let look = |paths: &[PathBuf]| -> Vec<_> {
+            let own = paths
+                .iter()
+                .filter_map(|path| own_airfoil(path, library, label));
+            own.collect()
+        };
+        let searches: Vec<_> = paths
+            .chunks(share)
+            .map(|paths| scope.spawn(move || look(paths)))
+            .collect();
+        let found = searches.into_iter().map(|search| search.join());
+        found
+            .flat_map(|own| own.unwrap_or_else(|panic| resume_unwind(panic)))
+            .collect()
+    })
+}
+
+fn own_airfoil(path: &Path, library: &AirfoilLibrary, label: &str) -> Option<OwnAirfoil> {
+    let (names, airfoil) = read_foreign_airfoil(path).ok()?;
+    if names
+        .iter()
+        .any(|name| has_airfoil(library, name, &airfoil))
+    {
+        return None;
+    }
+    let free = names.iter().find(|name| is_unknown(library, name));
+    let mut versions =
+        own_version_names(&names[0], label).take_while(|name| !is_unknown(library, name));
+    if free.is_none() && versions.any(|name| has_airfoil(library, &name, &airfoil)) {
+        return None;
+    }
+    Some(OwnAirfoil {
+        path: path.to_owned(),
+        name: free.unwrap_or(&names[0]).clone(),
+        is_changed: free.is_none(),
+    })
 }
 
 fn import(

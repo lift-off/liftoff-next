@@ -21,6 +21,7 @@ import {
   exportToWingDesigner,
   endWelcome,
   findAirfoils,
+  findOldAirfoils,
   findOldLiftoff,
   followInHelp,
   importAirfoils,
@@ -206,6 +207,7 @@ const welcome = new Welcome(byId("welcome"), hero.history.variant, {
   chooseMode: (isClassic) => void exclusively(() => chooseModeOfCopies(isClassic)),
   find: findOldLiftoff,
   choose: chooseOldLiftoff,
+  findAirfoils: findOldAirfoils,
   copy: copyOldModels,
   format,
 });
@@ -658,7 +660,7 @@ function openWelcome(isLater: boolean): void {
   if (isBusy) return;
   leaveModel();
   modelsPage.close();
-  void welcome.open(isLater);
+  welcome.open(isLater);
   renderFrame();
 }
 
