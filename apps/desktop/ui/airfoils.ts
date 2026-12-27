@@ -4,7 +4,6 @@ import { nearestPolarPoint, polarChart } from "./charts.ts";
 import { element } from "./dom.ts";
 import { helpButton, infoButton } from "./help.ts";
 import type { Variant } from "./model.ts";
-import { overviewSwitch } from "./overview.ts";
 import { parseNumber } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 
@@ -292,12 +291,10 @@ export class AirfoilPage {
 
   #renderToolbar(): void {
     const { t, model } = this.#state!;
+    const title = element("h1", { textContent: t.airfoils });
+    title.dataset["tauriDragRegion"] = "";
     if (!model) {
-      this.#toolbar.replaceChildren(
-        overviewSwitch(t, "airfoils", () => this.#events.close()),
-        element("span", { className: "spacer" }),
-        helpButton(t, "airfoils"),
-      );
+      this.#toolbar.replaceChildren(title, element("span", { className: "spacer" }), helpButton(t, "airfoils"));
       return;
     }
     const { place } = model;
@@ -306,8 +303,6 @@ export class AirfoilPage {
       node.addEventListener("click", action);
       return node;
     };
-    const title = element("h1", { textContent: t.airfoils });
-    title.dataset["tauriDragRegion"] = "";
     const useLabel =
       place.missing !== undefined ? t.replaceAirfoil(place.missing) : place.isWholeWing ? t.useAirfoilForWing : t.useAirfoil(place.section);
     const choose = button(useLabel, () => this.#choose());

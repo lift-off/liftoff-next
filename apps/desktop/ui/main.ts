@@ -4,6 +4,7 @@ import {
   airfoilOutline,
   changePreferences,
   closeModel,
+  copyModel,
   chooseFolder,
   chooseOldLiftoff,
   closeWindow,
@@ -11,6 +12,7 @@ import {
   createModel,
   deleteAirfoil,
   deleteModel,
+  deleteOwnModel,
   describeModel,
   designModel,
   exportAirfoil,
@@ -46,7 +48,7 @@ import type { Airfoil, AirfoilImport, CopiedFiles, DesignResult, FailedFile, Fil
 import { editAirfoil } from "./airfoileditor.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
-import { ask, byId, element } from "./dom.ts";
+import { ask, askText, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
 import { VIEW_HELP, helpButton, infoButton, onOpenHelp, openHelp } from "./help.ts";
 import type { HelpTarget } from "./help.ts";
@@ -67,6 +69,7 @@ import {
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
 import { ModelsPage } from "./models.ts";
+import type { ModelTarget } from "./models.ts";
 import { ModelView, lookButtons, newLook } from "./modelview.ts";
 import { Panel } from "./panel.ts";
 import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
@@ -173,7 +176,9 @@ const modelsPage = new ModelsPage(byId("models"), {
   show: showFromStart,
   create: () => void fileActions.newModel(),
   openFile: ({ path }) => void exclusively(() => open(openOwnModel(path))),
-  showAirfoils: showAirfoilLibrary,
+  rename: (target) => void exclusively(() => renameTarget(target)),
+  copy: (target) => void exclusively(() => copyTarget(target)),
+  delete: (target) => void exclusively(() => deleteTarget(target)),
 });
 
 const tour = new Tour({
@@ -547,7 +552,6 @@ function show(doc: ModelDocument, history = doc.history): void {
   modelsPage.close();
   airfoilPage.close();
   reportPage.close();
-  byId("sidebar").hidden = false;
   byId("model").hidden = false;
   current = doc;
   current.history = history;
@@ -573,7 +577,6 @@ function leaveModel(): void {
   tour.stop();
   airfoilPage.close();
   reportPage.close();
-  byId("sidebar").hidden = true;
   byId("model").hidden = true;
 }
 
@@ -823,15 +826,82 @@ async function deleteCurrentModel(): Promise<void> {
     await tell(t.sampleStays);
     return;
   }
+  if (await deleteDocument(doc)) forget(doc);
+}
+
+/** Gives false if the model is still there. */
+async function deleteDocument(doc: ModelDocument): Promise<boolean> {
+  const t = texts[language];
   const question = doc.origin === "file" ? t.askDeleteModel(doc.name) : t.askDiscardModel(doc.name);
-  if ((await ask(question, [t.modelDetails.delete, t.cancel])) !== 0) return;
+  if ((await ask(question, [t.modelDetails.delete, t.cancel])) !== 0) return false;
   try {
     await deleteModel(doc.id);
+    return true;
   } catch (error) {
     await tell(problemOf(error));
+    return false;
+  }
+}
+
+async function deleteTarget({ doc, file }: ModelTarget): Promise<void> {
+  if (doc) {
+    if (await deleteDocument(doc)) forget(doc);
     return;
   }
-  forget(doc);
+  const t = texts[language];
+  if ((await ask(t.askDeleteModel(file.name), [t.modelDetails.delete, t.cancel])) !== 0) return;
+  try {
+    await deleteOwnModel(file.path);
+  } catch (error) {
+    await tell(problemOf(error));
+  }
+  await updateOwnFiles();
+}
+
+/** Opens the file only for the time of the action. */
+async function withDocument({ doc, file }: ModelTarget, action: (doc: ModelDocument) => Promise<unknown>): Promise<void> {
+  if (doc) {
+    await action(doc);
+  } else {
+    const { models, failed } = await openOwnModel(file.path);
+    await tellFailed(failed);
+    if (!models[0]) return;
+    await action(new ModelDocument(models[0], "file"));
+    await closeModel(models[0].id);
+  }
+  renderFrame();
+  await updateOwnFiles();
+}
+
+async function renameTarget(target: ModelTarget): Promise<void> {
+  const t = texts[language];
+  const { doc, file } = target;
+  const before = doc?.name ?? file!.name;
+  const name = await askText(t.modelName, before, { cancel: t.cancel, ok: t.rename });
+  if (name === undefined || name === before) return;
+  const folderOf = (path: string) => path.replace(/[^/\\]*$/, "");
+  const isSame = (other: string) => other.toLowerCase() === name.toLowerCase();
+  if (file && ownFiles?.some((other) => other.path !== file.path && folderOf(other.path) === folderOf(file.path) && isSame(other.name))) {
+    await tell(t.modelNameTaken(name));
+    return;
+  }
+  await withDocument(target, async (doc) => {
+    // Other unsaved changes stay unsaved, so the new name waits with them.
+    const canSave = !doc.isUnsaved;
+    doc.rename(name);
+    if (canSave) await save(doc);
+  });
+}
+
+async function copyTarget(target: ModelTarget): Promise<void> {
+  await withDocument(target, async (doc) => {
+    try {
+      const copy = await copyModel(doc.id, texts[language].modelDetails.copyOf(doc.name), doc.variants);
+      await closeModel(copy.id);
+    } catch (error) {
+      await tell(problemOf(error));
+    }
+  });
 }
 
 /** Mail programs take no file from a link, so the user drags it into the message. */
@@ -955,7 +1025,8 @@ async function applySettings(changed: Settings): Promise<void> {
 }
 
 /** Line icons for a box of 34 by 26. */
-const ICONS: Record<View | "reports" | "airfoils", string> = {
+const ICONS: Record<View | "models" | "reports" | "airfoils", string> = {
+  models: "M5 3H15V11H5ZM19 3H29V11H19ZM5 15H15V23H5ZM19 15H29V23H19Z",
   design: "M3 21L24 3L30 8L10 23H3ZM19 7L25 12",
   form: "M2 8L32 4V13L2 20Z",
   centerOfGravity: "M17 4a9 9 0 1 0 .01 0M17 4V22M8 13H26",
@@ -995,8 +1066,10 @@ function renderFrame(): void {
   const t = texts[language];
   document.documentElement.lang = language;
   if (modelsPage.isOpen) modelsPage.update({ documents, files: ownFiles, folder: settings.modelTarget, t, format });
-  updateCard.placeIn(modelsPage.isOpen ? byId("models") : byId("sidebar-end"));
-  byId("show-models").textContent = `‹ ${t.models}`;
+  byId("sidebar").hidden = welcome.isOpen;
+  byId("model-nav").hidden = !isInModel();
+  byId("show-models").replaceChildren(sidebarButton("models", t.models, modelsPage.isOpen, () => menuActions["models"]!()));
+  byId("show-airfoils").replaceChildren(sidebarButton("airfoils", t.airfoils, airfoilPage.isOpen, () => menuActions["airfoils"]!()));
   byId("save").textContent = t.save;
   const name = byId<HTMLInputElement>("title");
   if (document.activeElement !== name) name.value = current.name;
@@ -1013,14 +1086,13 @@ function renderFrame(): void {
   }
 
   renderVariants();
+  const reports = sidebarButton("reports", t.reports.title, reportPage.isOpen, () => {
+    if (!reportPage.isOpen) void openReports();
+  });
+  reports.id = "show-reports";
   byId("views").replaceChildren(
     ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && !isCovered(), () => showView(name))),
-  );
-  byId("pages").replaceChildren(
-    sidebarButton("airfoils", t.airfoils, airfoilPage.isOpen, () => menuActions["airfoils"]!()),
-    sidebarButton("reports", t.reports.title, reportPage.isOpen, () => {
-      if (!reportPage.isOpen) void openReports();
-    }),
+    reports,
   );
 
   byId("drawing").toggleAttribute("hidden", look.is3d);
@@ -1066,8 +1138,8 @@ const updateCard = new UpdateCard(settings, (action) =>
     if (await maySafelyClose(documents)) await action();
   }),
 );
+updateCard.placeIn(byId("sidebar-end"));
 
-byId("show-models").addEventListener("click", showModels);
 byId("mode-note").addEventListener("click", openSettings);
 byId("zoom-in").addEventListener("click", () => zoom(ZOOM_STEP));
 byId("zoom-out").addEventListener("click", () => zoom(1 / ZOOM_STEP));

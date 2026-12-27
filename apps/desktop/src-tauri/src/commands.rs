@@ -76,6 +76,12 @@ impl AppState {
     }
 
     /// Remembers the file of the model, if it has one.
+    fn is_own_model(&self, path: &PathBuf) -> bool {
+        let folder = self.settings().model_folder().to_owned();
+        let recent = lock(&self.recent).models().to_vec();
+        own_models::paths(&folder, &recent).contains(path)
+    }
+
     fn remember(&self, id: DocumentId) {
         let path = self.documents().path(id).map(Path::to_owned);
         if let Some(path) = path
@@ -493,9 +499,7 @@ pub fn own_models(state: State<AppState>) -> Vec<OwnModel> {
 /// Opens a model from the list of `own_models`, and no other file.
 #[tauri::command(async)]
 pub fn open_own_model(state: State<AppState>, path: PathBuf) -> OpenedFiles {
-    let folder = state.settings().model_folder().to_owned();
-    let recent = lock(&state.recent).models().to_vec();
-    let is_known = own_models::paths(&folder, &recent).contains(&path);
+    let is_known = state.is_own_model(&path);
     open_paths(&state, is_known.then_some(path).into_iter())
 }
 
@@ -581,6 +585,34 @@ fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<Pa
 #[tauri::command]
 pub fn close_model(state: State<AppState>, id: DocumentId) {
     state.documents().close(id);
+}
+
+/// Saves a copy next to the model or, if the model has no file, in the folder for models.
+#[tauri::command(async)]
+pub fn copy_model(
+    state: State<AppState>,
+    id: DocumentId,
+    name: String,
+    variants: Vec<Variant>,
+) -> Result<OpenModel, FileProblem> {
+    let folder = state
+        .documents()
+        .path(id)
+        .and_then(Path::parent)
+        .map(Path::to_owned);
+    let folder = folder.unwrap_or_else(|| state.settings().model_folder().to_owned());
+    let copy = state.documents().copy(id, &name, variants, &folder)?;
+    state.remember(copy.id);
+    Ok(copy)
+}
+
+/// Moves a file of the list "My models" to the trash. The model must not be open.
+#[tauri::command(async)]
+pub fn delete_own_model(state: State<AppState>, path: PathBuf) -> Result<(), FileProblem> {
+    if !state.is_own_model(&path) || state.documents().id_of(&path).is_some() {
+        return Err(FileProblem::Inaccessible);
+    }
+    move_to_trash(&path)
 }
 
 /// Moves the file of a model to the trash and closes the model.

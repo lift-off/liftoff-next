@@ -543,6 +543,12 @@ export const saveModel = (id: number, name: string, variants: Variant[], isCopy:
 
 export const closeModel = (id: number) => invoke<void>("close_model", { id });
 
+/** Gives the saved copy, which is open then. Rejects with a `FileProblem`. */
+export const copyModel = (id: number, name: string, variants: Variant[]) => invoke<OpenModel>("copy_model", { id, name, variants });
+
+/** For a model that is not open. Moves the file to the trash. Rejects with a `FileProblem`. */
+export const deleteOwnModel = (path: string) => invoke<void>("delete_own_model", { path });
+
 /** Also moves the file to the trash, if there is one. Rejects with a `FileProblem`. */
 export const deleteModel = (id: number) => invoke<void>("delete_model", { id });
 

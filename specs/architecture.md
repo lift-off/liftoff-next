@@ -106,10 +106,11 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - Deleting a model or an own airfoil moves its file to the trash of the system. The old Liftoff deleted for good. If there is no trash, nothing is deleted. Samples cannot be deleted.
 - To send a model, Liftoff opens an empty e-mail and shows the file in its folder. A link cannot attach a file, and every system has another way to do it.
 
-- The app starts with a page of all open models and samples. Opening one shows the sidebar with its views, airfoils and reports. "Models" leads back, and the model stays open with its unsaved changes.
+- The app starts with a page of all open models and samples. Opening one adds its views and reports to the sidebar. "Models" leads back, and the model stays open with its unsaved changes.
 - Decided by Marc: the models page has one list "My models". It shows every model in the folder for models and its subfolders, three levels deep, and the last ten from other places with the name of their folder. Recently used ones come first, unsaved new ones stand before them. The samples follow.
 - The list reads every file for its picture. In a cloud folder this can download the files. Paths of the last models are in `recent.json` in the data folder of the app.
-- The airfoils can be viewed and managed without a model. A switch at the top left leads from the models to the airfoil library and back. Choosing an airfoil for a wing section needs an open model.
+- Decided by Marc: the sidebar is always there, except on the welcome page. "Models" is at the top, the views and reports of the open model follow. The airfoils belong to no model, so they stay at the bottom. Without an open model they show the library, and nothing can be put into a wing.
+- Each card of the models page has a menu to rename, copy and delete the model, also with a right click. Copying saves a new file in the same folder. Renaming saves the model at once, unless it has other unsaved changes.
 - Decided by Marc: a toolbar holds only the main action of its page and the help. Rare actions are in the menu. Content opens with a click on its card.
 - "New model" starts with a few inputs from `samples/new-model.liftoff`. Everything else is a suggestion.
 - The first view of a model is the quick design. It has the few inputs of a rough design, then the results, and below them one card per next step. The cards say what is rough, decided or missing.

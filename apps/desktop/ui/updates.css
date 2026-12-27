@@ -7,11 +7,6 @@
   color: var(--ink);
 }
 
-#models > .update-card {
-  width: 360px;
-  margin: 12px 24px 16px;
-}
-
 .sidebar-end > .update-card {
   margin: 10px -8px 0;
 }
