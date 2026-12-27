@@ -9,6 +9,7 @@ const PICTURE = { width: 240, height: 130, margin: 10 };
 
 export interface ModelsPageEvents {
   show(doc: ModelDocument): void;
+  create(): void;
   open(): void;
   openRecent(model: RecentModel): void;
   importOld(): void;
@@ -50,7 +51,14 @@ export class ModelsPage {
       return node;
     };
     const open = button(t.open, () => this.#events.open());
-    open.classList.add("primary");
+    const create = button(t.newModel, () => this.#events.create());
+    create.classList.add("primary");
+    const start = button("", () => this.#events.create());
+    start.className = "start-card";
+    start.append(
+      element("i", { textContent: "+", ariaHidden: "true" }),
+      element("span", {}, element("b", { textContent: t.newModel }), element("small", { textContent: t.newModelHint })),
+    );
     const title = element("h1", { textContent: t.models });
     const toolbar = element(
       "header",
@@ -59,6 +67,7 @@ export class ModelsPage {
       element("span", { className: "spacer" }),
       button(t.import, () => this.#events.importOld()),
       open,
+      create,
       helpButton(t, "first-steps"),
     );
     for (const node of [toolbar, title]) node.dataset["tauriDragRegion"] = "";
@@ -88,7 +97,7 @@ export class ModelsPage {
       element(
         "main",
         { className: "models-page" },
-        ...(own.length + recent.length === 0 ? [element("p", { textContent: t.noOwnModels })] : []),
+        start,
         ...(own.length > 0 ? [element("h2", { textContent: t.openModels }), cards(own)] : []),
         ...(recent.length > 0
           ? [element("h2", { textContent: t.recentModels }), element("div", { className: "recent-models" }, ...recent.map(row))]

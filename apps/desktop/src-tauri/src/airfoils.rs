@@ -197,7 +197,7 @@ mod tests {
     #[test]
     fn the_airfoils_of_the_model_come_first() {
         let mut documents = test_documents();
-        let model = documents.open_sample(samples::files().swap_remove(0));
+        let model = documents.open_unsaved(samples::files().swap_remove(0));
         let search_range = |text, thickness| {
             let found = documents.search_airfoils(model.id, &model.variants, text, thickness);
             found.unwrap()
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn details_have_the_speed_for_the_chord() {
         let mut documents = test_documents();
-        let id = documents.open_sample(samples::files().swap_remove(0)).id;
+        let id = documents.open_unsaved(samples::files().swap_remove(0)).id;
         let airfoil = documents.airfoil(id, "MH 32").unwrap();
         let details = details("MH 32", &airfoil, Millimeters(200.0), documents.mode());
         assert!((details.shape.thickness_percent.unwrap() - 8.7).abs() < 0.05);

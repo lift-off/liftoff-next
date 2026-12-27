@@ -1,6 +1,6 @@
 use liftoff_core::airfoil as core_airfoil;
 use liftoff_core::model as core;
-use liftoff_core::units::{GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
+use liftoff_core::units::{Grams, GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
 
 use super::{
     Airfoil, CalculationMode, Design, FORMAT_VERSION, HorizontalTail, JoinerShape, LegacyValues,
@@ -92,6 +92,7 @@ impl Variant {
                     .design
                     .wing_loading_g_per_dm2
                     .map(GramsPerSquareDecimeter),
+                mass_without_wing_g: self.design.mass_without_wing_g.map(Grams),
                 static_margin_percent: self.design.static_margin_percent.map(Percent),
                 lift_coefficient: self.design.lift_coefficient,
                 tail_arm_mm: self.design.tail_arm_mm.map(Millimeters),
@@ -143,6 +144,7 @@ impl Variant {
 
         let design = &variant.design;
         self.design.wing_loading_g_per_dm2 = design.wing_loading_g_per_dm2.map(|v| v.0);
+        self.design.mass_without_wing_g = design.mass_without_wing_g.map(|v| v.0);
         self.design.static_margin_percent = design.static_margin_percent.map(|v| v.0);
         self.design.lift_coefficient = design.lift_coefficient;
         self.design.tail_arm_mm = design.tail_arm_mm.map(|v| v.0);

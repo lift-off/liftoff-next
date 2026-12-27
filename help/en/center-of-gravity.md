@@ -46,7 +46,7 @@ The lift of the wing acts at the center of pressure. With usual cambered airfoil
 
 The static margin is the distance from the center of gravity to the neutral point, in percent of the chord.
 
-The value you enter under "Design" only decides the size of the suggested tail, and so has an effect on the glide ratio. The center of gravity you see comes from the drawn shape and the chosen level. The report "Model design" shows a recommendation after Perseke.
+The value you enter in the [quick design](quick-design.md) under "More values" only decides the size of the suggested tail, and so has an effect on the glide ratio. The center of gravity you see comes from the drawn shape and the chosen level. Until you enter a value, Liftoff uses the recommendation after Perseke. The report "Model design" shows it too.
 
 <a id="decalage"></a>
 ## Decalage

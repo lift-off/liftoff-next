@@ -4,7 +4,22 @@ import type { OpenModel } from "../ui/backend.ts";
 import { polarChart } from "../ui/charts.ts";
 import { ModelDocument, VariantHistory, replaceAirfoil } from "../ui/document.ts";
 import { planScale, scalePlan } from "../ui/figures.ts";
-import { dragged, sectionFieldRange, withAirfoil, withSectionField, withoutPanelBreak } from "../ui/model.ts";
+import {
+  aspectRatio,
+  dragged,
+  isRoughWing,
+  sectionFieldRange,
+  withAirfoil,
+  withAspectRatio,
+  withGeneralField,
+  withMassWithoutWing,
+  withSectionField,
+  withSuggestions,
+  withToggledBreak,
+  withWingAirfoil,
+  withWingspan,
+  withoutPanelBreak,
+} from "../ui/model.ts";
 import type { Variant } from "../ui/model.ts";
 import { FROM_ABOVE, FROM_THE_SIDE, drawModel, solidOf } from "../ui/solid.ts";
 import { parseNumber, texts } from "../ui/texts.ts";
@@ -235,4 +250,69 @@ test("zooming keeps the point under the pointer and never shows an empty border"
   assert.deepEqual(zoomed, { scale: 2, x: -600, y: -100 });
   assert.deepEqual(panned(zoomed, 5000, -5000, size), { scale: 2, x: 0, y: -400 });
   assert.deepEqual(zoomedAt(zoomed, 0.1, { x: 0, y: 0 }, size), NO_ZOOM);
+});
+
+/** Without entered sweep offsets. */
+const rough: Variant = {
+  id: "2",
+  name: "",
+  wing: { sections: [section(0, 200, 0), section(1000, 120, 20)].map((s, i) => (i === 0 ? s : { ...s, isSweepOffsetDerived: true })) },
+  design: { massWithoutWingG: 900, liftCoefficient: 0.5 },
+};
+const suggestions = {
+  wingLoadingGPerDm2: 40,
+  staticMarginPercent: 9,
+  horizontalTail: { distanceFromWingMm: 800, sections: [section(0, 100, 0), section(250, 100, 0)] },
+};
+
+test("a new wingspan keeps the shape, a new aspect ratio keeps the wingspan", () => {
+  const larger = withWingspan(rough, 3000);
+  assert.deepEqual(larger.wing.sections.map((s) => [s.positionMm, s.chordMm, s.sweepOffsetMm]), [[0, 300, 0], [1500, 180, 30]]);
+  assert.equal(aspectRatio(larger), aspectRatio(rough));
+  const slender = withAspectRatio(rough, 2 * aspectRatio(rough));
+  assert.deepEqual(slender.wing.sections.map((s) => [s.positionMm, s.chordMm, s.sweepOffsetMm]), [[0, 100, 0], [1000, 60, 10]]);
+  assert.ok(isRoughWing(larger) && isRoughWing(slender));
+  const swept = withWingspan(variant, 1650);
+  assert.deepEqual(swept.wing.sections[2], section(825, 80, 45));
+});
+
+test("the rough design adds and removes one break", () => {
+  const broken = withToggledBreak(rough);
+  assert.deepEqual(broken.wing.sections[1], { ...section(560, 155, 11.25), isSweepOffsetDerived: true });
+  assert.ok(isRoughWing(broken));
+  assert.deepEqual(withToggledBreak(broken), rough);
+});
+
+test("one airfoil for the whole wing replaces those of the breaks", () => {
+  const { sections } = withWingAirfoil(withAirfoil(variant, 1, "B"), "A", 9.5).wing;
+  assert.deepEqual(sections.map((s) => [s.airfoil, s.thicknessPercent]), [["A", 9.5], [undefined, undefined], ["A", 9.5]]);
+});
+
+test("suggestions fill gaps and give way to decisions", () => {
+  const filled = withSuggestions(rough, suggestions);
+  assert.equal(filled.design.wingLoadingGPerDm2, 40);
+  assert.equal(filled.horizontalTail?.distanceFromWingMm, 800);
+  const next = { ...suggestions, wingLoadingGPerDm2: 50, staticMarginPercent: 11 };
+  assert.equal(withSuggestions(filled, next).design.wingLoadingGPerDm2, 50);
+
+  let decided = withGeneralField(filled, "wingLoadingGPerDm2", 45);
+  assert.equal(decided.design.massWithoutWingG, undefined);
+  decided = withGeneralField(decided, "staticMarginPercent", 12);
+  decided = withSectionField(decided, { surface: "horizontalTail", index: 1 }, "chordMm", 80);
+  assert.deepEqual(withSuggestions(decided, next), decided);
+  assert.equal(withSuggestions(withMassWithoutWing(decided, 1000), next).design.wingLoadingGPerDm2, 50);
+});
+
+test("a new suggestion is no unsaved change and no undo step", () => {
+  const doc = new ModelDocument(openModel(rough), "file");
+  doc.settle(doc.history, suggestions);
+  assert.equal(doc.history.variant.design.wingLoadingGPerDm2, 40);
+  assert.ok(!doc.isUnsaved && !doc.history.canUndo);
+
+  doc.history.change(withMassWithoutWing(doc.history.variant, 2000));
+  doc.settle(doc.history, { ...suggestions, wingLoadingGPerDm2: 60 });
+  assert.ok(doc.isUnsaved);
+  doc.history.undo();
+  assert.ok(!doc.isUnsaved);
+  assert.equal(doc.history.variant.design.wingLoadingGPerDm2, 40);
 });

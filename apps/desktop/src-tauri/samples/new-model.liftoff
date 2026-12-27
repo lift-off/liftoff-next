@@ -1,0 +1,21 @@
+{
+  "format": "liftoff-model",
+  "formatVersion": 1,
+  "id": "00000000-0000-4000-8000-000000000000",
+  "name": "New model",
+  "variants": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "",
+      "wing": {
+        "sections": [
+          { "positionMm": 0, "chordMm": 190, "airfoil": "JX-GT3-100", "thicknessPercent": 10 },
+          { "positionMm": 700, "chordMm": 172 },
+          { "positionMm": 1250, "chordMm": 115, "airfoil": "JX-GT3-100", "thicknessPercent": 10 }
+        ]
+      },
+      "design": { "massWithoutWingG": 900, "liftCoefficient": 0.5 }
+    }
+  ],
+  "airfoils": {}
+}

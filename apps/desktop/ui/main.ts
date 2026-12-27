@@ -1,9 +1,11 @@
 import { AirfoilPage } from "./airfoils.ts";
 import {
+  airfoilDetails,
   airfoilOutline,
   changePreferences,
   closeModel,
   closeWindow,
+  createModel,
   designModel,
   findAirfoils,
   followInHelp,
@@ -22,7 +24,6 @@ import {
   setMenu,
   showHelp,
   showWindow,
-  suggestedTail,
 } from "./backend.ts";
 import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
@@ -39,6 +40,10 @@ import {
   sectionsOf,
   withAirfoil,
   withSections,
+  withSuggestedTail,
+  withSuggestions,
+  withToggledBreak,
+  withWingAirfoil,
   withoutPanelBreak,
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
@@ -46,6 +51,7 @@ import { ModelsPage } from "./models.ts";
 import { ModelView, lookButtons, newLook } from "./modelview.ts";
 import { Panel } from "./panel.ts";
 import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
+import { QuickDesign } from "./quickdesign.ts";
 import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
@@ -70,14 +76,14 @@ let recent = await recentModels();
 let current = documents[0]!;
 let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
-let view: View = "form";
+let view: View = "design";
 let stationMm = 0;
 let language = languageOf(settings);
 let resultCells: { value: HTMLElement; note: HTMLElement }[] = [];
 
 const events = { select, change };
 const drawing = new Drawing(byId<SVGSVGElement>("drawing"), { ...events, insertBreak });
-const look = newLook(false);
+const look = newLook(true);
 const modelView = new ModelView(byId<SVGSVGElement>("model-3d"), look, 40);
 const inspector = new Inspector(byId("inspector"), {
   ...events,
@@ -87,7 +93,6 @@ const inspector = new Inspector(byId("inspector"), {
   },
   insertBreak: () => insertBreakInWidestPanel(),
   deleteBreak: () => deleteBreak(),
-  addTail: () => void addTail(),
   chooseAirfoil: () => {
     const airfoil = current.history.variant.wing.sections[wingSection()]!.airfoil;
     openAirfoils(current.missingAirfoils.find((name) => name === airfoil));
@@ -95,8 +100,9 @@ const inspector = new Inspector(byId("inspector"), {
 });
 
 const airfoilPage = new AirfoilPage(byId("airfoils"), {
-  choose(airfoil) {
-    if (missingToReplace !== undefined && airfoil !== undefined) replaceAirfoil(current, missingToReplace, airfoil);
+  choose(airfoil, { isWholeWing }) {
+    if (isWholeWing && airfoil !== undefined) void useForWholeWing(airfoil);
+    else if (missingToReplace !== undefined && airfoil !== undefined) replaceAirfoil(current, missingToReplace, airfoil);
     else current.history.change(withAirfoil(current.history.variant, wingSection(), airfoil));
     closeAirfoils();
   },
@@ -106,8 +112,25 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
 });
 let missingToReplace: string | undefined;
 
+const quickDesign = new QuickDesign(byId("quick-inputs"), byId("next-steps"), {
+  change,
+  chooseAirfoil: () => openAirfoils(undefined, true),
+  toggleBreak: () => change(withToggledBreak(current.history.variant)),
+  suggestTail: () => change(withSuggestedTail(current.history.variant)),
+  go(step) {
+    if (step === "reports") {
+      void openReports();
+      return;
+    }
+    const { variant } = current.history;
+    if (step === "tail" && variant.horizontalTail) current.history.selection = { surface: "horizontalTail", index: 1 };
+    showView(step === "tail" ? "form" : step);
+  },
+});
+
 const modelsPage = new ModelsPage(byId("models"), {
-  show,
+  show: showFromStart,
+  create: () => void fileActions.newModel(),
   open: () => void fileActions.open(),
   openRecent: ({ path }) => void exclusively(() => open(openRecent(path))),
   importOld: () => void fileActions.import(),
@@ -144,8 +167,12 @@ async function openReports(): Promise<void> {
   const doc = current;
   const { variant } = doc.history;
   const variants = await Promise.all(
-    doc.variants.map(async (other) => ({ variant: other, result: await designOf(doc.id, other) })),
+    doc.variants.map(async (other) => {
+      const result = await designOf(doc.id, other);
+      return { variant: withSuggestions(other, result.suggestions ?? {}), result };
+    }),
   );
+  const shown = variants[doc.variants.indexOf(variant)]!;
   const rootOutline = await loadOutline(doc.id, variant.wing.sections[0]!.airfoil);
   if (doc !== current || variant !== doc.history.variant || modelsPage.isOpen) return;
   airfoilPage.close();
@@ -153,9 +180,8 @@ async function openReports(): Promise<void> {
   const t = texts[language];
   reportPage.open({
     modelName: doc.name,
-    variant,
+    ...shown,
     variants,
-    result: variants.find((other) => other.variant === variant)!.result,
     rootOutline,
     look: reportLook,
     isClassic: settings.calculationMode === "classic",
@@ -183,24 +209,34 @@ function wingSectionName(): string {
   return sectionName(texts[language], current.history.variant.wing.sections.length, wingSection());
 }
 
+async function useForWholeWing(airfoil: string): Promise<void> {
+  const target = current.history;
+  const details = await airfoilDetails(current.id, airfoil, target.variant.wing.sections[0]!.chordMm);
+  if (target !== current.history) return;
+  const thickness = details?.thicknessPercent;
+  change(withWingAirfoil(target.variant, airfoil, thickness === undefined ? undefined : Number(thickness.toFixed(1))));
+}
+
 /** With a `missing` airfoil, the choice replaces it in the whole model. */
-function openAirfoils(missing?: string): void {
+function openAirfoils(missing?: string, isWholeWing = false): void {
   finishInput();
   reportPage.close();
   missingToReplace = missing;
   const { sections } = current.history.variant.wing;
-  const { chordMm, airfoil } = sections[wingSection()]!;
+  const index = isWholeWing ? 0 : wingSection();
+  const { chordMm, airfoil } = sections[index]!;
   byId("model").hidden = true;
   airfoilPage.open({
     documentId: current.id,
     documentName: current.name,
     variants: current.variants,
     place: {
-      section: wingSectionName(),
+      section: sectionName(texts[language], sections.length, index),
       chordMm,
       current: airfoil !== undefined && current.missingAirfoils.includes(airfoil) ? undefined : airfoil,
       missing,
-      canBlend: airfoil !== undefined && isPanelBreak(sections, wingSection()),
+      isWholeWing,
+      canBlend: airfoil !== undefined && isPanelBreak(sections, index),
     },
     t: texts[language],
     format,
@@ -261,7 +297,12 @@ function render(): void {
   if (isStrengthView(view) && selection.surface !== "wing") selection = { surface: "wing", index: 0 };
   const state = { view, variant, selection, result, level, stationMm, t: texts[language], format };
   const { missingAirfoils } = current;
-  inspector.update({ ...state, missingAirfoils });
+  const isQuick = view === "design";
+  byId("quick-inputs").hidden = !isQuick;
+  byId("next-steps").hidden = !isQuick;
+  byId("inspector").hidden = isQuick;
+  if (isQuick) quickDesign.update({ ...state, missingAirfoils });
+  else inspector.update({ ...state, missingAirfoils });
   byId<HTMLButtonElement>("undo").disabled = !canUndo;
   byId<HTMLButtonElement>("redo").disabled = !canRedo;
   byId<HTMLButtonElement>("save").disabled = !current.isUnsaved;
@@ -330,8 +371,11 @@ async function calculate(): Promise<void> {
   calculating = true;
   while (stale) {
     stale = false;
-    const { variant } = current.history;
-    result = await designOf(current.id, variant);
+    const doc = current;
+    const { history } = doc;
+    const { variant } = history;
+    result = await designOf(doc.id, variant);
+    doc.settle(history, result.suggestions ?? {});
     if (view === "centerOfGravity") await loadOutline(current.id, variant.wing.sections[0]!.airfoil);
   }
   calculating = false;
@@ -374,18 +418,31 @@ function deleteBreak(): void {
   }
 }
 
-async function addTail(): Promise<void> {
-  const target = current.history;
-  const before = target.variant;
-  const horizontalTail = await suggestedTail(current.id, before);
-  if (!horizontalTail || target !== current.history || target.variant !== before) return;
-  change({ ...before, horizontalTail });
-}
-
 /** Ends drags and typing. Must run before anything that replaces or saves the shown variant. */
 function finishInput(): void {
   drawing.cancelDrag();
   inspector.endInput();
+  quickDesign.endInput();
+}
+
+/** Starts with the overview of the model. */
+function showFromStart(doc: ModelDocument): void {
+  view = "design";
+  look.is3d = true;
+  show(doc);
+}
+
+/** Everything that the user did not enter is there before the model appears. */
+async function startModel(): Promise<void> {
+  const { newModel } = texts[language];
+  const names = new Set(documents.map(({ name }) => name));
+  let name = newModel;
+  for (let n = 2; names.has(name); n++) name = `${newModel} ${n}`;
+  const doc = new ModelDocument(await createModel(name), "new");
+  const { suggestions } = await designOf(doc.id, doc.history.variant);
+  doc.settle(doc.history, suggestions ?? {});
+  documents = [...documents, doc];
+  showFromStart(doc);
 }
 
 function show(doc: ModelDocument, history = doc.history): void {
@@ -446,7 +503,7 @@ async function open(files: Promise<OpenedFiles>): Promise<void> {
     return known ?? new ModelDocument(model, model.isSaved ? "file" : "imported");
   });
   documents = [...new Set([...documents, ...opened])];
-  if (opened[0]) show(opened[0]);
+  if (opened[0]) showFromStart(opened[0]);
   if (failed.length > 0) {
     const { fileProblems } = texts[language];
     await tell(failed.map(({ fileName, problem }) => `${fileName}: ${fileProblems[problem]}`).join("\n"));
@@ -565,10 +622,13 @@ function travel(direction: "undo" | "redo"): void {
   current.history[direction]();
   update();
   inspector.endInput();
+  quickDesign.endInput();
 }
 
 function showView(selected: View): void {
   finishInput();
+  // The rough design is about the whole model, the other views are about its parts.
+  if ((selected === "design") !== (view === "design")) look.is3d = selected === "design";
   view = selected;
   reportPage.close();
   closeAirfoils();
@@ -626,6 +686,7 @@ async function applySettings(changed: Settings): Promise<void> {
 
 /** Line icons for a box of 34 by 26. */
 const ICONS: Record<View | "reports" | "airfoils", string> = {
+  design: "M3 21L24 3L30 8L10 23H3ZM19 7L25 12",
   form: "M2 8L32 4V13L2 20Z",
   centerOfGravity: "M17 4a9 9 0 1 0 .01 0M17 4V22M8 13H26",
   performance: "M4 2V23H32M7 20C12 2 20 4 31 17",
@@ -655,6 +716,7 @@ function renderFrame(): void {
   byId("view-title").textContent = t.viewNames[view];
   byId("drawing").ariaLabel = t.drawing;
   byId("inspector").ariaLabel = t.inputs;
+  byId("quick-inputs").ariaLabel = t.inputs;
   byId("views").ariaLabel = t.views;
   for (const id of ["undo", "redo"] as const) {
     byId(id).title = t[id];
@@ -737,6 +799,7 @@ byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
 });
 
 const fileActions = {
+  newModel: () => exclusively(startModel),
   open: () => exclusively(() => open(openFiles(false))),
   import: () => exclusively(() => open(openFiles(true))),
   save: () => exclusively(() => save(current)),

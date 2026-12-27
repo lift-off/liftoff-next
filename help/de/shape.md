@@ -58,7 +58,7 @@ Ein dickerer Flügel gibt einen höheren Holm, und der kommt mit weniger Materia
 
 Der Abstand reicht von der Nase der Flügelwurzel bis zur Nase der Leitwerkswurzel.
 
-Ein grösseres Leitwerk oder ein grösserer Abstand schiebt den [Neutralpunkt](center-of-gravity.md#neutral-point) nach hinten. Hat dein Modell noch kein Leitwerk, fügt «Leitwerk vorschlagen» ein rechteckiges in der berechneten Grösse ein.
+Ein grösseres Leitwerk oder ein grösserer Abstand schiebt den [Neutralpunkt](center-of-gravity.md#neutral-point) nach hinten. Solange du es nicht änderst, ist es ein [Vorschlag](quick-design.md#suggestion): rechteckig und in der berechneten Grösse.
 
 <a id="area"></a>
 ## Flügelfläche

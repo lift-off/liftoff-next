@@ -5,6 +5,7 @@ import {
   LOAD_CASES,
   generalField,
   generalFieldRange,
+  hasSuggestedTail,
   isPanelBreak,
   isStrengthView,
   joinerShape,
@@ -18,7 +19,8 @@ import {
   withSparConstruction,
 } from "./model.ts";
 import type { GeneralField, Range, SectionField, Selection, StabilityLevel, Variant, View } from "./model.ts";
-import { parseNumber, sectionName } from "./texts.ts";
+import { numberRow } from "./numberrow.ts";
+import { sectionName } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
 export interface InspectorState {
@@ -39,7 +41,6 @@ export interface InspectorEvents {
   selectLevel(level: StabilityLevel): void;
   insertBreak(): void;
   deleteBreak(): void;
-  addTail(): void;
   /** For the selected wing section. */
   chooseAirfoil(): void;
 }
@@ -75,11 +76,7 @@ const SHAPE_FIELDS = [sectionField("positionMm"), sectionField("chordMm"), secti
 const WING_FIELDS = [...SHAPE_FIELDS, sectionField("thicknessPercent", "%"), sectionField("sparWidthMm")];
 const TAIL_FIELDS = [general("distanceFromWingMm", "mm")];
 const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
-const DESIGN_FIELDS = [
-  general("wingLoadingGPerDm2", "g/dm²"),
-  general("staticMarginPercent", "%"),
-  general("liftCoefficient", "", 0.1),
-];
+const FLIGHT_FIELDS = [general("liftCoefficient", "", 0.1)];
 
 const LIFT_RANGE_FIELDS = [general("lowestLiftCoefficient", "", 0.1), general("highestLiftCoefficient", "", 0.1)];
 const SPAR_SECTION_FIELDS = [sectionField("chordMm"), sectionField("thicknessPercent", "%"), sectionField("sparWidthMm")];
@@ -93,7 +90,6 @@ export class Inspector {
   #layout = "";
   #refreshers: (() => void)[] = [];
   #leavers: (() => void)[] = [];
-  #sessions = 0;
 
   constructor(root: HTMLElement, events: InspectorEvents) {
     this.#root = root;
@@ -171,10 +167,8 @@ export class Inspector {
       this.#sectionPicker(),
       fields,
       this.#breakButtons(t),
-      element("h2", { textContent: t.surfaces.horizontalTail }),
-      variant.horizontalTail ? this.#group(TAIL_FIELDS) : this.#addTailButton(t),
-      element("h2", { textContent: t.designGroup }),
-      this.#group(DESIGN_FIELDS),
+      ...(variant.horizontalTail ? [this.#tailTitle(t), this.#group(TAIL_FIELDS)] : []),
+      ...(view === "form" ? [] : [element("h2", { textContent: t.flightGroup }), this.#group(FLIGHT_FIELDS)]),
       this.#levelTitle(t),
       this.#levels(),
     ];
@@ -234,13 +228,10 @@ export class Inspector {
     return element("div", { className: "buttons" }, insert, remove);
   }
 
-  #addTailButton(t: Texts): HTMLElement {
-    const button = element("button", { type: "button", textContent: t.addTail, title: t.addTailHint });
-    button.addEventListener("click", () => this.#events.addTail());
-    this.#refreshers.push(() => {
-      button.disabled = !this.#state!.result?.overview;
-    });
-    return button;
+  #tailTitle(t: Texts): HTMLElement {
+    const tag = element("span", { className: "tag suggested", textContent: t.suggestion, title: t.suggestedTailHint });
+    this.#refreshers.push(() => (tag.hidden = !hasSuggestedTail(this.#state!.variant)));
+    return element("div", { className: "picker" }, element("h2", { textContent: t.surfaces.horizontalTail }), tag);
   }
 
   #airfoilRow(): HTMLElement {
@@ -269,68 +260,23 @@ export class Inspector {
   #row(field: Field): HTMLElement {
     const { t } = this.#state!;
     const name = t.terms[field.term][0]!;
-    const input = element("input", { type: "text", inputMode: "decimal", autocomplete: "off", ariaLabel: field.unit ? `${name}, ${field.unit}` : name });
-    const problem = element("small", { hidden: true });
-    let session = "";
-    let beforeSession = this.#state!.variant;
-
-    const refresh = () => {
-      const state = this.#state!;
-      const [min, max] = field.range(state);
-      input.disabled = min === max;
-      if (session) return;
-      const value = field.value(state);
-      input.value = value === undefined ? "" : state.format(value, 2);
-      input.ariaInvalid = null;
-      problem.hidden = true;
-    };
-    const enter = (value: number | undefined) => {
-      const state = this.#state!;
-      const [min, max] = field.range(state);
-      if (!session) {
-        session = `field-${++this.#sessions}`;
-        beforeSession = state.variant;
-      }
-      const valid = value !== undefined && value >= min && value <= max;
-      input.ariaInvalid = valid ? null : "true";
-      problem.hidden = valid;
-      problem.textContent = state.t.range(state.format(min), state.format(max));
-      // Without this, typing 9999 would leave 999 or 99 behind.
-      this.#events.change(valid ? field.apply(state, value) : beforeSession, session);
-    };
-    const leave = () => {
-      session = "";
-      refresh();
-    };
-
-    input.addEventListener("input", () => enter(parseNumber(input.value)));
-    input.addEventListener("focus", () => input.select());
-    // Otherwise WebKit replaces the selection with a cursor when the click ends.
-    input.addEventListener("mousedown", (e) => {
-      if (document.activeElement === input) return;
-      e.preventDefault();
-      input.focus();
-    });
-    input.addEventListener("blur", leave);
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        leave();
-        input.select();
-      }
-      const direction = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-      const current = field.value(this.#state!);
-      if (!direction || current === undefined) return;
-      e.preventDefault();
-      const [min, max] = field.range(this.#state!);
-      const next = Math.min(max, Math.max(min, Number((current + direction * field.step * (e.shiftKey ? 10 : 1)).toFixed(6))));
-      enter(next);
-      input.value = this.#state!.format(next, 2);
+    const state = (variant: Variant): InspectorState => ({ ...this.#state!, variant });
+    const { row, refresh, leave } = numberRow({
+      name,
+      unit: field.unit,
+      step: field.step,
+      decimals: 2,
+      caption: element("span", {}, name, infoButton(t, field.term)),
+      t,
+      format: this.#state!.format,
+      variant: () => this.#state!.variant,
+      value: (variant) => field.value(state(variant)),
+      range: (variant) => field.range(state(variant)),
+      apply: (variant, value) => field.apply(state(variant), value),
+      change: (variant, session) => this.#events.change(variant, session),
     });
     this.#leavers.push(leave);
     this.#refreshers.push(refresh);
-
-    const caption = element("span", {}, name, infoButton(t, field.term));
-    const box = element("span", { className: "field" }, input, element("i", { textContent: field.unit }));
-    return element("div", { className: "row" }, caption, box, problem);
+    return row;
   }
 }

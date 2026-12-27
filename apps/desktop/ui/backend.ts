@@ -1,11 +1,17 @@
 import type { HelpTarget } from "./help.ts";
-import type { HorizontalTail, Section, StabilityLevel, Variant } from "./model.ts";
+import type { Section, StabilityLevel, Suggestions, Variant } from "./model.ts";
 import type { Language, Texts } from "./texts.ts";
 
 /** A part is missing if it cannot be calculated. `problem` tells why. */
 export interface DesignResult {
+  /** The results already count with these. */
+  suggestions?: Suggestions;
   overview?: {
     massG: number;
+    /** Leaves out the usual mass of such a wing. */
+    massWithoutWingG: number;
+    /** A rule of thumb for this wing loading. */
+    usualAirfoilThicknessPercent: number;
     areaDm2: number;
     aspectRatio: number;
     bestGlideRatio?: {
@@ -323,6 +329,9 @@ const appWindow = window.__TAURI__.window.getCurrentWindow();
 /** All samples, or only the one with the name. */
 export const openSamples = (name?: string) => invoke<OpenModel[]>("open_samples", { name });
 
+/** With only a few inputs. The backend suggests the rest. */
+export const createModel = (name: string) => invoke<OpenModel>("create_model", { name });
+
 /** An empty text finds all airfoils. */
 export const searchAirfoils = (id: number, variants: Variant[], text: string, thickness: ThicknessRange) =>
   invoke<AirfoilSearch | null>("search_airfoils", { id, variants, text, thickness });
@@ -417,9 +426,6 @@ export const designModel = (id: number, variant: Variant) => invoke<DesignResult
 /** The points with the chord 1. `null` if nobody has the airfoil. */
 export const airfoilOutline = (id: number, name: string) =>
   invoke<[number, number][] | null>("airfoil_outline", { id, name });
-
-export const suggestedTail = (id: number, variant: Variant) =>
-  invoke<HorizontalTail | null>("suggested_tail", { id, variant });
 
 export const insertPanelBreak = (sections: Section[], positionMm: number) =>
   invoke<Section[] | null>("insert_panel_break", { sections, positionMm });

@@ -58,7 +58,7 @@ A thicker wing gives a higher spar, which needs less material.
 
 The distance reaches from the leading edge of the wing root to the leading edge of the tail root.
 
-A larger tail or a larger distance moves the [neutral point](center-of-gravity.md#neutral-point) back. If your model has no tail yet, "Suggest a tail" adds a rectangular one of the calculated size.
+A larger tail or a larger distance moves the [neutral point](center-of-gravity.md#neutral-point) back. Until you change it, it is a [suggestion](quick-design.md#suggestion): rectangular and in the calculated size.
 
 <a id="area"></a>
 ## Wing area

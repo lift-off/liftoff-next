@@ -10,7 +10,8 @@ use liftoff_core::model::{
 };
 use liftoff_core::neutral_point::neutral_point;
 use liftoff_core::spar::{JoinerSizes, spar};
-use liftoff_core::units::{Degrees, GramsPerSquareDecimeter, Millimeters, Percent};
+use liftoff_core::suggestion::suggest;
+use liftoff_core::units::{Degrees, Grams, GramsPerSquareDecimeter, Millimeters, Percent};
 
 const MODERN: CalculationMode = CalculationMode::Modern;
 
@@ -36,6 +37,7 @@ fn variant(sections: Vec<Section>) -> Variant {
         design: DesignInputs {
             wing_loading_g_per_dm2: Some(GramsPerSquareDecimeter(40.0)),
             static_margin_percent: Some(Percent(15.0)),
+            mass_without_wing_g: None,
             lift_coefficient: Some(0.5),
             tail_arm_mm: Some(Millimeters(900.0)),
         },
@@ -314,4 +316,49 @@ fn a_break_outside_the_tip_does_not_panic() {
         neutral_point(&variant, &airfoils(0.01), Percent(10.0), mode).unwrap();
         spar(&variant, mode).unwrap();
     }
+}
+
+#[test]
+fn missing_inputs_are_suggested() {
+    let complete = variant(tapered_wing());
+    let suggested = |variant: &Variant| suggest(variant, &airfoils(0.01), MODERN);
+    assert_eq!(suggested(&complete), Default::default());
+
+    let mut rough = complete.clone();
+    rough.horizontal_tail = None;
+    rough.design = DesignInputs {
+        mass_without_wing_g: Some(Grams(1500.0)),
+        lift_coefficient: Some(0.5),
+        ..DesignInputs::default()
+    };
+    let found = suggested(&rough);
+    // Area 45 dm2, aspect ratio 20: 0.43 * (3^0.25 + 20^0.333) kg/m2 for the wing.
+    let loading = found.wing_loading_g_per_dm2.unwrap().0;
+    assert_close(loading, 4.3 * (1.3161 + 2.7117) + 1500.0 / 45.0, 0.06);
+    rough.design.wing_loading_g_per_dm2 = found.wing_loading_g_per_dm2;
+    rough.design.static_margin_percent = found.static_margin_percent;
+    let design = design_model(&rough, &airfoils(0.01), MODERN).unwrap();
+    let margin = design.recommended_static_margin_percent.0;
+    assert_close(found.static_margin_percent.unwrap().0, margin, 0.051);
+
+    let tail = found.horizontal_tail.unwrap();
+    let wanted = design.horizontal_tail;
+    assert_close(
+        2.0 * tail.sections[1].position_mm.0,
+        wanted.wingspan_mm.0,
+        1.0,
+    );
+    assert_close(tail.sections[0].chord_mm.0, wanted.mean_chord_mm.0, 0.5);
+}
+
+#[test]
+fn without_a_mass_there_is_no_wing_loading() {
+    let mut unknown = variant(tapered_wing());
+    unknown.horizontal_tail = None;
+    unknown.design.wing_loading_g_per_dm2 = None;
+    let found = suggest(&unknown, &airfoils(0.01), MODERN);
+    assert_eq!(
+        (found.wing_loading_g_per_dm2, found.horizontal_tail),
+        (None, None)
+    );
 }

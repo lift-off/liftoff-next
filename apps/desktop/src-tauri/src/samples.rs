@@ -7,14 +7,23 @@ pub fn files() -> Vec<ModelFile> {
         include_str!("../samples/asw-15b.liftoff"),
         include_str!("../samples/nimbus-4.liftoff"),
     ]
-    .into_iter()
-    .map(|content| match liftoff_file::read(content.as_bytes()) {
-        Ok(LiftoffFile::Model(file)) => ModelFile {
-            // Every model that starts from a sample is a new one.
-            id: uuid::Uuid::new_v4().to_string(),
-            ..*file
-        },
-        other => panic!("embedded sample model is broken: {other:?}"),
-    })
-    .collect()
+    .map(start_from)
+    .into()
+}
+
+/// A usual glider of 2.5 m. The file has only a few inputs, so that Liftoff suggests the rest.
+pub fn new_model(name: String) -> ModelFile {
+    ModelFile {
+        name,
+        ..start_from(include_str!("../samples/new-model.liftoff"))
+    }
+}
+
+fn start_from(content: &str) -> ModelFile {
+    let Ok(LiftoffFile::Model(mut file)) = liftoff_file::read(content.as_bytes()) else {
+        panic!("an embedded model is broken");
+    };
+    // Every model that starts from a sample is a new one.
+    file.id = uuid::Uuid::new_v4().to_string();
+    *file
 }

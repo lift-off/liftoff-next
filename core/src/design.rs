@@ -4,6 +4,7 @@ use crate::error::{CalculationError, Input};
 use crate::model::{CalculationMode, Section, Variant};
 use crate::performance::{self, Performance};
 use crate::planform::Planform;
+use crate::suggestion::{usual_airfoil_thickness, usual_wing_mass};
 use crate::units::{
     Degrees, Grams, GramsPerSquareDecimeter, Millimeters, Percent, SquareDecimeters,
 };
@@ -16,6 +17,10 @@ pub(crate) const MM2_PER_DM2: f64 = 10_000.0;
 pub struct Design {
     pub wing: WingResult,
     pub mass_g: Grams,
+    /// Of a wing of this size, by a rule of thumb.
+    pub usual_wing_mass_g: Grams,
+    /// For this wing loading, by a rule of thumb.
+    pub usual_airfoil_thickness_percent: Percent,
     pub zero_lift_moment_coefficient: f64,
     pub zero_lift_angle_degrees: Degrees,
     /// All positions are behind the leading edge of the wing root and assume a wing with a
@@ -102,8 +107,7 @@ pub fn design_model(
     let neutral_point = center_of_pressure + static_margin_mm;
     let leading_edge = (planform.root_chord() - chord) / 4.0;
 
-    let moment = zero_lift_moment.abs();
-    let recommended_static_margin = moment.sqrt() * 48.0 - (12.66 * moment).powf(1.38) + 2.65;
+    let Percent(recommended_static_margin) = static_margin_for(zero_lift_moment);
 
     // Perseke p. 118, with the formula he changed in 1989.
     if aspect_ratio <= 3.2 {
@@ -145,6 +149,8 @@ pub fn design_model(
             effective_taper_ratio: 2.0 * planform.mean_chord() / planform.root_chord() - 1.0,
         },
         mass_g: Grams(mass_g),
+        usual_wing_mass_g: usual_wing_mass(&planform),
+        usual_airfoil_thickness_percent: usual_airfoil_thickness(wing_loading),
         zero_lift_moment_coefficient: zero_lift_moment,
         zero_lift_angle_degrees: Degrees(zero_lift_angle),
         center_of_pressure_mm: Millimeters(center_of_pressure),
@@ -171,6 +177,24 @@ pub fn design_model(
             / (tail_arm_dm * vertical_tail_area),
         performance,
     })
+}
+
+/// Needs only the wing and its airfoils.
+pub(crate) fn recommended_static_margin(
+    variant: &Variant,
+    airfoils: &AirfoilCharacteristicsByName,
+    mode: CalculationMode,
+) -> Result<Percent, CalculationError> {
+    let wing_airfoils = WingAirfoils::new(&variant.wing.sections, airfoils, mode)?;
+    let bisector = design_planform(variant, mode)?.area_bisector();
+    let moment = wing_airfoils.blend(bisector.y, |a| a.zero_lift_moment_coefficient);
+    Ok(static_margin_for(moment))
+}
+
+/// After Perseke.
+fn static_margin_for(zero_lift_moment_coefficient: f64) -> Percent {
+    let moment = zero_lift_moment_coefficient.abs();
+    Percent(moment.sqrt() * 48.0 - (12.66 * moment).powf(1.38) + 2.65)
 }
 
 pub(crate) fn design_planform(

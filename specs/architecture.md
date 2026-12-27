@@ -68,7 +68,7 @@ Proposed. One repository for everything. `apps/ios` and `apps/android` do not ex
 Proposed. The [draft](https://claude.ai/artifact/FUDTPXhCT2kPvkHUV2WZhd) has the full field list and the mapping from the old files.
 
 - One JSON file per model with the extension `.liftoff`. It holds all variants and all airfoils it uses.
-- Inputs only, no results. A missing field means "not entered".
+- Inputs only, no results. A missing field means "not entered". Liftoff suggests a wing loading, a static margin, a tail arm and a horizontal tail if they are missing. The rules are in `core/src/suggestion.rs`.
 - The unit is part of the field name. Lengths are in millimeters.
 - The wing shape is stored in one place. The old files store it twice, sometimes with different values.
 - Unknown fields are kept on save. A file with a newer format version opens read-only.
@@ -102,7 +102,11 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
 - The app starts with a page of all open models and samples. Opening one shows the sidebar with its views, airfoils and reports. "Models" leads back, and the model stays open with its unsaved changes.
 - The models page also lists the last ten saved models. Only their paths are stored, in `recent.json` in the data folder of the app. The list never reads the models, because that could download them from a cloud.
-- The five views show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.
+- "New model" starts with a few inputs from `samples/new-model.liftoff`. Everything else is a suggestion.
+- The first view of a model is the quick design. It has the few inputs of a rough design, then the results, and below them one card per next step. The cards say what is rough, decided or missing.
+- There is no second set of data for the quick design. It changes the same variant as the other views. A new wingspan scales the whole wing, a new aspect ratio only the chords. Without entered sweep offsets the quarter-chord line stays straight.
+- Suggestions carry a mark in the UI, so that they follow the other inputs. A changed value loses its mark. Saving removes all marked values, and a new suggestion is no unsaved change.
+- The five other views show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.
 - The spar view and the joiner view start with the load cases of the old Liftoff, for carbon and for pine.
 - Points outside the polars are pale or dashed. The best glide ratio is then the best covered one and says "at least".
 

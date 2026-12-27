@@ -27,6 +27,8 @@ Status: 26 December 2026. Nothing on this list has been checked by a model build
 | 12 | Leistung | Leistungsindex: Allround, Thermik, Speed | Benutzt den heute jemand? |
 | 13 | Profile | Der Windkanal rechnet mit einem sauber gebauten Profil | Wie stark weichen gebaute Flügel ab? |
 | 14 | So rechnet Liftoff | V-Form, Verwindung und Klappen sind nicht gerechnet | Reicht das für die erste Version? |
+| 18 | Auslegung | Gewicht des Flügels: 0,43 × (Spannweite^0,25 + Streckung^0,333) kg/m², also rund 16 g/dm² bei 2,5 m und Streckung 15 | Passt das für heutige Bauweisen? |
+| 19 | Auslegung | Ein neues Modell beginnt mit 2,5 m, 900 g ohne Flügel und dem Profil JX-GT3-100 | Ein guter Anfang? |
 
 ## Begriffe
 

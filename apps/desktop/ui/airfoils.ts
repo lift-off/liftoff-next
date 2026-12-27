@@ -26,11 +26,13 @@ export interface AirfoilPlace {
   /** Set if the choice replaces a missing airfoil everywhere in the model. */
   missing: string | undefined;
   canBlend: boolean;
+  /** The choice counts for the whole wing. `section` is then the wing root. */
+  isWholeWing: boolean;
 }
 
 export interface AirfoilPageEvents {
   /** `undefined` means blended between the neighbors. */
-  choose(airfoil: string | undefined): void;
+  choose(airfoil: string | undefined, place: AirfoilPlace): void;
   close(): void;
   importAirfoils(fromFolder: boolean): void;
   polarsAdded(): void;
@@ -154,7 +156,8 @@ export class AirfoilPage {
   /** Shows the same page in another language. */
   translate(t: Texts, section: string): void {
     if (!this.#state || !this.isOpen) return;
-    this.#state = { ...this.#state, t, place: { ...this.#state.place, section } };
+    const { place } = this.#state;
+    this.#state = { ...this.#state, t, place: { ...place, section: place.isWholeWing ? t.root : section } };
     this.#render();
   }
 
@@ -246,7 +249,7 @@ export class AirfoilPage {
   }
 
   #choose(): void {
-    if (this.#canChoose) this.#events.choose(this.#details!.name);
+    if (this.#canChoose) this.#events.choose(this.#details!.name, this.#state!.place);
   }
 
   #renderToolbar(): void {
@@ -258,10 +261,12 @@ export class AirfoilPage {
     };
     const title = element("h1", { textContent: t.airfoils });
     title.dataset["tauriDragRegion"] = "";
-    const choose = button(place.missing === undefined ? t.useAirfoil(place.section) : t.replaceAirfoil(place.missing), () => this.#choose());
+    const useLabel =
+      place.missing !== undefined ? t.replaceAirfoil(place.missing) : place.isWholeWing ? t.useAirfoilForWing : t.useAirfoil(place.section);
+    const choose = button(useLabel, () => this.#choose());
     choose.classList.add("primary");
     choose.disabled = !this.#canChoose;
-    const blend = button(t.blendedAirfoil, () => this.#events.choose(undefined));
+    const blend = button(t.blendedAirfoil, () => this.#events.choose(undefined, place));
     blend.title = t.blendHint;
     blend.hidden = !place.canBlend || place.missing !== undefined;
     this.#toolbar.replaceChildren(

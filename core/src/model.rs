@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use crate::airfoil::Airfoil;
-use crate::units::{GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
+use crate::units::{Grams, GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CalculationMode {
@@ -66,6 +66,9 @@ pub struct Section {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DesignInputs {
     pub wing_loading_g_per_dm2: Option<GramsPerSquareDecimeter>,
+    /// Everything but the wing. Only [`suggest`](crate::suggestion::suggest) uses it, for a missing
+    /// wing loading.
+    pub mass_without_wing_g: Option<Grams>,
     pub static_margin_percent: Option<Percent>,
     /// The center of gravity is calculated for this lift coefficient.
     pub lift_coefficient: Option<f64>,

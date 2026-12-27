@@ -20,6 +20,7 @@ use liftoff_core::model::CalculationMode;
 use serde::Serialize;
 
 use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
+use crate::suggestions::remove_suggestions;
 use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
 
 pub const MODEL_EXTENSION: &str = "liftoff";
@@ -152,7 +153,8 @@ impl Documents {
         }
     }
 
-    pub fn open_sample(&mut self, file: ModelFile) -> OpenModel {
+    /// For a sample or a new model.
+    pub fn open_unsaved(&mut self, file: ModelFile) -> OpenModel {
         self.add(file, None, None, Vec::new())
     }
 
@@ -233,7 +235,10 @@ impl Documents {
 
         let mut file = document.file.clone();
         file.variants = variants;
-        file.variants.iter_mut().for_each(remove_filled_offsets);
+        for variant in &mut file.variants {
+            remove_filled_offsets(variant);
+            remove_suggestions(variant);
+        }
         add_used_library_airfoils(&mut file, &self.library);
 
         match &document.stored {
@@ -620,7 +625,7 @@ pub mod tests {
     }
 
     fn sample(documents: &mut Documents) -> OpenModel {
-        documents.open_sample(samples::files().swap_remove(0))
+        documents.open_unsaved(samples::files().swap_remove(0))
     }
 
     #[test]

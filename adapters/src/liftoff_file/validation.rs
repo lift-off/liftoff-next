@@ -65,6 +65,7 @@ fn validate_variant(variant: &Variant, path: &str) -> Validation {
         design.wing_loading_g_per_dm2,
         &path_of("wingLoadingGPerDm2"),
     )?;
+    optional_positive(design.mass_without_wing_g, &path_of("massWithoutWingG"))?;
     optional_finite(
         design.static_margin_percent,
         &path_of("staticMarginPercent"),

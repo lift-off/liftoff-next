@@ -8,7 +8,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
 use std::{fs, io};
 
-use liftoff_adapters::liftoff_file::{HorizontalTail, Section, Variant};
+use liftoff_adapters::liftoff_file::{Section, Variant};
 use liftoff_core::units::Millimeters;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
@@ -90,7 +90,12 @@ pub fn open_samples(state: State<AppState>, name: Option<String>) -> Vec<OpenMod
     let mut documents = state.documents();
     let files = samples::files().into_iter();
     let wanted = files.filter(|file| name.as_ref().is_none_or(|name| *name == file.name));
-    wanted.map(|file| documents.open_sample(file)).collect()
+    wanted.map(|file| documents.open_unsaved(file)).collect()
+}
+
+#[tauri::command]
+pub fn create_model(state: State<AppState>, name: String) -> OpenModel {
+    state.documents().open_unsaved(samples::new_model(name))
 }
 
 /// Finds airfoils of the model and of the library. An empty text finds all.
@@ -385,17 +390,6 @@ pub fn airfoil_outline(
 ) -> Option<Vec<[f64; 2]>> {
     let airfoil = state.documents().airfoil(id, &name)?;
     Some(airfoil.coordinates)
-}
-
-#[tauri::command]
-pub fn suggested_tail(
-    state: State<AppState>,
-    id: DocumentId,
-    variant: Variant,
-) -> Option<HorizontalTail> {
-    let mut documents = state.documents();
-    let mode = documents.mode();
-    calculation::suggested_tail(&variant, documents.characteristics(id, &variant)?, mode)
 }
 
 #[tauri::command]

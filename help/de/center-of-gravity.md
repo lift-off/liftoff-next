@@ -46,7 +46,7 @@ Im Druckpunkt greift der Auftrieb des Flügels an. Bei üblichen gewölbten Prof
 
 Das Stabilitätsmass ist der Abstand vom Schwerpunkt zum Neutralpunkt in Prozent der Tiefe.
 
-Der Wert, den du unter «Auslegung» eingibst, bestimmt nur die Grösse des vorgeschlagenen Leitwerks und wirkt damit auf die Gleitzahl. Der angezeigte Schwerpunkt kommt aus der gezeichneten Form und der gewählten Stufe. Eine Empfehlung nach Perseke steht im Bericht «Modellauslegung».
+Der Wert, den du in der [Auslegung](quick-design.md) unter «Weitere Werte» eingibst, bestimmt nur die Grösse des vorgeschlagenen Leitwerks und wirkt damit auf die Gleitzahl. Der angezeigte Schwerpunkt kommt aus der gezeichneten Form und der gewählten Stufe. Solange du nichts eingibst, nimmt Liftoff die Empfehlung nach Perseke. Sie steht auch im Bericht «Modellauslegung».
 
 <a id="decalage"></a>
 ## EWD
