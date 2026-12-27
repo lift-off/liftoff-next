@@ -55,17 +55,14 @@ Example: not "Refactor neutral point calculation", but "Der Schwerpunkt bei star
 
 Both builds must be from the same commit. Tell Marc that nothing may be pushed to `main` until the draft exists.
 
-1. `gh workflow run release-builds.yml`, then find the run with `gh run list --workflow release-builds.yml --limit 1` and check that its commit is `HEAD`.
-2. Tell Marc that macOS will ask for access to the password. He should click "Allow", not "Always Allow".
-3. `tools/release/build_macos.sh` in the background. It first tests the password with a small signature, then builds for two processors and waits twice for Apple. If the test fails, the password in the keychain is wrong: Marc deletes the entry with `security delete-generic-password -s liftoff-update-key` and stores it again.
-4. `gh run watch <id> --exit-status` in the background.
+1. Tell Marc that macOS will ask for access to the password. He should click "Allow", not "Always Allow".
+2. Run `tools/release/release.sh` in the background. It starts the build on GitHub, builds for macOS, waits for both and creates the draft. It first tests the password with a small signature, then builds for two processors and waits twice for Apple. If the test fails, the password in the keychain is wrong: Marc deletes the entry with `security delete-generic-password -s liftoff-update-key` and stores it again.
 
 If the build on GitHub warns "No update key", the secrets are missing. If Apple rejects the app, show the output of `xcrun notarytool log <id> --keychain-profile <profile>`.
 
 ## 4. Draft
 
-1. `tools/release/publish.sh`
-2. `gh release view v<version> --json isDraft,isPrerelease,name,targetCommitish,assets`: a draft, not a pre-release, from this commit, with `latest.json`, `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb`, `Liftoff.rpm` and the files with the version in their name.
+`gh release view v<version> --json isDraft,isPrerelease,name,targetCommitish,assets`: a draft, not a pre-release, from this commit, with `latest.json`, `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb`, `Liftoff.rpm` and the files with the version in their name.
 
 ## 5. Hand over
 
