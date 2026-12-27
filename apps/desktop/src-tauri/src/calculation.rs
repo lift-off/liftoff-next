@@ -644,7 +644,7 @@ mod tests {
     fn the_classic_mode_gives_other_results() {
         let glide_ratio = |mode| {
             let mut documents = test_documents();
-            documents.set_mode(mode);
+            documents.set_default_mode(mode);
             let model = documents.open_unsaved(samples::files().swap_remove(0));
             let variant = &model.variants[0];
             let airfoils = documents.characteristics(model.id, variant).unwrap();

@@ -162,6 +162,8 @@ export interface OpenModel {
   id: number;
   name: string;
   description?: string | null;
+  /** `null` means: as in the settings. */
+  calculationMode: CalculationMode | null;
   variants: Variant[];
   missingAirfoils: string[];
   isSaved: boolean;
@@ -193,12 +195,15 @@ export type FileProblem =
   | "noTrash"
   | "invalid";
 
+export type CalculationMode = "modern" | "classic";
+
 export interface Preferences {
   /** `null` means: like the system. */
   language: Language | null;
   /** `null` means: like the system. */
   theme: "paper" | "blueprint" | null;
-  calculationMode: "modern" | "classic";
+  /** For models without a mode of their own. */
+  calculationMode: CalculationMode;
 }
 
 export interface Settings extends Preferences {
@@ -415,7 +420,9 @@ export const createModel = (name: string) => invoke<OpenModel>("create_model", {
 export const createVariant = (name: string, source: Variant | undefined) =>
   invoke<Variant>("create_variant", { name, source: source ?? null });
 
-export const describeModel = (id: number, description: string) => invoke<void>("describe_model", { id, description });
+/** Without a mode, the one from the settings counts. */
+export const describeModel = (id: number, description: string, calculationMode: CalculationMode | null) =>
+  invoke<void>("describe_model", { id, description, calculationMode });
 
 /** An empty text finds all airfoils. Without a model `id`, only the library counts. */
 export const searchAirfoils = (id: number | undefined, variants: Variant[], text: string, thickness: ThicknessRange) =>

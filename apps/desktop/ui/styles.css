@@ -253,6 +253,14 @@ button:disabled {
 
 #mode-note {
   width: 100%;
+  padding: 0 11px;
+  text-align: left;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#mode-note.classic {
   color: var(--primary);
   font-weight: 500;
 }
@@ -537,6 +545,7 @@ dialog {
 }
 
 .model-details input,
+.model-details select,
 .model-details textarea {
   min-width: 0;
   padding: 5px 8px;

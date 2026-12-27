@@ -33,6 +33,7 @@ export interface WelcomeEvents {
   /** The page is no longer visible, whatever the reason. */
   closed(): void;
   chooseTarget(): void;
+  /** For the models that were just copied. */
   chooseMode(isClassic: boolean): void;
   find(ownVersion: string): Promise<OldLiftoff | null>;
   choose(ownVersion: string): Promise<OldLiftoff | null>;
@@ -57,6 +58,8 @@ export class Welcome {
   #chosen = new Set<OldModel>();
   #withAirfoils = true;
   #copied: { models: OldModel[]; airfoilCount: number } | undefined;
+  /** How the copied models calculate. */
+  #isClassic = false;
   #isBusy = false;
   /** The chosen folder has no files of the old Liftoff. */
   #isNothingThere = false;
@@ -289,6 +292,7 @@ export class Welcome {
     if (!copied || !this.isOpen) return;
     const failed = new Set(copied.failedModels);
     this.#copied = { models: positions.filter((index) => !failed.has(index)).map((index) => models[index]!), airfoilCount: copied.airfoils.length };
+    this.#isClassic = this.#settings?.calculationMode === "classic";
     this.#go(this.#copied.models.length > 0 ? "compare" : "places");
   }
 
@@ -319,9 +323,13 @@ export class Welcome {
       return element("tr", { className: isNotable(before, now) ? "notable" : "" }, ...cells);
     });
     const notable = models.filter(({ before, now }) => isNotable(before, now)).map(({ name }) => name);
+    const confirm = () => {
+      this.#events.chooseMode(this.#isClassic);
+      this.#go("places");
+    };
     const choice = (isClassic: boolean, title: string, hint: string) => {
-      const radio = element("input", { type: "radio", name: "mode", checked: (this.#settings?.calculationMode === "classic") === isClassic });
-      radio.addEventListener("change", () => this.#events.chooseMode(isClassic));
+      const radio = element("input", { type: "radio", name: "mode", checked: this.#isClassic === isClassic });
+      radio.addEventListener("change", () => (this.#isClassic = isClassic));
       return element("label", { className: "mode" }, radio, element("span", {}, element("b", { textContent: title }), element("small", { textContent: hint })));
     };
     return [
@@ -330,7 +338,7 @@ export class Welcome {
       ...(notable.length > 0 ? [element("p", { className: "warning", textContent: t.notable(notable.join(", ")) })] : []),
       element("div", { className: "modes" }, choice(false, t.modern, t.modernHint), choice(true, t.classic, t.classicHint)),
       element("p", { className: "hint", textContent: t.later }),
-      element("div", { className: "welcome-end" }, this.#button(next, () => this.#go("places"), "primary")),
+      element("div", { className: "welcome-end" }, this.#button(next, confirm, "primary")),
     ];
   }
 

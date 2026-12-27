@@ -12,7 +12,7 @@ use liftoff_adapters::airfoil_library::{
     IMPORT_EXTENSIONS, export_airfoil as airfoil_file_content,
     read_airfoil_file as read_file_of_airfoil,
 };
-use liftoff_adapters::liftoff_file::{Airfoil, Polar, Section, Variant};
+use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Polar, Section, Variant};
 use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::units::Millimeters;
 use serde::{Deserialize, Serialize};
@@ -138,10 +138,17 @@ pub fn create_variant(name: String, source: Option<Variant>) -> Variant {
     samples::new_variant(name, source)
 }
 
-/// Keeps the description for the next time the model is saved.
+/// Keeps this for the next time the model is saved. Without a mode, the one from the settings counts.
 #[tauri::command]
-pub fn describe_model(state: State<AppState>, id: DocumentId, description: String) {
-    state.documents().describe(id, &description);
+pub fn describe_model(
+    state: State<AppState>,
+    id: DocumentId,
+    description: String,
+    calculation_mode: Option<CalculationMode>,
+) {
+    let mut documents = state.documents();
+    documents.describe(id, &description);
+    documents.set_mode(id, calculation_mode);
 }
 
 /// Finds airfoils of the model, if there is one, and of the library. An empty text finds all.
@@ -168,7 +175,7 @@ pub fn airfoil_details(
     let (airfoil, mode, is_own) = {
         let documents = state.documents();
         let airfoil = documents.airfoil(id, &name)?;
-        (airfoil, documents.mode(), documents.is_own_airfoil(&name))
+        (airfoil, documents.mode(id), documents.is_own_airfoil(&name))
     };
     let chord = Millimeters(chord_mm);
     Some(airfoils::details(&name, &airfoil, chord, mode, is_own))
@@ -527,7 +534,7 @@ pub fn end_welcome(state: State<AppState>) -> Result<(), FileProblem> {
 pub fn own_models(state: State<AppState>) -> Vec<OwnModel> {
     let folder = state.settings().model_folder().to_owned();
     let recent = lock(&state.recent).models().to_vec();
-    let mode = state.documents().mode();
+    let mode = state.documents().default_mode();
     let paths = own_models::paths(&folder, &recent).into_iter();
     let models = paths.filter_map(|path| {
         let document_id = state.documents().id_of(&path);
@@ -734,7 +741,7 @@ pub fn export_to_wing_designer(
 #[tauri::command]
 pub fn design_model(state: State<AppState>, id: DocumentId, variant: Variant) -> DesignResult {
     let mut documents = state.documents();
-    let mode = documents.mode();
+    let mode = documents.mode(id);
     let airfoils = documents.characteristics(id, &variant);
     airfoils.map_or_else(DesignResult::default, |airfoils| {
         calculation::design_model(&variant, airfoils, mode)
@@ -814,7 +821,7 @@ pub fn change_preferences(
 ) -> Result<(), FileProblem> {
     let mode = preferences.calculation_mode;
     change_settings(&state, |settings| settings.preferences = preferences)?;
-    state.documents().set_mode(mode.into());
+    state.documents().set_default_mode(mode.into());
     announce_settings(&app, &state);
     Ok(())
 }

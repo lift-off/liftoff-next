@@ -48,7 +48,7 @@ import {
   undoDelete,
   showWindow,
 } from "./backend.ts";
-import type { Airfoil, AirfoilImport, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, Settings } from "./backend.ts";
+import type { Airfoil, AirfoilImport, CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, Settings } from "./backend.ts";
 import { editAirfoil } from "./airfoileditor.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
@@ -203,11 +203,7 @@ const welcome = new Welcome(byId("welcome"), hero.history.variant, {
   finish: showModels,
   closed: () => void endWelcome().catch((error: unknown) => console.error("endWelcome failed", error)),
   chooseTarget: () => void exclusively(() => chooseFolder("models")),
-  chooseMode: (isClassic) => {
-    const { language, theme } = settings;
-    const calculationMode = isClassic ? "classic" : "modern";
-    changePreferences({ language, theme, calculationMode }).catch((error: unknown) => console.error("changePreferences failed", error));
-  },
+  chooseMode: (isClassic) => void exclusively(() => chooseModeOfCopies(isClassic)),
   find: findOldLiftoff,
   choose: chooseOldLiftoff,
   copy: copyOldModels,
@@ -298,7 +294,7 @@ async function openReports(): Promise<void> {
     variants,
     rootOutline,
     look: reportLook,
-    isClassic: settings.calculationMode === "classic",
+    calculationMode: modeOf(doc),
     date: new Date().toLocaleDateString(navigator.language.startsWith(language) ? navigator.language : language, { dateStyle: "medium" }),
     t,
     format,
@@ -602,11 +598,33 @@ function show(doc: ModelDocument, history = doc.history): void {
 
 async function editModelDetails(): Promise<void> {
   const doc = current;
-  const details = await askModelDetails(doc, texts[language]);
+  const details = await askModelDetails(doc, settings.calculationMode, texts[language]);
   if (!details) return;
   doc.rearrange(details.description, details.drafts);
-  await describeModel(doc.id, doc.description);
+  await changeMode(doc, details.calculationMode);
   show(doc);
+}
+
+/** Also sends the description. */
+async function changeMode(doc: ModelDocument, mode: CalculationMode | null): Promise<void> {
+  doc.setCalculationMode(mode);
+  await describeModel(doc.id, doc.description, mode);
+}
+
+function modeOf(doc: ModelDocument): CalculationMode {
+  return doc.calculationMode ?? settings.calculationMode;
+}
+
+/** The last models from the old Liftoff. */
+let copies: ModelDocument[] = [];
+
+async function chooseModeOfCopies(isClassic: boolean): Promise<void> {
+  const newMode = settings.calculationMode === "modern" ? null : "modern";
+  const mode = isClassic ? "classic" : newMode;
+  for (const doc of copies.filter(({ calculationMode }) => calculationMode !== mode)) {
+    await changeMode(doc, mode);
+    await save(doc);
+  }
 }
 
 /** Leaves the model. It stays open, together with its unsaved changes. */
@@ -653,7 +671,8 @@ function startTour(): void {
 async function copyOldModels(models: number[], withAirfoils: boolean, ownVersion: string): Promise<CopiedFiles | undefined> {
   try {
     const copied = await copyOldLiftoff(models, withAirfoils, ownVersion);
-    documents = [...documents, ...copied.models.map((model) => new ModelDocument(model, "file"))];
+    copies = copied.models.map((model) => new ModelDocument(model, "file"));
+    documents = [...documents, ...copies];
     if (copied.airfoils.length > 0) await reloadAirfoils();
     await tellFailed(copied.failed);
     return copied;
@@ -1175,9 +1194,10 @@ function renderFrame(): void {
   byId("model-3d").ariaLabel = t.model3d;
   byId("model-hint").hidden = !look.is3d;
   byId("model-hint").textContent = `${t.turnHint}\n${t.assumedParts}`;
-  byId("mode-note").hidden = settings.calculationMode === "modern";
-  byId("mode-note").textContent = t.classicMode;
-  byId("mode-note").title = t.classicModeHint;
+  byId("mode-note").hidden = !isInModel();
+  byId("mode-note").textContent = `${t.modelDetails.calculationMode}: ${t.calculationModes[modeOf(current)]}`;
+  byId("mode-note").classList.toggle("classic", modeOf(current) === "classic");
+  byId("mode-note").title = t.modeHints[modeOf(current)];
   byId("help-place").replaceChildren(helpButton(t, VIEW_HELP[view]));
   for (const [id, label] of [["zoom-in", t.menu.zoomIn], ["zoom-out", t.menu.zoomOut], ["zoom-reset", t.menu.zoomReset]] as const) {
     byId(id).title = label;
@@ -1215,7 +1235,7 @@ const updateCard = new UpdateCard(settings, (action) =>
 );
 updateCard.placeIn(byId("sidebar-end"));
 
-byId("mode-note").addEventListener("click", openSettings);
+byId("mode-note").addEventListener("click", () => void exclusively(editModelDetails));
 byId("zoom-in").addEventListener("click", () => zoom(ZOOM_STEP));
 byId("zoom-out").addEventListener("click", () => zoom(1 / ZOOM_STEP));
 byId("zoom-reset").addEventListener("click", () => zoom("reset"));

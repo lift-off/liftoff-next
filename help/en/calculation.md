@@ -28,7 +28,15 @@ The old program had some errors, which are fixed. So values can differ:
 - The center of gravity mostly differs by less than 1 mm, with some airfoils by a few millimeters.
 - For wings with several panel breaks, the old spar could be too weak in places, because the thickness was read wrongly.
 
-To compare with earlier results, choose "Classic" in the settings under "Calculation". Liftoff then calculates like the old version, including its errors. The bottom left of the window and the reports then say "classic". For building, "New" is the better choice.
+<a id="mode"></a>
+## Calculate the new or the classic way
+
+There are two calculation modes. "New" calculates with the errors fixed. "Classic" calculates like the old version, including its errors. This lets you compare with earlier results or keep the values you have experience with. For new models, "New" is the better choice. This matters most for the spar, because with "Classic" it can be too weak if there are several panel breaks.
+
+- **For one model:** Click "Calculation mode" at the bottom left and choose it under "Model and variants". The choice applies to all variants and is saved with the model.
+- **For all other models:** Choose it in the settings under "Calculation".
+
+The mode is always shown at the bottom left of the window and on every report. When you bring over models from the old Liftoff, it asks how to calculate them.
 
 <a id="sources"></a>
 ## Sources

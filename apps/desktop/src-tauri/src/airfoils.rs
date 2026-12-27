@@ -251,7 +251,7 @@ mod tests {
             "MH 32",
             &airfoil,
             Millimeters(200.0),
-            documents.mode(),
+            documents.default_mode(),
             false,
         );
         assert!((details.shape.thickness_percent.unwrap() - 8.7).abs() < 0.05);
