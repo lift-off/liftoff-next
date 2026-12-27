@@ -79,7 +79,7 @@ The landing page is in `landing_page`: static files in German and English, witho
 - It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP account starts in the folder of idev.ch and cannot leave it.
 - Started by hand, it only shows what would change. With the option `upload` it uploads. The first upload replaces the old website, so it waits for Marc.
 - After that, the repository variable `LANDING_PAGE_LIVE` is set to `true`. From then on every push to main that changes `landing_page` uploads the page.
-- It deletes only files that it uploaded itself. Everything under `/sites` stays.
+- Decided: the other folders on the server stay as they are. The upload deletes only files that it uploaded itself. Everything under `/sites` stays. The first run stops if a file or folder of the page already exists on the server, except `index.html` and `robots.txt`.
 - The first run saves the old `index.html` as an artifact for 90 days. It stops if a `.htaccess` is already on the server, or if the account starts in the wrong folder.
 - At the end it checks that the page and the old downloads answer.
 
@@ -129,8 +129,11 @@ parameters=
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteCond %{REQUEST_URI} !^/sites/default/files/downloads/liftoff/
   RewriteCond %{REQUEST_URI} !^/umstieg/
+  RewriteCond %{HTTP_HOST} ^(www\.)?idev\.ch$ [NC]
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   ```
+
+  The rules only apply to idev.ch, because other domains may have their folder below this one. Other folders of idev.ch redirect to HTTPS as before.
 
   Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the rules are in `landing_page/.htaccess`, and the workflow first uploads them to the folder `https-test`. It only goes on if a page there answers with 200. The steps:
 
