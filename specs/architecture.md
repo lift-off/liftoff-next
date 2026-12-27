@@ -100,6 +100,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - The airfoil library is a Tauri resource, so its files lie next to the program.
 - Center of gravity and neutral point come from the complete geometry with the sweep offsets.
 
+- The app starts with a page of all open models and samples. Opening one shows the sidebar with its views, airfoils and reports. "Models" leads back, and the model stays open with its unsaved changes.
 - The five views show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.
 - The spar view and the joiner view start with the load cases of the old Liftoff, for carbon and for pine.
 - Points outside the polars are pale or dashed. The best glide ratio is then the best covered one and says "at least".

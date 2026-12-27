@@ -4,10 +4,11 @@ With Liftoff you design a model glider: you draw the wing, and Liftoff calculate
 
 ## Try it
 
-1. Choose a sample on the left, for example the Quasar E.
+1. Open a sample under "Models", for example the Quasar E.
 2. Drag a point in the drawing. The values below change at once.
-3. Switch the view at the top: Shape, Center of gravity, Performance, Spar and Joiner always show the same wing.
+3. Switch the view on the left: Shape, Center of gravity, Performance, Spar and Joiner always show the same wing.
 4. "Undo" takes you back at any time.
+5. "‹ Models" at the top left takes you back to all models.
 
 There is no button to calculate. Every change calculates everything again.
 
