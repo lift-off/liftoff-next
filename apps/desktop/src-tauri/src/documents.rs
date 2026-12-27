@@ -9,6 +9,7 @@ use std::{fs, io};
 use liftoff_adapters::airfoil_library::{
     AirfoilLibrary, ImportFailure, ImportReport, copy_airfoils, import_files, import_folder,
 };
+use liftoff_adapters::dat::goes_around;
 use liftoff_adapters::legacy::{
     AirfoilNameMatch, ImportError, ImportNote, find_airfoil_name, import_airfoil, import_model,
 };
@@ -124,11 +125,23 @@ pub enum FileProblem {
     OpenElsewhere,
     /// A value breaks a rule of the file format.
     Invalid,
+    /// The library has another airfoil with this name.
+    NameTaken,
 }
 
 impl From<io::Error> for FileProblem {
     fn from(_: io::Error) -> Self {
         Self::Inaccessible
+    }
+}
+
+impl From<ImportFailure> for FileProblem {
+    fn from(failure: ImportFailure) -> Self {
+        match failure {
+            ImportFailure::Io(_) => Self::Inaccessible,
+            ImportFailure::Import(_) => Self::Unreadable,
+            ImportFailure::Write(_) => Self::Invalid,
+        }
     }
 }
 
@@ -375,6 +388,62 @@ impl Documents {
             }
         }
         Ok(())
+    }
+
+    /// Stores an airfoil of the user. A shipped one with this name stays, but the one of the user wins.
+    ///
+    /// The model `id` gets it too if it has an airfoil with this name. Then the result is true.
+    pub fn save_airfoil(
+        &mut self,
+        id: DocumentId,
+        name: &str,
+        mut airfoil: Airfoil,
+        is_new: bool,
+    ) -> Result<bool, FileProblem> {
+        let own = &self.airfoil_folders.own;
+        if is_new && !self.library.is_free(own, name) {
+            return Err(FileProblem::NameTaken);
+        }
+        let before = self.airfoil(id, name);
+        if before.is_none_or(|before| before.coordinates != airfoil.coordinates) {
+            airfoil.outline_unclear = !goes_around(&airfoil.coordinates);
+        }
+        self.library.save(own, name, airfoil.clone())?;
+        for document in self.open.values_mut() {
+            document.characteristics.remove(name);
+        }
+        let document = self.open.get_mut(&id);
+        let in_model = document.and_then(|d| d.file.airfoils.get_mut(name));
+        let is_in_model = in_model.is_some();
+        if let Some(in_model) = in_model {
+            *in_model = airfoil;
+        }
+        Ok(is_in_model)
+    }
+
+    /// Deletes an airfoil of the user from the library. The models `users` keep a copy.
+    pub fn delete_airfoil(&mut self, name: &str, users: &[DocumentId]) -> io::Result<()> {
+        if let Ok(airfoil) = self.library.load(name) {
+            for id in users {
+                if let Some(document) = self.open.get_mut(id) {
+                    let airfoils = &mut document.file.airfoils;
+                    airfoils.entry(name.to_owned()).or_insert(airfoil.clone());
+                }
+            }
+        }
+        self.library.delete(&self.airfoil_folders.own, name)?;
+        self.library = open_library(&self.airfoil_folders)?;
+        for document in self.open.values_mut() {
+            document.characteristics.remove(name);
+        }
+        Ok(())
+    }
+
+    /// Whether the user imported or changed the airfoil.
+    pub fn is_own_airfoil(&self, name: &str) -> bool {
+        let entries = self.library.entries().iter();
+        let mut own = entries.filter(|e| e.is_in(&self.airfoil_folders.own));
+        own.any(|e| e.name == name)
     }
 
     /// From the model or, if the model does not have it, from the library.
@@ -780,6 +849,65 @@ pub mod tests {
         let polars = crate::wind_tunnel::polars(&coordinates);
         documents.add_polars("My airfoil", &polars).unwrap();
         assert_eq!(polar_count(&mut documents), polars.len());
+    }
+
+    #[test]
+    fn an_airfoil_can_be_created_changed_and_deleted() {
+        let folder = TestFolder::new();
+        let mut documents = Documents::new(folders(folder.file("own"))).unwrap();
+        let mut model = sample(&mut documents);
+        let id = model.id;
+        let mine = "My airfoil";
+        let airfoil = crate::airfoils::new_airfoil();
+        assert_eq!(
+            documents.save_airfoil(id, mine, airfoil.clone(), true),
+            Ok(false)
+        );
+        assert!(documents.is_own_airfoil(mine));
+        for name in ["my AIRFOIL", "MH 32"] {
+            let result = documents.save_airfoil(id, name, airfoil.clone(), true);
+            assert_eq!(result, Err(FileProblem::NameTaken));
+        }
+        let mut few_points = airfoil.clone();
+        few_points.coordinates.truncate(3);
+        let result = documents.save_airfoil(id, mine, few_points, false);
+        assert_eq!(result, Err(FileProblem::Invalid));
+
+        model.variants[0].wing.sections[0].airfoil = Some(mine.to_owned());
+        documents.delete_airfoil(mine, &[id]).unwrap();
+        assert!(!documents.is_own_airfoil(mine));
+        assert_eq!(documents.airfoil(id, mine), Some(airfoil));
+        assert!(documents.delete_airfoil("MH 32", &[]).is_err());
+    }
+
+    #[test]
+    fn a_changed_airfoil_reaches_the_model() {
+        let folder = TestFolder::new();
+        let mut documents = Documents::new(folders(folder.file("own"))).unwrap();
+        let model = sample(&mut documents);
+        let (id, name) = (model.id, "JX-GT3-100");
+        // A saved model has its own copies of the airfoils.
+        let place = folder.file("a.liftoff");
+        let variants = model.variants.clone();
+        documents.save(id, variants, &place, false).unwrap();
+        let zero_lift_angle = |documents: &mut Documents| {
+            let airfoils = documents.characteristics(id, &model.variants[0]).unwrap();
+            airfoils[name].zero_lift_angle_degrees
+        };
+        let before = zero_lift_angle(&mut documents);
+        let original = documents.airfoil(id, name).unwrap();
+        let mut thicker = original.clone();
+        for point in &mut thicker.coordinates {
+            point[1] *= 1.5;
+        }
+        assert_eq!(documents.save_airfoil(id, name, thicker, false), Ok(true));
+        assert_ne!(zero_lift_angle(&mut documents), before);
+
+        documents.delete_airfoil(name, &[]).unwrap();
+        assert_eq!(
+            documents.library.load(name).unwrap().coordinates,
+            original.coordinates
+        );
     }
 
     #[test]

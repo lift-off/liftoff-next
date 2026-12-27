@@ -189,6 +189,7 @@ export type FileProblem =
   | "newerVersion"
   | "changedOutside"
   | "openElsewhere"
+  | "nameTaken"
   | "invalid";
 
 export interface Preferences {
@@ -285,11 +286,30 @@ export interface AirfoilHit extends AirfoilShape {
 export interface AirfoilDetails extends AirfoilShape {
   description?: string;
   source?: string;
+  /** Created, imported or changed by the user, who can delete it. */
+  isOwn: boolean;
   camberPercent?: number;
   /** Liftoff cannot calculate a model with this outline. */
   isUnusable: boolean;
   /** Sorted by Reynolds number. */
   polars: PolarCurve[];
+}
+
+/** As in the file. Fields that the UI does not know stay. */
+export interface Airfoil {
+  description?: string;
+  /** With the chord 1, from the trailing edge over the upper side. */
+  coordinates: [number, number][];
+  /** Missing if there are none. */
+  polars?: Polar[];
+}
+
+export interface Polar {
+  reynolds: number;
+  /** Program that computed the polar. */
+  method?: string;
+  confidence?: number;
+  points: [liftCoefficient: number, dragCoefficient: number][];
 }
 
 export interface PolarCurve {
@@ -345,6 +365,27 @@ export const searchAirfoils = (id: number, variants: Variant[], text: string, th
 
 /** Lets the user choose files or a folder. `null` means canceled. Rejects with a `FileProblem`. */
 export const importAirfoils = (fromFolder: boolean) => invoke<AirfoilImport | null>("import_airfoils", { fromFolder });
+
+export const loadAirfoil = (id: number, name: string) => invoke<Airfoil | null>("load_airfoil", { id, name });
+
+/** A usual outline to begin with. */
+export const newAirfoil = () => invoke<Airfoil>("new_airfoil");
+
+/** Gives true if the open model has this airfoil and so changed too. Rejects with a `FileProblem`. */
+export const saveAirfoil = (id: number, name: string, airfoil: Airfoil, isNew: boolean) =>
+  invoke<boolean>("save_airfoil", { id, name, airfoil, isNew });
+
+/** The models `users` keep a copy. Rejects with a `FileProblem`. */
+export const deleteAirfoil = (name: string, users: number[]) => invoke<void>("delete_airfoil", { name, users });
+
+/** The polars of an outline that is not saved yet. Empty without a useful result. */
+export const analyzeOutline = (coordinates: Airfoil["coordinates"]) => invoke<Polar[]>("analyze_outline", { coordinates });
+
+/** Lets the user choose a file with coordinates or with polars. `null` means canceled. Rejects with a `FileProblem`. */
+export const readAirfoilFile = (hasPolars: boolean) => invoke<Airfoil | null>("read_airfoil_file", { hasPolars });
+
+/** Asks for the place. Gives false if the user cancels. Rejects with a `FileProblem`. */
+export const exportAirfoil = (id: number, name: string) => invoke<boolean>("export_airfoil", { id, name });
 
 /** For an airfoil without polars. Gives false without a useful result. Rejects with a `FileProblem`. */
 export const computePolars = (id: number, name: string) => invoke<boolean>("compute_polars", { id, name });

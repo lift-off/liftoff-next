@@ -23,6 +23,8 @@ export class ModelDocument {
   #model: OpenModel;
   #origin: Origin;
   #description: string;
+  /** The backend changed one of its airfoils since the last save. */
+  #isAirfoilChanged = false;
   #saved: { description: string; variants: Map<VariantHistory, Variant> };
 
   constructor(model: OpenModel, origin: Origin) {
@@ -63,7 +65,7 @@ export class ModelDocument {
 
   get isEdited(): boolean {
     const { description, variants } = this.#saved;
-    if (this.#description !== description || this.histories.length !== variants.size) return true;
+    if (this.#isAirfoilChanged || this.#description !== description || this.histories.length !== variants.size) return true;
     const saved = [...variants];
     return this.histories.some((history, i) => history !== saved[i]![0] || history.variant !== saved[i]![1]);
   }
@@ -84,6 +86,7 @@ export class ModelDocument {
   markSaved(model: OpenModel, variants: Variant[]): void {
     this.#model = model;
     this.#origin = "file";
+    this.#isAirfoilChanged = false;
     this.#saved = {
       description: this.#description,
       variants: new Map(this.histories.map((history, i) => [history, variants[i]!])),
@@ -106,6 +109,10 @@ export class ModelDocument {
 
   #state() {
     return { description: this.#description, variants: new Map(this.histories.map((history) => [history, history.variant])) };
+  }
+
+  markAirfoilChanged(): void {
+    this.#isAirfoilChanged = true;
   }
 
   /** Takes over the airfoils that were found. */

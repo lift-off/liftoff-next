@@ -172,7 +172,12 @@ Proposed. The code is in `adapters/src/airfoil_library.rs`.
 - Opening reads only names and descriptions. An airfoil is loaded when it is needed.
 - The page `Profile` shows the outline, the polars and the speed that belongs to each Reynolds number. While the user chooses an airfoil, the present one is drawn in red.
 - The search ignores spaces, punctuation, upper and lower case. `hq w 2.5 12` finds `HQ-W-2.5-12`. Without a match it shows the names with the longest common beginning.
-- A user can import `.dat` files (Selig or Lednicer order), `.airfoil` files or a whole folder of them, for example of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced. They go to the folder `airfoils` in the data folder of the app, or to the one from the settings.
+- A user can create, copy, edit and export every airfoil, and delete the own ones. The editor changes description, coordinates and polars. The code is in `airfoileditor.ts`.
+- A changed shipped airfoil becomes an own one with the same name. When the user deletes it, the shipped one counts again.
+- A model file has its own copies of the airfoils. Saving an airfoil also changes the copy in the open model, but not the ones in other models. When an airfoil is deleted, the open models that use it keep a copy.
+- A new airfoil starts as NACA 2410. Polars that the user changed by hand no longer name the program that computed them.
+- A user can import `.dat` files (Selig or Lednicer order), `.airfoil` files, `.koo` files or a whole folder of them, for example of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced. They go to the folder `airfoils` in the data folder of the app, or to the one from the settings.
+- A `.koo` file brings the polars of the `.pef` or `.plr` file with the same name, like in the old Liftoff. The code is in `adapters/src/legacy/text_files.rs`. There are no original files of these formats in the repositories, so it follows the old source code only.
 - The name of a `.dat` airfoil is its first line. If that name is taken by a different outline, the file name is used.
 - After an import the app computes missing polars in the background, for 24 Reynolds numbers. The user can stop this and compute them later on the page of the airfoil.
 - The search can be limited to a range of thickness.
