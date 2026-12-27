@@ -51,6 +51,7 @@ import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
 import { ask, askText, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
+import { ISSUE_FORMS, issueLink, mailLink } from "./feedback.ts";
 import { VIEW_HELP, helpButton, infoButton, onOpenHelp, openHelp } from "./help.ts";
 import type { HelpTarget } from "./help.ts";
 import { Inspector } from "./inspector.ts";
@@ -85,7 +86,6 @@ import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
 const WEBSITE = "https://www.idev.ch";
-const SUPPORT_ADDRESS = "marc@idev.ch";
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
   { term: "centerOfGravityMm", unit: "mm", decimals: 0, value: (r) => r.stability?.centersOfGravityMm[level] },
@@ -921,12 +921,15 @@ async function sendModel(): Promise<void> {
   }
 }
 
-async function writeFeedback(): Promise<void> {
-  const { version, system } = await loadAbout();
-  const { subject, question } = texts[language].feedback;
-  const body = `${question}\r\n\r\n\r\n\r\n--\r\nLiftoff ${version}, ${system}`;
+async function giveFeedback(): Promise<void> {
+  const t = texts[language];
+  const { hint, kinds, mail, subject, question } = t.feedback;
+  const chosen = await ask(hint, [...kinds, mail, t.cancel], "column");
+  if (chosen === undefined || chosen > kinds.length) return;
+  const about = await loadAbout();
+  const form = ISSUE_FORMS[chosen];
   try {
-    await openLink(`mailto:${SUPPORT_ADDRESS}?subject=${encodeURIComponent(subject(version))}&body=${encodeURIComponent(body)}`);
+    await openLink(form ? issueLink(form, about) : mailLink(subject(about.version), question, about));
   } catch (error) {
     await tell(problemOf(error));
   }
@@ -1221,7 +1224,7 @@ const menuActions: Record<string, () => void> = {
   help: () => openHelp(currentHelp()),
   firstSteps: () => openHelp("first-steps"),
   website: () => void openLink(WEBSITE),
-  support: () => void writeFeedback(),
+  support: () => void exclusively(giveFeedback),
   modelDetails: inModel(() => void exclusively(editModelDetails)),
   insertBreak: inDrawing(insertBreakInWidestPanel),
   deleteBreak: inDrawing(deleteBreak),
