@@ -47,7 +47,7 @@ The landing page is in `landing_page`: static files in German and English, witho
 
 The download of the old Liftoff stays at its old address under `/sites`, next to `wupdate.ini`.
 
-Proposed: the address is idev.ch, and the page replaces the current one. Later the site also holds the documentation, the file format schema, new airfoil data and the update notice. If the site is down, the app keeps working.
+The address is idev.ch. The page replaces the current one, but only when Marc says that Liftoff is ready. Proposed: later the site also holds the documentation, the file format schema, new airfoil data and the update notice. If the site is down, the app keeps working.
 
 ## Updates
 
