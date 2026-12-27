@@ -40,7 +40,7 @@ fn main() {
             commands::import_airfoils,
             commands::compute_polars,
             commands::reload_models,
-            commands::notices,
+            commands::about,
             commands::open_files,
             commands::find_airfoils,
             commands::save_model,
