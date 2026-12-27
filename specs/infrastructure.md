@@ -53,7 +53,7 @@ Decided: the desktop app goes public as a beta. Proposed is how:
 - Every version below 1.0 is a beta. It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
 - On GitHub it is a normal release with "Beta" in the title, not a pre-release. GitHub leaves pre-releases out of `releases/latest`, where the app and the website look.
 - The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
-- Feedback comes by mail from the menu Help, with the version and the system in the text, or as a GitHub issue.
+- Decided: feedback comes as GitHub issues, with forms in German and English in `.github/ISSUE_TEMPLATE`. The menu Help opens them and fills in the version and the system. Mail is the way for people without an account.
 - The setup is not signed. The release text explains the warning of Windows. After the first release, apply for a free certificate at the [SignPath Foundation](https://signpath.org/terms). It only accepts projects that are already released, with an open source license for all components, so the airfoils of unclear rights may be a problem.
 
 ### Steps of a release
