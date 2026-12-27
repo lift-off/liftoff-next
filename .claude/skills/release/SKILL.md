@@ -74,7 +74,7 @@ If the update key does not open, the password in the keychain is wrong: Marc run
 
 Check the draft: `gh release view v<version> --json isDraft,isPrerelease,name,targetCommitish,assets,url`. It is from this commit and has `latest.json`, `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb`, `Liftoff.rpm` and the files with the version in their name.
 
-GitHub has already installed, started, updated and removed the Windows setup. The results are in `target/release-files/publish/builds/test-windows-latest` and `test-windows-11-arm`: `result.md` and the pictures. Look at the pictures yourself, then show Marc the result and the pictures of `test-windows-latest`. Do not send him to a computer with Windows. Only if the setup itself, its signature or printing has changed, say that this test does not cover the warnings of Edge and SmartScreen and paper, and let him decide.
+GitHub has already installed, started and removed the Windows setup, and updated the published version to the new one. If `result.md` says "not tested", tell Marc. The results are in `target/release-files/publish/builds/test-windows-latest` and `test-windows-11-arm`: `result.md` and the pictures. Look at the pictures yourself, then show Marc the result and the pictures of `test-windows-latest`. Do not send him to a computer with Windows. Only if the setup itself, its signature or printing has changed, say that this test does not cover the warnings of Edge and SmartScreen and paper, and let him decide.
 
 Give Marc the link and ask him to load `Liftoff.dmg` from the draft, drag Liftoff to the applications and start it. Then ask whether you should publish.
 

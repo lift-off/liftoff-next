@@ -3,10 +3,14 @@
 //
 //   node tools/release/test_windows_setup.mjs <setup.exe> <folder for the pictures>
 //
+// At the end it updates the published version to this one. For that it takes the place of github.com on this computer,
+// so the update is tested before it is published. Needs the signature of the setup next to it.
+//
 // Uses the debugging port of WebView2 to read the page. Needs no packages.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:https";
+import { basename, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const [setup, pictures] = process.argv.slice(2).map((path) => resolve(path));
@@ -14,6 +18,8 @@ const PORT = 9222;
 const SHIPPED_AIRFOILS = 2304;
 const MAX_START_SECONDS = 20;
 const MAX_SEARCH_SECONDS = 20;
+const MAX_UPDATE_SECONDS = 180;
+const LATEST = "/lift-off/liftoff-next/releases/latest/download";
 
 const program = join(process.env.LOCALAPPDATA, "Liftoff");
 const app = join(program, "liftoff-desktop.exe");
@@ -31,6 +37,12 @@ function powershell(script) {
 function check(name, isOk, detail = "") {
   results.push({ name, isOk, detail });
   console.log(`${isOk ? "ok    " : "FAILED"} ${name}${detail && ` (${detail})`}`);
+}
+
+/** Something that could not be tested, so that the result does not look better than it is. */
+function skip(name, reason) {
+  results.push({ name, isOk: undefined, detail: `not tested, ${reason}` });
+  console.log(`-      ${name} (not tested, ${reason})`);
 }
 
 function run(file, args) {
@@ -143,6 +155,45 @@ async function step(name, action) {
   }
 }
 
+function installedVersion() {
+  return powershell(`if (Test-Path '${app}') { (Get-Item '${app}').VersionInfo.ProductVersion }`);
+}
+
+async function download(path) {
+  const answer = await fetch(`https://github.com${LATEST}/${path}`);
+  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  return Buffer.from(await answer.arrayBuffer());
+}
+
+/** Answers for github.com on this computer with a release that only has this setup. */
+async function startReleaseServer(version) {
+  const certificate = join(pictures, "..", "github.pfx");
+  powershell(`$c = New-SelfSignedCertificate -DnsName github.com -CertStoreLocation Cert:\\LocalMachine\\My
+    $p = ConvertTo-SecureString test -AsPlainText -Force
+    Export-PfxCertificate -Cert $c -FilePath '${certificate}' -Password $p | Out-Null
+    Import-PfxCertificate -FilePath '${certificate}' -Password $p -CertStoreLocation Cert:\\LocalMachine\\Root | Out-Null`);
+  const changes = Object.fromEntries(
+    ["de", "en"].map((language) => {
+      const file = `docs/releases/${version}.${language}.md`;
+      return [language, existsSync(file) ? readFileSync(file, "utf8") : ""];
+    }),
+  );
+  const url = `https://github.com/lift-off/liftoff-next/releases/download/v${version}/${basename(setup)}`;
+  const signature = readFileSync(`${setup}.sig`, "utf8").trim();
+  const files = {
+    [`${LATEST}/latest.json`]: JSON.stringify({ version, changes, platforms: { "windows-x86_64": { url, signature } } }),
+    [new URL(url).pathname]: readFileSync(setup),
+  };
+  const server = createServer({ pfx: readFileSync(certificate), passphrase: "test" }, ({ url }, answer) => {
+    const content = files[url];
+    answer.writeHead(content ? 200 : 404, { "content-length": Buffer.byteLength(content ?? "") }).end(content);
+  });
+  await new Promise((done, failed) => server.once("error", failed).listen(443, done));
+  appendFileSync(join(process.env.SystemRoot, "System32", "drivers", "etc", "hosts"), "\r\n127.0.0.1 github.com\r\n::1 github.com\r\n");
+  spawnSync("ipconfig", ["/flushdns"]);
+  return server;
+}
+
 function install() {
   check("The setup ends without an error", run(setup, ["/S"]) === 0);
   check("The app is installed", existsSync(app));
@@ -211,10 +262,44 @@ await step("Uninstall", () => {
   check("The files of the old Liftoff stay", readdirSync(oldModels).filter((name) => name.endsWith(".mdl")).length === oldNames.length);
 });
 
-const failed = results.filter(({ isOk }) => !isOk);
-const table = results.map(({ name, isOk, detail }) => `| ${isOk ? "✅" : "❌"} | ${name} | ${detail} |`);
+await step("Update the published version to this one", async () => {
+  const name = "The app updates itself";
+  const version = /^version = "(.+)"/m.exec(readFileSync("Cargo.toml", "utf8"))[1];
+  const published = JSON.parse(await download("latest.json")).version;
+  if (published === version) return skip(name, `${version} is already published`);
+  if (!existsSync(`${setup}.sig`)) return skip(name, "the setup has no signature");
+  const oldSetup = join(pictures, "..", "published-setup.exe");
+  writeFileSync(oldSetup, await download("Liftoff-setup.exe"));
+  // Otherwise the app remembers that it has already looked for an update today.
+  rmSync(join(data, "settings.json"));
+  check("The published version is installed", run(oldSetup, ["/S"]) === 0 && installedVersion() === published, published);
+  const server = await startReleaseServer(version);
+  try {
+    await withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
+      const button = `document.querySelector(".update-card:not([hidden]) .primary")`;
+      const isOffered = (await page.waitFor(`${button} !== null`, 30)) !== undefined;
+      await page.picture("5-update-offered");
+      check("The app offers the update", isOffered, version);
+      await page.read(`${button}.click()`);
+      const end = Date.now() + MAX_UPDATE_SECONDS * 1000;
+      while (installedVersion() !== version && Date.now() < end) await sleep(1000);
+      check("The update is installed", installedVersion() === version, installedVersion());
+      const updated = await Page.connect(60);
+      await updated.waitFor(`document.getElementById("title").value !== ""`, 30);
+      await updated.picture("6-updated");
+      check(name, true, `${published} to ${version}, starts again`);
+    });
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+  check("Own files stay after the update", existsSync(ownModel) && existsSync(ownAirfoil));
+});
+
+const failed = results.filter(({ isOk }) => isOk === false);
+const table = results.map(({ name, isOk, detail }) => `| ${isOk === undefined ? "➖" : isOk ? "✅" : "❌"} | ${name} | ${detail} |`);
 const summary = ["| | Check | |", "|---|---|---|", ...table].join("\n");
 writeFileSync(join(pictures, "result.md"), `${summary}\n`);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`, { flag: "a" });
-console.log(`\n${results.length - failed.length} of ${results.length} checks passed`);
+console.log(`\n${results.filter(({ isOk }) => isOk).length} of ${results.length} checks passed`);
 process.exit(failed.length > 0 ? 1 : 0);
