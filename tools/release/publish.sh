@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts a version on GitHub Releases: collects the files, writes latest.json and creates a DRAFT with the tag
-# v<version>. Installed apps see the version only when the release is public.
+# v<version>. Installed apps see the version only when the release is public. An older draft of the version is replaced.
 #
 #   tools/release/publish.sh              # a draft to look at on GitHub
 #   tools/release/publish.sh --publish    # public at once
@@ -35,7 +35,8 @@ TAG="v$VERSION"
 TITLE="Liftoff $VERSION"
 [[ "$VERSION" != 0.* ]] || TITLE="$TITLE Beta"
 [[ -z "$(git ls-remote --tags origin "$TAG")" ]] || fail "The tag $TAG exists already."
-if gh release view "$TAG" >/dev/null 2>&1; then fail "The release $TAG exists already."; fi
+IS_DRAFT="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
+[[ "$IS_DRAFT" != "false" ]] || fail "The release $TAG is public already."
 for language in de en; do
   [[ -s "docs/releases/$VERSION.$language.md" ]] || fail "docs/releases/$VERSION.$language.md is missing."
 done
@@ -103,5 +104,9 @@ if [[ "$(gh repo view --json visibility --jq .visibility)" != "PUBLIC" ]]; then
   echo "⚠️  The repository is not public, so installed apps cannot see the release."
 fi
 # Never --prerelease, not even for a beta: GitHub leaves it out of releases/latest, where the app and the website look.
+if [[ "$IS_DRAFT" == "true" ]]; then
+  echo "▸ Replacing the old draft…"
+  gh release delete "$TAG" --yes
+fi
 # gh creates the tag together with the release, so a failed upload leaves no tag behind.
 gh release create "$TAG" "$WORK/upload"/* --target "$COMMIT" --title "$TITLE" --notes-file "$WORK/notes.md" "$MODE"
