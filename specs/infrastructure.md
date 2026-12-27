@@ -64,12 +64,15 @@ Once:
 2. Put the content of `liftoff.key.pub` into `plugins.updater.pubkey` in `tauri.conf.json`. Done for the key `ECF2B16A6694EE68`.
 3. Set the GitHub secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 4. `rustup target add x86_64-apple-darwin`
+5. Put the password of the update key into the keychain of the Mac, see the top of `tools/release/build_macos.sh`. macOS asks before it hands it out, so no tool reads it unnoticed.
+
+The skill `/release` in `.claude/skills/release` leads through the steps in Claude Code. It stops at the draft. Only Marc publishes.
 
 For each version:
 
 1. Set the version in `Cargo.toml`. Write what changed for users to `docs/releases/<version>.de.md` and `<version>.en.md`. Push to `main`.
-2. `tools/release/build_macos.sh` builds, signs and notarizes the macOS app. It needs the update key, see the top of the script.
-3. `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release.
+2. `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release. Both builds must be from the same commit, so push nothing to `main` until the draft exists.
+3. `tools/release/build_macos.sh` builds, signs and notarizes the macOS app.
 4. `tools/release/publish.sh` checks that all files belong to this commit and creates a draft. Installed apps see the version as soon as the draft is published.
 
 ## Website
