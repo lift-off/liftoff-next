@@ -4,10 +4,11 @@ Mit Liftoff legst du ein Segelflugmodell aus: Du zeichnest den Flügel, und Lift
 
 ## Zum Ausprobieren
 
-1. Wähle links ein Beispiel, zum Beispiel die Quasar E.
+1. Öffne unter «Modelle» ein Beispiel, zum Beispiel die Quasar E.
 2. Ziehe in der Zeichnung an einem Punkt. Unten ändern sich die Werte sofort mit.
-3. Wechsle oben die Ansicht: Form, Schwerpunkt, Leistung, Holm und Steckung zeigen immer denselben Flügel.
+3. Wechsle links die Ansicht: Form, Schwerpunkt, Leistung, Holm und Steckung zeigen immer denselben Flügel.
 4. Mit «Widerrufen» kommst du jederzeit zurück.
+5. «‹ Modelle» links oben führt zurück zu allen Modellen.
 
 Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
 

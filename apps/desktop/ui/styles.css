@@ -131,18 +131,66 @@ button:disabled {
   padding-top: 52px;
 }
 
-.sidebar h2 {
-  margin: 0 8px 4px;
-  font-size: 11px;
+.sidebar h1 {
+  margin: 14px 8px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.unsaved::after {
+  content: " •";
   color: var(--muted);
 }
 
-.sidebar .models + h2 {
-  margin-top: 18px;
+#show-models {
+  align-self: flex-start;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--primary);
 }
 
-.actions button {
-  color: var(--primary);
+.sidebar select {
+  margin: 0 8px;
+}
+
+.sidebar-group {
+  margin-top: 10px;
+}
+
+.sidebar-group + .sidebar-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sidebar-group button {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  background: transparent;
+}
+
+.sidebar-group svg {
+  width: 26px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#show-models:hover,
+.sidebar-group button:hover {
+  background: #7f8fa91f;
+}
+
+.sidebar-group button[aria-current="page"] {
+  background: var(--selected);
+  font-weight: 500;
 }
 
 .sidebar-end {
@@ -152,36 +200,127 @@ button:disabled {
 
 #mode-note {
   width: 100%;
-  margin-bottom: 12px;
   color: var(--primary);
   font-weight: 500;
 }
 
-.sidebar p {
-  font-size: 12px;
+/* The window buttons lie over the left end of the toolbar. */
+[data-os="mac"] #models > .toolbar,
+[data-os="mac"] .sidebar[hidden] ~ .help > .toolbar {
+  padding-left: 88px;
+}
+
+.models-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 24px 28px;
+}
+
+.models-page > * {
+  flex: none;
+}
+
+.models-page p {
   color: var(--muted);
 }
 
-.models button {
-  width: 100%;
+.models-page h2 {
+  margin: 0 0 8px;
+}
+
+.models-page * + h2 {
+  margin-top: 24px;
+}
+
+.recent-models {
+  max-width: 718px;
   overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.recent-models button {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 14px;
+  border-radius: 0;
   background: transparent;
 }
 
-.models button:hover {
-  background: #7f8fa91f;
+.recent-models button + button {
+  border-top: 1px solid var(--border);
 }
 
-.models button[aria-pressed="true"] {
-  background: var(--selected);
-  font-weight: 500;
+.recent-models button:focus-visible {
+  outline-offset: -2px;
 }
 
-.models .unsaved::after {
-  content: " •";
+.recent-models :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-models b {
+  font-weight: 600;
+}
+
+.recent-models small {
   color: var(--muted);
+}
+
+.model-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.model-cards button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  white-space: normal;
+}
+
+.model-cards button:hover {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.model-cards svg {
+  width: 100%;
+  margin-bottom: 10px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+}
+
+.model-cards b,
+.model-cards small {
+  margin: 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.model-cards b {
+  font-weight: 600;
+}
+
+.model-cards small {
+  color: var(--muted);
+}
+
+.model-cards .unsaved-note {
+  color: var(--primary);
 }
 
 .content {
@@ -207,10 +346,6 @@ button:disabled {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.toolbar select {
-  max-width: 150px;
 }
 
 .segments {
@@ -915,6 +1050,12 @@ dialog p {
     inset: 0 auto 0 200px;
     z-index: 1;
     box-shadow: 12px 0 34px #0003;
+  }
+
+  /* The cards on the models page adapt to the width. */
+  .sidebar[hidden] ~ .help {
+    position: static;
+    box-shadow: none;
   }
 }
 

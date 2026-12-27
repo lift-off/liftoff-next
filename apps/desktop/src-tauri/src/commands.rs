@@ -20,6 +20,7 @@ use crate::documents::{
     AirfoilSource, DocumentId, Documents, FileProblem, MODEL_EXTENSION, OLD_MODEL_EXTENSION,
     OpenModel,
 };
+use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
@@ -28,15 +29,17 @@ use crate::{menu, panel_break, samples, wind_tunnel};
 pub struct AppState {
     documents: Mutex<Documents>,
     settings: Mutex<SettingsStore>,
+    recent: Mutex<RecentModels>,
     /// Chosen by the user since the start.
     airfoil_folders: Mutex<Vec<PathBuf>>,
 }
 
 impl AppState {
-    pub fn new(documents: Documents, settings: SettingsStore) -> Self {
+    pub fn new(documents: Documents, settings: SettingsStore, recent: RecentModels) -> Self {
         Self {
             documents: Mutex::new(documents),
             settings: Mutex::new(settings),
+            recent: Mutex::new(recent),
             airfoil_folders: Mutex::default(),
         }
     }
@@ -47,6 +50,17 @@ impl AppState {
 
     fn settings(&self) -> MutexGuard<'_, SettingsStore> {
         lock(&self.settings)
+    }
+
+    /// Remembers the file of the model, if it has one.
+    fn remember(&self, id: DocumentId) {
+        let path = self.documents().path(id).map(Path::to_owned);
+        if let Some(path) = path
+            && let Err(error) = lock(&self.recent).add(&path)
+        {
+            // The model itself is fine, so this is no reason to disturb the user.
+            eprintln!("cannot store the recent models: {error}");
+        }
     }
 }
 
@@ -213,12 +227,20 @@ pub fn open_files(app: AppHandle, state: State<AppState>, only_old: bool) -> Ope
         dialog = dialog.set_directory(folder);
     }
     let paths = dialog.blocking_pick_files().unwrap_or_default();
+    open_paths(&state, paths.into_iter().filter_map(to_path))
+}
+
+fn open_paths(state: &AppState, paths: impl Iterator<Item = PathBuf>) -> OpenedFiles {
     let folders = lock(&state.airfoil_folders).clone();
 
     let mut opened = OpenedFiles::default();
-    for path in paths.into_iter().filter_map(to_path) {
-        match state.documents().open(&path, &folders) {
-            Ok(model) => opened.models.push(model),
+    for path in paths {
+        let result = state.documents().open(&path, &folders);
+        match result {
+            Ok(model) => {
+                state.remember(model.id);
+                opened.models.push(model);
+            }
             Err(problem) => opened.failed.push(FailedFile {
                 file_name: file_name(&path),
                 problem,
@@ -226,6 +248,39 @@ pub fn open_files(app: AppHandle, state: State<AppState>, only_old: bool) -> Ope
         }
     }
     opened
+}
+
+#[derive(Serialize)]
+pub struct RecentModel {
+    path: PathBuf,
+    name: String,
+    /// Only the name of the folder.
+    folder: String,
+}
+
+/// The last models that are not open now. Leaves out files that are gone or on a missing drive.
+#[tauri::command(async)]
+pub fn recent_models(state: State<AppState>) -> Vec<RecentModel> {
+    let mut paths = lock(&state.recent).models().to_vec();
+    {
+        let documents = state.documents();
+        paths.retain(|path| !documents.is_open(path));
+    }
+    paths.retain(|path| path.exists());
+    let text = |name: Option<&OsStr>| name.unwrap_or_default().to_string_lossy().into_owned();
+    let models = paths.into_iter().map(|path| RecentModel {
+        name: text(path.file_stem()),
+        folder: text(path.parent().and_then(Path::file_name)),
+        path,
+    });
+    models.collect()
+}
+
+/// Opens a model from the list of `recent_models`, and no other file.
+#[tauri::command(async)]
+pub fn open_recent(state: State<AppState>, path: PathBuf) -> OpenedFiles {
+    let is_known = lock(&state.recent).models().contains(&path);
+    open_paths(&state, is_known.then_some(path).into_iter())
 }
 
 /// Lets the user choose the airfoil folder of the old Liftoff and looks for the missing airfoils
@@ -267,9 +322,11 @@ pub fn save_model(
             None => return Ok(None),
         },
     };
-    let mut documents = state.documents();
-    let result = documents.save(id, variants, &path, may_overwrite_changes);
-    result.map(Some)
+    let saved = state
+        .documents()
+        .save(id, variants, &path, may_overwrite_changes)?;
+    state.remember(id);
+    Ok(Some(saved))
 }
 
 fn ask_for_place(app: &AppHandle, state: &AppState, id: DocumentId) -> Option<PathBuf> {

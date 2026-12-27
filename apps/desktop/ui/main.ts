@@ -13,14 +13,16 @@ import {
   onMenu,
   onSettings,
   openFiles,
+  openRecent,
   openSamples,
+  recentModels,
   reloadModels,
   saveModel,
   setMenu,
   showWindow,
   suggestedTail,
 } from "./backend.ts";
-import type { AirfoilImport, DesignResult, FileProblem, Settings } from "./backend.ts";
+import type { AirfoilImport, DesignResult, FileProblem, OpenedFiles, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { ask, byId, element } from "./dom.ts";
 import { Drawing } from "./drawing.ts";
@@ -38,6 +40,7 @@ import {
   withoutPanelBreak,
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
+import { ModelsPage } from "./models.ts";
 import { ModelView, lookButtons, newLook } from "./modelview.ts";
 import { Panel } from "./panel.ts";
 import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
@@ -59,8 +62,9 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
 ];
 
 let settings = await loadSettings();
-/** In the order of the sidebar. The samples come first here and are never removed. */
+/** In the order of the models page. The samples come first here and are never removed. */
 let documents = (await openSamples()).map((model) => new ModelDocument(model, "sample"));
+let recent = await recentModels();
 let current = documents[0]!;
 let result: DesignResult | undefined;
 let level: StabilityLevel = "safe";
@@ -100,12 +104,20 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
 });
 let missingToReplace: string | undefined;
 
+const modelsPage = new ModelsPage(byId("models"), {
+  show,
+  open: () => void fileActions.open(),
+  openRecent: ({ path }) => void exclusively(() => open(openRecent(path))),
+  importOld: () => void fileActions.import(),
+});
+
 const reportLook = newLook(true);
 const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
 
 const helpPane = new HelpPane(byId("help"), language, texts[language]);
 
 function currentHelp(): HelpTarget {
+  if (modelsPage.isOpen) return "first-steps";
   if (airfoilPage.isOpen) return "airfoils";
   return reportPage.isOpen ? "reports" : VIEW_HELP[view];
 }
@@ -118,7 +130,7 @@ function zoom(factor: number | "reset"): void {
 
 /** Another page covers the drawing. */
 function isCovered(): boolean {
-  return airfoilPage.isOpen || reportPage.isOpen;
+  return modelsPage.isOpen || airfoilPage.isOpen || reportPage.isOpen;
 }
 
 async function openReports(): Promise<void> {
@@ -129,7 +141,7 @@ async function openReports(): Promise<void> {
     doc.variants.map(async (other) => ({ variant: other, result: await designOf(doc.id, other) })),
   );
   const rootOutline = await loadOutline(doc.id, variant.wing.sections[0]!.airfoil);
-  if (doc !== current || variant !== doc.history.variant) return;
+  if (doc !== current || variant !== doc.history.variant || modelsPage.isOpen) return;
   airfoilPage.close();
   byId("model").hidden = true;
   const t = texts[language];
@@ -234,7 +246,7 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 }
 
 function render(): void {
-  for (const [doc, button] of modelButtons) button.classList.toggle("unsaved", doc.isUnsaved);
+  byId("title").classList.toggle("unsaved", current.isUnsaved);
   // The drawing has no size while another page covers it.
   if (isCovered()) return;
   const { variant, canUndo, canRedo } = current.history;
@@ -372,8 +384,10 @@ function finishInput(): void {
 
 function show(doc: ModelDocument, history = doc.history): void {
   finishInput();
+  modelsPage.close();
   airfoilPage.close();
   reportPage.close();
+  byId("sidebar").hidden = false;
   byId("model").hidden = false;
   current = doc;
   current.history = history;
@@ -382,6 +396,23 @@ function show(doc: ModelDocument, history = doc.history): void {
   result = undefined;
   renderFrame();
   update();
+}
+
+/** Leaves the model. It stays open, together with its unsaved changes. */
+function showModels(): void {
+  finishInput();
+  airfoilPage.close();
+  reportPage.close();
+  byId("sidebar").hidden = true;
+  byId("model").hidden = true;
+  modelsPage.open();
+  renderFrame();
+  void updateRecent();
+}
+
+async function updateRecent(): Promise<void> {
+  recent = await recentModels();
+  if (modelsPage.isOpen) renderFrame();
 }
 
 let isBusy = false;
@@ -402,8 +433,8 @@ function tell(message: string): Promise<unknown> {
   return ask(message, [texts[language].ok]);
 }
 
-async function open(onlyOld: boolean): Promise<void> {
-  const { models, failed } = await openFiles(onlyOld);
+async function open(files: Promise<OpenedFiles>): Promise<void> {
+  const { models, failed } = await files;
   const opened = models.map((model) => {
     const known = documents.find(({ id }) => id === model.id);
     return known ?? new ModelDocument(model, model.isSaved ? "file" : "imported");
@@ -508,10 +539,15 @@ async function maySafelyClose(closing: ModelDocument[]): Promise<boolean> {
 
 async function close(): Promise<void> {
   const doc = current;
-  if (doc.origin === "sample" || !(await maySafelyClose([doc]))) return;
+  if (doc.origin === "sample") {
+    showModels();
+    return;
+  }
+  if (!(await maySafelyClose([doc]))) return;
   documents = documents.filter((other) => other !== doc);
-  show(documents.at(-1)!);
+  current = documents[0]!;
   await closeModel(doc.id);
+  showModels();
 }
 
 async function quit(): Promise<void> {
@@ -537,6 +573,13 @@ function showLook(is3d: boolean): void {
   look.is3d = is3d;
   renderFrame();
   render();
+}
+
+/** Commands for a model do nothing while the user chooses one. */
+function inModel(action: () => void): () => void {
+  return () => {
+    if (!modelsPage.isOpen) action();
+  };
 }
 
 /** Commands for the drawing do nothing while another page covers it. */
@@ -576,45 +619,41 @@ async function applySettings(changed: Settings): Promise<void> {
   if (reportPage.isOpen) void openReports();
 }
 
-let modelButtons = new Map<ModelDocument, HTMLButtonElement>();
+/** Line icons for a box of 34 by 26. */
+const ICONS: Record<View | "reports" | "airfoils", string> = {
+  form: "M2 8L32 4V13L2 20Z",
+  centerOfGravity: "M17 4a9 9 0 1 0 .01 0M17 4V22M8 13H26",
+  performance: "M4 2V23H32M7 20C12 2 20 4 31 17",
+  spar: "M8 4H26V9H8ZM8 17H26V22H8ZM14 9V17M20 9V17",
+  wingJoiner: "M2 6H13V20H2ZM21 6H32V20H21ZM8 13H26",
+  reports: "M10 3H20L25 8V23H10ZM20 3V8H25M14 13H21M14 18H21",
+  airfoils: "M3 15C5 7 14 7 31 16C20 17 6 20 3 15Z",
+};
+
+function sidebarButton(name: keyof typeof ICONS, label: string, isShown: boolean, action: () => void): HTMLButtonElement {
+  const button = element("button", { type: "button", ariaCurrent: isShown ? "page" : "false" });
+  button.innerHTML = `<svg viewBox="0 0 34 26" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+  button.append(label);
+  button.addEventListener("click", action);
+  return button;
+}
 
 /** Builds everything that changes only with the language or the open model. */
 function renderFrame(): void {
   const t = texts[language];
   document.documentElement.lang = language;
-  byId("models-title").textContent = t.models;
-  byId("samples-title").textContent = t.samples;
-  byId("about-samples").textContent = t.aboutSamples;
-  byId("library-title").textContent = t.libraryAirfoils;
-  byId("show-airfoils").textContent = t.airfoils;
-  byId("show-airfoils").ariaPressed = String(airfoilPage.isOpen);
-  byId("open").textContent = t.open;
-  byId("import").textContent = t.import;
-  byId("show-reports").textContent = t.reports.open;
+  if (modelsPage.isOpen) modelsPage.update({ documents, recent, t, format });
+  updateCard.placeIn(modelsPage.isOpen ? byId("models") : byId("sidebar-end"));
+  byId("show-models").textContent = `‹ ${t.models}`;
   byId("save").textContent = t.save;
   byId("title").textContent = current.name;
+  byId("view-title").textContent = t.viewNames[view];
   byId("drawing").ariaLabel = t.drawing;
   byId("inspector").ariaLabel = t.inputs;
   byId("views").ariaLabel = t.views;
   for (const id of ["undo", "redo"] as const) {
     byId(id).title = t[id];
     byId(id).ariaLabel = t[id];
-  }
-
-  modelButtons = new Map(
-    documents.map((doc) => {
-      const { name } = doc;
-      const button = element("button", { type: "button", textContent: name, ariaPressed: String(doc === current && !airfoilPage.isOpen) });
-      button.addEventListener("click", () => show(doc));
-      return [doc, button];
-    }),
-  );
-  const buttonsOf = (isSample: boolean) =>
-    [...modelButtons].filter(([doc]) => (doc.origin === "sample") === isSample).map(([, button]) => button);
-  byId("models").replaceChildren(...buttonsOf(false));
-  byId("samples").replaceChildren(...buttonsOf(true));
-  for (const button of modelButtons.values()) {
-    if (button.scrollWidth > button.clientWidth) button.title = button.textContent ?? "";
   }
 
   const variants = byId<HTMLSelectElement>("variants");
@@ -627,10 +666,12 @@ function renderFrame(): void {
   );
   variants.value = String(current.histories.indexOf(current.history));
   byId("views").replaceChildren(
-    ...VIEWS.map((name) => {
-      const button = element("button", { type: "button", textContent: t.viewNames[name], ariaPressed: String(name === view) });
-      button.addEventListener("click", () => showView(name));
-      return button;
+    ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && !isCovered(), () => showView(name))),
+  );
+  byId("pages").replaceChildren(
+    sidebarButton("airfoils", t.airfoils, airfoilPage.isOpen, () => menuActions["airfoils"]!()),
+    sidebarButton("reports", t.reports.title, reportPage.isOpen, () => {
+      if (!reportPage.isOpen) void openReports();
     }),
   );
 
@@ -673,8 +714,7 @@ const updateCard = new UpdateCard(settings, (action) =>
   }),
 );
 
-byId("show-airfoils").addEventListener("click", () => menuActions["airfoils"]!());
-byId("show-reports").addEventListener("click", () => void openReports());
+byId("show-models").addEventListener("click", showModels);
 byId("mode-note").addEventListener("click", openSettings);
 byId("zoom-in").addEventListener("click", () => zoom(ZOOM_STEP));
 byId("zoom-out").addEventListener("click", () => zoom(1 / ZOOM_STEP));
@@ -687,31 +727,35 @@ byId<HTMLSelectElement>("variants").addEventListener("change", (e) => {
 });
 
 const fileActions = {
-  open: () => exclusively(() => open(false)),
-  import: () => exclusively(() => open(true)),
+  open: () => exclusively(() => open(openFiles(false))),
+  import: () => exclusively(() => open(openFiles(true))),
   save: () => exclusively(() => save(current)),
 };
-for (const [id, action] of Object.entries(fileActions)) byId(id).addEventListener("click", () => void action());
+byId("save").addEventListener("click", () => void fileActions.save());
 
 const menuActions: Record<string, () => void> = {
   ...fileActions,
-  saveAs: () => void exclusively(() => save(current, true)),
-  print: () => {
+  models: () => {
+    if (!modelsPage.isOpen) showModels();
+  },
+  save: inModel(() => void fileActions.save()),
+  saveAs: inModel(() => void exclusively(() => save(current, true))),
+  print: inModel(() => {
     if (reportPage.isOpen) reportPage.print();
     else void openReports();
-  },
-  close: () => void exclusively(close),
+  }),
+  close: inModel(() => void exclusively(close)),
   quit: () => void exclusively(quit),
-  ...Object.fromEntries(VIEWS.map((name) => [name, () => showView(name)])),
+  ...Object.fromEntries(VIEWS.map((name) => [name, inModel(() => showView(name))])),
   undo: () => travel("undo"),
   redo: () => travel("redo"),
   about: () => void showWindow("about", texts[language].menu.about),
   checkForUpdates: () => void updateCard.check(),
   settings: openSettings,
   theme: toggleTheme,
-  airfoils: () => {
+  airfoils: inModel(() => {
     if (!airfoilPage.isOpen) openAirfoils();
-  },
+  }),
   zoomIn: inDrawing(() => zoom(ZOOM_STEP)),
   zoomOut: inDrawing(() => zoom(1 / ZOOM_STEP)),
   zoomReset: inDrawing(() => zoom("reset")),
@@ -724,5 +768,4 @@ void onCloseRequested(() => void exclusively(quit));
 void onMenu((id) => menuActions[id]?.());
 void onSettings((changed) => void applySettings(changed));
 
-renderFrame();
-update();
+showModels();

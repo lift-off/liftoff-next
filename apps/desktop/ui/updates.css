@@ -1,15 +1,31 @@
 .update-card {
-  position: fixed;
-  z-index: 5;
-  left: 12px;
-  bottom: 12px;
-  width: 330px;
-  padding: 14px 16px;
+  flex: none;
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 12px 34px #0003;
+}
+
+#models > .update-card {
+  width: 360px;
+  margin: 12px 24px 16px;
+}
+
+.sidebar-end > .update-card {
+  margin: 10px -8px 0;
+}
+
+.sidebar-end > .update-card button {
+  width: 100%;
+  padding: 5px 8px;
+  white-space: normal;
+}
+
+@media (max-height: 740px) {
+  .sidebar-end > .update-card .changes {
+    display: none;
+  }
 }
 
 .update-card > p {
@@ -19,7 +35,7 @@
 }
 
 .update-card .changes {
-  max-height: 180px;
+  max-height: 120px;
   overflow-y: auto;
   margin-top: 10px;
 }
@@ -40,12 +56,8 @@
 .update-card .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 14px;
   margin-top: 12px;
-}
-
-.update-card .link {
-  white-space: nowrap;
 }
 
 .update-card .primary,

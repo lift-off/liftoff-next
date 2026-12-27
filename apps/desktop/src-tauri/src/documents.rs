@@ -197,6 +197,10 @@ impl Documents {
         Some(&self.open.get(&id)?.stored.as_ref()?.path)
     }
 
+    pub fn is_open(&self, path: &Path) -> bool {
+        self.id_of(path).is_some()
+    }
+
     /// Folder and file name for the save dialog.
     pub fn suggested_place(&self, id: DocumentId) -> Option<(Option<PathBuf>, String)> {
         let document = self.open.get(&id)?;
