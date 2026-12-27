@@ -83,7 +83,6 @@ impl AppState {
         lock(&self.settings)
     }
 
-    /// Remembers the file of the model, if it has one.
     /// True if `undo_delete` can bring it back.
     fn keep_deleted(&self, deleted: Option<Deleted>) -> bool {
         let can_undo = deleted.is_some();
@@ -97,6 +96,7 @@ impl AppState {
         own_models::paths(&folder, &recent).contains(path)
     }
 
+    /// Remembers the file of the model, if it has one.
     fn remember(&self, id: DocumentId) {
         let path = self.documents().path(id).map(Path::to_owned);
         if let Some(path) = path
