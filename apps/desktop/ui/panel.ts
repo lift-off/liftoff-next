@@ -91,7 +91,7 @@ export class Panel {
       this.#term("decalage"),
     ];
     const facts = this.#facts([
-      [[this.#term("neutralPointMethods"), " Althaus"], `${mm(stability.althausMm)} mm`],
+      [[this.#term("neutralPointMethods", "Althaus")], `${mm(stability.althausMm)} mm`],
       [["Perseke"], `${mm(stability.persekeMm)} mm`],
       [["Schenk"], `${mm(stability.schenkMm)} mm`],
       [[this.#term("meanAerodynamicChord")], `${mm(stability.meanAerodynamicChordMm)} mm`],
@@ -165,7 +165,7 @@ export class Panel {
       isUncertain: p.isUncertain,
     }));
     const index = this.#facts([
-      [[this.#term("performanceIndex"), " Allround"], format(performance.allroundIndex, 2, 2)],
+      [[this.#term("performanceIndex", "Allround")], format(performance.allroundIndex, 2, 2)],
       [[t.thermal], format(performance.thermalIndex, 2, 2)],
       [["Speed"], format(performance.speedIndex, 2, 2)],
     ]);
@@ -263,8 +263,8 @@ export class Panel {
     return element("p", { className: "warning", textContent: this.#state!.t.strengthWarning });
   }
 
-  #term(term: Term): HTMLElement {
-    return element("span", {}, this.#state!.t.terms[term][0]!, this.#info(term));
+  #term(term: Term, kind = ""): HTMLElement {
+    return element("span", {}, `${this.#state!.t.terms[term][0]} ${kind}`.trim(), this.#info(term));
   }
 
   #info(term: Term): HTMLElement {
