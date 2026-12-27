@@ -303,6 +303,25 @@ test("suggestions fill gaps and give way to decisions", () => {
   assert.equal(withSuggestions(withMassWithoutWing(decided, 1000), next).design.wingLoadingGPerDm2, 50);
 });
 
+test("variants can be renamed, added and deleted", () => {
+  const second = { ...variant, id: "2", name: "Second" };
+  const doc = new ModelDocument(openModel(variant, second), "file");
+  const [first, other] = doc.histories;
+  const draft = (history: VariantHistory, name: string, description = "") => ({ history, name, description });
+  doc.rearrange("", [draft(first!, "Test"), draft(other!, "Second")]);
+  assert.ok(!doc.isUnsaved);
+
+  const added = new VariantHistory({ ...variant, id: "3", name: "New" });
+  doc.rearrange(" Slope ", [draft(first!, "Renamed", "Thin airfoil"), draft(added, "New")]);
+  assert.deepEqual(doc.variants.map(({ name, description }) => [name, description]), [["Renamed", "Thin airfoil"], ["New", undefined]]);
+  assert.deepEqual([doc.history, doc.description, doc.isUnsaved], [added, "Slope", true]);
+
+  doc.markSaved(openModel(...doc.variants), doc.variants);
+  assert.ok(!doc.isUnsaved);
+  doc.rearrange("Slope", [draft(first!, "Renamed", "Thin airfoil")]);
+  assert.ok(doc.isUnsaved && doc.history === first);
+});
+
 test("a new suggestion is no unsaved change and no undo step", () => {
   const doc = new ModelDocument(openModel(rough), "file");
   doc.settle(doc.history, suggestions);

@@ -1,4 +1,4 @@
-use liftoff_adapters::liftoff_file::{self, LiftoffFile, ModelFile};
+use liftoff_adapters::liftoff_file::{self, LiftoffFile, ModelFile, Variant};
 
 /// They use JX airfoils, because there is no permission yet to ship the original ones.
 pub fn files() -> Vec<ModelFile> {
@@ -16,6 +16,17 @@ pub fn new_model(name: String) -> ModelFile {
     ModelFile {
         name,
         ..start_from(include_str!("../samples/new-model.liftoff"))
+    }
+}
+
+/// Copies the values of `source`, but not its description.
+pub fn new_variant(name: String, source: Option<Variant>) -> Variant {
+    let source = source.unwrap_or_else(|| new_model(name.clone()).variants.swap_remove(0));
+    Variant {
+        id: uuid::Uuid::new_v4().to_string(),
+        name,
+        description: None,
+        ..source
     }
 }
 

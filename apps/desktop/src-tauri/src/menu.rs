@@ -41,6 +41,7 @@ pub struct Labels {
     zoom_reset: String,
     theme: String,
     model: String,
+    model_details: String,
     insert_break: String,
     delete_break: String,
     window: String,
@@ -133,6 +134,8 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
         .fullscreen_with_text(&labels.fullscreen)
         .build()?;
     let model = SubmenuBuilder::new(app, &labels.model)
+        .item(&item("modelDetails", &labels.model_details, None)?)
+        .separator()
         .item(&item(
             "insertBreak",
             &labels.insert_break,

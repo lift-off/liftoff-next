@@ -98,6 +98,18 @@ pub fn create_model(state: State<AppState>, name: String) -> OpenModel {
     state.documents().open_unsaved(samples::new_model(name))
 }
 
+/// Copies the values of `source`. Without it, the variant starts like a new model.
+#[tauri::command]
+pub fn create_variant(name: String, source: Option<Variant>) -> Variant {
+    samples::new_variant(name, source)
+}
+
+/// Keeps the description for the next time the model is saved.
+#[tauri::command]
+pub fn describe_model(state: State<AppState>, id: DocumentId, description: String) {
+    state.documents().describe(id, &description);
+}
+
 /// Finds airfoils of the model and of the library. An empty text finds all.
 #[tauri::command(async)]
 pub fn search_airfoils(

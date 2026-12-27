@@ -65,6 +65,7 @@ struct Stored {
 pub struct OpenModel {
     pub id: DocumentId,
     pub name: String,
+    pub description: Option<String>,
     pub variants: Vec<Variant>,
     /// Airfoils that a section names, but that nobody has.
     pub missing_airfoils: Vec<String>,
@@ -199,6 +200,13 @@ impl Documents {
 
     pub fn close(&mut self, id: DocumentId) {
         self.open.remove(&id);
+    }
+
+    /// The next `save` writes the description. An empty one leaves no trace in the file.
+    pub fn describe(&mut self, id: DocumentId, description: &str) {
+        if let Some(document) = self.open.get_mut(&id) {
+            document.file.description = (!description.is_empty()).then(|| description.to_owned());
+        }
     }
 
     pub fn path(&self, id: DocumentId) -> Option<&Path> {
@@ -445,6 +453,7 @@ fn view(id: DocumentId, document: &Document, library: &AirfoilLibrary) -> OpenMo
     OpenModel {
         id,
         name: document.file.name.clone(),
+        description: document.file.description.clone(),
         variants,
         missing_airfoils: missing_airfoils(&document.file, library),
         is_saved: document.stored.is_some(),
@@ -655,6 +664,32 @@ pub mod tests {
         let airfoils = &documents.open[&model.id].file.airfoils;
         assert!(airfoils.keys().eq(["JX-GT3-100"]));
         assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn variants_and_descriptions_are_saved() {
+        let folder = TestFolder::new();
+        let path = folder.file("a.liftoff");
+        let mut documents = test_documents();
+        let model = sample(&mut documents);
+        let original = &model.variants[0];
+        let copy = samples::new_variant("Copy".to_owned(), Some(original.clone()));
+        let fresh = samples::new_variant("Fresh".to_owned(), None);
+        assert_eq!(copy.wing, original.wing);
+        documents.describe(model.id, "For the slope");
+        documents
+            .save(model.id, vec![copy.clone(), fresh], &path, false)
+            .unwrap();
+
+        let opened = test_documents().open(&path, &[]).unwrap();
+        assert_eq!(opened.description.as_deref(), Some("For the slope"));
+        let names = opened.variants.iter().map(|v| v.name.as_str());
+        assert!(names.eq(["Copy", "Fresh"]));
+
+        documents.describe(model.id, "");
+        documents.save(model.id, vec![copy], &path, false).unwrap();
+        let opened = test_documents().open(&path, &[]).unwrap();
+        assert_eq!((opened.description, opened.variants.len()), (None, 1));
     }
 
     #[test]
