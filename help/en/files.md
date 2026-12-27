@@ -66,7 +66,19 @@ Liftoff compares the panel breaks in their order, starting at the root.
 
 - Under "Models", each card has a button "…". It renames, copies or deletes a model. A right click on the card works too. The copy is in the same folder.
 - "Send by E-Mail…" in the menu "File" opens a new e-mail and shows you the file. Drag it into the e-mail. Whoever gets it only needs Liftoff, because the airfoils are included.
-- The menu "File" can delete the open model too. Liftoff closes the model and moves its file to the trash. You can get it back from there until you empty it. An old .mdl file that the model came from stays.
+- The menu "File" can delete the open model too. Liftoff closes the model and moves its file to the trash. An old .mdl file that the model came from stays.
+
+<a id="restore"></a>
+## Bring back what you deleted
+
+After you delete something, a message with "Undo" appears at the bottom. It brings back the model or your own airfoil as it was last saved. If there is another model with this name by now, the restored one gets a number.
+
+Later you can use the trash, until you empty it:
+
+- **Model:** Drag the file from the trash to your folder for models. "My models" shows where it is. Then open the page "Models" again.
+- **Your own airfoil:** Drag the file to the folder for your airfoils. The settings show it under "Storage". Then start Liftoff again.
+
+On a Mac, the entry "Put Back" is often missing in the trash. Dragging works all the same.
 
 <a id="wing-designer"></a>
 ## Wing Designer

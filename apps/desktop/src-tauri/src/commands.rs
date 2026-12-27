@@ -29,7 +29,7 @@ use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView};
 use crate::own_models::{self, OwnModel};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
-use crate::trash_can::move_to_trash;
+use crate::trash_can::DeletedFile;
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
 use crate::wing_designer::{self, Surface};
@@ -47,6 +47,13 @@ pub struct AppState {
     requested: Mutex<Vec<PathBuf>>,
     /// What the welcome page shows.
     old_liftoff: Mutex<OldLiftoff>,
+    /// The last one, for `undo_delete`.
+    deleted: Mutex<Option<Deleted>>,
+}
+
+enum Deleted {
+    Model(DeletedFile),
+    Airfoil { name: String, file: DeletedFile },
 }
 
 impl AppState {
@@ -59,6 +66,7 @@ impl AppState {
             airfoil_folders: Mutex::default(),
             requested: Mutex::default(),
             old_liftoff: Mutex::default(),
+            deleted: Mutex::default(),
         }
     }
 
@@ -76,6 +84,13 @@ impl AppState {
     }
 
     /// Remembers the file of the model, if it has one.
+    /// True if `undo_delete` can bring it back.
+    fn keep_deleted(&self, deleted: Option<Deleted>) -> bool {
+        let can_undo = deleted.is_some();
+        *lock(&self.deleted) = deleted;
+        can_undo
+    }
+
     fn is_own_model(&self, path: &PathBuf) -> bool {
         let folder = self.settings().model_folder().to_owned();
         let recent = lock(&self.recent).models().to_vec();
@@ -188,14 +203,35 @@ pub fn save_airfoil(
     documents.save_airfoil(id, &name, airfoil, is_new)
 }
 
-/// Moves an airfoil of the user to the trash. The models `users` keep a copy.
+/// Moves an airfoil of the user to the trash. The models `users` keep a copy. True if `undo_delete`
+/// can bring it back.
 #[tauri::command(async)]
 pub fn delete_airfoil(
     state: State<AppState>,
     name: String,
     users: Vec<DocumentId>,
-) -> Result<(), FileProblem> {
-    state.documents().delete_airfoil(&name, &users)
+) -> Result<bool, FileProblem> {
+    let file = state.documents().delete_airfoil(&name, &users)?;
+    Ok(state.keep_deleted(file.map(|file| Deleted::Airfoil { name, file })))
+}
+
+/// Brings back what the user deleted last. The copy in the trash stays.
+#[tauri::command(async)]
+pub fn undo_delete(state: State<AppState>) -> Result<(), FileProblem> {
+    let mut deleted = lock(&state.deleted);
+    match &*deleted {
+        None => return Err(FileProblem::Inaccessible),
+        Some(Deleted::Airfoil { name, file }) => state.documents().restore_airfoil(name, file)?,
+        Some(Deleted::Model(file)) => {
+            let path = file.restore()?;
+            // So the list also shows a model from another folder again.
+            if let Err(error) = lock(&state.recent).add(&path) {
+                eprintln!("cannot store the recent models: {error}");
+            }
+        }
+    }
+    *deleted = None;
+    Ok(())
 }
 
 /// The polars of an outline that is not stored yet. Empty if there is no useful result.
@@ -606,24 +642,28 @@ pub fn copy_model(
     Ok(copy)
 }
 
-/// Moves a file of the list "My models" to the trash. The model must not be open.
+/// Moves a file of the list "My models" to the trash. The model must not be open. True if
+/// `undo_delete` can bring it back.
 #[tauri::command(async)]
-pub fn delete_own_model(state: State<AppState>, path: PathBuf) -> Result<(), FileProblem> {
+pub fn delete_own_model(state: State<AppState>, path: PathBuf) -> Result<bool, FileProblem> {
     if !state.is_own_model(&path) || state.documents().id_of(&path).is_some() {
         return Err(FileProblem::Inaccessible);
     }
-    move_to_trash(&path)
+    let file = DeletedFile::delete(&path)?;
+    Ok(state.keep_deleted(file.map(Deleted::Model)))
 }
 
-/// Moves the file of a model to the trash and closes the model.
+/// Moves the file of a model to the trash and closes the model. True if `undo_delete` can bring the
+/// file back.
 #[tauri::command(async)]
-pub fn delete_model(state: State<AppState>, id: DocumentId) -> Result<(), FileProblem> {
+pub fn delete_model(state: State<AppState>, id: DocumentId) -> Result<bool, FileProblem> {
     let mut documents = state.documents();
-    if let Some(path) = documents.path(id).filter(|path| path.exists()) {
-        move_to_trash(path)?;
-    }
+    let file = match documents.path(id).filter(|path| path.exists()) {
+        Some(path) => DeletedFile::delete(path)?,
+        None => None,
+    };
     documents.close(id);
-    Ok(())
+    Ok(state.keep_deleted(file.map(Deleted::Model)))
 }
 
 /// Shows the file of a saved model in the file manager of the system.

@@ -44,6 +44,7 @@ import {
   setMenu,
   showHelp,
   showModelFile,
+  undoDelete,
   showWindow,
 } from "./backend.ts";
 import type { Airfoil, AirfoilImport, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, Settings } from "./backend.ts";
@@ -80,6 +81,7 @@ import { ReportPage } from "./reports.ts";
 import { problemText, sectionName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
 import { Tour } from "./tour.ts";
+import { UndoNotice } from "./undonotice.ts";
 import { UpdateCard } from "./updates.ts";
 import { Welcome } from "./welcome.ts";
 import { ZOOM_STEP } from "./zoom.ts";
@@ -751,16 +753,35 @@ async function deleteOwnAirfoil(name: string): Promise<void> {
   const t = texts[language];
   if ((await ask(t.airfoilEditor.askDelete(name), [t.cancel, t.airfoilEditor.delete])) !== 1) return;
   const users = documents.filter((doc) => doc.variants.some(({ wing }) => wing.sections.some(({ airfoil }) => airfoil === name)));
+  let canUndo: boolean;
   try {
-    await deleteAirfoil(name, users.map(({ id }) => id));
+    canUndo = await deleteAirfoil(name, users.map(({ id }) => id));
   } catch (error) {
     await tell(problemOf(error));
     return;
   }
+  await showChangedLibrary();
+  if (canUndo) undoNotice.show(name, t);
+}
+
+async function showChangedLibrary(): Promise<void> {
   outlines.clear();
   await reloadAirfoils();
-  void airfoilPage.reload();
+  if (airfoilPage.isOpen) void airfoilPage.reload();
   update();
+}
+
+const undoNotice = new UndoNotice(() => void exclusively(bringBackDeleted));
+
+async function bringBackDeleted(): Promise<void> {
+  try {
+    await undoDelete();
+  } catch (error) {
+    await tell(problemOf(error));
+    return;
+  }
+  await showChangedLibrary();
+  await updateOwnFiles();
 }
 
 /** Imports airfoils into the library. The airfoil analysis then computes missing polars. */
@@ -868,10 +889,10 @@ async function deleteCurrentModel(): Promise<void> {
 /** Gives false if the model is still there. */
 async function deleteDocument(doc: ModelDocument): Promise<boolean> {
   const t = texts[language];
-  const question = doc.origin === "file" ? t.askDeleteModel(doc.name) : t.askDiscardModel(doc.name);
+  const question = doc.origin === "file" ? t.askDeleteModel(doc.name, doc.isUnsaved) : t.askDiscardModel(doc.name);
   if ((await ask(question, [t.modelDetails.delete, t.cancel])) !== 0) return false;
   try {
-    await deleteModel(doc.id);
+    if (await deleteModel(doc.id)) undoNotice.show(doc.savedName, t);
     return true;
   } catch (error) {
     await tell(problemOf(error));
@@ -885,9 +906,9 @@ async function deleteTarget({ doc, file }: ModelTarget): Promise<void> {
     return;
   }
   const t = texts[language];
-  if ((await ask(t.askDeleteModel(file.name), [t.modelDetails.delete, t.cancel])) !== 0) return;
+  if ((await ask(t.askDeleteModel(file.name, false), [t.modelDetails.delete, t.cancel])) !== 0) return;
   try {
-    await deleteOwnModel(file.path);
+    if (await deleteOwnModel(file.path)) undoNotice.show(file.name, t);
   } catch (error) {
     await tell(problemOf(error));
   }

@@ -94,6 +94,7 @@ fn main() {
             commands::copy_model,
             commands::delete_model,
             commands::delete_own_model,
+            commands::undo_delete,
             commands::show_model_file,
             commands::import_from_wing_designer,
             commands::export_to_wing_designer,

@@ -2492,3 +2492,36 @@ span.compared {
 .comparison-hint button {
   margin-top: 14px;
 }
+
+.undo-notice {
+  position: fixed;
+  z-index: 5;
+  bottom: 22px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(560px, 90vw);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px #0003;
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+}
+
+.undo-notice[hidden] {
+  display: none;
+}
+
+.undo-notice .link {
+  flex: none;
+  font-weight: 600;
+}
+
+.undo-notice .icon {
+  flex: none;
+  background: transparent;
+  font-size: 17px;
+}
