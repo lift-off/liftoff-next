@@ -8,7 +8,7 @@ Mit Liftoff legst du ein Segelflugmodell aus: Du beginnst mit wenigen Zahlen, un
 2. Ändere rechts die Spannweite. Unten ändern sich die Werte sofort mit.
 3. Wechsle links die Ansicht: Auslegung, Form, Schwerpunkt, Leistung, Holm und Steckung zeigen immer denselben Flügel.
 4. Mit «Widerrufen» kommst du jederzeit zurück.
-5. «‹ Modelle» links oben führt zurück zu allen Modellen.
+5. «Modelle» links oben führt zurück zu allen Modellen.
 
 Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
 

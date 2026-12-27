@@ -8,7 +8,7 @@ With Liftoff you design a model glider: you begin with a few numbers, and Liftof
 2. Change the wingspan on the right. The values below change at once.
 3. Switch the view on the left: Quick design, Shape, Center of gravity, Performance, Spar and Joiner always show the same wing.
 4. "Undo" takes you back at any time.
-5. "‹ Models" at the top left takes you back to all models.
+5. "Models" at the top left takes you back to all models.
 
 There is no button to calculate. Every change calculates everything again.
 

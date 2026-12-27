@@ -51,10 +51,11 @@ The button "…" next to them opens "Model and variants". Here you can:
 "Cancel" leaves everything as it was. The changes reach the file only when you save.
 
 <a id="send"></a>
-## Send and delete
+## Rename, copy, send and delete
 
+- Under "Models", each card has a button "…". It renames, copies or deletes a model. A right click on the card works too. The copy is in the same folder.
 - "Send by E-Mail…" in the menu "File" opens a new e-mail and shows you the file. Drag it into the e-mail. Whoever gets it only needs Liftoff, because the airfoils are included.
-- "Delete Model…" closes the model and moves its file to the trash. You can get it back from there until you empty it. An old .mdl file that the model came from stays.
+- The menu "File" can delete the open model too. Liftoff closes the model and moves its file to the trash. You can get it back from there until you empty it. An old .mdl file that the model came from stays.
 
 <a id="wing-designer"></a>
 ## Wing Designer

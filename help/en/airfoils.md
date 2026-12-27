@@ -12,7 +12,7 @@ Root and tip need an airfoil of their own. At a panel break you can choose "Blen
 <a id="library"></a>
 ## Browse without a model
 
-On the "Models" page, switch to "Airfoils" at the top left. Here you search, look at and edit airfoils without opening a model. To use an airfoil, open a model first. The speeds next to the Reynolds numbers are for a chord of 200 mm here.
+"Airfoils" is always at the bottom left, also when no model is open. Then you search, look at and edit airfoils without opening a model. To use an airfoil, open a model first. The speeds next to the Reynolds numbers are for a chord of 200 mm then.
 
 <a id="reynolds"></a>
 ## Reynolds number

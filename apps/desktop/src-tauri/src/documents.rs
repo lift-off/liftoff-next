@@ -252,6 +252,27 @@ impl Documents {
         }
     }
 
+    /// Saves the model with these variants a second time, under a free name in `folder`. The copy
+    /// is open afterwards.
+    pub fn copy(
+        &mut self,
+        id: DocumentId,
+        name: &str,
+        variants: Vec<Variant>,
+        folder: &Path,
+    ) -> Result<OpenModel, FileProblem> {
+        let document = self.open.get(&id).ok_or(FileProblem::Inaccessible)?;
+        let mut file = document.file.clone();
+        file.id = uuid::Uuid::new_v4().to_string();
+        fs::create_dir_all(folder)?;
+        let copy = self.open_unsaved(file);
+        let saved = self.save(copy.id, variants, &free_place(folder, name), false);
+        if saved.is_err() {
+            self.close(copy.id);
+        }
+        saved
+    }
+
     pub fn close(&mut self, id: DocumentId) {
         self.open.remove(&id);
     }
@@ -1101,6 +1122,27 @@ pub mod tests {
         let found = serde_json::to_value(found.unwrap()).unwrap();
         assert_eq!(found["hits"][0]["name"], mine);
         assert_eq!(found["hits"][0]["isInModel"], false);
+    }
+
+    #[test]
+    fn a_copy_is_a_model_of_its_own() {
+        let folder = TestFolder::new();
+        let mut documents = test_documents();
+        let original = sample(&mut documents);
+        let mut copy = || {
+            let variants = original.variants.clone();
+            documents.copy(original.id, "Copy", variants, &folder.file("models"))
+        };
+        assert_eq!(copy().unwrap().name, "Copy");
+        assert_eq!(copy().unwrap().name, "Copy 2");
+        let id_of = |name: &str| {
+            let content = fs::read(folder.file("models").join(name)).unwrap();
+            let LiftoffFile::Model(file) = liftoff_file::read(&content).unwrap() else {
+                panic!("{name} is no model");
+            };
+            file.id
+        };
+        assert_ne!(id_of("Copy.liftoff"), id_of("Copy 2.liftoff"));
     }
 
     #[test]

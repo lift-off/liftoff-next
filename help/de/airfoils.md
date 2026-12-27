@@ -12,7 +12,7 @@ Wurzel und Randbogen brauchen ein eigenes Profil. Bei einem Knick kannst du «Ü
 <a id="library"></a>
 ## Ohne Modell nachschauen
 
-Unter «Modelle» wechselst du oben links zu «Profile». Hier suchst, betrachtest und bearbeitest du Profile, ohne ein Modell zu öffnen. Einsetzen kannst du ein Profil nur in einem geöffneten Modell. Das Tempo bei den Re-Zahlen gilt hier für 200 mm Flügeltiefe.
+«Profile» steht immer unten links, auch wenn kein Modell offen ist. Dann suchst, betrachtest und bearbeitest du Profile, ohne ein Modell zu öffnen. Einsetzen kannst du ein Profil nur in einem geöffneten Modell. Das Tempo bei den Re-Zahlen gilt dann für 200 mm Flügeltiefe.
 
 <a id="reynolds"></a>
 ## Re-Zahl

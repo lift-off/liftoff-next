@@ -22,7 +22,8 @@ const STEPS: Step[] = [
   { view: "performance", target: "#panel" },
   { view: "spar", target: "#inspector" },
   { view: "wingJoiner", target: "#inspector" },
-  { target: "#pages" },
+  { target: "#show-reports" },
+  { target: "#show-airfoils" },
   { target: "#help-place" },
 ];
 

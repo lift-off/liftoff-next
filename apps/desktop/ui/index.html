@@ -10,20 +10,22 @@
   </head>
   <body>
     <nav id="sidebar" class="sidebar" data-tauri-drag-region>
-      <button id="show-models" type="button"></button>
-      <label id="model-name" class="model-name">
-        <input id="title" type="text" maxlength="80" autocomplete="off" spellcheck="false" />
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3L13 5.5L6 12.5L3 13L3.5 10Z" /></svg>
-      </label>
-      <div class="variant-row">
-        <select id="variants"></select>
-        <button id="edit-details" type="button" class="icon">…</button>
+      <div id="show-models" class="sidebar-group"></div>
+      <div id="model-nav">
+        <label id="model-name" class="model-name">
+          <input id="title" type="text" maxlength="80" autocomplete="off" spellcheck="false" />
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3L13 5.5L6 12.5L3 13L3.5 10Z" /></svg>
+        </label>
+        <div class="variant-row">
+          <select id="variants"></select>
+          <button id="edit-details" type="button" class="icon">…</button>
+        </div>
+        <div id="views" class="sidebar-group" role="group"></div>
       </div>
-      <div id="views" class="sidebar-group" role="group"></div>
-      <div id="pages" class="sidebar-group"></div>
       <div id="sidebar-end" class="sidebar-end">
         <button id="mode-note" type="button" hidden></button>
       </div>
+      <div id="show-airfoils" class="sidebar-group"></div>
     </nav>
     <div id="model" class="content">
       <header class="toolbar" data-tauri-drag-region>

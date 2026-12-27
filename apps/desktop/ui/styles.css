@@ -189,10 +189,12 @@ button:disabled {
 }
 
 #show-models {
-  align-self: flex-start;
-  padding: 0 8px;
-  background: transparent;
-  color: var(--primary);
+  margin-top: 0;
+}
+
+#model-nav {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
 }
 
 .variant-row {
@@ -210,7 +212,7 @@ button:disabled {
   margin-top: 10px;
 }
 
-.sidebar-group + .sidebar-group {
+#show-airfoils {
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
@@ -235,7 +237,6 @@ button:disabled {
   stroke-linejoin: round;
 }
 
-#show-models:hover,
 .sidebar-group button:hover {
   background: #7f8fa91f;
 }
@@ -257,8 +258,6 @@ button:disabled {
 }
 
 /* The window buttons lie over the left end of the toolbar. */
-[data-os="mac"] #models > .toolbar,
-[data-os="mac"] #sidebar[hidden] ~ #airfoils > .toolbar,
 [data-os="mac"] .help > .toolbar {
   padding-left: 88px;
 }
@@ -334,7 +333,27 @@ button:disabled {
   margin-bottom: 14px;
 }
 
-.model-cards button {
+.model-card {
+  position: relative;
+  min-width: 0;
+  display: grid;
+}
+
+.model-cards .card-menu {
+  position: absolute;
+  right: 10px;
+  bottom: 13px;
+  min-height: 28px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+
+.model-card > button > b,
+.model-card > button > small {
+  margin-right: 54px;
+}
+
+.model-card > button:not(.card-menu) {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -347,7 +366,7 @@ button:disabled {
   white-space: normal;
 }
 
-.model-cards button:hover {
+.model-card > button:not(.card-menu):hover {
   border-color: var(--primary);
   background: var(--surface);
 }
@@ -412,10 +431,6 @@ button:disabled {
   padding: 2px;
   border-radius: 15px;
   background: var(--control);
-}
-
-.overview-switch {
-  margin: 0;
 }
 
 .segments button {
@@ -539,6 +554,49 @@ dialog {
 
 .model-details form > button {
   justify-self: start;
+}
+
+.text-question input {
+  width: 100%;
+  height: 32px;
+  margin-bottom: 18px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--control);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.text-question p {
+  margin-bottom: 8px;
+}
+
+.context-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px #0003;
+}
+
+.context-menu button {
+  display: block;
+  width: 100%;
+  padding: 0 10px;
+  background: transparent;
+  text-align: left;
+}
+
+.context-menu button:hover,
+.context-menu button:focus-visible {
+  background: var(--selected);
 }
 
 dialog::backdrop {
