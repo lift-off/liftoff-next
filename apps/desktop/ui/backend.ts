@@ -201,10 +201,14 @@ export interface Preferences {
 export interface Settings extends Preferences {
   /** Where the file dialogs start. `null` means: where the system suggests. */
   modelFolder: string | null;
+  /** Where models go without a dialog. */
+  modelTarget: string;
   /** Airfoils that the user imported. */
   airfoilFolder: string;
   isDefaultAirfoilFolder: boolean;
   automaticUpdates: boolean;
+  /** The user has left the welcome page. */
+  isWelcomed: boolean;
 }
 
 export interface AvailableUpdate {
@@ -230,9 +234,47 @@ export interface About {
 
 export type Folder = "models" | "airfoils";
 
+export interface FailedFile {
+  fileName: string;
+  problem: FileProblem;
+}
+
 export interface OpenedFiles {
   models: OpenModel[];
-  failed: { fileName: string; problem: FileProblem }[];
+  failed: FailedFile[];
+}
+
+/** What the user can copy from the old Liftoff. */
+export interface OldLiftoff {
+  models: OldModel[];
+  /** Only the ones that the library does not have. */
+  airfoils: { name: string; /** The library has another airfoil with this name. */ isChanged: boolean }[];
+  failed: FailedFile[];
+}
+
+export interface OldModel {
+  name: string;
+  /** The first one. */
+  variant: Variant;
+  variantCount: number;
+  missingAirfoils: string[];
+  /** The new folder has a model with this name. */
+  isPresent: boolean;
+  /** Of the first variant, as the old Liftoff calculates. */
+  before: KeyFigures;
+  now: KeyFigures;
+}
+
+export interface KeyFigures {
+  safeCenterOfGravityMm?: number;
+  bestGlideRatio?: number;
+}
+
+export interface CopiedFiles extends OpenedFiles {
+  /** Positions of the models that could not be copied. */
+  failedModels: number[];
+  /** Names in the library. */
+  airfoils: string[];
 }
 
 /** A model that the user worked on before. */
@@ -405,7 +447,20 @@ export const airfoilDetails = (id: number, name: string, chordMm: number) =>
   invoke<AirfoilDetails | null>("airfoil_details", { id, name, chordMm });
 
 /** Lets the user choose files. */
-export const openFiles = (onlyOld: boolean) => invoke<OpenedFiles>("open_files", { onlyOld });
+export const openFiles = () => invoke<OpenedFiles>("open_files");
+
+/** `null` if there is nothing to copy on this computer. `ownVersion` marks the name of a changed airfoil. */
+export const findOldLiftoff = (ownVersion: string) => invoke<OldLiftoff | null>("find_old_liftoff", { ownVersion });
+
+/** Lets the user choose a folder. `null` means canceled. */
+export const chooseOldLiftoff = (ownVersion: string) => invoke<OldLiftoff | null>("choose_old_liftoff", { ownVersion });
+
+/** `models` are positions in the last list. Rejects with a `FileProblem`. */
+export const copyOldLiftoff = (models: number[], withAirfoils: boolean, ownVersion: string) =>
+  invoke<CopiedFiles>("copy_old_liftoff", { models, withAirfoils, ownVersion });
+
+/** The welcome page does not appear again by itself. */
+export const endWelcome = () => invoke<void>("end_welcome");
 
 /** Without the open models. The last one comes first. */
 export const recentModels = () => invoke<RecentModel[]>("recent_models");

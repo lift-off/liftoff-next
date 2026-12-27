@@ -99,7 +99,28 @@ parameters=
 ```
 
 - `landing_page/umstieg/liftoff-umstieg.html` only forwards to the page `/umstieg/`. It has no script.
-- The page works in old browsers and over plain HTTP, so idev.ch must not force HTTPS for `wupdate.ini` and `/umstieg/`.
+- The old Liftoff has no TLS, and the page has to work in the browsers of Windows XP. So idev.ch must serve `wupdate.ini` and `/umstieg/` over plain HTTP. On 2026-12-27 it redirected `wupdate.ini` to HTTPS, so the update check probably fails without a message until this changes.
+- The redirect is the switch "Alle Anfragen automatisch auf https:// weiterleiten (SSL forcieren)" in the Hostpoint Control Panel, under Websites, idev.ch. It knows no exceptions. A `.htaccess` in the document root `www/idev.ch` takes its place:
+
+  ```
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{REQUEST_URI} !^/sites/default/files/downloads/liftoff/
+  RewriteCond %{REQUEST_URI} !^/umstieg/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  ```
+
+  Hostpoint does not document how a rule sees HTTPS. If neither condition works there, HTTPS pages redirect to themselves. So the order matters:
+
+  1. There seems to be no `.htaccess` yet, but the file manager may hide it. Check again. If there is one, save it and add these rules at the top.
+  2. Put the rules into a new folder `www/idev.ch/https-test` with an empty `index.html`. `curl -I https://www.idev.ch/https-test/` must show 200, not 301. Delete the folder.
+  3. Put the rules into the document root. The switch is still on, so nothing changes for visitors.
+  4. Turn the switch off.
+  5. `curl -I` must show 200 for `http://www.idev.ch/umstieg/liftoff-umstieg.html` and for `wupdate.ini`, 301 for `http://www.idev.ch/` and 200 for `https://www.idev.ch/`.
+
+  Way back: turn the switch on again. Then delete the `.htaccess` or restore the old one.
+- The deployment of the website leaves the `.htaccess` on the server alone. Do not add one to `landing_page` without these exceptions.
 - Everyone with an old Liftoff sees the hint as soon as `wupdate.ini` changes. So this file changes last, and only when Marc says so: after the release, the import of old models at the first start, and a test with the real old Liftoff.
 - The domain must stay with Marc.
 

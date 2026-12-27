@@ -91,7 +91,7 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 
 Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
-- An import always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
+- An opened `.mdl` file always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
 - Saving a model under another name gives a copy with its own `id`. A model that starts from a sample gets its own `id` too.
 - The app writes to a temporary file first and then replaces the old one. A crash never leaves half a model.
 - If another program changed the file since Liftoff read it, Liftoff asks before it overwrites the file.
@@ -116,6 +116,19 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 | `uuid` | Random ids for models. Small and widely used |
 | `serde_json` | Settings file. The file formats use it anyway |
 | `tauri-plugin-updater` | Checks the signature of an update and installs it on each system. Part of Tauri. It brings an HTTP client, but no TLS of its own |
+
+### First start and old models
+
+Decided by Marc: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `old_liftoff.rs`, `welcome.ts` and `tour.ts`.
+
+- The first start shows a welcome page. If the old Liftoff left files on this computer, it offers to copy them. Otherwise it greets a new user. Leaving the page stores `isWelcomed` in the settings.
+- Only on Windows does Liftoff know where to look: `%APPDATA%\LiftOff\Models` and `STEPFOUR\airfoils` in the common program files, also in the `VirtualStore` of the user. Elsewhere the user chooses a folder with copies. It is searched three levels deep.
+- Own and shipped airfoils lie in the same old folder. An airfoil belongs to the user if the library has none with the same name, coordinates and polars.
+- A changed airfoil with a known name comes as "RG 15 (own version)", and the copied models use it. The shipped one stays.
+- The models go to the folder for models from the settings, or to `Liftoff` in the documents. Nothing is replaced, a second copy gets a number.
+- The page compares center of gravity and best glide ratio of the first variant in both calculation modes. The user can keep the classic mode.
+- New users get four hints next to the real controls. The app stays usable, and a hint disappears with its control. The help menu starts the tour and the welcome page again.
+- The VirtualStore and the whole way on Windows are not tested yet.
 
 ### Settings and small windows
 

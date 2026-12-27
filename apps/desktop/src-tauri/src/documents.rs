@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
-    AirfoilLibrary, ImportFailure, ImportReport, copy_airfoils, import_files, import_folder,
+    AirfoilLibrary, ImportFailure, ImportReport, OwnAirfoil, Renamed, copy_airfoils, import_files,
+    import_folder, import_own_versions,
 };
 use liftoff_adapters::legacy::{
     AirfoilNameMatch, ImportError, ImportNote, find_airfoil_name, import_airfoil, import_model,
@@ -25,6 +26,7 @@ use crate::sweep::{fill_missing_offsets, remove_filled_offsets};
 
 pub const MODEL_EXTENSION: &str = "liftoff";
 pub const OLD_MODEL_EXTENSION: &str = "mdl";
+pub const OLD_AIRFOIL_EXTENSION: &str = "airfoil";
 
 pub type DocumentId = u32;
 
@@ -125,6 +127,22 @@ pub enum FileProblem {
     Invalid,
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FailedFile {
+    pub file_name: String,
+    pub problem: FileProblem,
+}
+
+impl FailedFile {
+    pub fn new(path: &Path, problem: FileProblem) -> Self {
+        Self {
+            file_name: file_name(path),
+            problem,
+        }
+    }
+}
+
 impl From<io::Error> for FileProblem {
     fn from(_: io::Error) -> Self {
         Self::Inaccessible
@@ -176,16 +194,8 @@ impl Documents {
         if has_extension(&path, OLD_MODEL_EXTENSION) {
             let folders = [usual_airfoil_folders(&path), airfoil_folders.to_vec()].concat();
             let airfoils = OldAirfoils::new(&folders);
-            let imported = import_model(&content, &stem(&path), |name| {
-                airfoils.find(name).or_else(|| self.library.load(name).ok())
-            })
-            .map_err(|error| match error {
-                ImportError::NoUsableVariant => FileProblem::NoWing,
-                _ => FileProblem::Unreadable,
-            })?;
-            let mut notes: Vec<Note> = imported.notes.iter().filter_map(note).collect();
-            notes.extend(imported.file.airfoils.iter().filter_map(unclear_outline));
-            return Ok(self.add(imported.file, None, folder, notes));
+            let old = read_old_model(&path, &content, &airfoils, &self.library)?;
+            return Ok(self.add(old.file, None, folder, old.notes));
         }
         match liftoff_file::read(&content) {
             Ok(LiftoffFile::Model(file)) => {
@@ -194,6 +204,34 @@ impl Documents {
             Ok(LiftoffFile::Airfoil(_)) => Err(FileProblem::Unreadable),
             Err(ReadError::NewerVersion(_)) => Err(FileProblem::NewerVersion),
             Err(_) => Err(FileProblem::Unreadable),
+        }
+    }
+
+    /// Imports an old model and saves it to `folder` under a free name.
+    ///
+    /// `renamed` are the airfoils that got another name in the library, so that the model uses the
+    /// same ones as before.
+    pub fn copy_old_model(
+        &mut self,
+        path: &Path,
+        airfoils: &OldAirfoils,
+        renamed: &[Renamed],
+        folder: &Path,
+    ) -> Result<OpenModel, FileProblem> {
+        let mut old = read_old_model(path, &fs::read(path)?, airfoils, &self.library)?;
+        rename_airfoils(&mut old.file, renamed);
+        fs::create_dir_all(folder)?;
+        let place = free_place(folder, &old.file.name);
+        let model = self.add(old.file, None, None, old.notes);
+        match self.save(model.id, model.variants, &place, false) {
+            Ok(saved) => Ok(OpenModel {
+                notes: model.notes,
+                ..saved
+            }),
+            Err(problem) => {
+                self.close(model.id);
+                Err(problem)
+            }
         }
     }
 
@@ -345,6 +383,26 @@ impl Documents {
         Ok(report)
     }
 
+    /// Imports airfoils of the old Liftoff. A changed one gets a name with the `label`.
+    pub fn import_own_airfoils(
+        &mut self,
+        airfoils: &[OwnAirfoil],
+        label: &str,
+    ) -> io::Result<ImportReport> {
+        let paths: Vec<_> = airfoils
+            .iter()
+            .map(|airfoil| airfoil.path.clone())
+            .collect();
+        let own = &self.airfoil_folders.own;
+        let report = import_own_versions(&paths, &self.library, own, label)?;
+        self.library = open_library(&self.airfoil_folders)?;
+        Ok(report)
+    }
+
+    pub fn library(&self) -> &AirfoilLibrary {
+        &self.library
+    }
+
     /// Adds polars to an airfoil that has none, in the library and in all open models.
     pub fn add_polars(&mut self, name: &str, polars: &[Polar]) -> Result<(), ImportFailure> {
         if let Ok(mut airfoil) = self.library.load(name)
@@ -484,12 +542,12 @@ fn unclear_outline((name, airfoil): (&String, &Airfoil)) -> Option<Note> {
     })
 }
 
-fn airfoil_names(variants: &[Variant]) -> BTreeSet<String> {
+pub fn airfoil_names(variants: &[Variant]) -> BTreeSet<String> {
     let sections = variants.iter().flat_map(|v| &v.wing.sections);
     sections.filter_map(|s| s.airfoil.clone()).collect()
 }
 
-fn missing_airfoils(file: &ModelFile, library: &AirfoilLibrary) -> Vec<String> {
+pub fn missing_airfoils(file: &ModelFile, library: &AirfoilLibrary) -> Vec<String> {
     airfoil_names(&file.variants)
         .into_iter()
         .filter(|name| !file.airfoils.contains_key(name))
@@ -508,6 +566,69 @@ fn add_used_library_airfoils(file: &mut ModelFile, library: &AirfoilLibrary) {
     }
 }
 
+pub struct OldModel {
+    pub file: ModelFile,
+    pub notes: Vec<Note>,
+}
+
+/// The airfoils come from `airfoils` and then from the library.
+pub fn read_old_model(
+    path: &Path,
+    content: &[u8],
+    airfoils: &OldAirfoils,
+    library: &AirfoilLibrary,
+) -> Result<OldModel, FileProblem> {
+    let imported = import_model(content, &stem(path), |name| {
+        airfoils.find(name).or_else(|| library.load(name).ok())
+    })
+    .map_err(|error| match error {
+        ImportError::NoUsableVariant => FileProblem::NoWing,
+        _ => FileProblem::Unreadable,
+    })?;
+    let mut notes: Vec<Note> = imported.notes.iter().filter_map(note).collect();
+    notes.extend(imported.file.airfoils.iter().filter_map(unclear_outline));
+    Ok(OldModel {
+        file: imported.file,
+        notes,
+    })
+}
+
+fn rename_airfoils(file: &mut ModelFile, renamed: &[Renamed]) {
+    for name in airfoil_names(&file.variants) {
+        let to = renamed.iter().find(|renamed| {
+            matches!(
+                find_airfoil_name(&name, &[&renamed.from]),
+                AirfoilNameMatch::Found(_)
+            )
+        });
+        let Some(Renamed { to, .. }) = to else {
+            continue;
+        };
+        if let Some(airfoil) = file.airfoils.remove(&name) {
+            file.airfoils.insert(to.clone(), airfoil);
+        }
+        let sections = file.variants.iter_mut().flat_map(|v| &mut v.wing.sections);
+        for section in sections {
+            if section.airfoil.as_ref() == Some(&name) {
+                section.airfoil = Some(to.clone());
+            }
+        }
+    }
+}
+
+/// Where the copy of an old model goes if nothing is in the way.
+pub fn place_in(folder: &Path, name: &str) -> PathBuf {
+    folder.join(format!("{name}.{MODEL_EXTENSION}"))
+}
+
+fn free_place(folder: &Path, name: &str) -> PathBuf {
+    let numbered = (2..).map(|number| place_in(folder, &format!("{name} {number}")));
+    std::iter::once(place_in(folder, name))
+        .chain(numbered)
+        .find(|place| !place.exists())
+        .expect("there is always another number")
+}
+
 /// The old Liftoff keeps its airfoils in a folder next to the models.
 fn usual_airfoil_folders(model: &Path) -> Vec<PathBuf> {
     let folder = model.parent().unwrap_or(Path::new("."));
@@ -519,23 +640,30 @@ fn usual_airfoil_folders(model: &Path) -> Vec<PathBuf> {
 }
 
 /// `.airfoil` files of the old Liftoff. The file name is the name of the airfoil.
-struct OldAirfoils {
+#[derive(Default)]
+pub struct OldAirfoils {
     files: BTreeMap<String, PathBuf>,
 }
 
 impl OldAirfoils {
     fn new(folders: &[PathBuf]) -> Self {
+        // A folder that does not exist has no airfoils.
+        let entries = folders.iter().flat_map(fs::read_dir).flatten().flatten();
+        let paths = entries.map(|entry| entry.path());
+        Self::from_files(paths.filter(|path| has_extension(path, OLD_AIRFOIL_EXTENSION)))
+    }
+
+    /// If two files have the same name, the first one counts.
+    pub fn from_files(paths: impl IntoIterator<Item = PathBuf>) -> Self {
         let mut files = BTreeMap::new();
-        for folder in folders {
-            // A folder that does not exist has no airfoils.
-            for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
-                let path = entry.path();
-                if has_extension(&path, "airfoil") {
-                    files.entry(stem(&path)).or_insert(path);
-                }
-            }
+        for path in paths {
+            files.entry(stem(&path)).or_insert(path);
         }
         Self { files }
+    }
+
+    pub fn files(&self) -> impl Iterator<Item = &PathBuf> {
+        self.files.values()
     }
 
     fn find(&self, name: &str) -> Option<Airfoil> {
@@ -564,9 +692,14 @@ pub fn write_file(path: &Path, content: &[u8]) -> io::Result<()> {
     result
 }
 
-fn has_extension(path: &Path, extension: &str) -> bool {
+pub fn has_extension(path: &Path, extension: &str) -> bool {
     let found = path.extension().and_then(OsStr::to_str);
     found.is_some_and(|e| e.eq_ignore_ascii_case(extension))
+}
+
+pub fn file_name(path: &Path) -> String {
+    let name = path.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
 }
 
 fn stem(path: &Path) -> String {
@@ -601,7 +734,7 @@ pub mod tests {
         }
     }
 
-    fn folders(own: PathBuf) -> AirfoilFolders {
+    pub fn folders(own: PathBuf) -> AirfoilFolders {
         let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/airfoils");
         AirfoilFolders { shipped, own }
     }
@@ -617,7 +750,7 @@ pub mod tests {
         Documents::with_library(library().clone(), folders(PathBuf::from("no own airfoils")))
     }
 
-    fn old_models() -> Vec<PathBuf> {
+    pub fn old_models() -> Vec<PathBuf> {
         let folder =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../adapters/tests/legacy_models");
         let entries = fs::read_dir(folder).unwrap();

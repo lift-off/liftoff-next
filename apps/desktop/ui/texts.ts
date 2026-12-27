@@ -536,6 +536,8 @@ const de = {
     help: "Hilfe",
     helpHere: "Hilfe zu dieser Ansicht",
     firstSteps: "Erste Schritte",
+    tour: "Rundgang",
+    welcome: "Willkommen",
   },
 };
 
@@ -1075,6 +1077,8 @@ const en: Texts = {
     help: "Help",
     helpHere: "Help for This View",
     firstSteps: "First Steps",
+    tour: "Tour",
+    welcome: "Welcome",
   },
 };
 
