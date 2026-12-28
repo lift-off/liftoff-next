@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::SystemTime;
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
@@ -17,7 +16,7 @@ use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Polar, Section, V
 use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::units::Millimeters;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, State, Wry};
+use tauri::{AppHandle, Emitter, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
@@ -992,24 +991,21 @@ pub fn open_link(url: String) -> Result<(), FileProblem> {
     Ok(open_in_system(OsStr::new(&url))?)
 }
 
-/// Looks for an update if the last look is long enough ago. `None` if there is nothing to tell the
+/// Looks for an update if the user has not turned this off. `None` if there is nothing to tell the
 /// user, also when the look failed.
 #[tauri::command]
-pub async fn automatic_update(
-    app: AppHandle,
-    state: State<'_, AppState>,
-) -> Result<Option<AvailableUpdate>, FileProblem> {
-    let now = SystemTime::now();
-    let is_due = state.settings().settings().updates.is_check_due(now);
-    if !is_due || !updates::is_installed() {
-        return Ok(None);
+pub async fn automatic_update(app: AppHandle) -> Option<AvailableUpdate> {
+    let state = app.state::<AppState>();
+    if !state.settings().settings().updates.automatic {
+        return None;
     }
-    // Before the request, so that a computer without a network does not try again at every start.
-    change_settings(&state, |settings| settings.updates.note_check(now))?;
-    let found = updates::find(&app).await.unwrap_or_default();
-    let settings = state.settings();
-    let skipping = &settings.settings().updates;
-    Ok(found.filter(|update| !skipping.is_skipped(&update.version)))
+    let found = updates::find(&app).await.ok().flatten()?;
+    let is_skipped = state
+        .settings()
+        .settings()
+        .updates
+        .is_skipped(&found.version);
+    (!is_skipped).then_some(found)
 }
 
 /// Also gives a version that the user skipped. `None` if the app is up to date.
