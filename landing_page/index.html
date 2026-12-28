@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/style.css" />
     <script defer src="js/glider.js"></script>
+    <script type="module" src="js/test-flight.js"></script>
     <link rel="canonical" href="https://www.idev.ch/" />
     <link rel="alternate" hreflang="de" href="https://www.idev.ch/" />
     <link rel="alternate" hreflang="en" href="https://www.idev.ch/en.html" />
@@ -195,6 +196,59 @@
         </div>
       </section>
 
+      <section class="blueprint test-flight" id="test-flight">
+        <div class="container">
+          <h2>Probeflug am Bildschirm</h2>
+          <p class="intro">Ein schlecht getrimmter Segler pumpt und reisst ab. Bringst du ihn dazu, ruhig zu gleiten?</p>
+          <div class="flight-verdicts" aria-live="polite">
+            <p data-verdict="calm" hidden><strong>Gleitet ruhig</strong> Schwerpunkt und EWD passen zusammen.</p>
+            <p data-verdict="stalls"><strong>Pumpt und reisst ab</strong> Das Modell steigt, wird zu langsam und verliert den Auftrieb.</p>
+            <p data-verdict="tooSlow" hidden><strong>Fliegt zu langsam und pumpt</strong> Das Modell kommt dem Strömungsabriss nahe.</p>
+            <p data-verdict="tooFast" hidden><strong>Fliegt zu schnell</strong> Das Modell gleitet schneller, als es ausgelegt ist.</p>
+            <p data-verdict="divesIn" hidden><strong>Unterschneidet</strong> Das Modell nimmt die Nase nicht mehr hoch und fliegt in den Boden.</p>
+            <p data-verdict="barelyStable" hidden><strong>Kaum stabil</strong> Der Schwerpunkt liegt knapp vor dem Neutralpunkt. Eine Störung klingt kaum ab.</p>
+            <p data-verdict="unstable" hidden><strong>Instabil</strong> Der Schwerpunkt liegt hinter dem Neutralpunkt. Jede Störung wird grösser.</p>
+          </div>
+        </div>
+        <svg class="flight-sky" viewBox="-60 -350 1275 385" role="img" aria-label="Flugbahn eines Seglers von der Seite, gestartet auf 40 m Höhe">
+          <path class="flight-ground" d="M-400 0H2000" />
+          <path class="flight-path" d="M0 -280L19 -280L39 -281L57 -282L75 -285L92 -287L109 -290L124 -293L138 -296L151 -298L163 -299L175 -300L187 -299L198 -297L210 -293L222 -288L236 -282L251 -275L268 -268L287 -262L306 -256L328 -251L349 -249L372 -247L394 -248L415 -251L435 -255L454 -259L471 -265L486 -270L500 -275L513 -280L524 -283L534 -284L544 -283L554 -280L564 -275L575 -268L587 -259L602 -249L619 -238L638 -228L660 -218L683 -211L709 -207L734 -205L760 -206L784 -211L807 -217L828 -225L846 -234L861 -243L874 -251L885 -258L894 -263L903 -266L910 -265L917 -262L925 -257L933 -249L943 -240L954 -227L968 -212L984 -196L1005 -181L1029 -167L1056 -157L1085 -151L1115 -149L1145 -152L1173 -159L1190 -166" />
+          <path class="flight-stalled" d="M175 -300L187 -299L198 -297M524 -283L534 -284L544 -283L554 -280M894 -263L903 -266L910 -265L917 -262L925 -257" />
+          <g class="flight-ghosts"></g>
+          <g class="flight-glider" transform="translate(1056 -157) rotate(14)"><image href="img/test-flight-glider.svg" x="-80" y="-40" width="160" height="80" /></g>
+        </svg>
+        <div class="container">
+          <div class="flight-controls" hidden>
+            <label>
+              <span>Schwerpunkt</span>
+              <input type="range" name="center-of-gravity" min="0" max="6" value="3" autocomplete="off" />
+              <span class="flight-range"><span>vorn</span><span>hinten</span></span>
+            </label>
+            <label>
+              <span>EWD</span>
+              <input type="range" name="decalage" min="0" max="8" value="5" autocomplete="off" />
+              <span class="flight-range"><span>klein</span><span>gross</span></span>
+            </label>
+            <button class="button" type="button">Nochmals fliegen</button>
+          </div>
+          <ul class="flight-points">
+            <li>
+              <h3>Mit deinem Modell</h3>
+              <p>Liftoff fliegt das Modell, das du gerade offen hast. Du stellst Schwerpunkt, EWD und Gewicht ein.</p>
+            </li>
+            <li>
+              <h3>Gleiten oder anstechen</h3>
+              <p>Lass es ruhig gleiten oder drück es an und schau, ob es sich von selbst fängt.</p>
+            </li>
+            <li>
+              <h3>Mit Tipp zum Trimmen</h3>
+              <p>Nach jedem Flug sagt dir Liftoff, was du ändern kannst. Passt es, übernimmst du die Werte ins Modell.</p>
+            </li>
+          </ul>
+          <p class="flight-note">Rot heisst: Die Strömung reisst ab. Das Beispiel ist der Quasar E mit 3,3 m Spannweite, gerechnet mit dem Rechenkern von Liftoff und doppelt so schnell gezeigt. EWD heisst Einstellwinkeldifferenz. Der Probeflug ist eine Näherung ohne Kurven, Böen und Rumpf. Er ersetzt keinen vorsichtigen Erstflug und garantiert nicht, dass er gelingt.</p>
+        </div>
+      </section>
+
       <section class="functions">
         <div class="container">
           <h2>Mehr als eine Rechnung</h2>
@@ -242,6 +296,7 @@
             </thead>
             <tbody>
               <tr><th scope="row">Flügel formen</th><td data-label="Classic Version">Masse eintippen</td><td data-label="Neues Liftoff">Auch direkt in der Zeichnung: Knicke, Tiefen und Pfeilung ziehen</td></tr>
+              <tr><th scope="row">Probeflug</th><td data-label="Classic Version">Erst auf dem Flugplatz</td><td data-label="Neues Liftoff">Am Bildschirm, mit deinem Schwerpunkt und deiner EWD</td></tr>
               <tr><th scope="row">Ergebnisse</th><td data-label="Classic Version">Auf Knopfdruck</td><td data-label="Neues Liftoff">Sofort, bei jeder Änderung</td></tr>
               <tr><th scope="row">Modell ansehen</th><td data-label="Classic Version">Von oben</td><td data-label="Neues Liftoff">Von oben und als drehbares 3D-Modell</td></tr>
               <tr><th scope="row">Eigene Profile</th><td data-label="Classic Version">Werte eintippen oder importieren</td><td data-label="Neues Liftoff">Auch Punkte ziehen, .dat-Dateien lesen und Polaren im Windkanal rechnen</td></tr>
