@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne neue laufende Kosten. Die Desktop-App für macOS, Windows und Linux ist seit dem 27. Dezember 2026 als Beta öffentlich. iOS und Android folgen. Alle Funktionen des alten Liftoff bleiben.
 
-Status: 27 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
+Status: 28 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
 
 ## Why
 
@@ -46,6 +46,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 | Design | Center of gravity, tail, stability, performance per lift coefficient, suggested values | Results update while you type |
 | Wing geometry | Any number of panels for wing and horizontal tail | Edit the shape in the drawing |
 | Neutral point | Perseke, Althaus and Schenk methods, three levels for the center of gravity | Shown in the drawing |
+| Test flight | | The open model flies from the side, without steering. Try out center of gravity, decalage and weight before building |
 | Spar and joiner | Carbon or pine, roving list, round and rectangular joiners | |
 | Glide and sink polars | Show and print | |
 | Airfoils | Create, copy, delete, edit coordinates and polars, import KOO, PEF and PLR | Modern airfoils, built-in polar calculation, `.dat` import |
@@ -61,6 +62,8 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - A new model starts with a quick design: wingspan, weight and airfoil are enough, Liftoff suggests the rest. The user then refines the same model step by step. There is no wizard. The results stand above the next steps.
 - On the desktop, the sidebar always uses the full height. The input area on the right is always visible.
 - Sample models stand out only while the user has no own models.
+- Trying out in the test flight never changes the model. Only one button adopts the values.
+- A crash in the test flight ends with one of several funny animations. They are harmless and never hide the verdict.
 - Technical functions are explained in everyday language.
 
 ### Documentation
@@ -80,6 +83,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - The apps for iOS and Android, with the share sheet
 - Sync between devices. Until then, a folder in the user's own cloud works on the desktop
 - The help pages on the web
+- Turns, wind and steering in the test flight, and an export for flight simulators
 - Models on the command line. It can only import and search airfoils
 - More formats, see [architecture.md](architecture.md#packages-for-file-formats)
 

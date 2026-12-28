@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die Apps für iOS und Android gibt es noch nicht.
 
-Status: 27 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The apps for iOS and Android, their bindings and the sync do not exist yet.
+Status: 28 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The apps for iOS and Android, their bindings and the sync do not exist yet.
 
 ## Decisions
 
@@ -121,7 +121,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - Decided: a page compares the variants of a model, one column per variant, with inputs and results by topic. The user chooses the variants and can hide identical values. Two values are identical if they look the same after rounding. Breaks are compared by their order from the root. The printed comparison stays short.
 - There is no second set of data for the quick design. It changes the same variant as the other views. A new wingspan scales the whole wing, a new aspect ratio only the chords. Without entered sweep offsets the quarter-chord line stays straight.
 - Suggestions carry a mark in the UI, so that they follow the other inputs. A changed value loses its mark. Saving removes all marked values, and a new suggestion is no unsaved change.
-- The five other views show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.
+- The five other views, except the test flight, show the same wing. Above is the drawing, below are the results of the view. Every change calculates everything again.
 - The spar view and the joiner view start with the load cases of the old Liftoff, for carbon and for pine.
 - Points outside the polars are pale or dashed. The best glide ratio is then the best covered one and says "at least".
 
@@ -160,6 +160,17 @@ Proposed. The code is in `settings.rs` and `windows.rs`.
 - For own airfoils, Liftoff makes a folder `Liftoff airfoils` in the chosen one. Otherwise it would search a whole cloud folder for airfoils at every start. It copies the present airfoils there, replaces nothing and never deletes the old folder.
 - Updates are described in [infrastructure.md](infrastructure.md#updates). Only Rust can call the updater, the UI has no permission for it.
 - Links open in the browser of the user. This runs the command that each system has for it, so no package is needed.
+
+### Test flight
+
+Proposed. The calculation is in `core/src/test_flight.rs`, the view in `testflight.ts`, `trial.ts` and `crashes.ts`.
+
+- The view sends its settings with the open variant and gets the whole path back. The page only plays it. While one flight is calculated, only the last change waits.
+- The app computes a table of lift, drag and moment for each airfoil of the wing. This takes about 0.1 s, so the open model keeps the tables until its airfoils change. The core only reads them.
+- The settings on trial are no part of the model. "Adopt" writes `centerOfGravityMm`, `decalageDegrees` and, through the wing loading, the weight in one undo step. Both fields are optional, so the format version stays 1.
+- The three levels stay suggestions of Liftoff. Adopted values stand beside them as "From the test flight": below the levels, in the drawing, at the root airfoil, in the results, the comparison and the report. Nothing else uses them.
+- The bar with the results of the model is hidden in this view, so that it does not contradict the values on trial.
+- The crash animations are SVG and CSS. Each comes once before the first repeats. Without them, for users who want less motion, the page shows the last picture.
 
 ### Reports
 
