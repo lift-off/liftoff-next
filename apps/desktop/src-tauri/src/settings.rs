@@ -138,7 +138,6 @@ mod tests {
             airfoil_folder: Some(PathBuf::from("airfoils")),
             updates: UpdateSettings {
                 automatic: false,
-                last_check_unix_s: Some(1_800_000_000),
                 skipped_version: Some("0.2.0".to_owned()),
             },
             is_welcomed: true,
@@ -157,6 +156,17 @@ mod tests {
         fs::write(&path, "{ no settings").unwrap();
         let store = SettingsStore::open(path, PathBuf::new(), PathBuf::new());
         assert_eq!(*store.settings(), Settings::default());
+    }
+
+    #[test]
+    fn the_time_of_the_last_check_in_an_older_file_does_no_harm() {
+        let folder = TestFolder::new();
+        let path = folder.file("settings.json");
+        let old = r#"{ "updates": { "automatic": false, "lastCheckUnixS": 1800000000, "skippedVersion": "0.9.1" } }"#;
+        fs::write(&path, old).unwrap();
+        let store = SettingsStore::open(path, PathBuf::new(), PathBuf::new());
+        assert!(!store.settings().updates.automatic);
+        assert!(store.settings().updates.is_skipped("0.9.1"));
     }
 
     #[test]
