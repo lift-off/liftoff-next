@@ -82,45 +82,11 @@ body:has(> #welcome:not([hidden]), > #tour:not([hidden])) > .update-card.unasked
   background: var(--control);
 }
 
-.update-icon {
+.update-card img {
   flex: none;
-  width: 60px;
-  height: 60px;
-  display: grid;
-  place-items: center;
-}
-
-.update-icon img {
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
-}
-
-.update-icon::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(var(--primary), var(--plan-accent), transparent 70%, var(--primary));
-  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-}
-
-.update-card.busy .update-icon::before {
-  animation: update-icon-turn 2.4s linear infinite;
-}
-
-@keyframes update-icon-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .update-card,
-  .update-card.busy .update-icon::before {
-    animation: none;
-  }
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
 }
 
 .update-card .changes {
@@ -177,7 +143,45 @@ body:has(> #welcome:not([hidden]), > #tour:not([hidden])) > .update-card.unasked
 
 .update-card progress {
   flex: 1;
-  accent-color: var(--primary);
+  align-self: center;
+  height: 8px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--control);
+}
+
+.update-card progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.update-card progress::-webkit-progress-value {
+  border-radius: 4px;
+  background: var(--primary);
+  transition: width 0.25s ease-out;
+}
+
+.update-card progress:indeterminate {
+  background: linear-gradient(90deg, transparent, var(--primary), transparent) 0 0 / 40% 100% no-repeat var(--control);
+  animation: update-progress 1.4s linear infinite;
+}
+
+@keyframes update-progress {
+  from {
+    background-position-x: -70%;
+  }
+  to {
+    background-position-x: 170%;
+  }
+}
+
+.update-card output {
+  min-width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 .update-card .primary,
@@ -193,6 +197,13 @@ body:has(> #welcome:not([hidden]), > #tour:not([hidden])) > .update-card.unasked
   background: var(--primary);
   color: var(--surface);
   font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update-card,
+  .update-card progress:indeterminate {
+    animation: none;
+  }
 }
 
 @media print {
