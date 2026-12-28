@@ -20,6 +20,7 @@ const STEPS: Step[] = [
   { view: "form", target: "#inspector" },
   { view: "centerOfGravity", target: "#panel" },
   { view: "performance", target: "#panel" },
+  { view: "testFlight", target: "#flight-inputs" },
   { view: "spar", target: "#inspector" },
   { view: "wingJoiner", target: "#inspector" },
   { target: "#show-reports" },

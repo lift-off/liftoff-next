@@ -237,7 +237,7 @@ export class QuickDesign {
       caption,
       t,
       format,
-      variant,
+      source: variant,
       change: (changed, session) => this.#events.change(changed, session),
     });
     const { suggestion } = field;

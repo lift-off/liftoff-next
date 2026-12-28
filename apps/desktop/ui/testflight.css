@@ -1,0 +1,116 @@
+#flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: var(--paper);
+}
+
+#flight-minor path {
+  fill: none;
+  stroke: var(--grid-minor);
+}
+
+#flight-major path {
+  fill: none;
+  stroke: var(--grid-major);
+}
+
+#flight > text {
+  fill: var(--plan-ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+#flight > .soft {
+  fill: var(--plan-muted);
+  font-size: 11px;
+}
+
+#flight .ground {
+  stroke: var(--plan-ink);
+  stroke-width: 1.6;
+}
+
+#flight .path,
+#flight .fitting,
+#flight .stalled {
+  fill: none;
+  stroke: var(--plan-ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+#flight .fitting {
+  stroke: var(--plan-muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 5;
+}
+
+#flight .stalled {
+  stroke: var(--plan-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The axis of the model would only confuse here. */
+#flight .center {
+  display: none;
+}
+
+#flight .model-outline {
+  stroke-width: 1;
+}
+
+#flight .ghosts use {
+  opacity: 0.22;
+}
+
+.stage:has(#flight:not([hidden])) {
+  min-height: 200px;
+}
+
+.verdict {
+  flex: 0 1 auto;
+}
+
+.verdict > div:first-child {
+  flex: 1 1 340px;
+}
+
+.verdict h2 {
+  margin-bottom: 3px;
+  font-size: 17px;
+}
+
+.verdict dl {
+  flex: 1 1 340px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 14px;
+  margin: 0;
+}
+
+.verdict dt {
+  color: var(--muted);
+}
+
+.verdict dd {
+  margin: 0;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#flight-inputs input[type="range"] {
+  flex-basis: 100%;
+  width: 100%;
+  margin: 2px 0 6px;
+  accent-color: var(--primary);
+}
