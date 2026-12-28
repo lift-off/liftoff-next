@@ -1,6 +1,8 @@
 use liftoff_core::airfoil as core_airfoil;
 use liftoff_core::model as core;
-use liftoff_core::units::{Grams, GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
+use liftoff_core::units::{
+    Degrees, Grams, GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent,
+};
 
 use super::{
     Airfoil, CalculationMode, Design, FORMAT_VERSION, HorizontalTail, JoinerShape, LegacyValues,
@@ -96,6 +98,8 @@ impl Variant {
                 static_margin_percent: self.design.static_margin_percent.map(Percent),
                 lift_coefficient: self.design.lift_coefficient,
                 tail_arm_mm: self.design.tail_arm_mm.map(Millimeters),
+                center_of_gravity_mm: self.design.center_of_gravity_mm.map(Millimeters),
+                decalage_degrees: self.design.decalage_degrees.map(Degrees),
             },
             neutral_point: core::NeutralPointInputs {
                 min_lift_coefficient: neutral_point.and_then(|n| n.min_lift_coefficient),
@@ -148,6 +152,8 @@ impl Variant {
         self.design.static_margin_percent = design.static_margin_percent.map(|v| v.0);
         self.design.lift_coefficient = design.lift_coefficient;
         self.design.tail_arm_mm = design.tail_arm_mm.map(|v| v.0);
+        self.design.center_of_gravity_mm = design.center_of_gravity_mm.map(|v| v.0);
+        self.design.decalage_degrees = design.decalage_degrees.map(|v| v.0);
 
         let mut neutral_point = self.neutral_point.take().unwrap_or_default();
         neutral_point.min_lift_coefficient = variant.neutral_point.min_lift_coefficient;

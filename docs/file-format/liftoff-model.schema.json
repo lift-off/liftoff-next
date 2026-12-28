@@ -134,6 +134,14 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "description": "Missing means: Liftoff suggests a value."
+            },
+            "centerOfGravityMm": {
+              "type": "number",
+              "description": "Behind the leading edge of the wing root. Adopted from the test flight."
+            },
+            "decalageDegrees": {
+              "type": "number",
+              "description": "Between the chord lines of wing and tail. Adopted from the test flight."
             }
           }
         },

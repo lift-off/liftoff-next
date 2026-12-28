@@ -5,7 +5,7 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
 use std::{fs, io};
 
@@ -23,13 +23,14 @@ use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
 use crate::calculation::{self, DesignResult};
 use crate::documents::{
-    AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, MODEL_EXTENSION,
+    AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, KnownTables, MODEL_EXTENSION,
     OLD_MODEL_EXTENSION, OpenModel, file_name, write_file,
 };
 use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView, OwnAirfoilView};
 use crate::own_models::{self, OwnModel};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
+use crate::test_flight::{self, TestFlightResult};
 use crate::trash_can::DeletedFile;
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
@@ -764,6 +765,35 @@ pub fn design_model(state: State<AppState>, id: DocumentId, variant: Variant) ->
     let airfoils = documents.characteristics(id, &variant);
     airfoils.map_or_else(DesignResult::default, |airfoils| {
         calculation::design_model(&variant, airfoils, mode)
+    })
+}
+
+/// Async, because the first flight with an airfoil takes a moment.
+#[tauri::command(async)]
+pub fn test_flight(
+    state: State<AppState>,
+    id: DocumentId,
+    variant: Variant,
+    settings: test_flight::Settings,
+) -> TestFlightResult {
+    let KnownTables {
+        mut tables,
+        missing,
+    } = state.documents().coefficient_tables(id, &variant);
+    for (name, airfoil) in missing {
+        if let Some(table) = wind_tunnel::coefficient_table(&airfoil.to_domain()) {
+            let table = Arc::new(table);
+            tables.insert(name.clone(), Arc::clone(&table));
+            let mut documents = state.documents();
+            documents.keep_coefficient_table(id, (name, airfoil), table);
+        }
+    }
+    let mut documents = state.documents();
+    let mode = documents.mode(id);
+    let airfoils = documents.characteristics(id, &variant).cloned();
+    drop(documents);
+    airfoils.map_or_else(TestFlightResult::default, |airfoils| {
+        test_flight::fly(&variant, &airfoils, &tables, mode, settings)
     })
 }
 
