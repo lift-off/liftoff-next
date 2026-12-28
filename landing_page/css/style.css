@@ -301,6 +301,7 @@ section {
 #view-shape:checked ~ .view-shape,
 #view-cg:checked ~ .view-cg,
 #view-perf:checked ~ .view-perf,
+#view-flight:checked ~ .view-flight,
 #view-spar:checked ~ .view-spar,
 #view-joiner:checked ~ .view-joiner,
 #view-reports:checked ~ .view-reports {
@@ -311,6 +312,7 @@ section {
 #view-shape:checked ~ .tabs [for="view-shape"],
 #view-cg:checked ~ .tabs [for="view-cg"],
 #view-perf:checked ~ .tabs [for="view-perf"],
+#view-flight:checked ~ .tabs [for="view-flight"],
 #view-spar:checked ~ .tabs [for="view-spar"],
 #view-joiner:checked ~ .tabs [for="view-joiner"],
 #view-reports:checked ~ .tabs [for="view-reports"] {
