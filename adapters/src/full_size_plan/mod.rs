@@ -7,6 +7,7 @@ mod drawing;
 mod dxf;
 mod pdf;
 mod sheets;
+mod windows_1252;
 
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -14,7 +15,7 @@ use std::fmt;
 
 use serde::Deserialize;
 
-use crate::liftoff_file::{Section, Variant};
+use crate::liftoff_file::{HorizontalTail, Section, Variant};
 use airfoil_shape::{blended, height_at, sides_at, thickest_place, without_sheeting};
 use drawing::{Drawing, Layer, Point};
 use pdf::{MAX_PAGE_MM, Page, write_pdf};
@@ -40,6 +41,8 @@ pub struct PlanLabels {
     pub from_center: String,
     pub chord: String,
     pub spar: String,
+    /// Stands in the wing if the plan cannot show the spar.
+    pub missing_spar: String,
     pub blended_airfoil: String,
     pub sheeting: String,
     pub sheet: String,
@@ -88,14 +91,18 @@ pub fn plan_pdf(input: PlanInput) -> Result<Vec<u8>, PlanError> {
     let mut drawing = planform(input, TailPlace::BelowWing);
     let below = drawing.bounds().min.1;
     // Beside the tail, so that the plan fits on a narrower roll of paper.
+    let title = title_block(labels);
     let place = match &input.variant.horizontal_tail {
         Some(tail) => {
             let half_span = tail.sections.iter().map(|s| s.position_mm);
-            (half_span.fold(0.0, f64::max) + 4.0 * GAP_MM, below)
+            let x = half_span.fold(0.0, f64::max) + 4.0 * GAP_MM;
+            // A small tail is lower than the title, which must not reach into the wing.
+            let tail_top = below + tail_surface(tail, labels).bounds().height();
+            (x, below.min(tail_top - title.bounds().max.1))
         }
         None => (5.0, below - GAP_MM - CHECK_LENGTH_MM),
     };
-    drawing.add(title_block(labels), place);
+    drawing.add(title, place);
 
     let bounds = drawing.bounds();
     let (width, height) = (
@@ -201,10 +208,12 @@ fn planform(input: PlanInput, tail_place: TailPlace) -> Drawing {
             TEXT_MM,
             labels.spar.clone(),
         );
+    } else if let Some(root) = sections.first() {
+        let middle = leading_edge(root) - root.chord_mm / 2.0;
+        drawing.text((3.0, middle), TEXT_MM, labels.missing_spar.clone());
     }
     if let Some(tail) = &variant.horizontal_tail {
-        let names = &labels.tail_sections;
-        let tail_drawing = surface(&tail.sections, &labels.horizontal_tail, names, labels);
+        let tail_drawing = tail_surface(tail, labels);
         let y = match tail_place {
             TailPlace::RealDistance => -tail.distance_from_wing_mm,
             TailPlace::BelowWing => drawing.bounds().min.1 - GAP_MM - tail_drawing.bounds().max.1,
@@ -212,6 +221,11 @@ fn planform(input: PlanInput, tail_place: TailPlace) -> Drawing {
         drawing.add(tail_drawing, (0.0, y));
     }
     drawing
+}
+
+fn tail_surface(tail: &HorizontalTail, labels: &PlanLabels) -> Drawing {
+    let names = &labels.tail_sections;
+    surface(&tail.sections, &labels.horizontal_tail, names, labels)
 }
 
 fn leading_edge(section: &Section) -> f64 {

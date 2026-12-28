@@ -606,6 +606,8 @@ export interface PlanLabels {
   fromCenter: string;
   chord: string;
   spar: string;
+  /** Stands in the wing if the plan cannot show the spar. */
+  missingSpar: string;
   blendedAirfoil: string;
   sheeting: string;
   sheet: string;

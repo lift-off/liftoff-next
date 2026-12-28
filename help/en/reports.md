@@ -36,7 +36,7 @@ The plan to scale is for looking things up. To build, there is the right half in
 - A DXF file does not name its unit. Choose millimeters when you open it, and check the line of 100 mm.
 - Always print at 100 % and measure the line. Also tell the copy shop not to scale.
 - The left half is the mirror image.
-- The [spar](spar.md) is drawn at the thickest place of the airfoil. This is a suggestion, you can move it.
+- The [spar](spar.md) is drawn at the thickest place of the airfoil. This is a suggestion. Where the airfoil is thinner, it carries less than calculated. Without a spar width or an airfoil it is missing in the plan.
 - "Subtract sheeting" makes the ribs smaller by this thickness all around. This applies to the templates and the DXF.
 - A break without its own airfoil gets the shape between its neighbors.
 - In the PDF, the horizontal tail stands below the wing to save paper. In the DXF it stands at its real distance.

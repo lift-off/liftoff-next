@@ -183,7 +183,7 @@ Decided by Marc on 28 December 2026: Liftoff gives the plan in full size, as PDF
 | DXF | Everything in one drawing in mm. The horizontal tail stands at its real distance |
 
 - It shows the right half, and only what the model really has. Fuselage, vertical tail and dihedral are assumed elsewhere, so they are not in the plan.
-- The model does not say where the spar stands. The plan suggests the thickest place of the airfoil, because the calculation of the spar uses the full thickness. The plan calls it a suggestion.
+- The model does not say where the spar stands. The plan suggests the thickest place of the airfoil, because the calculation of the spar uses the full thickness. The plan calls it a suggestion. Without a spar width or an airfoil, the plan says that the spar is missing.
 - A section without an airfoil gets the shape between its neighbors, in proportion to the distance.
 - The rib under a sheeting is the area in which a circle with the radius of the sheeting stays inside the airfoil. So the distance to the outline is the same everywhere, also at the nose.
 - Liftoff writes the PDF itself. The print dialog scales some paper sizes, and lines and texts need no library. The file asks the print dialog not to scale. Every page has a line of 100 mm, the large page one in each direction.

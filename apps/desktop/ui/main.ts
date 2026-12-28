@@ -1073,6 +1073,7 @@ async function saveFullSizePlan(format: PlanFormat, sheeting: string): Promise<v
     fromCenter: plan.fromCenter,
     chord: t.terms.chordMm[0]!,
     spar: plan.spar,
+    missingSpar: plan.missingSpar,
     blendedAirfoil: t.blendedAirfoil,
     sheeting: plan.subtractedSheeting,
     sheet: plan.sheet,
