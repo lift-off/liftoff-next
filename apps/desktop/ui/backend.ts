@@ -504,7 +504,7 @@ export const onHelp = (handler: (request: { target: HelpTarget; isFollowing: boo
 /** Opens the browser for `https:` and the mail program for `mailto:`. */
 export const openLink = (url: string) => invoke<void>("open_link", { url });
 
-/** Asks GitHub at most once a day. `null` if there is nothing to tell. */
+/** Asks GitHub if the user has not turned this off. `null` if there is nothing to tell. */
 export const automaticUpdate = () => invoke<AvailableUpdate | null>("automatic_update");
 
 /** `null` if the app is up to date. Rejects with an `UpdateProblem`, like the next two. */

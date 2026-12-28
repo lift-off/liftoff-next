@@ -2,7 +2,7 @@
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
@@ -10,7 +10,6 @@ use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 use crate::windows;
 
-const CHECK_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 /// Without any answer. A slow download may take longer.
 const NETWORK_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -18,8 +17,6 @@ const NETWORK_TIMEOUT: Duration = Duration::from_secs(30);
 #[serde(rename_all = "camelCase", default)]
 pub struct UpdateSettings {
     pub automatic: bool,
-    /// Only automatic checks count.
-    pub last_check_unix_s: Option<u64>,
     pub skipped_version: Option<String>,
 }
 
@@ -27,34 +24,15 @@ impl Default for UpdateSettings {
     fn default() -> Self {
         Self {
             automatic: true,
-            last_check_unix_s: None,
             skipped_version: None,
         }
     }
 }
 
 impl UpdateSettings {
-    pub fn is_check_due(&self, now: SystemTime) -> bool {
-        let Some(last) = self.last_check_unix_s else {
-            return self.automatic;
-        };
-        // A last check in the future means that the clock was wrong.
-        let past = unix_s(now).checked_sub(last);
-        self.automatic && past.is_none_or(|past| past >= CHECK_INTERVAL.as_secs())
-    }
-
-    pub fn note_check(&mut self, now: SystemTime) {
-        self.last_check_unix_s = Some(unix_s(now));
-    }
-
     pub fn is_skipped(&self, version: &str) -> bool {
         self.skipped_version.as_deref() == Some(version)
     }
-}
-
-fn unix_s(time: SystemTime) -> u64 {
-    let since_epoch = time.duration_since(SystemTime::UNIX_EPOCH);
-    since_epoch.unwrap_or_default().as_secs()
 }
 
 /// The update that the last check found.
@@ -217,41 +195,6 @@ fn no_update() -> UpdateProblem {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const DAY_S: u64 = 24 * 60 * 60;
-
-    fn at(unix_s: u64) -> SystemTime {
-        SystemTime::UNIX_EPOCH + Duration::from_secs(unix_s)
-    }
-
-    #[test]
-    fn checks_once_in_24_hours() {
-        let mut settings = UpdateSettings::default();
-        let start = 1_800_000_000;
-        assert!(settings.is_check_due(at(start)));
-        settings.note_check(at(start));
-        assert!(!settings.is_check_due(at(start)));
-        assert!(!settings.is_check_due(at(start + DAY_S - 1)));
-        assert!(settings.is_check_due(at(start + DAY_S)));
-    }
-
-    #[test]
-    fn a_last_check_in_the_future_does_not_stop_the_checks() {
-        let mut settings = UpdateSettings::default();
-        settings.note_check(at(1_900_000_000));
-        assert!(settings.is_check_due(at(1_800_000_000)));
-    }
-
-    #[test]
-    fn never_checks_when_turned_off() {
-        let mut settings = UpdateSettings {
-            automatic: false,
-            ..UpdateSettings::default()
-        };
-        assert!(!settings.is_check_due(at(1_800_000_000)));
-        settings.note_check(at(0));
-        assert!(!settings.is_check_due(at(1_800_000_000)));
-    }
 
     #[test]
     fn only_the_skipped_version_is_skipped() {

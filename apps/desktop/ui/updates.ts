@@ -17,7 +17,8 @@ import { texts } from "./texts.ts";
 import type { Language, Texts } from "./texts.ts";
 
 const RELEASES = "https://github.com/lift-off/liftoff-next/releases";
-const HOUR_MS = 60 * 60 * 1000;
+/** For an app that runs for days. */
+const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 type State =
   | { kind: "hidden" | "checking" }
@@ -54,8 +55,7 @@ export class UpdateCard {
       if (percent !== null) this.#progress.value = percent;
     });
     void this.#checkQuietly();
-    // The app decides how often it really asks. This only covers an app that runs for days.
-    setInterval(() => void this.#checkQuietly(), HOUR_MS);
+    setInterval(() => void this.#checkQuietly(), CHECK_INTERVAL_MS);
   }
 
   /** Always answers, also without an update. */
