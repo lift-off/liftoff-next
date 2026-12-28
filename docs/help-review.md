@@ -17,6 +17,7 @@ Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3
 | 5 | Steckung | Zulässige Spannung: CFK 800, GFK 750, Stahl 1200 N/mm² | Realistisch für Stäbe, die man kaufen kann? GFK und CFK fast gleich? |
 | 6 | Steckung | Die Länge von Stab und Hülse rechnet Liftoff nicht | Gibt es eine Faustregel, die in die Hilfe gehört? |
 | 7 | Schwerpunkt | «Sicher» passt für alle Modelle und den Erstflug | Gilt das wirklich für alle? |
+| 20 | Berichte | Der Holm steht im Bauplan 1:1 an der dicksten Stelle des Profils. Wo das Profil dünner ist, trägt er weniger als berechnet | Ist das ein guter Vorschlag für den Bau? |
 
 ## Fachlich
 

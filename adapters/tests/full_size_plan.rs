@@ -51,6 +51,7 @@ fn labels() -> PlanLabels {
     PlanLabels {
         title: "Möwe (Test)".to_owned(),
         wing_sections: ["Root", "Break", "Tip"].map(str::to_owned).to_vec(),
+        missing_spar: "No spar".to_owned(),
         decimal_separator: ",".to_owned(),
         ..PlanLabels::default()
     }
@@ -196,6 +197,33 @@ fn the_spar_stands_at_the_thickest_place() {
     assert!((front[0].1 - back[0].1 - 20.0).abs() < 1e-6);
     // Between the entered 20 mm and 10 mm.
     assert!((front[1].1 - back[1].1 - 14.0).abs() < 1e-3);
+}
+
+#[test]
+fn the_plan_says_that_the_spar_is_missing() {
+    let mut variant = variant();
+    let says_so = |variant: &Variant| {
+        let pdf = text(with_input(variant, 0.0, plan_pdf).unwrap());
+        pdf.contains("(No spar)")
+    };
+    assert!(!says_so(&variant));
+    for section in &mut variant.wing.sections {
+        section.spar_width_mm = None;
+    }
+    assert!(says_so(&variant));
+}
+
+#[test]
+fn the_title_stays_below_the_wing_with_a_small_tail() {
+    let mut variant = variant();
+    let tail = variant.horizontal_tail.as_mut().unwrap();
+    tail.sections = vec![section(0.0, 30.0, 0.0), section(100.0, 30.0, 0.0)];
+    let pdf = text(with_input(&variant, 0.0, plan_pdf).unwrap());
+    let page = pages(&pdf)[0];
+    // The wing with its labels, a gap, the vertical line of 100 mm and the margins.
+    let labels_mm = 2.0 * 3.5 + 3.0;
+    let least = 240.0 + labels_mm + 15.0 + 100.0 + 20.0;
+    assert!(page.1 > least, "{page:?}");
 }
 
 #[test]

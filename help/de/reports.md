@@ -36,7 +36,7 @@ Der Plan im Massstab ist zum Nachschlagen. Zum Bauen gibt es die rechte Hälfte 
 - Ein DXF nennt seine Einheit nicht. Wähle beim Öffnen Millimeter und prüfe die Linie mit 100 mm.
 - Drucke immer mit 100 % und miss die Linie nach. Sag auch der Druckerei, dass sie nicht skalieren darf.
 - Die linke Hälfte ist das Spiegelbild.
-- Der [Holm](spar.md) ist an der dicksten Stelle des Profils eingezeichnet. Das ist ein Vorschlag, du kannst ihn verschieben.
+- Der [Holm](spar.md) ist an der dicksten Stelle des Profils eingezeichnet. Das ist ein Vorschlag. Wo das Profil dünner ist, trägt er weniger als berechnet. Ohne Holmbreite oder Profil fehlt er im Plan.
 - Mit «Beplankung abziehen» werden die Rippen ringsum um diese Dicke kleiner. Das gilt für die Schablonen und das DXF.
 - Ohne eigenes Profil bekommt ein Knick die Form zwischen seinen Nachbarn.
 - Das Höhenleitwerk steht im PDF unter dem Flügel, damit weniger Papier nötig ist. Im DXF steht es im richtigen Abstand.

@@ -3,6 +3,7 @@
 use std::fmt::Write;
 
 use super::drawing::{Bounds, Drawing, Layer, Line, Point, Text};
+use super::windows_1252::code_of;
 
 const POINTS_PER_MM: f64 = 72.0 / 25.4;
 /// Many programs do not open larger pages, see ISO 32000-1, annex C.
@@ -81,16 +82,11 @@ fn style(layer: Layer) -> (&'static str, &'static str, &'static str) {
 
 /// One letter in Windows-1252, as octal code where the format needs it.
 fn escaped(letter: char) -> String {
-    let code = match letter {
-        '–' => 0x96,
-        '…' => 0x85,
-        _ => u8::try_from(letter).unwrap_or(b'?'),
-    };
-    match code {
-        b'(' | b')' | b'\\' => format!("\\{}", char::from(code)),
-        0x20..=0x7E => char::from(code).to_string(),
+    match code_of(letter) {
+        code @ (b'(' | b')' | b'\\') => format!("\\{}", char::from(code)),
+        code @ 0x20..=0x7E => char::from(code).to_string(),
         0..=0x1F | 0x7F => " ".to_owned(),
-        _ => format!("\\{code:03o}"),
+        code => format!("\\{code:03o}"),
     }
 }
 
@@ -107,12 +103,13 @@ pub(super) fn write_pdf(title: &str, pages: &[Page]) -> Vec<u8> {
     let kids: String = (0..pages.len())
         .map(|i| format!("{} 0 R ", page_object(i)))
         .collect();
-    let title: String = title.chars().map(escaped).collect();
+    // Windows-1252 is only for texts on a page. Here the format wants UTF-16.
+    let title: String = title.encode_utf16().map(|c| format!("{c:04X}")).collect();
     let mut objects = vec![
         "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true >> >>".to_owned(),
         format!("<< /Type /Pages /Count {} /Kids [ {kids}] >>", pages.len()),
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_owned(),
-        format!("<< /Title ({title}) /Producer (Liftoff) >>"),
+        format!("<< /Title <FEFF{title}> /Producer (Liftoff) >>"),
     ];
     for (i, page) in pages.iter().enumerate() {
         let width = number(page.width_mm * POINTS_PER_MM);

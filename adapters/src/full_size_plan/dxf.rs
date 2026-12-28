@@ -5,6 +5,7 @@ use std::fmt::Write;
 
 use super::drawing::{Drawing, Layer, Point};
 use super::pdf::number;
+use super::windows_1252::code_of;
 
 pub(super) fn write_dxf(drawing: &Drawing) -> Vec<u8> {
     let bounds = drawing.bounds();
@@ -88,9 +89,7 @@ pub(super) fn write_dxf(drawing: &Drawing) -> Vec<u8> {
     pair(0, "ENDSEC");
     pair(0, "EOF");
 
-    // Windows-1252 has the same codes as Unicode here.
-    let encode = |letter: char| u8::try_from(letter).unwrap_or(b'?');
-    file.chars().map(encode).collect()
+    file.chars().map(code_of).collect()
 }
 
 /// The name and the number of the color.
