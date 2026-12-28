@@ -13,6 +13,8 @@ pub enum CalculationError {
     /// The formulas of Perseke need an aspect ratio above about 3.
     AspectRatioTooLow,
     TailTooClose,
+    /// A setting of the test flight is no number, or the mass is not above 0.
+    UnusableSettings,
     SparTooWeak {
         position_mm: Millimeters,
     },

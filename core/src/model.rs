@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
 use crate::airfoil::Airfoil;
-use crate::units::{Grams, GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent};
+use crate::units::{
+    Degrees, Grams, GramsPerSquareDecimeter, MetersPerSecond, Millimeters, Percent,
+};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CalculationMode {
@@ -74,6 +76,11 @@ pub struct DesignInputs {
     pub lift_coefficient: Option<f64>,
     /// `None` lets the calculation suggest a value.
     pub tail_arm_mm: Option<Millimeters>,
+    /// What the user adopted from the test flight, behind the leading edge of the wing root. The
+    /// calculations suggest their own values and do not use it.
+    pub center_of_gravity_mm: Option<Millimeters>,
+    /// Also adopted from the test flight.
+    pub decalage_degrees: Option<Degrees>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]

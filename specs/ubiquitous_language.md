@@ -101,6 +101,22 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Leistungskennzahl | performance index | `performanceIndex` | Vergleicht Modelle verschiedener Grösse. Für Allround, Thermik und Strecke | LKZ, LKZTH, LKZSTR |
 | Gleitpolare, Sinkpolare | glide polar, sink polar | `glidePolar`, `sinkPolar` | Kurven über der Fluggeschwindigkeit | Leistungsdaten |
 
+### Test flight
+
+| German | English | In code | Meaning (German) | Old name |
+|---|---|---|---|---|
+| Probeflug | test flight | `TestFlight` | Gerechneter Flug des offenen Modells in der senkrechten Ebene, ohne Steuern | fehlt |
+| Startart | start mode | `Start` | «Gleiten» oder «Anstechen» | fehlt |
+| Anstechen | nose-down start | `NoseDown` | Start mit der Nase 20 Grad nach unten. Zeigt, ob sich das Modell fängt | fehlt |
+| Urteil | verdict | `Verdict` | Ein Satz zum Flug, zum Beispiel «Gleitet ruhig» | fehlt |
+| Gleichgewicht | trim | `Trim` | Der ruhige Gleitflug, in dem kein Moment übrig bleibt | fehlt |
+| Passende EWD | fitting decalage | `fittingDecalage` | Mit ihr gleitet das Modell beim Auslegungs-Ca | fehlt |
+| Übernommener Schwerpunkt, übernommene EWD | adopted center of gravity, adopted decalage | `design.centerOfGravityMm`, `design.decalageDegrees` | Vom Nutzer aus dem Probeflug ins Modell übernommen. Die drei Stufen bleiben Vorschläge | fehlt |
+| Beiwerttabelle | coefficient table | `CoefficientTable` | Ca und cw eines Profils über Anstellwinkel und Re-Zahl, auch nach dem Strömungsabriss | fehlt |
+| Strömungsabriss | stall | `isStalled` | Der Anstellwinkel ist grösser als beim höchsten Auftrieb | fehlt |
+| Abwind | downwash | `downwash` | Der Flügel lenkt die Luft nach unten, das ändert den Anstellwinkel am Leitwerk | fehlt |
+| Bodenkontakt, Absturz | ground contact, crash | `GroundContact`, `isCrash` | Absturz heisst: hart oder steil in den Boden | fehlt |
+
 ### Airfoil
 
 | German | English | In code | Meaning (German) | Old name |
