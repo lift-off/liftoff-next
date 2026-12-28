@@ -62,6 +62,12 @@ export function mirrored(form: Form): Form {
   return form.map((face) => ({ ...face, corners: face.corners.map(([x, near, up]): Vector => [-x, near, up]).reverse() }));
 }
 
+/** Around the origin, in the plane of the picture. Turned before drawing, so that the light stays where it is. */
+export function turned(form: Form, clockwise: number): Form {
+  const [sin, cos] = [Math.sin(clockwise), Math.cos(clockwise)];
+  return form.map((face) => ({ ...face, corners: face.corners.map(([x, near, up]): Vector => [x * cos + up * sin, near, up * cos - x * sin]) }));
+}
+
 /** Draws the forms from back to front, each with an outline, in the light of the model. */
 export function drawForms(forms: Form[], { turn = 0, tilt = USUAL_TILT, isFolded = false }: View = {}): string {
   const [sinTurn, cosTurn, sinTilt, cosTilt] = [Math.sin(turn), Math.cos(turn), Math.sin(tilt), Math.cos(tilt)];

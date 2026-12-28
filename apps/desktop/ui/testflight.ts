@@ -362,10 +362,17 @@ export class TestFlightView {
     this.#crashes.push(crash);
     model.remove();
     const { width, x, y } = this.#scale!;
+    const { t, format } = this.#state!;
     const at = Math.max(WRECK_REACH_PX, Math.min(width - WRECK_REACH_PX, x(distanceM)));
     const scene = this.#elements.drawing.querySelector(".scene")!;
     scene.setAttribute("transform", `translate(${round(at)} ${round(y(0))})`);
-    scene.innerHTML = crashScene(crash, { glider: noseMarkup, side: at > width / 2 ? -1 : 1, labels: this.#state!.t.testFlight.crash });
+    scene.innerHTML = crashScene(crash, {
+      glider: noseMarkup,
+      side: at > width / 2 ? -1 : 1,
+      labels: t.testFlight.crash,
+      startX: round(x(0) - at),
+      distance: `${format(distanceM, 1, 1)} m`,
+    });
   }
 }
 

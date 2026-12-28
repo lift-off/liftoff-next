@@ -88,6 +88,7 @@ test("both languages have a text for every verdict", () => {
 });
 
 test("every crash animation comes once before one repeats, and never twice in a row", () => {
+  assert.equal(CRASHES.length, 14);
   for (const random of [() => 0, () => 0.999999, Math.random]) {
     const seen: Crash[] = [];
     for (let i = 0; i < 40 * CRASHES.length; i++) seen.push(nextCrash(seen, random));
@@ -102,7 +103,15 @@ test("the chance decides which crash animation comes", () => {
 
 test("every crash shows a scene of its own", () => {
   const labels = { kit: "Kit", glue: "Glue" };
-  const scenes = CRASHES.map((crash) => crashScene(crash, { glider: "<path/>", side: 1, labels }));
-  assert.equal(new Set(scenes).size, CRASHES.length);
-  assert.ok(scenes.every((scene) => !/undefined|NaN/.test(scene)));
+  const right = { glider: "<path/>", side: 1, labels, startX: -200, distance: "47.3 m" } as const;
+  for (const place of [right, { ...right, side: -1 }, { ...right, startX: 0 }] as const) {
+    const scenes = CRASHES.map((crash) => crashScene(crash, place));
+    assert.equal(new Set(scenes).size, CRASHES.length);
+    assert.ok(scenes.every((scene) => !/undefined|NaN/.test(scene)));
+  }
+});
+
+test("the tape shows the distance that was flown", () => {
+  const scene = crashScene("tape", { glider: "", side: 1, labels: { kit: "", glue: "" }, startX: -200, distance: "47.3 m" });
+  assert.match(scene, />47\.3 m</);
 });

@@ -1,10 +1,11 @@
+import { cowBody, cowHead, hedgehogBall, hedgehogBody, hedgehogHead, moleBody, molePaws, sheepBody, sheepEar, sheepHead, snail, swallow } from "./animals.ts";
 import { ball, drawForms, limb, lump, mirrored } from "./forms.ts";
-import type { Form, View } from "./forms.ts";
+import type { Form, Joint, View } from "./forms.ts";
 import { airfoil, fillOf, normalOf } from "./solid.ts";
 import type { Vector } from "./solid.ts";
 
 /** What happens after a crash. Nobody gets hurt. */
-export const CRASHES = ["stuck", "kit", "mole", "stars", "cow", "parachute", "glue", "cloud"] as const;
+export const CRASHES = ["stuck", "kit", "mole", "stars", "cow", "parachute", "glue", "cloud", "hedgehog", "snail", "windsock", "tape", "sheep", "paperPlane"] as const;
 
 export type Crash = (typeof CRASHES)[number];
 
@@ -24,17 +25,21 @@ export interface CrashScene {
   /** Where there is room for the others: 1 on the right, -1 on the left. */
   side: 1 | -1;
   labels: { kit: string; glue: string };
+  /** Where the flight began. */
+  startX: number;
+  /** How far it went, with its unit. */
+  distance: string;
 }
 
 /** SVG around the point of impact, as large as the model beside it. `crashes.css` moves it and ends in a still picture. */
 export function crashScene(crash: Crash, scene: CrashScene): string {
-  const clip = '<clipPath id="above-ground"><rect x="-400" y="-600" width="800" height="604"/></clipPath>';
+  const clip = '<clipPath id="above-ground"><rect x="-3000" y="-600" width="6000" height="604"/></clipPath>';
   return `${clip}<g class="crash" clip-path="url(#above-ground)">${SCENES[crash](scene)}</g>`;
 }
 
 const SCENES: Record<Crash, (scene: CrashScene) => string> = {
   stuck: ({ glider }) => `${stuckGlider(glider, "sway")}
-    <g transform="translate(-27 -84) rotate(-14) scale(0.55)"><g class="flutter-in">${BUTTERFLY}</g></g>`,
+    <g transform="translate(-27 -84) rotate(-14) scale(0.78)"><g class="flutter-in">${BUTTERFLY}</g></g>`,
 
   kit: ({ glider, side, labels }) => `${stuckGlider(glider)}
     <g transform="translate(${beside(side, 104)} 0)"><g class="appear">${partsSheet(labels.kit)}</g></g>`,
@@ -42,9 +47,9 @@ const SCENES: Record<Crash, (scene: CrashScene) => string> = {
   mole: ({ glider, side }) => `${stuckGlider(glider)}
     <g transform="translate(${beside(side, 72)} 0)">
       ${shadow(36)}
-      <g class="rise">${facing(side, moleBody(), { turn: -0.35 })}</g>
-      ${facing(side, [heap(33, 14, 4)])}
-      <g class="paws">${facing(side, molePaws(), { turn: -0.35, tilt: 0.3 })}</g>
+      <g class="rise">${facing(side, moleBody(), MOLE_VIEW)}</g>
+      ${facing(side, [heap(33, 12, 4)])}
+      <g class="paws">${facing(side, molePaws(), MOLE_VIEW)}</g>
     </g>`,
 
   stars: ({ glider }) => `${stuckGlider(glider)}
@@ -79,7 +84,47 @@ const SCENES: Record<Crash, (scene: CrashScene) => string> = {
       <g class="rain">${RAIN}</g>
       ${drawForms([cloudForm()], { tilt: 0.05, isFolded: true })}
     </g></g>`,
+
+  hedgehog: ({ glider, side }) => `${stuckGlider(glider)}
+    <g transform="translate(${beside(side, 60)} 0)">
+      <g class="${side === 1 ? "walk-in" : "walk-in mirrored"}"><g class="walker">
+        ${shadow(17)}
+        ${facing(side, hedgehogBody(), HEDGEHOG_VIEW)}
+        <g transform="translate(${-9 * side} -9)"><g class="${side === 1 ? "sniff" : "sniff mirrored"}"><g transform="translate(${9 * side} 9)">${facing(side, hedgehogHead(), HEDGEHOG_VIEW)}</g></g></g>
+      </g></g>
+      <g class="rolled">${shadow(12)}${facing(side, hedgehogBall())}</g>
+    </g>`,
+
+  snail: ({ glider }) => `${stuckGlider(glider)}
+    <path class="trail" pathLength="1" d="M-15.8 -34.5L-24.6 -54.5"/>
+    <g transform="translate(-25.8 -57.2)"><g class="crawl">${snail(1.15)}</g></g>`,
+
+  windsock: ({ glider, side }) => `${stuckGlider(glider)}
+    <g transform="translate(${beside(side, 62)} 0)"><g class="appear">${windsock(side)}</g></g>`,
+
+  tape: ({ glider, startX, distance }) => `${measuredFlight(startX, distance)}${stuckGlider(glider)}`,
+
+  sheep: ({ glider, side }) => `${stuckGlider(glider)}
+    <g transform="translate(${beside(side, 92)} -1)"><g class="appear">
+      ${shadow(24)}
+      ${facing(side, sheepBody(), SHEEP_VIEW)}
+      <g transform="translate(${-13 * side} -19)"><g class="${side === 1 ? "graze" : "graze mirrored"}"><g transform="translate(${13 * side} 19)">
+        ${facing(side, sheepHead(), SHEEP_VIEW)}
+        <g transform="translate(${-16 * side} -15)"><g class="${side === 1 ? "listen" : "listen mirrored"}"><g transform="translate(${16 * side} 15)">${facing(side, sheepEar(), SHEEP_VIEW)}</g></g></g>
+      </g></g></g>
+      ${grass(-26 * side)}${grass(-18 * side)}${grass(15 * side)}
+    </g></g>`,
+
+  paperPlane: ({ glider, side }) => `${stuckGlider(glider)}
+    <g transform="translate(${beside(side, 76)} 0)">
+      <g class="touch-down">${shadow(17)}</g>
+      <g class="${side === 1 ? "land" : "land mirrored"}">${facing(side, paperPlane(), { turn: -0.5, tilt: 0.34 })}</g>
+    </g>`,
 };
+
+const MOLE_VIEW: View = { turn: -0.5, tilt: 0.24 };
+const HEDGEHOG_VIEW: View = { turn: -0.3 };
+const SHEEP_VIEW: View = { turn: -0.38 };
 
 const COW_VIEW: View = { turn: -0.42, tilt: 0.12 };
 
@@ -111,54 +156,6 @@ function grass(x: number): string {
   const blades = [[-4, -3, 7], [-1.5, -1, 10], [1, 1.5, 8], [3.5, 4, 6]] as const;
   const blade = ([at, lean, high]: readonly [number, number, number]) => `M${at - 0.7} 2Q${at} ${-high / 2} ${at + lean} ${-high}Q${at + 0.9} ${-high / 2} ${at + 0.7} 2Z`;
   return `<path class="grass" d="${blades.map((b) => blade([b[0] + x, b[1], b[2]])).join("")}"/>`;
-}
-
-function moleBody(): Form[] {
-  const fur = ([x]: Vector) => (x < -17.6 ? "skin" : "fur");
-  return [
-    limb([[7, 0, -4, 13, 14], [6.5, 0, 8, 13.5, 14.5], [5, 0, 18, 12.6, 13.6], [1, 0, 25.6, 10.4, 11.4], [-5, 0, 28.8, 7.4, 8.2], [-10.5, 0, 29.4, 4.6, 5], [-15.5, 0, 29.8, 2.3, 2.3], [-19, 0, 30.2, 1.5, 1.4], [-20, 0, 30.3, 0.4, 0.4]], fur, { rings: 9 }),
-  ];
-}
-
-function molePaws(): Form[] {
-  return [-1, 1].flatMap((hand) => {
-    const near = hand * 13;
-    const claws = [-2, -1, 0, 1, 2].map((i) => {
-      const at = near + i * 2;
-      const reach = 6.6 - Math.abs(i) * 0.9;
-      return limb([[-12.5, at, 11, 1, 1.1], [-13 - reach * 0.6, at + i * 0.6, 10, 0.75, 0.8], [-13 - reach, at + i, 7.4, 0.15, 0.2]], "model", { rings: 3 });
-    });
-    return [limb([[-1, hand * 10, 14, 1.5, 1.5], [-3, hand * 11.4, 14.6, 3.2, 2.8], [-6, near, 14, 4.4, 3], [-10, near, 12.4, 5.4, 2.4], [-13.6, near, 10.6, 4.4, 1]], "skin", { rings: 7 }), ...claws];
-  });
-}
-
-function cowBody(): Form[] {
-  const patches: [Vector, number][] = [[[9, 7, 41], 9.5], [[13.5, 8, 35], 6], [[-9, 8, 37], 6.5], [[-6.5, 9, 30.5], 6], [[25, 4, 32], 5.5], [[22, 5, 27], 4]];
-  const hide = (point: Vector) => (patches.some(([center, radius]) => distance(point, center) < radius + 0.7 * Math.sin(point[0] * 0.9 + point[2] * 0.7)) ? "fur" : "model");
-  const hoof = ([, , up]: Vector) => (up < 2.6 ? "fur" : "model");
-  const foreleg = (near: number, step: number) =>
-    limb([[-13, near * 0.9, 34, 1, 1.5], [-13.6, near, 29, 3.4, 4.6], [-14.5, near, 20, 2.6, 3], [-14.6 - step, near, 13, 2, 2.2], [-14.3 - step, near, 8, 1.35, 1.45], [-14.6 - step, near, 3.2, 1.5, 1.6], [-15.4 - step, near, 0, 2, 2.4]], hoof);
-  const hindleg = (near: number, step: number) =>
-    limb([[18, near * 0.8, 40, 1, 1.5], [17.5, near, 34, 4, 7], [15.5, near, 25, 3.6, 5.6], [18.6 + step, near, 16.5, 2, 2.6], [19 + step, near, 11, 1.45, 1.7], [17.6 + step, near, 3.6, 1.5, 1.6], [16.8 + step, near, 0, 2, 2.4]], hoof);
-  return [
-    limb([[25.5, 0, 36, 3, 4], [22.5, 0, 34.5, 7.4, 9], [14, 0, 33, 9.4, 11.4], [3, 0, 31.6, 10.6, 12.6], [-7, 0, 32.2, 10, 12], [-14, 0, 34, 8.4, 10.4], [-19, 0, 37, 5.6, 8.4], [-24, 0, 41.4, 3.9, 5.8], [-28, 0, 44.8, 3, 4], [-29.4, 0, 46, 1.6, 2]], hide, { rings: 20 }),
-    foreleg(5, 0), foreleg(-5, 2.4), hindleg(5.4, 1), hindleg(-5.4, -2.4),
-    ball([10.5, 0.5, 20.5], [5, 4.4, 3.8], "skin"),
-    limb([[25.4, 0, 42, 1, 1.2], [28, 0, 39, 0.8, 0.8], [28.6, 0, 28, 0.7, 0.7], [28, 0, 20, 0.7, 0.7]]),
-    limb([[28, 0, 21, 0.7, 0.8], [28.2, 0, 17, 1.6, 1.8], [28, 0, 12, 0.4, 0.4]], "fur"),
-  ];
-}
-
-function cowHead(): Form[] {
-  const coat = ([x, near, up]: Vector) => (x < -40 ? "skin" : Math.abs(near) > 1.4 && x > -37 && up > 39 ? "fur" : "model");
-  const ear = (side: number) =>
-    limb([[-28.6, side * 2.6, 47, 0.9, 1.1], [-28, side * 5.4, 47.4, 0.8, 2], [-27.6, side * 9, 46, 0.3, 0.4]], "fur", { reference: [0, 0, 1] });
-  const horn = (side: number) => limb([[-29.2, side * 1.8, 48.6, 0.9, 0.9], [-29.6, side * 4, 50.6, 0.65, 0.65], [-30.8, side * 4.6, 53, 0.15, 0.15]], "model", { rings: 3 });
-  return [
-    limb([[-27.4, 0, 47.6, 2, 2.2], [-30, 0, 46, 3.5, 4.1], [-34, 0, 42.8, 3, 3.6], [-38, 0, 39.4, 2.3, 2.6], [-41.5, 0, 36.8, 2.5, 2.5], [-43, 0, 35.8, 1.4, 1.4]], coat, { rings: 12 }),
-    ear(1), ear(-1), horn(1), horn(-1),
-    limb([[-27.8, 8, 46.4, 0.5, 1.2], [-27.8, 8.4, 43.4, 0.5, 1.2]], "signal", { rings: 2 }),
-  ];
 }
 
 function parachute(): string {
@@ -226,14 +223,51 @@ function cloudForm(): Form {
   return lump([0, 0, 0], surface, [2, 1, 1], "cloud", 30, 56);
 }
 
-/** `turn` and `tilt` as seen by the eye. The bird flies to the left. */
-function swallow(turn: number, tilt: number): string {
-  const wing = (side: number) =>
-    limb([[-2.5, side, 0.4, 0.8, 2.4], [-4.6, side * 5, 2, 0.6, 2.3], [-2.4, side * 10.5, 2.6, 0.4, 1.7], [3.5, side * 16, 1.6, 0.25, 0.9], [8, side * 18.5, 0.8, 0.1, 0.1]], "fur", { reference: [0, 0, 1] });
-  const feather = (side: number) =>
-    limb([[4.5, side * 0.5, 0, 0.4, 1], [9, side * 1.3, 0, 0.25, 0.7], [16, side * 3.8, 0, 0.08, 0.1]], "fur", { reference: [0, 0, 1], rings: 3 });
-  const body = limb([[-10.6, 0, 0, 0.1, 0.1], [-9, 0, 0, 0.7, 0.7], [-7, 0, 0.2, 1.9, 1.8], [-3, 0, 0, 2.3, 2.2], [2, 0, 0, 1.6, 1.5], [6.5, 0, 0, 0.6, 0.6]], ([x, , up]) => (x < -5.6 && x > -9.4 && up < 0.7 ? "signal" : up < -0.6 ? "model" : "fur"));
-  return drawForms([wing(1), wing(-1), feather(1), feather(-1), body], { turn, tilt });
+/** The wind is gone. Each part hangs on the one before it. */
+function windsock(side: 1 | -1): string {
+  const high = 74;
+  const stripes = ["signal", "model", "sail", "model", "sail"];
+  const droop = [8, 46, 68, 79, 84, 86].map((degrees) => (degrees * Math.PI) / 180);
+  let [x, up, radius] = [1.6, high - 6.4, 6];
+  let [inside, ends] = ["", ""];
+  for (const [i, tone] of stripes.entries()) {
+    const [from, to] = [droop[i]!, droop[i + 1]!];
+    const [joints, steps]: [Joint[], number] = [[[x, 0, up, radius, radius]], 6];
+    const pivot = `${x * side} ${-up}`;
+    const back = `${-x * side} ${up}`;
+    for (let step = 0; step < steps; step++) {
+      const angle = from + ((to - from) * (step + 0.5)) / steps;
+      [x, up, radius] = [x + Math.cos(angle) * 1.6, up - Math.sin(angle) * 1.6, radius - 0.12];
+      joints.push([x, 0, up, radius, radius]);
+    }
+    inside += `<g transform="translate(${pivot})"><g class="hang hang-${i}${side === 1 ? "" : " mirrored"}"><g transform="translate(${back})">${facing(side, [limb(joints, tone, { rings: 1 })])}`;
+    ends += "</g></g></g>";
+  }
+  const pole = [limb([[0, 0, 0, 1.1, 1.1], [0, 0, high, 0.8, 0.8]], "sail"), ball([0, 0, high + 1], [1.7, 1.7, 1.7])];
+  return `${shadow(8)}${drawForms(pole)}${inside}${ends}`;
+}
+
+/** A dimension line as on the plan. The tape comes out of its case at the start. */
+function measuredFlight(startX: number, distance: string): string {
+  const peg = (x: number) => limb([[x, 0, 0, 1, 1], [x, 0, 15, 1.3, 1.3], [x, 0, 16, 1.3, 1.3]], "sail", { rings: 2 });
+  const tape = [limb([[-9, -2.4, 7, 6.6, 6.6], [-9, -2, 7, 7, 7], [-9, 2, 7, 7, 7], [-9, 2.4, 7, 6.6, 6.6]], "sail", { rings: 2, reference: [1, 0, 0] }), limb([[-9, 2.4, 7, 3, 3], [-9, 3.2, 7, 2.6, 2.6]], "signal", { rings: 2, reference: [1, 0, 0] })];
+  const isShort = Math.abs(startX) < 90;
+  const label = isShort ? `x="${startX - 20}" text-anchor="end"` : `x="${startX / 2 - 12}" text-anchor="middle"`;
+  return `<g transform="translate(${startX} 0)"><g class="appear">${shadow(14)}${drawForms([...tape, peg(0)])}</g></g>
+    <path class="measure" pathLength="1" d="M${startX} -12H0"/>
+    <g class="measured"><path class="dimension" d="M0 -18V0"/><text class="distance" ${label} y="-17">${distance}</text></g>`;
+}
+
+/** Folded from one sheet. Each part is seen from both sides. */
+function paperPlane(): Form[] {
+  const nose: Vector = [-21, 0, 4.6];
+  const [keelFront, keelBack]: Vector[] = [[-17, 0, 2.4], [15, 0, 0]];
+  const foldAt = (side: number): Vector => [15, side * 1.6, 7.4];
+  const sheet = (corners: Vector[], tone: string): Form => [{ corners, tone }, { corners: [...corners].reverse(), tone }];
+  return [-1, 1].flatMap((side) => [
+    sheet([nose, keelFront!, keelBack!, foldAt(side)], "sail"),
+    sheet([nose, foldAt(side), [15, side * 14, 9.6]], "model"),
+  ]);
 }
 
 /** The counter-rotation keeps the star upright on its flat circle. */
@@ -303,10 +337,6 @@ function partsSheet(title: string): string {
       <path class="wood" d="M42 ${top + 93}L49 ${top + 80}H56L58 ${top + 93}Z"/><path class="fold" d="M53 ${top + 80}V${top + 93}"/>
       ${dimension(-62, 24, top + 91)}
     </g>`;
-}
-
-function distance(a: Vector, b: Vector): number {
-  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
 function dot(a: Vector, b: Vector): number {
