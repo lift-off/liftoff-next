@@ -58,12 +58,14 @@
   stroke-linecap: round;
 }
 
-/* The axis of the model would only confuse here. */
-#flight .center {
+/* The axis of the model would only confuse here. The copies of the model see only the selectors inside it. */
+#flight .center,
+#flight-glider .center {
   display: none;
 }
 
-#flight .model-outline {
+#flight .model-outline,
+#flight-glider .model-outline {
   stroke-width: 1;
 }
 

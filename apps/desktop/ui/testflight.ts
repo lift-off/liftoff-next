@@ -47,12 +47,10 @@ const SPEED_UP = 2;
 const REST_MS = 250;
 /** Nearly from the side, so that the wing stays visible. */
 const CAMERA: Camera = { turn: Math.PI / 2 - 0.3, tilt: 0.22, isPerspective: false };
-/** Flatter, or the near wing would reach into the ground. */
-const CRASH_CAMERA: Camera = { turn: Math.PI / 2 - 0.1, tilt: 0.08, isPerspective: false };
-/** Of the crash scenes, to each side of the impact. */
-const SCENE_REACH_PX = 125;
-/** With this height, the scenes have their natural size. */
-const SCENE_STAGE_HEIGHT_PX = 420;
+/** From the other quarter, so that no wing reaches deep into the ground. */
+const CRASH_CAMERA: Camera = { turn: Math.PI / 2 + 0.3, tilt: 0.22, isPerspective: false };
+/** What the crashed model needs to each side. */
+const WRECK_REACH_PX = 60;
 const STARTS: StartMode[] = ["glide", "noseDown"];
 
 interface Scale {
@@ -363,12 +361,10 @@ export class TestFlightView {
     const crash = nextCrash(this.#crashes, Math.random);
     this.#crashes.push(crash);
     model.remove();
-    const { width, height, x, y } = this.#scale!;
-    const size = Math.max(1, Math.min(1.5, height / SCENE_STAGE_HEIGHT_PX));
-    const reach = SCENE_REACH_PX * size;
-    const at = Math.max(reach, Math.min(width - reach, x(distanceM)));
+    const { width, x, y } = this.#scale!;
+    const at = Math.max(WRECK_REACH_PX, Math.min(width - WRECK_REACH_PX, x(distanceM)));
     const scene = this.#elements.drawing.querySelector(".scene")!;
-    scene.setAttribute("transform", `translate(${round(at)} ${round(y(0))}) scale(${size})`);
+    scene.setAttribute("transform", `translate(${round(at)} ${round(y(0))})`);
     scene.innerHTML = crashScene(crash, { glider: noseMarkup, side: at > width / 2 ? -1 : 1, labels: this.#state!.t.testFlight.crash });
   }
 }
