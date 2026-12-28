@@ -1,11 +1,16 @@
+import type { PlanFormat } from "./backend.ts";
 import { element } from "./dom.ts";
 import { helpButton } from "./help.ts";
 import { REPORTS, reportSheets } from "./sheets.ts";
 import { lookButtons } from "./modelview.ts";
 import type { Report, ReportInput } from "./sheets.ts";
 
+const PLAN_FORMATS: PlanFormat[] = ["page", "sheets", "airfoilTemplates", "dxf"];
+
 export interface ReportPageEvents {
   close(): void;
+  /** `sheeting` is what the user typed. */
+  savePlan(format: PlanFormat, sheeting: string): void;
 }
 
 /** Shows the reports as they look on paper. */
@@ -15,6 +20,7 @@ export class ReportPage {
   readonly #toolbar = element("header", { className: "toolbar" });
   readonly #list = element("nav", { className: "report-list" });
   readonly #sheets = element("div", { className: "sheets", tabIndex: 0 });
+  readonly #sheeting = element("input", { type: "text", inputMode: "decimal", autocomplete: "off", value: "0" });
   #input: ReportInput | undefined;
   #selected: Report | "all" = "design";
 
@@ -74,15 +80,33 @@ export class ReportPage {
     });
     const { look } = input;
     const showsModel = this.#selected === "all" || this.#selected === "design";
+    const showsPlan = this.#selected === "all" || this.#selected === "plan";
     const switchLook = element("div", { className: "segments", role: "group", ariaLabel: t.look }, ...lookButtons(t, look.is3d, (is3d) => {
       look.is3d = is3d;
       this.#render();
     }));
     const lookOfModel = [element("h2", { textContent: t.look }), switchLook, ...(look.is3d ? [element("p", { className: "note", textContent: t.reports.turnHint })] : [])];
     const hadFocus = this.#list.contains(document.activeElement);
-    this.#list.replaceChildren(...buttons, ...(showsModel ? lookOfModel : []), element("p", { className: "note", textContent: t.reports.pdfHint }));
+    this.#list.replaceChildren(...buttons, ...(showsModel ? lookOfModel : []), ...(showsPlan ? this.#fullSizePlan() : []), element("p", { className: "note", textContent: t.reports.pdfHint }));
     if (hadFocus) this.#list.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
     const shown = this.#selected === "all" ? REPORTS : [this.#selected];
     this.#sheets.replaceChildren(...shown.flatMap((report) => reportSheets(report, input)));
+  }
+
+  /** The files to build from. The preview shows only the overview. */
+  #fullSizePlan(): HTMLElement[] {
+    const t = this.#input!.t.reports.fullSize;
+    const buttons = PLAN_FORMATS.map((format) => {
+      const button = element("button", { type: "button", textContent: t.formats[format] });
+      button.addEventListener("click", () => this.#events.savePlan(format, this.#sheeting.value));
+      return button;
+    });
+    const sheeting = element("label", {}, element("span", { textContent: t.sheeting }), this.#sheeting, "mm");
+    return [
+      element("h2", { textContent: t.title }),
+      element("p", { className: "note", textContent: t.hint }),
+      element("div", { className: "plan-files" }, ...buttons, sheeting),
+      element("p", { className: "note", textContent: t.sheetingHint }),
+    ];
   }
 }

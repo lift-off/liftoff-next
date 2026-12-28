@@ -2108,6 +2108,42 @@ span.compared {
   margin: 14px 10px 0;
 }
 
+.report-list h2 + .note {
+  margin-top: 0;
+}
+
+.plan-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 10px 0;
+}
+
+.report-list .plan-files button {
+  height: auto;
+  min-height: 28px;
+  white-space: normal;
+  background: var(--raised);
+}
+
+.plan-files label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.plan-files label span {
+  flex: 1;
+}
+
+.plan-files input {
+  width: 52px;
+  height: 26px;
+  padding: 0 6px;
+  text-align: right;
+}
+
 .sheets {
   flex: 1;
   min-width: 0;

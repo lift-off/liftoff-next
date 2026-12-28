@@ -28,6 +28,7 @@ use crate::documents::{
 };
 use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView, OwnAirfoilView};
 use crate::own_models::{self, OwnModel};
+use crate::plan::PlanRequest;
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::trash_can::DeletedFile;
@@ -754,6 +755,32 @@ pub fn export_to_wing_designer(
         return Ok(false);
     };
     write_file(&path, &export_wing_designer(&variant.name, sections))?;
+    Ok(true)
+}
+
+/// Writes the right half in full size. False if the user cancels.
+#[tauri::command(async)]
+pub fn save_plan(
+    app: AppHandle,
+    state: State<AppState>,
+    id: DocumentId,
+    variant: Variant,
+    plan: PlanRequest,
+) -> Result<bool, FileProblem> {
+    let content = {
+        let documents = state.documents();
+        let find = |name: &str| documents.airfoil(id, name).map(|a| a.coordinates);
+        plan.content(variant, find)?
+    };
+    let extension = plan.format.extension();
+    let dialog = app.dialog().file();
+    let dialog = dialog
+        .add_filter(extension.to_uppercase(), &[extension])
+        .set_file_name(format!("{}.{extension}", file_name_for(&plan.file_name)));
+    let Some(path) = dialog.blocking_save_file().and_then(to_path) else {
+        return Ok(false);
+    };
+    write_file(&path, &content)?;
     Ok(true)
 }
 

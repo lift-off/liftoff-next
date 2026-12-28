@@ -49,8 +49,8 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 | Spar and joiner | Carbon or pine, roving list, round and rectangular joiners | |
 | Glide and sink polars | Show and print | |
 | Airfoils | Create, copy, delete, edit coordinates and polars, import KOO, PEF and PLR | Modern airfoils, built-in polar calculation, `.dat` import |
-| Graphics and reports | Model drawing with zoom, 6 reports with preview | 3D view, PDF |
-| Interfaces | STEP-FOUR Wing Designer, KOO export | Command line |
+| Graphics and reports | Model drawing with zoom, 6 reports with preview | 3D view, PDF, plan in full size, airfoil templates |
+| Interfaces | STEP-FOUR Wing Designer, KOO export | DXF, command line |
 | Other | German and English, own translations, manual, update check | Help in the app, sync over the user's own storage |
 
 ### User interface

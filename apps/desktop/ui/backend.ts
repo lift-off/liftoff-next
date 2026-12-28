@@ -194,6 +194,9 @@ export type FileProblem =
   | "openElsewhere"
   | "nameTaken"
   | "noTrash"
+  | "airfoilMissing"
+  | "sheetingTooThick"
+  | "planTooLarge"
   | "invalid";
 
 export type CalculationMode = "modern" | "classic";
@@ -589,6 +592,40 @@ export const importFromWingDesigner = (id: number, variant: Variant, surface: Su
 /** Asks for the place. Gives false if the user cancels. Rejects with a `FileProblem`. */
 export const exportToWingDesigner = (variant: Variant, surface: Surface, fileName: string) =>
   invoke<boolean>("export_to_wing_designer", { variant, surface, fileName });
+
+/** One large page, A4 sheets to glue, templates of the ribs, or a file for CAD programs. */
+export type PlanFormat = "page" | "sheets" | "airfoilTemplates" | "dxf";
+
+/** All texts of the plan in full size. */
+export interface PlanLabels {
+  title: string;
+  wing: string;
+  horizontalTail: string;
+  wingSections: string[];
+  tailSections: string[];
+  fromCenter: string;
+  chord: string;
+  spar: string;
+  blendedAirfoil: string;
+  sheeting: string;
+  sheet: string;
+  overview: string;
+  printHint: string;
+  glueHint: string;
+  decimalSeparator: string;
+}
+
+export interface PlanRequest {
+  format: PlanFormat;
+  /** The ribs get smaller by this on all sides. */
+  sheetingMm: number;
+  labels: PlanLabels;
+  /** Without the extension. */
+  fileName: string;
+}
+
+/** Asks for the place. Gives false if the user cancels. Rejects with a `FileProblem`. */
+export const savePlan = (id: number, variant: Variant, plan: PlanRequest) => invoke<boolean>("save_plan", { id, variant, plan });
 
 export const designModel = (id: number, variant: Variant) => invoke<DesignResult>("design_model", { id, variant });
 

@@ -167,8 +167,30 @@ Proposed. The code is in `apps/desktop/ui/sheets.ts`.
 - The preview is the printed page: A4 sheets in HTML, always in the light colors. The print dialog of the system prints them or saves a PDF, so no library for PDF is needed.
 - The core has no reports. Values that only the reports show are in `details` of the result.
 - The plan uses the largest usual scale that fits on the sheet. It has a line of 100 mm to check the print. Marc checked it on paper on macOS and Windows on 27 December 2026: on A4 the scale is right. With Letter as the paper, the print dialog shrinks the page to 94 %. On Linux the print dialog adds margins and shrinks the page to about 94 %.
+- The plan to scale is an overview to look things up. To build, there is the plan in full size, see below.
 - The spar report names the materials and the load it assumes.
 - Shear area in the spar report is what the shear force needs, as in the old report.
+
+### Plan in full size
+
+Decided by Marc on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 sheets, as airfoil templates and as DXF. The details below are proposed. The code is in `adapters/src/full_size_plan`. The buttons are beside the report "Plan to scale".
+
+| File | Content |
+|---|---|
+| PDF, one page | Wing and horizontal tail, for a plotter or a copy shop. The tail stands below the wing to save paper, so the ASW 15B fits on a roll of 610 mm |
+| PDF, A4 sheets | The same drawing with an overlap of 10 mm, crosses, lines to cut and an overview. Blank sheets are left out |
+| PDF, airfoil templates | One rib for each section of the wing on A4 in landscape. A chord above 267 mm goes over several sheets |
+| DXF | Everything in one drawing in mm. The horizontal tail stands at its real distance |
+
+- It shows the right half, and only what the model really has. Fuselage, vertical tail and dihedral are assumed elsewhere, so they are not in the plan.
+- The model does not say where the spar stands. The plan suggests the thickest place of the airfoil, because the calculation of the spar uses the full thickness. The plan calls it a suggestion.
+- A section without an airfoil gets the shape between its neighbors, in proportion to the distance.
+- The rib under a sheeting is the area in which a circle with the radius of the sheeting stays inside the airfoil. So the distance to the outline is the same everywhere, also at the nose.
+- Liftoff writes the PDF itself. The print dialog scales some paper sizes, and lines and texts need no library. The file asks the print dialog not to scale. Every page has a line of 100 mm, the large page one in each direction.
+- The texts use Helvetica without embedding it. A copy shop that needs embedded fonts must convert the file.
+- A PDF page can be 5080 mm long. For longer wings there are the A4 sheets and DXF.
+- DXF is in the version of AutoCAD R12, because nearly every program reads it. It has no field for the unit, so the drawing also has the line of 100 mm. The layers are `OUTLINE`, `BREAKS`, `QUARTER_CHORD`, `SPAR`, `AIRFOILS`, `MARKS` and `LABELS`.
+- Open: print a page on paper and measure it, and open the DXF in a CAD program.
 
 ### Shaded model
 
@@ -226,7 +248,8 @@ As a test, the 22 old model files were converted to the draft format and back. T
 | `.mdl`, `.airfoil` (old Liftoff) | Import | First release |
 | KOO, PEF, PLR, Wing Designer (`.s4w`) | As in the old Liftoff | First release |
 | `.dat` (Selig, Lednicer), XFOIL polars | Import, export | First release |
-| XFLR5 and flow5, DXF, SVG, CSV, JSON | Export | First release |
+| DXF | Export | Done, see [Plan in full size](#plan-in-full-size) |
+| XFLR5 and flow5, SVG, CSV, JSON | Export | First release |
 | STEP, 3MF | Export | Later |
 
 ## Storage and sync

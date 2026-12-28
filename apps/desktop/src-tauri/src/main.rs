@@ -8,6 +8,7 @@ mod menu;
 mod old_liftoff;
 mod own_models;
 mod panel_break;
+mod plan;
 mod recent;
 mod samples;
 mod settings;
@@ -99,6 +100,7 @@ fn main() {
             commands::show_model_file,
             commands::import_from_wing_designer,
             commands::export_to_wing_designer,
+            commands::save_plan,
             commands::design_model,
             commands::airfoil_outline,
             commands::insert_panel_break,
