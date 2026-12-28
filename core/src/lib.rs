@@ -14,4 +14,5 @@ pub mod performance;
 mod planform;
 pub mod spar;
 pub mod suggestion;
+pub mod test_flight;
 pub mod units;

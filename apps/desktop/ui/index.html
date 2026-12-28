@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <title>Liftoff</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="testflight.css" />
+    <link rel="stylesheet" href="crashes.css" />
     <link rel="stylesheet" href="updates.css" />
     <link rel="stylesheet" href="welcome.css" />
     <script type="module" src="main.js"></script>
@@ -47,6 +49,7 @@
           <div class="stage">
             <svg id="drawing" role="application" tabindex="0"></svg>
             <svg id="model-3d" role="application" tabindex="0" hidden></svg>
+            <svg id="flight" role="img" hidden></svg>
             <p id="model-hint" hidden></p>
             <div class="stage-tools">
               <div class="segments">
@@ -58,10 +61,12 @@
             </div>
           </div>
           <section id="panel" class="panel"></section>
+          <section id="verdict" class="panel verdict" aria-live="polite" hidden></section>
           <div id="results" class="results"></div>
           <section id="next-steps" class="next-steps" hidden></section>
         </main>
         <aside id="inspector" class="inspector"></aside>
+        <aside id="flight-inputs" class="inspector" hidden></aside>
         <aside id="quick-inputs" class="inspector" hidden></aside>
       </div>
     </div>

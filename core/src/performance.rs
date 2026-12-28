@@ -5,7 +5,7 @@ use crate::planform::Planform;
 use crate::units::{Degrees, MetersPerSecond, Millimeters};
 
 /// Reynolds number per m/s and mm of chord, for air near the ground.
-const REYNOLDS_FACTOR: f64 = 70.0;
+pub(crate) const REYNOLDS_FACTOR: f64 = 70.0;
 
 /// How fast a wing with this chord flies at the Reynolds number.
 pub fn speed_at_reynolds(reynolds: f64, chord: Millimeters) -> MetersPerSecond {
@@ -104,12 +104,9 @@ impl Flight<'_> {
         let speed = 4.0 * (self.wing_loading_g_per_dm2 / (lift * 10.0)).sqrt();
         let reynolds = |chord: f64| REYNOLDS_FACTOR * speed * chord;
 
-        let induced = self.induced_drag(lift);
-        // Torunski, FMT 7/1985, p. 572.
-        let fuselage = 0.008 * (lift - 0.3) + 0.0025;
-        let tail = 0.036
-            * (0.3_f64.powf(2.4) / 20.0 + 28.0 / reynolds(self.tail_chord).powf(0.7))
-            * self.tail_area_ratio;
+        let induced = induced_drag(planform, lift);
+        let fuselage = fuselage_drag(lift);
+        let tail = tail_drag(reynolds(self.tail_chord), self.tail_area_ratio);
         let other_drag = induced + fuselage + tail;
 
         let (profile, glide_ratio, sink_rate) = match self.mode {
@@ -163,14 +160,6 @@ impl Flight<'_> {
             center_of_gravity_mm: Millimeters(center_of_pressure * (1.0 - margin)),
             is_outside_polars: profile.is_outside_polars,
         })
-    }
-
-    /// Perseke, volume 3, p. 17.
-    fn induced_drag(&self, lift: f64) -> f64 {
-        let aspect_ratio = self.planform.aspect_ratio();
-        let taper = self.planform.tip().chord / self.planform.root_chord();
-        let loss_percent = taper.powi(2) * aspect_ratio.powf(0.8);
-        lift.powi(2) / (std::f64::consts::PI * aspect_ratio * (100.0 - loss_percent) / 100.0)
     }
 
     /// Perseke, volume 3, p. 125.
@@ -276,6 +265,24 @@ impl Flight<'_> {
         };
         value * (self.mass_g / 100.0).sqrt()
     }
+}
+
+/// Perseke, volume 3, p. 17.
+pub(crate) fn induced_drag(planform: &Planform, lift: f64) -> f64 {
+    let aspect_ratio = planform.aspect_ratio();
+    let taper = planform.tip().chord / planform.root_chord();
+    let loss_percent = taper.powi(2) * aspect_ratio.powf(0.8);
+    lift.powi(2) / (std::f64::consts::PI * aspect_ratio * (100.0 - loss_percent) / 100.0)
+}
+
+/// Torunski, FMT 7/1985, p. 572.
+pub(crate) fn fuselage_drag(lift: f64) -> f64 {
+    0.008 * (lift - 0.3) + 0.0025
+}
+
+/// Torunski, FMT 7/1985, p. 572.
+pub(crate) fn tail_drag(reynolds: f64, tail_area_ratio: f64) -> f64 {
+    0.036 * (0.3_f64.powf(2.4) / 20.0 + 28.0 / reynolds.powf(0.7)) * tail_area_ratio
 }
 
 /// Drag as a power of the Reynolds number between two polars.

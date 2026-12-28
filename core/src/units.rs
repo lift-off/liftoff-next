@@ -51,6 +51,8 @@ macro_rules! unit {
 }
 
 unit!(Millimeters);
+unit!(Meters);
+unit!(Seconds);
 unit!(MetersPerSecond);
 unit!(GramsPerSquareDecimeter);
 unit!(

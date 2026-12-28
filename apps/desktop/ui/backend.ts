@@ -135,6 +135,44 @@ export interface SparStation {
   wingJoiner: Record<JoinerMaterial, Rod> & { maxWidthMm: number; maxHeightMm: number };
 }
 
+export type StartMode = "glide" | "noseDown";
+
+export interface TestFlightSettings {
+  centerOfGravityMm: number;
+  /** Without one, the backend takes the fitting one. */
+  decalageDegrees?: number;
+  massG: number;
+  start: StartMode;
+}
+
+export interface FlightPoint {
+  timeS: number;
+  distanceM: number;
+  heightM: number;
+  /** Nose up is positive. */
+  pitchDegrees: number;
+  isStalled: boolean;
+}
+
+export type Verdict = "unstable" | "divesIn" | "stalls" | "noEquilibrium" | "barelyStable" | "tooFast" | "tooSlow" | "calm" | "recovers";
+
+export interface Flight {
+  decalageDegrees: number;
+  verdict: Verdict;
+  isCrash: boolean;
+  staticMarginPercent: number;
+  /** The steady glide. Missing if there is none. */
+  trim?: { liftCoefficient: number; speedMPerS: number; glideRatio: number; sinkRateMPerS: number };
+  points: FlightPoint[];
+}
+
+export interface TestFlightResult {
+  flight?: Flight;
+  /** The same center of gravity with the fitting decalage. */
+  fitting?: { decalageDegrees: number; points: FlightPoint[] };
+  problem?: Problem;
+}
+
 export type JoinerMaterial = "carbon" | "glass" | "steel";
 
 export interface Rod {
@@ -630,6 +668,9 @@ export interface PlanRequest {
 export const savePlan = (id: number, variant: Variant, plan: PlanRequest) => invoke<boolean>("save_plan", { id, variant, plan });
 
 export const designModel = (id: number, variant: Variant) => invoke<DesignResult>("design_model", { id, variant });
+
+export const testFlight = (id: number, variant: Variant, settings: TestFlightSettings) =>
+  invoke<TestFlightResult>("test_flight", { id, variant, settings });
 
 /** The points with the chord 1. `null` if nobody has the airfoil. */
 export const airfoilOutline = (id: number, name: string) =>

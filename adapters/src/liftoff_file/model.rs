@@ -131,6 +131,12 @@ pub struct Design {
     /// `None` means: Liftoff suggests a value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tail_arm_mm: Option<f64>,
+    /// Behind the leading edge of the wing root. Adopted from the test flight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub center_of_gravity_mm: Option<f64>,
+    /// Between the chord lines of wing and tail. Adopted from the test flight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decalage_degrees: Option<f64>,
     #[serde(flatten)]
     pub unknown: UnknownFields,
 }

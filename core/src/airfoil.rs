@@ -84,7 +84,7 @@ impl Airfoil {
 
     /// The heights measured from the line between the leading and the trailing edge. Some airfoils
     /// are stored at an angle, for example with a flat lower side on the x axis.
-    pub(crate) fn coordinates_on_chord_line(&self) -> Vec<Coordinate> {
+    pub fn coordinates_on_chord_line(&self) -> Vec<Coordinate> {
         let points = &self.coordinates;
         let nose = points.iter().min_by(|a, b| a.x.total_cmp(&b.x));
         let (Some(nose), Some(first), Some(last)) = (nose, points.first(), points.last()) else {

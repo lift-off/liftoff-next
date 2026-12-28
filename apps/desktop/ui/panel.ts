@@ -48,7 +48,7 @@ export class Panel {
   update(state: PanelState): void {
     if (state.view !== this.#state?.view || state.t !== this.#state.t) this.#slider = undefined;
     this.#state = state;
-    this.#root.hidden = state.view === "form" || state.view === "design";
+    this.#root.hidden = ["design", "form", "testFlight"].includes(state.view);
     this.#root.dataset["view"] = state.view;
     const { view, result } = state;
     if (this.#root.hidden || !result) return;
@@ -110,6 +110,8 @@ export class Panel {
       atMm: stability.centersOfGravityMm[name],
       kind: name === level ? "strong" : "",
     }));
+    const adoptedMm = variant.design.centerOfGravityMm;
+    if (adoptedMm !== undefined) marks.push({ name: t.adopted.title, atMm: adoptedMm, kind: "" });
     marks.push({ name: t.neutralPointShort, atMm: stability.neutralPointMm, kind: "np" });
     return rootProfile(rootOutline, variant.wing.sections[0]!.chordMm, marks, format);
   }

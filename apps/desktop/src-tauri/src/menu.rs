@@ -39,6 +39,7 @@ pub struct Labels {
     form: String,
     center_of_gravity: String,
     performance: String,
+    test_flight: String,
     spar: String,
     wing_joiner: String,
     airfoils: String,
@@ -137,14 +138,19 @@ pub fn build(app: &AppHandle, labels: &Labels) -> tauri::Result<Menu<Wry>> {
             &labels.performance,
             Some("CmdOrCtrl+4"),
         )?)
-        .item(&item("spar", &labels.spar, Some("CmdOrCtrl+5"))?)
+        .item(&item(
+            "testFlight",
+            &labels.test_flight,
+            Some("CmdOrCtrl+5"),
+        )?)
+        .item(&item("spar", &labels.spar, Some("CmdOrCtrl+6"))?)
         .item(&item(
             "wingJoiner",
             &labels.wing_joiner,
-            Some("CmdOrCtrl+6"),
+            Some("CmdOrCtrl+7"),
         )?)
         .separator()
-        .item(&item("airfoils", &labels.airfoils, Some("CmdOrCtrl+7"))?)
+        .item(&item("airfoils", &labels.airfoils, Some("CmdOrCtrl+8"))?)
         .separator()
         .item(&item("zoomIn", &labels.zoom_in, Some(ZOOM_IN_KEYS))?)
         .item(&item("zoomOut", &labels.zoom_out, Some("CmdOrCtrl+-"))?)
