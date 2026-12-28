@@ -554,7 +554,7 @@ const de = {
     generalNote: "«Automatisch» richtet sich nach deinem Computer.",
     automaticUpdates: "Automatisch nach Updates suchen",
     updatesNote:
-      "Liftoff fragt höchstens einmal am Tag bei GitHub nach einer neuen Version. Es schickt dabei nichts über dich oder deine Modelle mit. Installiert wird nur, wenn du es willst.",
+      "Liftoff fragt beim Start und danach alle sechs Stunden bei GitHub nach einer neuen Version. Es schickt dabei nichts über dich oder deine Modelle mit. Installiert wird nur, wenn du es willst.",
     modes: {
       modern: ["Neu (empfohlen)", "Mit behobenen Fehlern. Rechnet mit allen Knicken des Flügels."],
       classic: ["Klassisch", "Wie das alte Liftoff, samt seinen Fehlern. Gut, um Ergebnisse mit früher zu vergleichen."],
@@ -1259,7 +1259,7 @@ const en: Texts = {
     generalNote: "\"Automatic\" follows your computer.",
     automaticUpdates: "Check for updates automatically",
     updatesNote:
-      "Liftoff asks GitHub for a new version at most once a day. It sends nothing about you or your models. It installs only when you want it to.",
+      "Liftoff asks GitHub for a new version when it starts, and then every six hours. It sends nothing about you or your models. It installs only when you want it to.",
     modes: {
       modern: ["New (recommended)", "With the old errors fixed. Uses all panel breaks of the wing."],
       classic: ["Classic", "Like the old Liftoff, including its errors. Good for comparing with earlier results."],

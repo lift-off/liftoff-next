@@ -94,7 +94,7 @@ Decided: the desktop app updates itself from GitHub Releases. No telemetry and n
 
 Proposed is how it works. The code is in `updates.rs` and `ui/updates.ts`:
 
-- The app reads `latest.json` of the latest release at most once in 24 hours. It notes the time before the request, so a computer without a network does not ask at every start. The user can turn this off and can always check by hand in the menu.
+- Decided: the app reads `latest.json` of the latest release at every start, and every six hours while it runs. If that fails, it says nothing. The user can turn this off and can always check by hand in the menu.
 - The request contains nothing about the user. GitHub sees the IP address, as with every download.
 - An automatic check that fails stays silent. An app that runs from a build folder never checks.
 - Decided: a card over the top right of the main window shows the version and the changes. The user installs, waits or skips the version. After "Later" a button in the sidebar opens it again. During the welcome and the tour it only appears if the user asks for updates. Before the download, and again before the installation, the app asks about unsaved models.
