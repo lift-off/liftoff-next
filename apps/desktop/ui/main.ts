@@ -1238,7 +1238,7 @@ const updateCard = new UpdateCard(settings, (action) =>
     if (await maySafelyClose(documents)) await action();
   }),
 );
-updateCard.placeIn(byId("sidebar-end"));
+byId("sidebar-end").append(updateCard.reminder);
 
 byId("mode-note").addEventListener("click", () => void exclusively(editModelDetails));
 byId("zoom-in").addEventListener("click", () => zoom(ZOOM_STEP));
