@@ -41,6 +41,7 @@ export interface InspectorEvents {
   selectLevel(level: StabilityLevel): void;
   insertBreak(): void;
   deleteBreak(): void;
+  removeAdoptedBalance(): void;
   /** For the selected wing section. */
   chooseAirfoil(): void;
 }
@@ -171,6 +172,7 @@ export class Inspector {
       ...(view === "form" ? [] : [element("h2", { textContent: t.flightGroup }), this.#group(FLIGHT_FIELDS)]),
       this.#levelTitle(t),
       this.#levels(),
+      this.#adoptedBalance(t),
     ];
   }
 
@@ -214,6 +216,27 @@ export class Inspector {
       return button;
     });
     return element("div", { className: "levels" }, ...buttons);
+  }
+
+  /** What the user adopted from the test flight, beside the levels that Liftoff suggests. */
+  #adoptedBalance(t: Texts): HTMLElement {
+    const value = element("b");
+    const remove = element("button", { type: "button", className: "link", textContent: t.adopted.remove });
+    remove.addEventListener("click", () => this.#events.removeAdoptedBalance());
+    const caption = element("span", {}, t.adopted.title, infoButton(t, "adoptedBalance"));
+    const row = element("div", { className: "row" }, caption, value, element("small", { className: "quiet" }, remove));
+    const group = element("div", { className: "group" }, row);
+    this.#refreshers.push(() => {
+      const { variant, format } = this.#state!;
+      const { centerOfGravityMm, decalageDegrees } = variant.design;
+      const parts = [
+        ...(centerOfGravityMm === undefined ? [] : [`${format(centerOfGravityMm, 1)} mm`]),
+        ...(decalageDegrees === undefined ? [] : [`${t.terms.decalage[0]} ${format(decalageDegrees, 1)}°`]),
+      ];
+      group.hidden = parts.length === 0;
+      value.textContent = parts.join(", ");
+    });
+    return group;
   }
 
   #breakButtons(t: Texts): HTMLElement {
@@ -269,7 +292,7 @@ export class Inspector {
       caption: element("span", {}, name, infoButton(t, field.term)),
       t,
       format: this.#state!.format,
-      variant: () => this.#state!.variant,
+      source: () => this.#state!.variant,
       value: (variant) => field.value(state(variant)),
       range: (variant) => field.range(state(variant)),
       apply: (variant, value) => field.apply(state(variant), value),

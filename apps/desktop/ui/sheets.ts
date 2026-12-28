@@ -240,8 +240,14 @@ function neutralPointPage(input: ReportInput, s: Stability, d: Details): Child[]
     [`${t.terms.centerOfPressure[0]!} *`, ""],
     ...LEVELS.map((level): Head => [`${t.levels[level]} *`, ""]),
   ];
+  const { centerOfGravityMm: adoptedMm, decalageDegrees: adoptedDecalage } = variant.design;
+  const adopted: Fact[] = [
+    ...(adoptedMm === undefined ? [] : [[`${t.terms.centerOfGravityMm[0]!}: ${t.adopted.title}`, `${format(adoptedMm, 1)} mm *`] as Fact]),
+    ...(adoptedDecalage === undefined ? [] : [[`${t.terms.decalage[0]!}: ${t.adopted.title}`, `${format(adoptedDecalage, 1)}°`] as Fact]),
+  ];
   const marks = [
     ...LEVELS.map((level) => ({ name: t.levels[level], atMm: s.centersOfGravityMm[level], kind: "" as const })),
+    ...(adoptedMm === undefined ? [] : [{ name: t.adopted.title, atMm: adoptedMm, kind: "strong" as const }]),
     { name: t.neutralPointShort, atMm: s.neutralPointMm, kind: "np" as const },
   ];
   return [
@@ -260,6 +266,7 @@ function neutralPointPage(input: ReportInput, s: Stability, d: Details): Child[]
     ),
     note(labels.sketchAt(format(variant.design.liftCoefficient ?? 0, 2, 1))),
     facts(LEVELS.map((level) => [t.levels[level], t.reports.levelUses[level]])),
+    ...(adopted.length > 0 ? [facts(adopted)] : []),
     note(`* ${t.reports.behindRoot}  ** ${t.reports.behindTailRoot}`),
   ];
 }

@@ -1,0 +1,412 @@
+/* Every animation ends in a picture that also works without motion. */
+.crash .solid,
+.crash .fill,
+.crash .line,
+.crash .line-fill,
+.crash .thin,
+.crash .earth,
+.crash .ink-line,
+.crash .patch,
+.crash .grass {
+  stroke: var(--plan-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crash .solid,
+.crash .line-fill {
+  fill: var(--paper);
+}
+
+.crash .fill,
+.crash .earth {
+  fill: var(--plan-fill);
+}
+
+.crash .line,
+.crash .thin,
+.crash .ink-line,
+.crash .grass {
+  fill: none;
+}
+
+.crash .thin {
+  stroke-width: 0.8;
+}
+
+.crash .ink {
+  fill: var(--plan-ink);
+}
+
+.crash .accent {
+  fill: var(--plan-accent);
+}
+
+.crash .patch {
+  fill: var(--plan-accent);
+  stroke-width: 1;
+}
+
+.crash text {
+  fill: var(--plan-ink);
+  stroke: none;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.crumb {
+  animation: crumb 0.7s ease-out;
+}
+
+.crumb-1 {
+  animation-delay: 0.05s;
+}
+
+.crumb-3 {
+  animation-delay: 0.1s;
+}
+
+@keyframes crumb {
+  from {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, -26px);
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+.wobble {
+  animation: wobble 3.6s ease-out;
+}
+
+@keyframes wobble {
+  0% {
+    transform: rotate(0);
+  }
+  8% {
+    transform: rotate(11deg);
+  }
+  18% {
+    transform: rotate(-9deg);
+  }
+  28% {
+    transform: rotate(7deg);
+  }
+  38% {
+    transform: rotate(-6deg);
+  }
+  48% {
+    transform: rotate(4.5deg);
+  }
+  58% {
+    transform: rotate(-3.5deg);
+  }
+  68% {
+    transform: rotate(2.5deg);
+  }
+  78% {
+    transform: rotate(-1.5deg);
+  }
+  88% {
+    transform: rotate(0.8deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+.drop {
+  animation: drop 0.55s ease-in;
+}
+
+.drop.second {
+  animation-delay: 0.4s;
+}
+.drop.third {
+  animation-delay: 0.9s;
+}
+.drop.fourth {
+  animation-delay: 1.5s;
+}
+
+@keyframes drop {
+  0% {
+    transform: translate(0, -120px) rotate(-24deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    transform: translate(0, 0) rotate(0);
+  }
+  88% {
+    transform: translate(0, -5px) rotate(0);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+.sign {
+  animation: pop-up 0.5s 2.3s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+@keyframes pop-up {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.rise {
+  animation: rise 0.7s 0.9s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+@keyframes rise {
+  from {
+    transform: translate(0, 48px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+.look {
+  animation: look 2.4s 1.8s ease-in-out;
+}
+
+@keyframes look {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  20%, 40% {
+    transform: translate(-3px, 0) rotate(-9deg);
+  }
+  60%, 80% {
+    transform: translate(3px, 0) rotate(9deg);
+  }
+}
+
+.orbit {
+  animation: turn 2.4s linear 3;
+}
+
+.upright {
+  animation: turn-back 2.4s linear 3;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes turn-back {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.head {
+  animation: look-up 4.5s 0.6s ease-in-out;
+}
+
+@keyframes look-up {
+  0%, 25% {
+    transform: rotate(48deg);
+  }
+  40%, 100% {
+    transform: rotate(0);
+  }
+}
+
+.chew {
+  animation: chew 0.45s 10 ease-in-out;
+}
+
+@keyframes chew {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-1.5px, 2.5px);
+  }
+}
+
+.float {
+  animation: float 3.4s 0.8s ease-out;
+}
+
+@keyframes float {
+  from {
+    transform: translate(0, -210px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+.swing {
+  animation: swing 1.7s 0.8s ease-in-out 2;
+}
+
+@keyframes swing {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
+
+.wave {
+  animation: wave 0.5s 4s ease-in-out 3;
+}
+
+@keyframes wave {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-45deg);
+  }
+}
+
+.walk-left {
+  animation: walk-left 2.6s 0.5s linear;
+}
+
+.walk-right {
+  animation: walk-right 2.6s 0.5s linear;
+}
+
+@keyframes walk-left {
+  from {
+    transform: translate(110px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes walk-right {
+  from {
+    transform: translate(-110px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+.leg {
+  animation: step 0.4s 0.5s ease-in-out 6;
+}
+
+.leg.other {
+  animation-delay: 0.7s;
+}
+
+@keyframes step {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, -4px);
+  }
+}
+
+.bob {
+  animation: bob 0.4s 0.5s ease-in-out 6;
+}
+
+@keyframes bob {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.drift {
+  animation: drift 2.2s 0.4s ease-out;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-70px, -10px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+.plaster {
+  animation: pop-up 0.4s 2.7s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.tear {
+  animation: tear 1s 1.4s ease-in 3;
+}
+
+@keyframes tear {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  90% {
+    transform: translate(0, 60px);
+    opacity: 0;
+  }
+  91% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+/* After the shorthands above, or they would reset it. */
+.crash * {
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crash * {
+    animation: none;
+  }
+}
