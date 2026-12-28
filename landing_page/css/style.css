@@ -645,6 +645,38 @@ section {
   font-size: 0.9rem;
 }
 
+/* Plan in full size */
+
+.full-size-drawing {
+  display: block;
+  margin-top: 40px;
+}
+
+.full-size-drawing img {
+  width: 100%;
+}
+
+.plan-files {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px 40px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-files p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.plan-files-note {
+  max-width: 90ch;
+  margin: 40px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 /* Calculation modes: the line above each mode is its line in the chart */
 
 .mode-choice {
@@ -1125,6 +1157,10 @@ footer p {
     height: 220px;
   }
 
+  .plan-files {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .platforms,
   .open-source .container,
   .faq {
@@ -1179,7 +1215,8 @@ footer p {
   }
 
   .flight-controls,
-  .flight-points {
+  .flight-points,
+  .plan-files {
     grid-template-columns: 1fr;
   }
 

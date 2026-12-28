@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Liftoff – Design, calculate, build and fly model gliders</title>
-    <meta name="description" content="Design, calculate, build and fly model gliders: the free software Liftoff calculates center of gravity, performance, spar and joiner of your glider." />
+    <meta name="description" content="The free software Liftoff calculates center of gravity, performance, spar and joiner of your model glider, with a test flight on the screen and a plan in full size." />
     <meta name="robots" content="max-image-preview:large" />
     <meta name="theme-color" content="#0b3c90" />
     <link rel="icon" type="image/svg+xml" href="img/icon-small.svg" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Liftoff" />
     <meta property="og:title" content="Liftoff – Design, calculate, build and fly model gliders" />
-    <meta property="og:description" content="Design, calculate, build and fly model gliders: the free software Liftoff calculates center of gravity, performance, spar and joiner of your glider." />
+    <meta property="og:description" content="The free software Liftoff calculates center of gravity, performance, spar and joiner of your model glider, with a test flight on the screen and a plan in full size." />
     <meta property="og:url" content="https://www.idev.ch/en.html" />
     <meta property="og:image" content="https://www.idev.ch/img/og-en.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -198,7 +198,7 @@
           <div class="view view-reports">
             <figure>
               <a href="img/screenshots/en/reports.webp" title="Open the picture in full size"><img src="img/screenshots/en/reports.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Reports" loading="lazy" /></a>
-              <figcaption>Seven reports for the workshop, from the overview to the tally sheet for the rovings. To print or as PDF.</figcaption>
+              <figcaption>Seven reports for the workshop, from the overview to the tally sheet for the rovings. To print or as PDF. With the plan to scale you also get the plan in full size.</figcaption>
             </figure>
           </div>
         </div>
@@ -257,6 +257,36 @@
         </div>
       </section>
 
+      <section class="full-size-plan" id="plan">
+        <div class="container">
+          <h2>The plan in full size</h2>
+          <p class="intro">Does your model glide calmly on the screen? Then off to the workshop. Liftoff saves the right half in full size, the left one is its mirror image.</p>
+          <picture class="full-size-drawing">
+            <source media="(max-width: 700px)" srcset="img/full-size-plan-en-narrow.svg" width="600" height="404" />
+            <img src="img/full-size-plan-en.svg" width="1160" height="366" alt="Plan of the glider Quasar E: wing with spar, horizontal tail and the ribs at root, panel break and tip" loading="lazy" />
+          </picture>
+          <ul class="plan-files">
+            <li>
+              <h3>One large page</h3>
+              <p>As PDF for a plotter or a copy shop.</p>
+            </li>
+            <li>
+              <h3>A4 sheets</h3>
+              <p>For your own printer, to glue together. An overview shows where each sheet belongs.</p>
+            </li>
+            <li>
+              <h3>Airfoil templates</h3>
+              <p>The ribs at root, panel breaks and tip to cut out. Liftoff can subtract the sheeting.</p>
+            </li>
+            <li>
+              <h3>DXF</h3>
+              <p>For CAD programs, laser cutters and mills, in millimeters.</p>
+            </li>
+          </ul>
+          <p class="plan-files-note">The picture shows the Quasar E from the test flight, much reduced and the ribs a bit larger. The spar is blue, the quarter-chord line is red. The place of the spar is a suggestion. Fuselage, vertical tail and dihedral are not in the plan. Measure the line of 100 mm before you build.</p>
+        </div>
+      </section>
+
       <section class="functions">
         <div class="container">
           <h2>More than a calculation</h2>
@@ -273,8 +303,8 @@
             </li>
             <li class="feature plan half">
               <div class="picture"><img src="img/features/plan-en.webp" width="1200" height="832" alt="" loading="lazy" /></div>
-              <h3>The plan for the workshop</h3>
-              <p>An overview with all dimensions. And to build, everything in full size: as PDF for a plotter, a copy shop or A4 sheets, as airfoil templates and as DXF.</p>
+              <h3>All dimensions on one sheet</h3>
+              <p>The plan to scale is the overview for the workshop, with a line to measure, so you know that the print is right.</p>
             </li>
             <li class="feature tour half">
               <div class="picture"><img src="img/features/tour-en.webp" width="1300" height="622" alt="" loading="lazy" /></div>
@@ -305,12 +335,12 @@
             <tbody>
               <tr><th scope="row">Shape the wing</th><td data-label="Classic version">Type the dimensions</td><td data-label="New Liftoff">Also right in the drawing: drag panel breaks, chords and sweep</td></tr>
               <tr><th scope="row">Test flight</th><td data-label="Classic version">Only at the airfield</td><td data-label="New Liftoff">On the screen, with your center of gravity and decalage</td></tr>
+              <tr><th scope="row">Plan in full size</th><td data-label="Classic version">No</td><td data-label="New Liftoff">Wing and horizontal tail as PDF or DXF, with airfoil templates</td></tr>
               <tr><th scope="row">Results</th><td data-label="Classic version">At the push of a button</td><td data-label="New Liftoff">At once, with every change</td></tr>
               <tr><th scope="row">View the model</th><td data-label="Classic version">From above</td><td data-label="New Liftoff">From above and as a 3D model you can turn</td></tr>
               <tr><th scope="row">Your own airfoils</th><td data-label="Classic version">Type or import the values</td><td data-label="New Liftoff">Also drag points, read .dat files and compute polars in the wind tunnel</td></tr>
               <tr><th scope="row">Airfoil collection</th><td data-label="Classic version">2242 airfoils</td><td data-label="New Liftoff">2304 airfoils, including 62 modern ones by Jochen Guenzel</td></tr>
               <tr><th scope="row">Reports</th><td data-label="Classic version">Six</td><td data-label="New Liftoff">Seven, the plan to scale is new</td></tr>
-              <tr><th scope="row">Plan in full size</th><td data-label="Classic version">No</td><td data-label="New Liftoff">Wing and horizontal tail as PDF or DXF, with airfoil templates</td></tr>
               <tr><th scope="row">Calculation mode</th><td data-label="Classic version">One</td><td data-label="New Liftoff">Two, to choose for each model</td></tr>
               <tr><th scope="row">Model file</th><td data-label="Classic version">Only names the airfoils</td><td data-label="New Liftoff">Contains all airfoils of the model, and other programs can read it</td></tr>
               <tr><th scope="row">Made a mistake?</th><td data-label="Classic version">Correct it by hand</td><td data-label="New Liftoff">Undo step by step</td></tr>
