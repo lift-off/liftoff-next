@@ -43,13 +43,14 @@ import {
   ownModels,
   reloadModels,
   saveModel,
+  savePlan,
   setMenu,
   showHelp,
   showModelFile,
   undoDelete,
   showWindow,
 } from "./backend.ts";
-import type { Airfoil, AirfoilImport, CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, Settings } from "./backend.ts";
+import type { Airfoil, AirfoilImport, CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, PlanFormat, PlanLabels, Settings } from "./backend.ts";
 import { editAirfoil } from "./airfoileditor.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
@@ -81,7 +82,7 @@ import { Panel } from "./panel.ts";
 import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
 import { QuickDesign } from "./quickdesign.ts";
 import { ReportPage } from "./reports.ts";
-import { problemText, sectionName, texts } from "./texts.ts";
+import { parseNumber, problemText, sectionName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
 import { Tour } from "./tour.ts";
 import { UndoNotice } from "./undonotice.ts";
@@ -213,7 +214,10 @@ const welcome = new Welcome(byId("welcome"), hero.history.variant, {
 });
 
 const reportLook = newLook(true);
-const reportPage = new ReportPage(byId("reports"), { close: () => closeReports() });
+const reportPage = new ReportPage(byId("reports"), {
+  close: () => closeReports(),
+  savePlan: (format, sheeting) => void exclusively(() => saveFullSizePlan(format, sheeting)),
+});
 const comparisonPage = new ComparisonPage(byId("comparison"), {
   close: () => closeComparison(),
   editVariants: () => void exclusively(editModelDetails),
@@ -1039,6 +1043,46 @@ async function exportShape(surface: Surface): Promise<void> {
   const part = t.surfaces[surface];
   try {
     await exportToWingDesigner(variant, surface, `${current.name} ${part}`);
+  } catch (error) {
+    await tell(problemOf(error));
+  }
+}
+
+const MAX_SHEETING_MM = 20;
+
+async function saveFullSizePlan(format: PlanFormat, sheeting: string): Promise<void> {
+  const t = texts[language];
+  const plan = t.reports.fullSize;
+  const sheetingMm = sheeting.trim() === "" ? 0 : parseNumber(sheeting);
+  if (sheetingMm === undefined || sheetingMm < 0 || sheetingMm > MAX_SHEETING_MM) {
+    await tell(plan.invalidSheeting);
+    return;
+  }
+  const { variant } = current.history;
+  const names = (surface: Surface) => {
+    const sections = sectionsOf(variant, surface);
+    return sections.map((_, i) => sectionName(t, sections.length, i));
+  };
+  const subject = [current.name, variant.name].filter(Boolean).join(", ");
+  const labels: PlanLabels = {
+    title: `${subject} · ${plan.rightHalf}`,
+    wing: t.surfaces.wing,
+    horizontalTail: t.surfaces.horizontalTail,
+    wingSections: names("wing"),
+    tailSections: names("horizontalTail"),
+    fromCenter: plan.fromCenter,
+    chord: t.terms.chordMm[0]!,
+    spar: plan.spar,
+    blendedAirfoil: t.blendedAirfoil,
+    sheeting: plan.subtractedSheeting,
+    sheet: plan.sheet,
+    overview: plan.overview,
+    printHint: plan.printHint,
+    glueHint: plan.glueHint,
+    decimalSeparator: plan.decimalSeparator,
+  };
+  try {
+    await savePlan(current.id, variant, { format, sheetingMm, labels, fileName: `${current.name} ${plan.fileNames[format]}` });
   } catch (error) {
     await tell(problemOf(error));
   }

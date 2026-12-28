@@ -137,6 +137,16 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Widerstandsmoment | section modulus | `sectionModulusMm3` | Wie gut der Querschnitt einer Biegung standhält | Wb, englisch «Drag moment» |
 | Steckung | wing joiner | `WingJoiner` | Stab, der die Flügelteile verbindet, rund oder rechteckig | Steckverbindung |
 
+### Plan
+
+| German | English | In code | Meaning (German) | Old name |
+|---|---|---|---|---|
+| Plan im Massstab | plan to scale | `scalePlan` | Verkleinerte Übersicht auf einem A4-Blatt, mit allen Massen | fehlt |
+| Bauplan 1:1 | plan in full size | `full_size_plan` | Rechte Hälfte in echter Grösse, zum Bauen | fehlt |
+| Profilschablone | airfoil template | `airfoilTemplate` | Umriss einer Rippe in echter Grösse, zum Ausschneiden | fehlt |
+| Rippe | rib | `rib` | Querschnitt des Flügels ohne die Beplankung | fehlt |
+| Beplankung | sheeting | `sheetingMm` | Haut des Flügels, z.B. aus Balsa. Um ihre Dicke ist die Rippe ringsum kleiner als das Profil | fehlt |
+
 ## Traps
 
 - **TmF is not the mean aerodynamic chord.** For the Quasar E it is 233 mm against 223 mm. The old code uses TmF for the design and the mean aerodynamic chord for the neutral point.

@@ -2,7 +2,7 @@
 
 # Liftoff
 
-Design software for model gliders. Enter the wing and tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner.
+Design software for model gliders. Enter the wing and tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner. It saves the plan in full size: as PDF for a plotter, a copy shop or A4 sheets, as templates for the ribs, and as DXF for CAD programs, laser cutters and mills.
 
 This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS and Linux. iOS and Android come later. It works offline, needs no account and is free.
 

@@ -135,6 +135,12 @@ pub enum FileProblem {
     NameTaken,
     /// The file cannot be moved to the trash, so it is still there.
     NoTrash,
+    /// The plan needs an airfoil that nobody has.
+    AirfoilMissing,
+    /// The sheeting leaves nothing of a rib.
+    SheetingTooThick,
+    /// The plan is longer than a PDF page can be.
+    PlanTooLarge,
 }
 
 #[derive(Debug, Serialize)]

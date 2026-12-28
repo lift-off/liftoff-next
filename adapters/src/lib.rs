@@ -2,6 +2,7 @@
 
 pub mod airfoil_library;
 pub mod dat;
+pub mod full_size_plan;
 mod ini;
 pub mod legacy;
 pub mod liftoff_file;
