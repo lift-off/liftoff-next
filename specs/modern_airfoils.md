@@ -43,7 +43,7 @@ Main sources:
 
 ## What ships today
 
-The 2242 airfoils of the old Liftoff, see above, and 62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. The airfoil format is proposed, not final. [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
+The 2242 airfoils of the old Liftoff, see above, and 62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. They use the file format described in [architecture.md](architecture.md#files). [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
 
 The JX data is CC BY-SA 4.0. The app must show the author and the license.
 
@@ -61,4 +61,3 @@ The JX data is CC BY-SA 4.0. The app must show the author and the license.
 - Check the 38 airfoils with a damaged outline.
 - No freely licensed modern airfoil was found for F5J.
 - Look at powered models.
-- Confirm the airfoil file format.
