@@ -5,12 +5,13 @@ import { NO_ZOOM } from "./zoom.ts";
 import type { Zoom } from "./zoom.ts";
 
 /** Spanwise to the right, back and up from the leading edge of the wing root. */
-type Vector = readonly [number, number, number];
+export type Vector = readonly [number, number, number];
 
 /** The corners run around the face so that `normalOf` points out of the solid. */
-interface Face {
+export interface Face {
   corners: Vector[];
-  isCanopy: boolean;
+  /** Names the colors `--<tone>-light` and `--<tone>-dark`. */
+  tone: string;
 }
 
 /** The model as closed parts. The fuselage, the vertical tail and the dihedral are assumed. */
@@ -116,7 +117,8 @@ function fuselage(noseMm: number, endMm: number, rootChordMm: number, tailMm: nu
       return [Math.sin(angle) * halfWidth * size, y, Math.cos(angle) * halfHeight * size];
     }),
   );
-  return loft(rings, (station, step) => station >= 3 && station <= 5 && (step < 2 || step > FUSELAGE_STEPS - 4));
+  const isCanopy = (station: number, step: number) => station >= 3 && station <= 5 && (step < 2 || step > FUSELAGE_STEPS - 4);
+  return loft(rings, (station, step) => (isCanopy(station, step) ? "canopy" : "model"));
 }
 
 function verticalTail(tailMm: number, chordMm: number, halfHeight: number): Face[] {
@@ -127,7 +129,7 @@ function verticalTail(tailMm: number, chordMm: number, halfHeight: number): Face
 }
 
 /** Thickness by the NACA four-digit formula with a closed trailing edge. The real airfoil would look the same at this size. */
-function airfoil(thickness: number, camber: number): [number, number][] {
+export function airfoil(thickness: number, camber: number): [number, number][] {
   const xs = Array.from({ length: CHORD_STEPS + 1 }, (_, i) => (1 - Math.cos((Math.PI * i) / CHORD_STEPS)) / 2);
   const point = (x: number, side: number): [number, number] => {
     const half = 5 * thickness * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x ** 2 + 0.2843 * x ** 3 - 0.1036 * x ** 4);
@@ -137,16 +139,16 @@ function airfoil(thickness: number, camber: number): [number, number][] {
 }
 
 /** Joins the rings and closes both ends. */
-function loft(rings: Vector[][], isCanopy: (ring: number, step: number) => boolean = () => false): Face[] {
+export function loft(rings: Vector[][], toneOf: (ring: number, step: number) => string = () => "model"): Face[] {
   const faces: Face[] = [
-    { corners: [...rings[0]!].reverse(), isCanopy: false },
-    { corners: rings.at(-1)!, isCanopy: false },
+    { corners: [...rings[0]!].reverse(), tone: toneOf(0, 0) },
+    { corners: rings.at(-1)!, tone: toneOf(rings.length - 1, 0) },
   ];
   rings.slice(1).forEach((ring, i) => {
     const before = rings[i]!;
     ring.forEach((_, j) => {
       const next = (j + 1) % ring.length;
-      faces.push({ corners: [before[j]!, before[next]!, ring[next]!, ring[j]!], isCanopy: isCanopy(i + 1, j) });
+      faces.push({ corners: [before[j]!, before[next]!, ring[next]!, ring[j]!], tone: toneOf(i + 1, j) });
     });
   });
   const volume = faces.reduce((sum, { corners }) => sum + dot(corners[0]!, normalOf(corners)), 0);
@@ -173,21 +175,25 @@ export function drawModel(solid: Solid, camera: Camera, place: Placement | Frame
     .sort((a, b) => a.depth - b.depth)
     .map(({ faces }) => {
       const shades = new Map<string, string>();
-      for (const { corners, isCanopy } of faces) {
+      for (const { corners, tone } of faces) {
         const normal = normalOf(corners);
         const length = Math.hypot(...normal);
         const [px, py, pz] = corners[0]!;
         const towardsEye: Vector = eyeMm === Infinity ? [0, 0, 1] : [-px, -py, eyeMm - pz];
         if (length === 0 || dot(normal, towardsEye) <= 0) continue;
-        const light = Math.min(1, AMBIENT_LIGHT + (1 - AMBIENT_LIGHT) * Math.max(0, dot(normal, LIGHT) / length));
-        const name = isCanopy ? "canopy" : "model";
-        const fill = `color-mix(in srgb, var(--${name}-light) ${Math.round((Math.round(light * SHADES) / SHADES) * 100)}%, var(--${name}-dark))`;
+        const fill = fillOf(tone, normal);
         shades.set(fill, `${shades.get(fill) ?? ""}${path(corners.map(flat))}Z`);
       }
       const outline = `<path class="model-outline" d="${[...shades.values()].join("")}"/>`;
       return outline + [...shades].map(([fill, d]) => `<path class="model-shade" fill="${fill}" stroke="${fill}" d="${d}"/>`).join("");
     });
   return `${drawn.join("")}<path class="center" d="${path(axis)}"/>`;
+}
+
+/** The same light for everything that Liftoff draws as a solid. `normal` points right, down and towards the eye. */
+export function fillOf(tone: string, normal: Vector): string {
+  const light = Math.min(1, AMBIENT_LIGHT + (1 - AMBIENT_LIGHT) * Math.max(0, dot(normal, LIGHT) / Math.hypot(...normal)));
+  return `color-mix(in srgb, var(--${tone}-light) ${Math.round((Math.round(light * SHADES) / SHADES) * 100)}%, var(--${tone}-dark))`;
 }
 
 /** Turns the model in front of the camera: right, down and towards the eye. */
@@ -218,7 +224,7 @@ function meanDepth(faces: Face[]): number {
 }
 
 /** Newell's method. The length is twice the area. */
-function normalOf(corners: Vector[]): Vector {
+export function normalOf(corners: Vector[]): Vector {
   let [x, y, z] = [0, 0, 0];
   corners.forEach((a, i) => {
     const b = corners[(i + 1) % corners.length]!;

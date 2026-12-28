@@ -170,7 +170,7 @@ Proposed. The calculation is in `core/src/test_flight.rs`, the view in `testflig
 - The settings on trial are no part of the model. "Adopt" writes `centerOfGravityMm`, `decalageDegrees` and, through the wing loading, the weight in one undo step. Both fields are optional, so the format version stays 1.
 - The three levels stay suggestions of Liftoff. Adopted values stand beside them as "From the test flight": below the levels, in the drawing, at the root airfoil, in the results, the comparison and the report. Nothing else uses them.
 - The bar with the results of the model is hidden in this view, so that it does not contradict the values on trial.
-- The crash animations are SVG and CSS. Each comes once before the first repeats. Without them, for users who want less motion, the page shows the last picture.
+- The crash animations are SVG and CSS. Their figures are solids in `forms.ts`, drawn in the light and the colors of the model, so that they look like part of the drawing. Each comes once before the first repeats. Without them, for users who want less motion, the page shows the last picture.
 
 ### Reports
 

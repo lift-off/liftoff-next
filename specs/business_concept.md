@@ -63,7 +63,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - On the desktop, the sidebar always uses the full height. The input area on the right is always visible.
 - Sample models stand out only while the user has no own models.
 - Trying out in the test flight never changes the model. Only one button adopts the values.
-- A crash in the test flight ends with one of several funny animations. They are harmless and never hide the verdict.
+- A crash in the test flight ends with one of several small, quiet scenes with dry humor. They are drawn like the model, harmless, and never hide the verdict.
 - Technical functions are explained in everyday language.
 
 ### Documentation
