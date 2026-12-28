@@ -2,7 +2,7 @@
 
 > Diese Liste ist absichtlich auf Deutsch, damit ein erfahrener Modellbauer sie prüfen kann. Alles andere in der Hilfe beschreibt nur, was das Programm tut, und ist am Code geprüft.
 
-Status: 26 December 2026. Nothing on this list has been checked by a model builder yet.
+Status: 28 December 2026. Nothing on this list has been checked by a model builder yet.
 
 Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3 und 5) stammen unverändert aus dem alten Liftoff. Die Fragen 4 und 6 betreffen nur Hilfetexte, Frage 7 den Schwerpunkt. Seit dem 27. Dezember 2026 steht darum bei Holm und Steckung keine Warnung mehr, sondern ein ruhiger Hinweis, dass keine Sicherheitsreserve eingerechnet ist. Er bleibt auch nach einer Prüfung.
 
@@ -31,6 +31,7 @@ Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3
 | 14 | So rechnet Liftoff | V-Form, Verwindung und Klappen sind nicht gerechnet | Reicht das für die erste Version? |
 | 18 | Auslegung | Gewicht des Flügels: 0,43 × (Spannweite^0,25 + Streckung^0,333) kg/m², also rund 16 g/dm² bei 2,5 m und Streckung 15 | Passt das für heutige Bauweisen? |
 | 19 | Auslegung | Ein neues Modell beginnt mit 2,5 m, 900 g ohne Flügel und dem Profil JX-GT3-100 | Ein guter Anfang? |
+| 20 | Probeflug | Der Probeflug nennt eine grössere EWD als «Schwerpunkt» und «Leistung» | Welche der beiden stimmt? Siehe [Frage 20](#frage-20-welche-ewd-stimmt) |
 
 ## Begriffe
 
@@ -39,3 +40,33 @@ Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3
 | 15 | Randbogen für den äussersten Schnitt | Verständlich, auch wenn der Flügel gerade endet? |
 | 16 | Tiefe statt Flügeltiefe | Verständlich ohne Zusatz? |
 | 17 | Pfeilung als Abstand in mm | Oder erwartet man einen Winkel? |
+
+## Frage 20: Welche EWD stimmt?
+
+Offen seit dem 28. Dezember 2026. Wer mithelfen will, kann hier direkt einsteigen.
+
+**Die Frage:** Liftoff nennt für dasselbe Modell zwei EWD. Welche braucht ein gebautes Modell, damit es beim gewählten Ca ohne Trimmen gleitet? Soll «Schwerpunkt» und «Leistung» künftig auch die EWD des Probeflugs zeigen?
+
+**Beispiel:** Quasar E (Beispielmodell, Variante CFK), Ca 0,5, Stufe «Sicher», Schwerpunkt 88,5 mm, 2827 g, Rechenmodus «Neu».
+
+| Ansicht | EWD |
+|---|---|
+| Schwerpunkt, Leistung | 2,5° |
+| Probeflug, «EWD passend setzen» | 3,4° |
+
+Mit 2,5° gleitet das Modell im Probeflug auch, aber schneller: bei Ca 0,38 mit 12,8 m/s statt bei Ca 0,5 mit 11,2 m/s.
+
+**Warum sie sich unterscheiden:** Die EWD in «Schwerpunkt» und «Leistung» nimmt an, dass das Leitwerk keinen Auftrieb liefert. Das gilt nur, wenn der Schwerpunkt im Druckpunkt liegt. Die drei Stufen liegen davor. Das Leitwerk muss dann nach unten drücken, und das verlangt mehr EWD. Der Probeflug rechnet dieses Gleichgewicht aus. Beide zählen den Abwind des Flügels mit. Der Rumpf fehlt in beiden.
+
+**Wo die Formeln stehen:**
+
+- «Schwerpunkt» und «Leistung»: Funktion `decalage` in `core/src/performance.rs`
+- Probeflug: Funktion `fitting_decalage` in `core/src/test_flight.rs`, das Leitwerk in `tail_lift` und `moment_arm`
+
+**Wie man es prüfen kann:** Eine dieser Möglichkeiten reicht für den Anfang.
+
+- Ein gut eingeflogenes Modell messen: EWD, Schwerpunkt, Gewicht, Höhenruder im Gleitflug, dazu die Masse von Flügel und Leitwerk. Das Modell in Liftoff eingeben und beide Werte vergleichen.
+- Eine Quelle aus der Literatur mit einem durchgerechneten Beispiel.
+- Dasselbe Modell in XFLR5 rechnen: Schwerpunkt fest, EWD so ändern, dass das Nickmoment bei Ca 0,5 null ist.
+
+**Wenn die Antwort feststeht:** Hier eintragen, dann die Hilfe zum Probeflug («Warum hier eine andere EWD steht») und [specs/calculation.md](../specs/calculation.md#open) anpassen.
