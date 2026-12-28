@@ -40,6 +40,7 @@ fn variant(sections: Vec<Section>) -> Variant {
             mass_without_wing_g: None,
             lift_coefficient: Some(0.5),
             tail_arm_mm: Some(Millimeters(900.0)),
+            ..DesignInputs::default()
         },
         neutral_point: NeutralPointInputs::default(),
         spar: SparInputs::default(),
