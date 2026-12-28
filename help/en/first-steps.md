@@ -29,8 +29,9 @@ You can also begin with a sample that is similar to your model. The sample stays
 <a id="updates"></a>
 ## Updates
 
-When there is a new version, Liftoff shows a card at the bottom left. "Install and restart" downloads and installs it. Before that, Liftoff asks whether you want to save unsaved models.
+When there is a new version, Liftoff shows a window with the changes at the top right. "Install and restart" downloads and installs it. Before that, Liftoff asks whether you want to save unsaved models.
 
+- "Later" closes the window. Open it again in the sidebar.
 - To check yourself, choose "Check for Updates…" in the menu "Liftoff".
 - In the settings under "General" you turn the automatic check off.
 - On Linux the system asks for the password when it installs.
