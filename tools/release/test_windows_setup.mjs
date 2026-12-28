@@ -247,6 +247,46 @@ await step("Open a model with a double click", () => {
   });
 });
 
+await step("Test flight and plan in full size", () =>
+  withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
+    await page.waitFor(`document.getElementById("title").value !== ""`, 30);
+    await page.read(`[...document.querySelectorAll("#views button")].find((b) => /Test flight|Probeflug/.test(b.textContent)).click()`);
+    const verdict = `document.querySelector("#verdict h2")?.textContent`;
+    const wait = await page.waitFor(`${verdict} && document.querySelector("#flight .path") !== null`, 30);
+    check("The model flies", wait !== undefined, wait === undefined ? "" : `${await page.read(verdict)}, after ${wait.toFixed(1)} s`);
+    await sleep(3000);
+    await page.picture("5-test-flight");
+    // Far too much weight in the tail.
+    await page.read(`{
+      const slider = document.querySelector("#flight-inputs input[type=range]");
+      slider.value = slider.max;
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      slider.dispatchEvent(new Event("change", { bubbles: true }));
+    }`);
+    const hasCrashed = await page.waitFor(`document.querySelector("#flight .scene")?.childElementCount > 0`, 40);
+    await sleep(1500);
+    await page.picture("6-crash");
+    check("A tail-heavy model crashes", hasCrashed !== undefined, await page.read(verdict));
+
+    await page.read(`document.getElementById("show-reports").click()`);
+    await page.waitFor(`document.querySelector("#reports [aria-pressed]") !== null`, 10);
+    await page.read(`[...document.querySelectorAll("#reports [aria-pressed]")].find((b) => b.textContent.startsWith("Plan")).click()`);
+    await page.waitFor(`document.querySelectorAll(".plan-files button").length === 4`, 10);
+    await page.picture("7-plan");
+    const formats = [["page", "%PDF"], ["sheets", "%PDF"], ["templates", "%PDF"], ["plan", "0"]];
+    for (const [i, [name, start]] of formats.entries()) {
+      const file = join(pictures, "..", `${name}.${start === "0" ? "dxf" : "pdf"}`);
+      await page.read(`document.querySelectorAll(".plan-files button")[${i}].click()`);
+      await sleep(3000);
+      if (i === 0) screenshot("8-save-plan");
+      powershell(`(New-Object -ComObject WScript.Shell).SendKeys('${file}{ENTER}')`);
+      for (let tries = 0; tries < 20 && !existsSync(file); tries++) await sleep(500);
+      const isWritten = existsSync(file) && readFileSync(file, "latin1").trimStart().startsWith(start);
+      check(`The plan is saved: ${basename(file)}`, isWritten, isWritten ? `${Math.round(readFileSync(file).length / 1024)} KB` : "");
+    }
+  }),
+);
+
 await step("Install again over the app", () => {
   mkdirSync(join(data, "airfoils"), { recursive: true });
   cpSync(ownModel, ownAirfoil);
@@ -278,7 +318,7 @@ await step("Update the published version to this one", async () => {
     await withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
       const button = `document.querySelector(".update-card:not([hidden]) .primary")`;
       const isOffered = (await page.waitFor(`${button} !== null`, 30)) !== undefined;
-      await page.picture("5-update-offered");
+      await page.picture("9-update-offered");
       check("The app offers the update", isOffered, version);
       await page.read(`${button}.click()`);
       const end = Date.now() + MAX_UPDATE_SECONDS * 1000;
@@ -286,7 +326,7 @@ await step("Update the published version to this one", async () => {
       check("The update is installed", installedVersion() === version, installedVersion());
       const updated = await Page.connect(60);
       await updated.waitFor(`document.getElementById("title").value !== ""`, 30);
-      await updated.picture("6-updated");
+      await updated.picture("10-updated");
       check(name, true, `${published} to ${version}, starts again`);
     });
   } finally {
