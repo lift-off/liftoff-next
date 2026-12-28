@@ -12,11 +12,11 @@ Status: 27 December 2026. The core, the airfoil analysis and the desktop app exi
 | iOS, iPadOS | SwiftUI | Decided |
 | Android | Jetpack Compose | Decided |
 | Windows, macOS, Linux | One web UI for all three | Decided |
-| Desktop shell | Tauri, used in the beta. Dragging in the wing editor is very smooth on macOS. Not checked yet on a real computer with Linux | Proposed |
+| Desktop shell | Tauri, used in the beta. Dragging in the wing editor is very smooth on macOS. Not checked yet on a real computer with Linux | Decided |
 | Electron | Not used. It ships its own Chromium, which needs regular security releases | Decided |
 | Polar calculation | NeuralFoil, ported to Rust in its own crate `airfoil-analysis` | Decided |
 | File format | New, clean, English names, documented. Formats are adapters outside the core | Decided |
-| File format details | JSON, `.liftoff`, airfoils embedded | Proposed |
+| File format details | JSON, `.liftoff`, airfoils embedded | Decided |
 | Command line | Yes, for tests, agents and own workflows. So far only for airfoils | Decided |
 | MCP | Optional, on top of the command line | Open |
 | Bindings | UniFFI for Swift and Kotlin | Decided |
@@ -67,7 +67,7 @@ Proposed. One repository for everything.
 
 ## Files
 
-Proposed.
+Decided. Fields for the fuselage, the vertical tail and the dihedral are still open, see [business_concept.md](business_concept.md#open).
 
 - One JSON file per model with the extension `.liftoff`. It holds all variants and all airfoils it uses.
 - Inputs only, no results. A missing field means "not entered". Liftoff suggests a wing loading, a static margin, a tail arm and a horizontal tail if they are missing. The rules are in `core/src/suggestion.rs`.
