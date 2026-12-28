@@ -12,14 +12,21 @@ This is the new version of [Lift-Off for Windows](https://github.com/lift-off/li
 
 Report bugs, wrong results, wishes and questions as an [issue](https://github.com/lift-off/liftoff-next/issues/new/choose), in German or English. In the app, use Help > Give Feedback. Without a GitHub account, write to liftoff@idev.ch.
 
+Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What is here
 
 | Folder | Content |
 |---|---|
 | [`specs`](specs) | What we build and why |
+| [`core`](core) | Calculation, without user interface and files |
+| [`airfoil-analysis`](airfoil-analysis) | Computes airfoil polars |
+| [`adapters`](adapters) | File formats and airfoil library |
+| [`cli`](cli) | Command line, so far only for airfoils |
 | [`apps/desktop`](apps/desktop) | Desktop app |
+| [`help`](help) | Help texts of the app, in German and English |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
-| [`tools`](tools) | Scripts that build the data |
+| [`tools`](tools) | Scripts for airfoils, licenses, releases and the website |
 | [`assets`](assets) | App icon |
 | [`landing_page`](landing_page) | Website, static files without a build |
 
@@ -37,14 +44,18 @@ No experienced model builder has checked all results yet. Compare them with a pr
 
 | Spec | Content |
 |---|---|
-| [Business concept](specs/business_concept.md) | Goals, users, scope of the first release |
+| [Business concept](specs/business_concept.md) | Goals, users, scope, what is still missing |
 | [Architecture](specs/architecture.md) | Core, user interfaces, file format, coding and testing |
 | [Calculation](specs/calculation.md) | Calculation modes, tolerances, known errors in the old version |
 | [Infrastructure](specs/infrastructure.md) | Build, release, website, costs |
 | [Ubiquitous language](specs/ubiquitous_language.md) | Domain terms in German and English |
 | [Modern airfoils](specs/modern_airfoils.md) | Which airfoils ship and what is missing |
 
-Each spec starts with a short summary in German.
+Each spec starts with a short summary in German. The points in the specs have one of three states:
+
+- **Decided:** Marc Dürst, who leads the project, has decided it.
+- **Proposed:** a plan, or how the app works today, but not a final decision.
+- **Open:** a question without an answer. Hints are welcome as an [issue](https://github.com/lift-off/liftoff-next/issues/new/choose).
 
 ## License
 

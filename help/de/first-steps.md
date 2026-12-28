@@ -29,8 +29,9 @@ Du kannst auch mit einem Beispiel beginnen, das deinem Modell ähnlich ist. Das 
 <a id="updates"></a>
 ## Updates
 
-Gibt es eine neue Version, zeigt Liftoff unten links eine Karte. «Installieren und neu starten» lädt und installiert sie. Vorher fragt Liftoff, ob du ungesicherte Modelle sichern willst.
+Gibt es eine neue Version, zeigt Liftoff oben rechts ein Fenster mit den Neuerungen. «Installieren und neu starten» lädt und installiert sie. Vorher fragt Liftoff, ob du ungesicherte Modelle sichern willst.
 
+- «Später» schliesst das Fenster. In der Seitenleiste öffnest du es wieder.
 - Selbst nachsehen kannst du im Menü «Liftoff» mit «Nach Updates suchen…».
 - In den Einstellungen unter «Allgemein» schaltest du die automatische Suche aus.
 - Unter Linux fragt das System beim Installieren nach dem Passwort.

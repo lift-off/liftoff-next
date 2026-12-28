@@ -17,21 +17,25 @@ import { texts } from "./texts.ts";
 import type { Language, Texts } from "./texts.ts";
 
 const RELEASES = "https://github.com/lift-off/liftoff-next/releases";
-const HOUR_MS = 60 * 60 * 1000;
+/** For an app that runs for days. */
+const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 type State =
   | { kind: "hidden" | "checking" }
   | { kind: "upToDate"; version: string }
-  | { kind: "available" | "downloading" | "downloaded" | "installing"; update: AvailableUpdate }
+  | { kind: "available" | "postponed" | "downloading" | "downloaded" | "installing"; update: AvailableUpdate }
   | { kind: "failed"; problem: UpdateProblem };
 
 /** Runs the action as soon as no model has unsaved changes. Does not run it if the user wants to go on working. */
 type WhenSafe = (action: () => void | Promise<void>) => Promise<void>;
 
-/** The card at the bottom left of the main window that tells about new versions and installs them. */
+/** The card over the top right of the main window that tells about new versions and installs them. */
 export class UpdateCard {
   readonly #card = element("section", { className: "update-card", role: "status", hidden: true });
+  /** Opens the card again after "Later". */
+  readonly reminder = element("button", { type: "button", id: "update-reminder", hidden: true });
   readonly #progress = element("progress", { max: 100 });
+  readonly #percent = element("output");
   readonly #whenSafe: WhenSafe;
   #language: Language;
   #state: State = { kind: "hidden" };
@@ -39,28 +43,29 @@ export class UpdateCard {
   constructor(settings: Settings, whenSafe: WhenSafe) {
     this.#language = languageOf(settings);
     this.#whenSafe = whenSafe;
+    document.body.append(this.#card);
+    this.reminder.addEventListener("click", () => {
+      if (this.#state.kind === "postponed") this.#show({ kind: "available", update: this.#state.update });
+    });
     void onSettings((changed) => {
       if (languageOf(changed) === this.#language) return;
       this.#language = languageOf(changed);
       this.#render();
     });
     void onUpdateProgress((percent) => {
-      if (percent !== null) this.#progress.value = percent;
+      if (percent === null) return;
+      this.#progress.value = percent;
+      this.#percent.textContent = `${percent} %`;
     });
     void this.#checkQuietly();
-    // The app decides how often it really asks. This only covers an app that runs for days.
-    setInterval(() => void this.#checkQuietly(), HOUR_MS);
-  }
-
-  /** Puts the card at the end of `parent`. It takes its own space and covers nothing. */
-  placeIn(parent: HTMLElement): void {
-    if (this.#card.parentElement !== parent) parent.append(this.#card);
+    setInterval(() => void this.#checkQuietly(), CHECK_INTERVAL_MS);
   }
 
   /** Always answers, also without an update. */
   async check(): Promise<void> {
     const { kind } = this.#state;
     if (kind === "checking" || kind === "downloading" || kind === "downloaded" || kind === "installing") return;
+    this.#card.classList.remove("unasked");
     this.#show({ kind: "checking" });
     try {
       const update = await findUpdate();
@@ -68,18 +73,19 @@ export class UpdateCard {
     } catch (error) {
       this.#show({ kind: "failed", problem: error as UpdateProblem });
     }
-    // In a low window, the card can lie below the visible part of the sidebar.
-    this.#card.scrollIntoView({ block: "nearest" });
   }
 
   async #checkQuietly(): Promise<void> {
     if (this.#state.kind !== "hidden") return;
     const update = await automaticUpdate().catch(() => null);
-    if (update && this.#state.kind === "hidden") this.#show({ kind: "available", update });
+    if (!update || this.#state.kind !== "hidden") return;
+    this.#card.classList.add("unasked");
+    this.#show({ kind: "available", update });
   }
 
   async #download(update: AvailableUpdate): Promise<void> {
     this.#progress.removeAttribute("value");
+    this.#percent.textContent = "";
     this.#show({ kind: "downloading", update });
     try {
       await downloadUpdate();
@@ -118,58 +124,75 @@ export class UpdateCard {
   }
 
   #render(): void {
-    this.#card.hidden = this.#state.kind === "hidden";
-    this.#card.replaceChildren(...this.#content(texts[this.#language]));
+    const t = texts[this.#language];
+    const state = this.#state;
+    const isPostponed = state.kind === "postponed";
+    this.reminder.hidden = !isPostponed;
+    if (isPostponed) this.reminder.textContent = t.updates.reminder(state.update.version);
+    this.#card.hidden = isPostponed || state.kind === "hidden";
+    this.#card.replaceChildren(...this.#content(t));
   }
 
   #content(t: Texts): HTMLElement[] {
     const u = t.updates;
     const state = this.#state;
-    const title = (textContent: string) => element("h2", { textContent });
-    const note = (textContent: string) => element("p", { textContent });
     const button = (textContent: string, action: () => void, className = "") => {
       const node = element("button", { type: "button", textContent, className });
       node.addEventListener("click", action);
       return node;
     };
-    const buttons = (...nodes: HTMLElement[]) => element("div", { className: "buttons" }, ...nodes);
-    const later = button(u.later, () => this.#hide());
+    const header = (title: string, hint: string, close?: () => void) => {
+      const icon = element("img", { src: "icon.svg", alt: "" });
+      const text = element("div", {}, element("h2", { textContent: title }), element("p", { textContent: hint }));
+      const cross = close && button("×", close, "icon");
+      if (cross) cross.title = cross.ariaLabel = u.close;
+      return element("header", {}, icon, text, ...(cross ? [cross] : []));
+    };
+    const footer = (...nodes: HTMLElement[]) => element("footer", {}, ...nodes);
+    const hide = () => this.#hide();
     switch (state.kind) {
       case "hidden":
+      case "postponed":
         return [];
       case "checking":
-        return [title(u.checking)];
+        return [header(u.checking, u.source), footer(element("progress"))];
       case "upToDate":
-        return [title(u.upToDate), note(u.present(state.version)), buttons(button(t.ok, () => this.#hide()))];
+        return [header(u.upToDate, u.present(state.version), hide), footer(button(t.ok, hide, "primary"))];
       case "available": {
         const { update } = state;
+        const postpone = () => this.#show({ kind: "postponed", update });
         const changes = markdownElements(parseMarkdown(update.changes[this.#language]), (url) => void openLink(url));
+        const skip = button(u.skip, () => this.#skip(update), "skip");
+        skip.title = u.skipHint;
         return [
-          title(u.available(update.version)),
-          note(u.present(update.currentVersion)),
-          ...(changes.length > 0 ? [element("div", { className: "changes", tabIndex: 0 }, ...changes)] : []),
-          buttons(
+          header(u.available(update.version), u.present(update.currentVersion), postpone),
+          ...(changes.length > 0
+            ? [element("div", { className: "changes", tabIndex: 0 }, element("h3", { textContent: u.changes }), ...changes)]
+            : []),
+          footer(
+            skip,
+            button(u.later, postpone),
             button(u.install, () => void this.#whenSafe(() => void this.#download(update)), "primary"),
-            later,
-            button(u.skip, () => this.#skip(update), "link"),
           ),
         ];
       }
-      case "downloading":
-        this.#progress.ariaLabel = u.downloading(state.update.version);
-        return [title(u.downloading(state.update.version)), this.#progress, note(u.goOnWorking)];
+      case "downloading": {
+        const title = u.downloading(state.update.version);
+        this.#progress.ariaLabel = title;
+        return [header(title, u.goOnWorking), footer(this.#progress, this.#percent)];
+      }
       case "downloaded": {
         const { update } = state;
+        const postpone = () => this.#show({ kind: "postponed", update });
         const install = button(u.install, () => void this.#whenSafe(() => this.#install(update)), "primary");
-        return [title(u.downloaded(update.version)), buttons(install, later)];
+        return [header(u.downloaded(update.version), u.present(update.currentVersion), postpone), footer(button(u.later, postpone), install)];
       }
       case "installing":
-        return [title(u.installing(state.update.version)), element("progress")];
+        return [header(u.installing(state.update.version), u.restarting), footer(element("progress"))];
       case "failed":
         return [
-          title(u.failed),
-          note(u.problem(state.problem)),
-          buttons(button(u.releases, () => void openLink(RELEASES)), button(u.close, () => this.#hide())),
+          header(u.failed, u.problem(state.problem), hide),
+          footer(button(u.releases, () => void openLink(RELEASES)), button(u.close, hide, "primary")),
         ];
     }
   }
