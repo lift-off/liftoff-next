@@ -35,6 +35,7 @@ export class UpdateCard {
   /** Opens the card again after "Later". */
   readonly reminder = element("button", { type: "button", id: "update-reminder", hidden: true });
   readonly #progress = element("progress", { max: 100 });
+  readonly #percent = element("output");
   readonly #whenSafe: WhenSafe;
   #language: Language;
   #state: State = { kind: "hidden" };
@@ -52,7 +53,9 @@ export class UpdateCard {
       this.#render();
     });
     void onUpdateProgress((percent) => {
-      if (percent !== null) this.#progress.value = percent;
+      if (percent === null) return;
+      this.#progress.value = percent;
+      this.#percent.textContent = `${percent} %`;
     });
     void this.#checkQuietly();
     setInterval(() => void this.#checkQuietly(), CHECK_INTERVAL_MS);
@@ -82,6 +85,7 @@ export class UpdateCard {
 
   async #download(update: AvailableUpdate): Promise<void> {
     this.#progress.removeAttribute("value");
+    this.#percent.textContent = "";
     this.#show({ kind: "downloading", update });
     try {
       await downloadUpdate();
@@ -126,7 +130,6 @@ export class UpdateCard {
     this.reminder.hidden = !isPostponed;
     if (isPostponed) this.reminder.textContent = t.updates.reminder(state.update.version);
     this.#card.hidden = isPostponed || state.kind === "hidden";
-    this.#card.classList.toggle("busy", ["checking", "downloading", "installing"].includes(state.kind));
     this.#card.replaceChildren(...this.#content(t));
   }
 
@@ -139,7 +142,7 @@ export class UpdateCard {
       return node;
     };
     const header = (title: string, hint: string, close?: () => void) => {
-      const icon = element("span", { className: "update-icon" }, element("img", { src: "icon.svg", alt: "" }));
+      const icon = element("img", { src: "icon.svg", alt: "" });
       const text = element("div", {}, element("h2", { textContent: title }), element("p", { textContent: hint }));
       const cross = close && button("×", close, "icon");
       if (cross) cross.title = cross.ariaLabel = u.close;
@@ -176,7 +179,7 @@ export class UpdateCard {
       case "downloading": {
         const title = u.downloading(state.update.version);
         this.#progress.ariaLabel = title;
-        return [header(title, u.goOnWorking), footer(this.#progress)];
+        return [header(title, u.goOnWorking), footer(this.#progress, this.#percent)];
       }
       case "downloaded": {
         const { update } = state;
