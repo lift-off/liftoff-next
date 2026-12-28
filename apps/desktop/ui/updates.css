@@ -1,62 +1,202 @@
 .update-card {
-  flex: none;
-  padding: 12px;
+  position: fixed;
+  z-index: 3;
+  top: 64px;
+  right: 16px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
   color: var(--ink);
+  box-shadow: 0 16px 44px #0a1f4a47;
+  animation: update-card-in 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 
-.sidebar-end > .update-card {
-  margin: 10px -8px 0;
-}
-
-.sidebar-end > .update-card button {
-  width: 100%;
-  padding: 5px 8px;
-  white-space: normal;
-}
-
-@media (max-height: 740px) {
-  .sidebar-end > .update-card .changes {
-    display: none;
+@keyframes update-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
   }
 }
 
-.update-card > p {
-  margin-top: 3px;
-  color: var(--muted);
+/* The user did not ask for it, so it waits for the end of the welcome and the tour. */
+body:has(> #welcome:not([hidden]), > #tour:not([hidden])) > .update-card.unasked {
+  display: none;
+}
+
+/* Plan paper that fades out downwards. */
+.update-card > header {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.update-card > header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 -1px / 16px 16px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) -1px 0 / 16px 16px,
+    var(--paper);
+  mask-image: linear-gradient(100deg, #000, transparent 80%);
+  -webkit-mask-image: linear-gradient(100deg, #000, transparent 80%);
+}
+
+.update-card > header > * {
+  position: relative;
+}
+
+.update-card > header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.update-card h2 {
+  font-size: 17px;
+}
+
+.update-card header p {
+  margin-top: 2px;
+  color: var(--plan-muted);
   overflow-wrap: anywhere;
 }
 
+.update-card header .icon {
+  align-self: start;
+  flex: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.update-card header .icon:hover:enabled {
+  background: var(--control);
+}
+
+.update-icon {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+}
+
+.update-icon img {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+
+.update-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary), var(--plan-accent), transparent 70%, var(--primary));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+
+.update-card.busy .update-icon::before {
+  animation: update-icon-turn 2.4s linear infinite;
+}
+
+@keyframes update-icon-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update-card,
+  .update-card.busy .update-icon::before {
+    animation: none;
+  }
+}
+
 .update-card .changes {
-  max-height: 120px;
+  min-height: 0;
+  max-height: 260px;
   overflow-y: auto;
-  margin-top: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  line-height: 1.5;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.update-card h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
 }
 
 .update-card .changes ul,
 .update-card .changes ol {
-  margin: 4px 0;
+  margin: 8px 0;
   padding-left: 18px;
 }
 
-.update-card progress {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-  accent-color: var(--primary);
+.update-card .changes li + li {
+  margin-top: 4px;
 }
 
-.update-card .buttons {
+.update-card > footer {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  margin-top: 12px;
+  justify-content: end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.update-card .skip {
+  margin-right: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.update-card .skip:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.update-card progress {
+  flex: 1;
+  accent-color: var(--primary);
 }
 
 .update-card .primary,
 .update-card .primary:hover:enabled {
   background: var(--primary);
   color: var(--surface);
+  font-weight: 500;
+}
+
+#update-reminder {
+  width: 100%;
+  margin-top: 8px;
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 500;
+}
+
+@media print {
+  .update-card {
+    display: none;
+  }
 }
