@@ -265,7 +265,7 @@ struct BestGlideRatio {
     rename_all_fields = "camelCase",
     tag = "kind"
 )]
-enum Problem {
+pub enum Problem {
     AspectRatioTooLow,
     TailTooClose,
     UnknownAirfoil,

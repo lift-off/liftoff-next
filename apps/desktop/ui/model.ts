@@ -25,6 +25,9 @@ export interface DesignInputs {
   liftCoefficient?: number;
   /** Without one, the backend suggests a value. */
   tailArmMm?: number;
+  /** Adopted from the test flight. The three levels stay suggestions. */
+  centerOfGravityMm?: number;
+  decalageDegrees?: number;
   /** The marks are not in the file. */
   isWingLoadingSuggested?: boolean;
   isStaticMarginSuggested?: boolean;
@@ -54,9 +57,9 @@ export type SparConstruction = "carbon" | "pine";
 export type JoinerShape = "round" | "rectangular";
 
 /** What the window shows about the open variant. */
-export type View = "design" | "form" | "centerOfGravity" | "performance" | "spar" | "wingJoiner";
+export type View = "design" | "form" | "centerOfGravity" | "performance" | "testFlight" | "spar" | "wingJoiner";
 
-export const VIEWS: View[] = ["design", "form", "centerOfGravity", "performance", "spar", "wingJoiner"];
+export const VIEWS: View[] = ["design", "form", "centerOfGravity", "performance", "testFlight", "spar", "wingJoiner"];
 
 export function isStrengthView(view: View): boolean {
   return view === "spar" || view === "wingJoiner";
@@ -206,6 +209,15 @@ export function withSuggestedTail(variant: Variant): Variant {
 
 export function withMassWithoutWing(variant: Variant, massWithoutWingG: number): Variant {
   return { ...variant, design: { ...variant.design, massWithoutWingG, isWingLoadingSuggested: true } };
+}
+
+export function withAdoptedBalance(variant: Variant, centerOfGravityMm: number, decalageDegrees: number): Variant {
+  return { ...variant, design: { ...variant.design, centerOfGravityMm, decalageDegrees } };
+}
+
+export function withoutAdoptedBalance(variant: Variant): Variant {
+  const { centerOfGravityMm, decalageDegrees, ...design } = variant.design;
+  return { ...variant, design };
 }
 
 export function withSuggestedStaticMargin(variant: Variant): Variant {

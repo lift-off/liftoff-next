@@ -55,6 +55,8 @@ Die Einstellwinkeldifferenz ist der Winkel zwischen Flügel und Höhenleitwerk. 
 
 Schwerpunkt und EWD gehören zusammen. Wer den Schwerpunkt verschiebt, muss auch die EWD anpassen.
 
+Im [Probeflug](test-flight.md) siehst du, was passiert, wenn sie nicht zusammenpassen. Dort steht oft eine etwas [grössere EWD](test-flight.md#decalage) als hier.
+
 <a id="mean-chord"></a>
 ## Bezugsflügeltiefe
 

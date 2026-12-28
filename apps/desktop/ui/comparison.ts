@@ -117,6 +117,8 @@ export function compareVariants(variants: ComparedVariant[], t: Texts, format: F
         entered(term("staticMarginPercent"), "%", "staticMarginPercent"),
         entered(term("liftCoefficient"), "", "liftCoefficient"),
         ...LEVELS.map((level) => number(`${term("centerOfGravityMm")}: ${t.levels[level]}`, "mm", 0, ({ result }) => result.stability?.centersOfGravityMm[level])),
+        number(`${term("centerOfGravityMm")}: ${t.adopted.title}`, "mm", 1, ({ variant }) => variant.design.centerOfGravityMm),
+        number(`${term("decalage")}: ${t.adopted.title}`, "°", 1, ({ variant }) => variant.design.decalageDegrees),
         number(term("neutralPointMm"), "mm", 0, ({ result }) => result.stability?.neutralPointMm),
         number(term("meanAerodynamicChord"), "mm", 0, ({ result }) => result.stability?.meanAerodynamicChordMm),
       ],

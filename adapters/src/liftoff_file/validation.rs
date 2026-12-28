@@ -72,6 +72,8 @@ fn validate_variant(variant: &Variant, path: &str) -> Validation {
     )?;
     optional_positive(design.lift_coefficient, &path_of("liftCoefficient"))?;
     optional_positive(design.tail_arm_mm, &path_of("tailArmMm"))?;
+    optional_finite(design.center_of_gravity_mm, &path_of("centerOfGravityMm"))?;
+    optional_finite(design.decalage_degrees, &path_of("decalageDegrees"))?;
 
     if let Some(range) = &variant.neutral_point {
         let path_of = |field: &str| format!("{path}.neutralPoint.{field}");

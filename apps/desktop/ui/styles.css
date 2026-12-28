@@ -1253,6 +1253,10 @@ dialog p {
   color: var(--error);
 }
 
+.results small.quiet {
+  color: var(--muted);
+}
+
 .info {
   position: relative;
   width: 15px;

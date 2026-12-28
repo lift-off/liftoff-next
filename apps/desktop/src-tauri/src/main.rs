@@ -14,6 +14,7 @@ mod samples;
 mod settings;
 mod suggestions;
 mod sweep;
+mod test_flight;
 mod trash_can;
 mod updates;
 mod wind_tunnel;
@@ -102,6 +103,7 @@ fn main() {
             commands::export_to_wing_designer,
             commands::save_plan,
             commands::design_model,
+            commands::test_flight,
             commands::airfoil_outline,
             commands::insert_panel_break,
             commands::set_menu,

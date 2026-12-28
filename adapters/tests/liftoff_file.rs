@@ -3,7 +3,7 @@ use liftoff_adapters::liftoff_file::{
     write_model,
 };
 use liftoff_core::model::Section;
-use liftoff_core::units::Millimeters;
+use liftoff_core::units::{Degrees, Millimeters};
 
 const MODEL: &str = r#"{
   "format": "liftoff-model",
@@ -58,6 +58,22 @@ fn read_error(text: &str) -> ReadError {
 #[test]
 fn a_model_is_written_back_unchanged() {
     assert_eq!(write_model(&read_model(MODEL)).unwrap(), MODEL);
+}
+
+#[test]
+fn values_from_the_test_flight_are_kept() {
+    let design = r#""design": { "wingLoadingGPerDm2": 23, "tailArmMm": 680"#;
+    let with_values = format!(r#"{design}, "centerOfGravityMm": 88.5, "decalageDegrees": -0.5"#);
+    let text = MODEL.replace(design, &with_values);
+    let mut file = read_model(&text);
+    let variant = file.variants[0].to_domain();
+    assert_eq!(variant.design.center_of_gravity_mm, Some(Millimeters(88.5)));
+    assert_eq!(variant.design.decalage_degrees, Some(Degrees(-0.5)));
+    file.variants[0].update(&variant);
+    assert_eq!(write_model(&file).unwrap(), text);
+
+    let too_large = text.replace("\"decalageDegrees\": -0.5", "\"decalageDegrees\": 1e999");
+    assert!(read(too_large.as_bytes()).is_err());
 }
 
 #[test]

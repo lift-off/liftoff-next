@@ -55,6 +55,8 @@ Decalage is the angle between wing and horizontal tail. With the right decalage,
 
 Center of gravity and decalage belong together. If you move the center of gravity, you have to adjust the decalage too.
 
+The [test flight](test-flight.md) shows what happens if they do not fit. It often gives a slightly [larger decalage](test-flight.md#decalage) than here.
+
 <a id="mean-chord"></a>
 ## Mean aerodynamic chord
 

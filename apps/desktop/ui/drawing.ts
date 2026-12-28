@@ -317,17 +317,24 @@ export class Drawing {
     return `<path class="dimension" d="${lines}"/>${labels}`;
   }
 
-  #points({ result, level, t, format }: DrawingState): string {
+  #points({ variant, result, level, t, format }: DrawingState): string {
     const stability = result?.stability;
     if (!stability) return "";
     const { neutralPointMm } = stability;
     const centerOfGravityMm = stability.centersOfGravityMm[level];
     const cg = toPx(this.#view, 0, centerOfGravityMm);
     const np = toPx(this.#view, 0, neutralPointMm);
+    const adoptedMm = variant.design.centerOfGravityMm;
+    const adopted = toPx(this.#view, 0, adoptedMm ?? 0);
+    const adoptedMark =
+      adoptedMm === undefined
+        ? ""
+        : `<g transform="translate(${round(adopted.x)} ${round(adopted.y)})"><circle class="cg" r="4.5"/><text class="soft" x="-12" y="4" text-anchor="end">${t.adopted.short} ${format(adoptedMm, 0)}</text></g>`;
     const labelGap = (Math.max(0, 17 - Math.abs(np.y - cg.y)) / 2) * (np.y < cg.y ? -1 : 1);
     return (
       `<g transform="translate(${round(cg.x)} ${round(cg.y)})"><circle class="cg" r="8"/><path class="cg-fill" d="M0 0V-8A8 8 0 0 1 8 0ZM0 0V8A8 8 0 0 1 -8 0Z"/><text class="strong" x="16" y="${round(5 - labelGap)}">${t.centerOfGravityShort} ${format(centerOfGravityMm, 0)}</text></g>` +
-      `<g transform="translate(${round(np.x)} ${round(np.y)})"><path class="np" d="M-7 0H7M0 -7V7"/><text x="16" y="${round(5 + labelGap)}">${t.neutralPointShort} ${format(neutralPointMm, 0)}</text></g>`
+      `<g transform="translate(${round(np.x)} ${round(np.y)})"><path class="np" d="M-7 0H7M0 -7V7"/><text x="16" y="${round(5 + labelGap)}">${t.neutralPointShort} ${format(neutralPointMm, 0)}</text></g>` +
+      adoptedMark
     );
   }
 

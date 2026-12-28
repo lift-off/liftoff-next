@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Standard ist der neue Rechenmodus. Wer will, stellt auf «Klassisch Liftoff, inkl. Fehler» um. Unter 0.2 mm Abweichung im Endresultat gilt als gleich, das ist genauer, als man bauen kann. Das alte Programm rechnet an mehreren Stellen falsch. Das betrifft vor allem Widerstand und Gleitzahl, kaum die Baumasse.
 
-Status: 27 December 2026. Both modes are in the beta. No experienced model builder has checked all results yet.
+Status: 28 December 2026. Both modes are in the beta. No experienced model builder has checked all results yet.
 
 ## Decided
 
@@ -80,6 +80,21 @@ Missing inputs are suggested, in both modes:
 
 The static margin refers to the area-bisecting chord in both modes until the question below is decided.
 
+## Test flight
+
+Decided: the test flight shows the motion in the vertical plane, without steering. It is an approximation, and the app says so next to the verdict. The rest is proposed. The code is in `core/src/test_flight.rs`.
+
+- The equations of motion are the usual ones for a rigid model, see Etkin and Reid, *Dynamics of Flight*, chapter 4. They are solved in steps of 0.01 s.
+- Lift, drag and moment of the wing are the mean over strips of the wing with their real airfoils. The app computes a table for each airfoil with the port of NeuralFoil. Beyond the stall, the airfoil turns into a flat plate after Viterna and Corrigan.
+- Induced drag, fuselage and tail use the same formulas as the performance table, and the neutral point is the foremost of the three methods. So a steady glide agrees with the other views. For the Quasar E the glide ratio is 26.1 instead of 26.3.
+- The fitting decalage is the one with which the steady glide has the design CL. It counts the load of the tail. The decalage in the performance table does not, see the question below.
+- "Glide" starts at the speed and the angle of the design CL. "Nose down" starts 20° downwards.
+- Assumed are the radius of gyration (0.35 of the tail arm), the stall of the tail and a minimum drag of the fuselage. The moment of the fuselage is missing, so the real model is a bit less stable.
+- A crash is a ground contact steeper than 20° or with a sink rate above 3 m/s.
+- The static margin here refers to the mean aerodynamic chord.
+
+The tests compare the period of the phugoid with Lanchester's formula, the steady glide with the performance table, and check basic rules.
+
 ## How we check the modern mode
 
 The old result is a comparison, not the truth. The modern mode is also checked against basic rules and textbook values, see [architecture.md](architecture.md#testing). Still missing are more worked examples from the literature and a comparison with a second program such as XFLR5.
@@ -94,6 +109,7 @@ Questions for an experienced model builder:
 - Does the usual mass of a wing still fit today's building methods? For 2.5 m and an aspect ratio of 15 it gives about 16 g/dm².
 - Is a new model with 2.5 m, 900 g without the wing and the JX-GT3-100 a good start?
 - Do we still need three levels for the center of gravity (safe, glide, speed)?
+- Which decalage is right? The performance table and the table for the center of gravity assume a tail without load, so a center of gravity at the center of pressure. The levels lie ahead of it, and the test flight needs more decalage: 3.4° instead of 2.5° for the Quasar E at CL 0.5 and "safe". Until somebody checks it, both stay as they are. How to check it is in [docs/help-review.md](../docs/help-review.md#frage-20-welche-ewd-stimmt), question 20.
 
 Other:
 

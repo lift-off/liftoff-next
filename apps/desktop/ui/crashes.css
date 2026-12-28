@@ -1,0 +1,801 @@
+/* The scenes share the light and the colors of the model. Every animation ends in a picture that also works without motion. */
+.crash {
+  --earth-light: color-mix(in srgb, var(--plan-fill) 75%, var(--model-light));
+  --earth-dark: color-mix(in srgb, var(--model-dark) 70%, var(--model-outline));
+  --fur-light: color-mix(in srgb, var(--model-dark) 62%, var(--model-outline));
+  --fur-dark: color-mix(in srgb, var(--model-outline) 90%, var(--model-dark));
+  --skin-light: color-mix(in srgb, var(--model-light) 70%, var(--model-dark));
+  --skin-dark: color-mix(in srgb, var(--model-dark) 80%, var(--model-outline));
+  --sail-light: color-mix(in srgb, var(--model-light) 35%, var(--model-dark));
+  --sail-dark: color-mix(in srgb, var(--model-dark) 70%, var(--model-outline));
+  --lining-light: var(--model-dark);
+  --lining-dark: color-mix(in srgb, var(--model-dark) 45%, var(--model-outline));
+  --overall-light: var(--sail-light);
+  --overall-dark: color-mix(in srgb, var(--model-dark) 50%, var(--model-outline));
+  --cloud-light: var(--model-light);
+  --cloud-dark: color-mix(in srgb, var(--model-dark) 85%, var(--model-light));
+  --plumage-light: var(--fur-light);
+  --plumage-dark: var(--fur-dark);
+  --signal-light: var(--plan-accent);
+  --signal-dark: color-mix(in srgb, var(--plan-accent) 55%, var(--model-outline));
+}
+
+/* Dark fur would get lost on the dark blue paper. */
+[data-theme="blueprint"] .crash {
+  --earth-light: color-mix(in srgb, var(--model-dark) 55%, var(--paper));
+  --earth-dark: color-mix(in srgb, var(--model-outline) 75%, var(--paper));
+  --fur-light: color-mix(in srgb, var(--model-dark) 95%, var(--model-light));
+  --fur-dark: color-mix(in srgb, var(--model-dark) 38%, var(--model-outline));
+  --plumage-light: var(--model-light);
+  --plumage-dark: color-mix(in srgb, var(--model-dark) 90%, var(--model-light));
+}
+
+#flight .crash .model-outline {
+  stroke-width: 0.8;
+}
+
+.crash .shadow {
+  fill: var(--model-outline);
+  opacity: 0.16;
+}
+
+.crash .grass {
+  fill: var(--earth-dark);
+}
+
+.crash .cord,
+.crash .drop,
+.crash .dimension,
+.crash .fold {
+  fill: none;
+  stroke: var(--plan-muted);
+  stroke-width: 0.5;
+}
+
+.crash .edge {
+  fill: none;
+  stroke: var(--model-outline);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.crash .drop {
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.crash .label {
+  fill: var(--model-light);
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.crash .board {
+  fill: var(--paper);
+  stroke: var(--plan-muted);
+  stroke-width: 0.8;
+}
+
+.crash .raster {
+  stroke: var(--grid-major);
+  stroke-width: 0.5;
+}
+
+.crash .title {
+  fill: var(--plan-ink);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.crash .wood {
+  fill: var(--plan-fill);
+  stroke: var(--plan-ink);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.crash .hole {
+  fill: var(--paper);
+  stroke: var(--plan-ink);
+  stroke-width: 0.4;
+}
+
+.crash .wing {
+  fill: var(--sail-light);
+  stroke: var(--model-outline);
+  stroke-width: 0.4;
+}
+
+.crash .tip {
+  fill: var(--fur-light);
+}
+
+.crash .vein {
+  fill: none;
+  stroke: var(--fur-light);
+  stroke-width: 0.25;
+}
+
+.crash .spot {
+  fill: var(--signal-light);
+}
+
+.crash .body {
+  fill: var(--fur-dark);
+}
+
+.crash .trail,
+.crash .measure {
+  fill: none;
+  stroke: var(--plan-muted);
+  stroke-dasharray: 1;
+}
+
+.crash .trail {
+  stroke-width: 0.5;
+}
+
+.crash .measure {
+  stroke: var(--plan-ink);
+  stroke-width: 1;
+}
+
+.crash .distance {
+  fill: var(--plan-ink);
+  stroke: var(--paper);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.settle {
+  animation: appear 0.35s ease-out;
+}
+
+.appear {
+  animation: appear 1.2s 0.7s ease-in-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.sway {
+  animation: sway 3.2s 0.2s ease-in-out;
+}
+
+@keyframes sway {
+  12% {
+    transform: rotate(1.6deg);
+  }
+  34% {
+    transform: rotate(-1.1deg);
+  }
+  58% {
+    transform: rotate(0.6deg);
+  }
+  80% {
+    transform: rotate(-0.2deg);
+  }
+}
+
+.flutter-in {
+  animation: flutter-in 3.4s 1s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+
+@keyframes flutter-in {
+  0% {
+    transform: translate(70px, -26px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(42px, -2px);
+  }
+  65% {
+    transform: translate(14px, -18px);
+  }
+}
+
+.wings {
+  animation: wings 0.5s 1s ease-in-out 7;
+}
+
+@keyframes wings {
+  50% {
+    transform: scaleX(0.3);
+  }
+}
+
+.lay {
+  animation: appear 0.9s 1.4s ease-in-out;
+}
+
+.lay.two {
+  animation-delay: 2s;
+}
+
+.lay.three {
+  animation-delay: 2.6s;
+}
+
+.lay.four {
+  animation-delay: 3.2s;
+}
+
+.rise {
+  animation: rise 2.2s 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes rise {
+  0% {
+    transform: translate(0, 42px);
+  }
+  45%, 60% {
+    transform: translate(0, 24px);
+  }
+}
+
+.paws {
+  animation: appear 0.6s 2.9s ease-out;
+}
+
+.orbit {
+  animation: turn 4.4s 0.5s cubic-bezier(0.2, 0.5, 0.4, 1);
+}
+
+.upright {
+  animation: turn-back 4.4s 0.5s cubic-bezier(0.2, 0.5, 0.4, 1);
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes turn-back {
+  from {
+    transform: rotate(360deg);
+  }
+}
+
+.glide-in {
+  animation: glide-in 3.4s 0.9s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.glide-in.later {
+  animation-delay: 1.4s;
+}
+
+@keyframes glide-in {
+  0% {
+    transform: translate(76px, -22px) rotate(-10deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(16px, 5px) rotate(4deg);
+  }
+}
+
+.look-up {
+  animation: look-up 2.4s 2s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.look-up.mirrored {
+  animation-name: look-up-mirrored;
+}
+
+@keyframes look-up {
+  from {
+    transform: rotate(-26deg);
+  }
+}
+
+@keyframes look-up-mirrored {
+  from {
+    transform: rotate(26deg);
+  }
+}
+
+.float {
+  animation: float 4s 0.7s cubic-bezier(0.3, 0.3, 0.4, 1);
+}
+
+@keyframes float {
+  0% {
+    transform: translate(0, -90px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+.touch-down {
+  animation: appear 1.4s 3.2s ease-in;
+}
+
+.swing {
+  animation: swing 4s 0.7s ease-in-out;
+}
+
+@keyframes swing {
+  0% {
+    transform: rotate(4deg);
+  }
+  35% {
+    transform: rotate(-3deg);
+  }
+  70% {
+    transform: rotate(1.5deg);
+  }
+}
+
+.slide-in {
+  animation: slide-in 1.8s 0.8s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.slide-in.mirrored {
+  animation-name: slide-in-mirrored;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translate(46px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in-mirrored {
+  from {
+    transform: translate(-46px, 0);
+    opacity: 0;
+  }
+}
+
+/* The still picture leans, too. */
+.lean {
+  transform: rotate(-5deg);
+  animation: upright 1.2s 3s ease-in-out;
+}
+
+.lean.mirrored {
+  transform: rotate(5deg);
+}
+
+@keyframes upright {
+  from {
+    transform: rotate(0);
+  }
+}
+
+.drift {
+  animation: drift 2.6s 0.6s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+@keyframes drift {
+  from {
+    transform: translate(-54px, 0);
+    opacity: 0;
+  }
+}
+
+.rain {
+  animation: appear 0.6s 2.6s ease-in;
+}
+
+.drop {
+  animation: fall 1.1s 2.6s linear 2;
+}
+
+.drop-1 {
+  animation-delay: 2.9s;
+}
+
+.drop-2 {
+  animation-delay: 3.2s;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(3px, -11px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  90% {
+    transform: translate(-7px, 28px);
+    opacity: 0;
+  }
+  91% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+}
+
+.walk-in {
+  animation: walk-in 2.2s 0.7s cubic-bezier(0.3, 0.2, 0.4, 1);
+}
+
+.walk-in.mirrored {
+  animation-name: walk-in-mirrored;
+}
+
+@keyframes walk-in {
+  from {
+    transform: translate(60px, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes walk-in-mirrored {
+  from {
+    transform: translate(-60px, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+.sniff {
+  animation: sniff 1.3s 2.7s ease-in-out;
+}
+
+.sniff.mirrored {
+  animation-name: sniff-mirrored;
+}
+
+@keyframes sniff {
+  30%, 70% {
+    transform: rotate(9deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes sniff-mirrored {
+  30%, 70% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+/* The still picture shows it rolled up. */
+.walker {
+  opacity: 0;
+  animation: curl-up 0.7s 4s ease-in-out;
+}
+
+@keyframes curl-up {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.72, 1.1);
+    opacity: 0;
+  }
+}
+
+.rolled {
+  animation: rolled 0.6s 4.2s ease-in-out;
+}
+
+@keyframes rolled {
+  from {
+    transform: scale(1.3, 0.9);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.crawl {
+  animation: crawl 4.2s 0.6s cubic-bezier(0.3, 0.2, 0.5, 1);
+}
+
+@keyframes crawl {
+  from {
+    transform: translate(9px, 20.5px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+.trail {
+  animation: draw 4.2s 0.6s cubic-bezier(0.3, 0.2, 0.5, 1);
+}
+
+.measure {
+  animation: draw 2.2s 1.5s cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.measured {
+  animation: appear 0.7s 3.6s ease-in-out;
+}
+
+.hang {
+  animation: hang-0 4s 1.2s cubic-bezier(0.45, 0, 0.3, 1);
+}
+
+.hang-0 {
+  animation-name: hang-0;
+}
+
+@keyframes hang-0 {
+  0%, 12% {
+    transform: rotate(-21deg);
+  }
+  25% {
+    transform: rotate(-17.8deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+
+.hang-0.mirrored {
+  animation-name: hang-0-mirrored;
+}
+
+@keyframes hang-0-mirrored {
+  0%, 12% {
+    transform: rotate(21deg);
+  }
+  25% {
+    transform: rotate(17.8deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+
+.hang-1 {
+  animation-name: hang-1;
+}
+
+@keyframes hang-1 {
+  0%, 12% {
+    transform: rotate(-28deg);
+  }
+  25% {
+    transform: rotate(-23deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+
+.hang-1.mirrored {
+  animation-name: hang-1-mirrored;
+}
+
+@keyframes hang-1-mirrored {
+  0%, 12% {
+    transform: rotate(28deg);
+  }
+  25% {
+    transform: rotate(23deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+
+.hang-2 {
+  animation-name: hang-2;
+}
+
+@keyframes hang-2 {
+  0%, 12% {
+    transform: rotate(-15.5deg);
+  }
+  25% {
+    transform: rotate(-13.6deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+
+.hang-2.mirrored {
+  animation-name: hang-2-mirrored;
+}
+
+@keyframes hang-2-mirrored {
+  0%, 12% {
+    transform: rotate(15.5deg);
+  }
+  25% {
+    transform: rotate(13.6deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+
+.hang-3 {
+  animation-name: hang-3;
+}
+
+@keyframes hang-3 {
+  0%, 12% {
+    transform: rotate(-6deg);
+  }
+  25% {
+    transform: rotate(-6.5deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+.hang-3.mirrored {
+  animation-name: hang-3-mirrored;
+}
+
+@keyframes hang-3-mirrored {
+  0%, 12% {
+    transform: rotate(6deg);
+  }
+  25% {
+    transform: rotate(6.5deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+.hang-4 {
+  animation-name: hang-4;
+}
+
+@keyframes hang-4 {
+  0%, 12% {
+    transform: rotate(-0.5deg);
+  }
+  25% {
+    transform: rotate(-2.4deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+.hang-4.mirrored {
+  animation-name: hang-4-mirrored;
+}
+
+@keyframes hang-4-mirrored {
+  0%, 12% {
+    transform: rotate(0.5deg);
+  }
+  25% {
+    transform: rotate(2.4deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+.graze {
+  animation: graze 4s 0.9s ease-in-out;
+}
+
+.graze.mirrored {
+  animation-name: graze-mirrored;
+}
+
+@keyframes graze {
+  25%, 60% {
+    transform: rotate(3deg);
+  }
+  42% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes graze-mirrored {
+  25%, 60% {
+    transform: rotate(-3deg);
+  }
+  42% {
+    transform: rotate(1deg);
+  }
+}
+
+.listen {
+  animation: listen 1.6s 3s ease-in-out;
+}
+
+.listen.mirrored {
+  animation-name: listen-mirrored;
+}
+
+@keyframes listen {
+  35%, 65% {
+    transform: rotate(-42deg);
+  }
+}
+
+@keyframes listen-mirrored {
+  35%, 65% {
+    transform: rotate(42deg);
+  }
+}
+
+.land {
+  animation: land 3.6s 0.8s cubic-bezier(0.25, 0.4, 0.4, 1);
+}
+
+.land.mirrored {
+  animation-name: land-mirrored;
+}
+
+@keyframes land {
+  0% {
+    transform: translate(120px, -64px) rotate(-7deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    transform: translate(14px, -4px) rotate(2deg);
+  }
+}
+
+@keyframes land-mirrored {
+  0% {
+    transform: translate(-120px, -64px) rotate(7deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-14px, -4px) rotate(-2deg);
+  }
+}
+
+/* After the shorthands above, or they would reset it. */
+.crash * {
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crash * {
+    animation: none;
+  }
+}

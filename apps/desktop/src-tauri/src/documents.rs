@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
@@ -19,6 +20,7 @@ use liftoff_adapters::liftoff_file::{
 };
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use liftoff_core::model::CalculationMode;
+use liftoff_core::test_flight::CoefficientTable;
 use serde::Serialize;
 
 use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
@@ -56,6 +58,14 @@ struct Document {
     folder: Option<PathBuf>,
     /// Prepared once, because every step of a drag calculates again.
     characteristics: AirfoilCharacteristicsByName,
+    /// For the test flight. Takes too long to compute it for every move of a slider.
+    coefficient_tables: BTreeMap<String, Arc<CoefficientTable>>,
+}
+
+#[derive(Default)]
+pub struct KnownTables {
+    pub tables: BTreeMap<String, Arc<CoefficientTable>>,
+    pub missing: Vec<(String, Airfoil)>,
 }
 
 struct Stored {
@@ -430,6 +440,7 @@ impl Documents {
         self.airfoil_folders = folders;
         for document in self.open.values_mut() {
             document.characteristics.clear();
+            document.coefficient_tables.clear();
         }
         Ok(())
     }
@@ -503,6 +514,7 @@ impl Documents {
         }
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
+            document.coefficient_tables.remove(name);
             if let Some(airfoil) = document.file.airfoils.get_mut(name)
                 && airfoil.polars.is_empty()
             {
@@ -534,6 +546,7 @@ impl Documents {
         self.library.save(own, name, airfoil.clone())?;
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
+            document.coefficient_tables.remove(name);
         }
         let document = id.and_then(|id| self.open.get_mut(&id));
         let in_model = document.and_then(|d| d.file.airfoils.get_mut(name));
@@ -564,6 +577,7 @@ impl Documents {
         self.library = open_library(&self.airfoil_folders)?;
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
+            document.coefficient_tables.remove(name);
         }
         Ok(deleted)
     }
@@ -583,6 +597,7 @@ impl Documents {
         self.library = open_library(&self.airfoil_folders)?;
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
+            document.coefficient_tables.remove(name);
         }
         Ok(())
     }
@@ -625,6 +640,38 @@ impl Documents {
         Some(&document.characteristics)
     }
 
+    /// Of the airfoils of a variant, as far as they are known. The caller computes the missing ones
+    /// without holding the lock and gives them to [`Self::keep_coefficient_table`].
+    pub fn coefficient_tables(&self, id: DocumentId, variant: &Variant) -> KnownTables {
+        let mut result = KnownTables::default();
+        for name in airfoil_names(std::slice::from_ref(variant)) {
+            let known = self
+                .open
+                .get(&id)
+                .and_then(|d| d.coefficient_tables.get(&name));
+            if let Some(table) = known {
+                result.tables.insert(name, Arc::clone(table));
+            } else if let Some(airfoil) = self.airfoil(id, &name) {
+                result.missing.push((name, airfoil));
+            }
+        }
+        result
+    }
+
+    /// Forgets the table if the airfoil has changed since.
+    pub fn keep_coefficient_table(
+        &mut self,
+        id: DocumentId,
+        (name, airfoil): (String, Airfoil),
+        table: Arc<CoefficientTable>,
+    ) {
+        if self.airfoil(id, &name) == Some(airfoil)
+            && let Some(document) = self.open.get_mut(&id)
+        {
+            document.coefficient_tables.insert(name, table);
+        }
+    }
+
     fn add(
         &mut self,
         file: ModelFile,
@@ -638,6 +685,7 @@ impl Documents {
             stored,
             folder,
             characteristics: BTreeMap::new(),
+            coefficient_tables: BTreeMap::new(),
         };
         let view = OpenModel {
             notes,

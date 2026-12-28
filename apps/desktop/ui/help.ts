@@ -11,6 +11,7 @@ export const HELP_PAGES = [
   "shape",
   "center-of-gravity",
   "performance",
+  "test-flight",
   "airfoils",
   "spar",
   "wing-joiner",
@@ -29,6 +30,7 @@ export const VIEW_HELP: Record<View, HelpTarget> = {
   form: "shape",
   centerOfGravity: "center-of-gravity",
   performance: "performance",
+  testFlight: "test-flight",
   spar: "spar",
   wingJoiner: "wing-joiner",
 };
@@ -77,6 +79,11 @@ export const TERM_HELP: Record<Term, HelpTarget> = {
   areaDm2: "shape#area",
   aspectRatio: "shape#aspect-ratio",
   bestGlideRatio: "performance#glide-ratio",
+  startMode: "test-flight#start",
+  trialCenterOfGravity: "test-flight#settings",
+  trimLift: "test-flight#figures",
+  flightMargin: "test-flight#figures",
+  adoptedBalance: "test-flight#adopt",
 };
 
 const OPEN_HELP = "openhelp";

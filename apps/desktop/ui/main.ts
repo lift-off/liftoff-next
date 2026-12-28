@@ -72,6 +72,7 @@ import {
   withSuggestions,
   withToggledBreak,
   withWingAirfoil,
+  withoutAdoptedBalance,
   withoutPanelBreak,
 } from "./model.ts";
 import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
@@ -88,6 +89,7 @@ import { Tour } from "./tour.ts";
 import { UndoNotice } from "./undonotice.ts";
 import { UpdateCard } from "./updates.ts";
 import { Welcome } from "./welcome.ts";
+import { TestFlightView } from "./testflight.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const MAX_LISTED_NAMES = 8;
@@ -127,11 +129,17 @@ const inspector = new Inspector(byId("inspector"), {
   },
   insertBreak: () => insertBreakInWidestPanel(),
   deleteBreak: () => deleteBreak(),
+  removeAdoptedBalance: () => change(withoutAdoptedBalance(current.history.variant)),
   chooseAirfoil: () => {
     const airfoil = current.history.variant.wing.sections[wingSection()]!.airfoil;
     openAirfoils(current.missingAirfoils.find((name) => name === airfoil));
   },
 });
+
+const testFlight = new TestFlightView(
+  { drawing: byId<SVGSVGElement>("flight"), verdict: byId("verdict"), inputs: byId("flight-inputs") },
+  { adopt: (variant) => change(variant) },
+);
 
 const airfoilPage = new AirfoilPage(byId("airfoils"), {
   choose(airfoil, { isWholeWing }) {
@@ -408,6 +416,7 @@ function format(value: number, decimals = 1, minDecimals = 0): string {
 
 function render(): void {
   byId("model-name").classList.toggle("unsaved", current.isUnsaved);
+  if (isCovered() || view !== "testFlight") testFlight.leave();
   // The drawing has no size while another page covers it.
   if (isCovered()) return;
   const { variant, canUndo, canRedo } = current.history;
@@ -419,8 +428,9 @@ function render(): void {
   const isQuick = view === "design";
   byId("quick-inputs").hidden = !isQuick;
   byId("next-steps").hidden = !isQuick;
-  byId("inspector").hidden = isQuick;
+  byId("inspector").hidden = isQuick || view === "testFlight";
   if (isQuick) quickDesign.update({ ...state, missingAirfoils });
+  else if (view === "testFlight") testFlight.update({ ...state, id: current.id, result: calculating ? undefined : result });
   else inspector.update({ ...state, missingAirfoils });
   byId<HTMLButtonElement>("undo").disabled = !canUndo;
   byId<HTMLButtonElement>("redo").disabled = !canRedo;
@@ -430,12 +440,16 @@ function render(): void {
     const number = result && value(result);
     const cell = resultCells[i]!;
     cell.value.textContent = number === undefined ? "–" : `${format(number, decimals, decimals)} ${unit}`;
-    cell.note.textContent = warning(term) ?? "";
+    const problem = warning(term);
+    cell.note.textContent = problem ?? adoptedNote(term) ?? "";
+    cell.note.classList.toggle("quiet", problem === undefined);
   }
   panel.update({ ...state, rootOutline: rootOutline() });
   // Last, because the texts above decide how much room is left for the drawing.
-  if (look.is3d) modelView.update(variant);
-  else drawing.update(state);
+  if (view !== "testFlight") {
+    if (look.is3d) modelView.update(variant);
+    else drawing.update(state);
+  }
   tour.follow();
 }
 
@@ -475,6 +489,13 @@ function warning(term: Term): string | undefined {
   if (result?.problem) return problemText(texts[language], result.problem, format);
   const stability = result?.stability;
   return stability && stability.centersOfGravityMm[level] >= stability.neutralPointMm ? warnings.unstable : undefined;
+}
+
+/** So that the value of the level beside it is not mistaken for the one that the user decided on. */
+function adoptedNote(term: Term): string | undefined {
+  const { centerOfGravityMm } = current.history.variant.design;
+  if (term !== "centerOfGravityMm" || centerOfGravityMm === undefined) return undefined;
+  return texts[language].adopted.note(format(centerOfGravityMm));
 }
 
 function designOf(id: number, variant: Variant): Promise<DesignResult> {
@@ -544,6 +565,7 @@ function finishInput(): void {
   endRenaming();
   inspector.endInput();
   quickDesign.endInput();
+  testFlight.endInput();
 }
 
 function endRenaming(): void {
@@ -1100,6 +1122,7 @@ function travel(direction: "undo" | "redo"): void {
   update();
   inspector.endInput();
   quickDesign.endInput();
+  testFlight.endInput();
 }
 
 function showView(selected: View): void {
@@ -1129,7 +1152,7 @@ function inModel(action: () => void): () => void {
 /** Commands for the drawing do nothing while another page covers it. */
 function inDrawing(action: () => void): () => void {
   return () => {
-    if (!isCovered()) action();
+    if (!isCovered() && view !== "testFlight") action();
   };
 }
 
@@ -1172,6 +1195,7 @@ const ICONS: Record<View | "models" | "comparison" | "reports" | "airfoils", str
   form: "M2 8L32 4V13L2 20Z",
   centerOfGravity: "M17 4a9 9 0 1 0 .01 0M17 4V22M8 13H26",
   performance: "M4 2V23H32M7 20C12 2 20 4 31 17",
+  testFlight: "M2 6C10 6 10 16 18 14C23 13 25 10 32 11M25 6L32 11L25 16M2 23H32",
   spar: "M8 4H26V9H8ZM8 17H26V22H8ZM14 9V17M20 9V17",
   wingJoiner: "M2 6H13V20H2ZM21 6H32V20H21ZM8 13H26",
   reports: "M10 3H20L25 8V23H10ZM20 3V8H25M14 13H21M14 18H21",
@@ -1220,6 +1244,7 @@ function renderFrame(): void {
   byId("drawing").ariaLabel = t.drawing;
   byId("inspector").ariaLabel = t.inputs;
   byId("quick-inputs").ariaLabel = t.inputs;
+  byId("flight-inputs").ariaLabel = t.inputs;
   byId("views").ariaLabel = t.views;
   for (const id of ["undo", "redo"] as const) {
     byId(id).title = t[id];
@@ -1239,10 +1264,15 @@ function renderFrame(): void {
     reports,
   );
 
-  byId("drawing").toggleAttribute("hidden", look.is3d);
-  byId("model-3d").toggleAttribute("hidden", !look.is3d);
+  const isFlight = view === "testFlight";
+  byId("drawing").toggleAttribute("hidden", look.is3d || isFlight);
+  byId("model-3d").toggleAttribute("hidden", !look.is3d || isFlight);
+  for (const id of ["flight", "verdict", "flight-inputs"]) byId(id).toggleAttribute("hidden", !isFlight);
+  // The verdict shows what belongs to the values on trial. The results of the model beside it would contradict.
+  byId("results").toggleAttribute("hidden", isFlight);
+  document.querySelector(".stage-tools")!.toggleAttribute("hidden", isFlight);
   byId("model-3d").ariaLabel = t.model3d;
-  byId("model-hint").hidden = !look.is3d;
+  byId("model-hint").hidden = !look.is3d || isFlight;
   byId("model-hint").textContent = `${t.turnHint}\n${t.assumedParts}`;
   byId("mode-note").hidden = !isInModel();
   byId("mode-note").textContent = `${t.modelDetails.calculationMode}: ${t.calculationModes[modeOf(current)]}`;

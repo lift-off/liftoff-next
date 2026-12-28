@@ -2,6 +2,8 @@
 
 use liftoff_adapters::liftoff_file::{Polar, UnknownFields};
 use liftoff_airfoil_analysis::{self as analysis, AirfoilAnalysis, FlowConditions};
+use liftoff_core::airfoil::Airfoil;
+use liftoff_core::test_flight::{CoefficientTable, LiftAndDrag};
 
 const METHOD: &str = "NeuralFoil 0.4.3 xlarge, Ncrit 9";
 /// The same as in `tools/airfoils/build_jx_library.py`.
@@ -22,6 +24,37 @@ pub fn polars(coordinates: &[[f64; 2]]) -> Vec<Polar> {
     let polars = analysis.polars(&reynolds, &FlowConditions::default());
     let useful = polars.iter().filter(|p| p.points.len() >= MIN_POINTS);
     useful.map(to_file).collect()
+}
+
+/// From the chord line. Also covers the time after the stall.
+const TEST_FLIGHT_ANGLES_DEGREES: std::ops::RangeInclusive<i32> = -12..=20;
+const TEST_FLIGHT_REYNOLDS_THOUSANDS: [u32; 12] =
+    [20, 35, 50, 75, 100, 150, 200, 300, 450, 700, 1000, 1500];
+
+/// What the test flight needs. `None` if the airfoil has no usable outline.
+pub fn coefficient_table(airfoil: &Airfoil) -> Option<CoefficientTable> {
+    let points = airfoil.coordinates_on_chord_line();
+    let coordinates: Vec<[f64; 2]> = points.iter().map(|p| [p.x, p.y]).collect();
+    let analysis = AirfoilAnalysis::new(&coordinates).ok()?;
+    let angles: Vec<f64> = TEST_FLIGHT_ANGLES_DEGREES.map(f64::from).collect();
+    let reynolds = TEST_FLIGHT_REYNOLDS_THOUSANDS.map(|thousands| f64::from(thousands) * 1000.0);
+    let cases: Vec<(f64, f64)> = reynolds
+        .iter()
+        .flat_map(|&reynolds| angles.iter().map(move |&angle| (angle, reynolds)))
+        .collect();
+    let coefficients = analysis.coefficients(&cases, &FlowConditions::default());
+    let rows = coefficients
+        .chunks(angles.len())
+        .map(|row| {
+            row.iter()
+                .map(|c| LiftAndDrag {
+                    lift_coefficient: c.lift_coefficient,
+                    drag_coefficient: c.drag_coefficient,
+                })
+                .collect()
+        })
+        .collect();
+    CoefficientTable::new(angles, reynolds.to_vec(), rows).ok()
 }
 
 fn to_file(polar: &analysis::Polar) -> Polar {
