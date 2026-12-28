@@ -11,6 +11,7 @@
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/style.css" />
     <script defer src="js/glider.js"></script>
+    <script type="module" src="js/test-flight.js"></script>
     <link rel="canonical" href="https://www.idev.ch/en.html" />
     <link rel="alternate" hreflang="de" href="https://www.idev.ch/" />
     <link rel="alternate" hreflang="en" href="https://www.idev.ch/en.html" />
@@ -138,6 +139,7 @@
           <input type="radio" name="view" id="view-shape" />
           <input type="radio" name="view" id="view-cg" />
           <input type="radio" name="view" id="view-perf" />
+          <input type="radio" name="view" id="view-flight" />
           <input type="radio" name="view" id="view-spar" />
           <input type="radio" name="view" id="view-joiner" />
           <input type="radio" name="view" id="view-reports" />
@@ -146,6 +148,7 @@
             <label for="view-shape">Shape</label>
             <label for="view-cg">Center of gravity</label>
             <label for="view-perf">Performance</label>
+            <label for="view-flight">Test flight</label>
             <label for="view-spar">Spar</label>
             <label for="view-joiner">Joiner</label>
             <label for="view-reports">Reports</label>
@@ -174,6 +177,12 @@
               <figcaption>Glide ratio and sink rate over the speed, and the decalage for every lift coefficient.</figcaption>
             </figure>
           </div>
+          <div class="view view-flight">
+            <figure>
+              <a href="img/screenshots/en/flight.webp" title="Open the picture in full size"><img src="img/screenshots/en/flight.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Test flight" loading="lazy" /></a>
+              <figcaption>The test flight shows the flight path from the side, with a verdict and a tip for trimming. The dashed line shows how the model glides with a fitting decalage.</figcaption>
+            </figure>
+          </div>
           <div class="view view-spar">
             <figure>
               <a href="img/screenshots/en/spar.webp" title="Open the picture in full size"><img src="img/screenshots/en/spar.webp" width="2000" height="1250" alt="Screenshot of Liftoff, view Spar" loading="lazy" /></a>
@@ -192,6 +201,59 @@
               <figcaption>Seven reports for the workshop, from the overview to the tally sheet for the rovings. To print or as PDF.</figcaption>
             </figure>
           </div>
+        </div>
+      </section>
+
+      <section class="blueprint test-flight" id="test-flight">
+        <div class="container">
+          <h2>Test flight on the screen</h2>
+          <p class="intro">A badly trimmed glider porpoises and stalls. Can you make it glide calmly?</p>
+          <div class="flight-verdicts" aria-live="polite">
+            <p data-verdict="calm" hidden><strong>Glides calmly</strong> Center of gravity and decalage fit together.</p>
+            <p data-verdict="stalls"><strong>Porpoises and stalls</strong> The model climbs, gets too slow and loses its lift.</p>
+            <p data-verdict="tooSlow" hidden><strong>Flies too slowly and porpoises</strong> The model comes close to the stall.</p>
+            <p data-verdict="tooFast" hidden><strong>Flies too fast</strong> The model glides faster than it is designed for.</p>
+            <p data-verdict="divesIn" hidden><strong>Dives into the ground</strong> The model does not raise its nose again and flies into the ground.</p>
+            <p data-verdict="barelyStable" hidden><strong>Barely stable</strong> The center of gravity lies just ahead of the neutral point. A disturbance hardly dies out.</p>
+            <p data-verdict="unstable" hidden><strong>Unstable</strong> The center of gravity lies behind the neutral point. Every disturbance grows.</p>
+          </div>
+        </div>
+        <svg class="flight-sky" viewBox="-60 -350 1275 385" role="img" aria-label="Flight path of a glider from the side, launched at a height of 40 m">
+          <path class="flight-ground" d="M-400 0H2000" />
+          <path class="flight-path" d="M0 -280L19 -280L39 -281L57 -282L75 -285L92 -287L109 -290L124 -293L138 -296L151 -298L163 -299L175 -300L187 -299L198 -297L210 -293L222 -288L236 -282L251 -275L268 -268L287 -262L306 -256L328 -251L349 -249L372 -247L394 -248L415 -251L435 -255L454 -259L471 -265L486 -270L500 -275L513 -280L524 -283L534 -284L544 -283L554 -280L564 -275L575 -268L587 -259L602 -249L619 -238L638 -228L660 -218L683 -211L709 -207L734 -205L760 -206L784 -211L807 -217L828 -225L846 -234L861 -243L874 -251L885 -258L894 -263L903 -266L910 -265L917 -262L925 -257L933 -249L943 -240L954 -227L968 -212L984 -196L1005 -181L1029 -167L1056 -157L1085 -151L1115 -149L1145 -152L1173 -159L1190 -166" />
+          <path class="flight-stalled" d="M175 -300L187 -299L198 -297M524 -283L534 -284L544 -283L554 -280M894 -263L903 -266L910 -265L917 -262L925 -257" />
+          <g class="flight-ghosts"></g>
+          <g class="flight-glider" transform="translate(1056 -157) rotate(14)"><image href="img/test-flight-glider.svg" x="-80" y="-40" width="160" height="80" /></g>
+        </svg>
+        <div class="container">
+          <div class="flight-controls" hidden>
+            <label>
+              <span>Center of gravity</span>
+              <input type="range" name="center-of-gravity" min="0" max="6" value="3" autocomplete="off" />
+              <span class="flight-range"><span>front</span><span>back</span></span>
+            </label>
+            <label>
+              <span>Decalage</span>
+              <input type="range" name="decalage" min="0" max="8" value="5" autocomplete="off" />
+              <span class="flight-range"><span>small</span><span>large</span></span>
+            </label>
+            <button class="button" type="button">Fly again</button>
+          </div>
+          <ul class="flight-points">
+            <li>
+              <h3>With your model</h3>
+              <p>Liftoff flies the model that you have open. You set center of gravity, decalage and weight.</p>
+            </li>
+            <li>
+              <h3>Glide or nose down</h3>
+              <p>Let it glide calmly, or push the nose down and see whether it recovers by itself.</p>
+            </li>
+            <li>
+              <h3>With a tip for trimming</h3>
+              <p>After each flight Liftoff tells you what you can change. If it fits, you adopt the values in the model.</p>
+            </li>
+          </ul>
+          <p class="flight-note">Red means: the flow separates. The example is the Quasar E with a span of 3.3 m, calculated with the core of Liftoff and shown at double speed. Decalage is the difference between the angles of incidence of wing and tail. The test flight is an approximation without turns, gusts and fuselage. It does not replace a careful first flight and does not guarantee that it succeeds.</p>
         </div>
       </section>
 
@@ -242,6 +304,7 @@
             </thead>
             <tbody>
               <tr><th scope="row">Shape the wing</th><td data-label="Classic version">Type the dimensions</td><td data-label="New Liftoff">Also right in the drawing: drag panel breaks, chords and sweep</td></tr>
+              <tr><th scope="row">Test flight</th><td data-label="Classic version">Only at the airfield</td><td data-label="New Liftoff">On the screen, with your center of gravity and decalage</td></tr>
               <tr><th scope="row">Results</th><td data-label="Classic version">At the push of a button</td><td data-label="New Liftoff">At once, with every change</td></tr>
               <tr><th scope="row">View the model</th><td data-label="Classic version">From above</td><td data-label="New Liftoff">From above and as a 3D model you can turn</td></tr>
               <tr><th scope="row">Your own airfoils</th><td data-label="Classic version">Type or import the values</td><td data-label="New Liftoff">Also drag points, read .dat files and compute polars in the wind tunnel</td></tr>

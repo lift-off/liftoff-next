@@ -301,6 +301,7 @@ section {
 #view-shape:checked ~ .view-shape,
 #view-cg:checked ~ .view-cg,
 #view-perf:checked ~ .view-perf,
+#view-flight:checked ~ .view-flight,
 #view-spar:checked ~ .view-spar,
 #view-joiner:checked ~ .view-joiner,
 #view-reports:checked ~ .view-reports {
@@ -311,6 +312,7 @@ section {
 #view-shape:checked ~ .tabs [for="view-shape"],
 #view-cg:checked ~ .tabs [for="view-cg"],
 #view-perf:checked ~ .tabs [for="view-perf"],
+#view-flight:checked ~ .tabs [for="view-flight"],
 #view-spar:checked ~ .tabs [for="view-spar"],
 #view-joiner:checked ~ .tabs [for="view-joiner"],
 #view-reports:checked ~ .tabs [for="view-reports"] {
@@ -503,6 +505,144 @@ section {
   max-width: 72ch;
   margin: 24px 0 0;
   color: var(--muted);
+}
+
+/* Test flight: the glider flies across the blueprint */
+
+.test-flight .intro {
+  color: #dbe6fa;
+  font-size: 1.2rem;
+}
+
+.flight-verdicts {
+  min-height: 3.2em;
+  margin-top: 28px;
+  color: #dbe6fa;
+}
+
+.flight-verdicts p {
+  margin: 0;
+}
+
+.flight-verdicts strong {
+  display: block;
+  color: #fff;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+.flight-sky {
+  display: block;
+  width: min(100%, 1360px);
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.flight-sky path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flight-ground {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.5;
+}
+
+.flight-path {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.flight-stalled {
+  stroke: #ff8468;
+  stroke-width: 4;
+}
+
+.flight-ghosts {
+  opacity: 0.28;
+}
+
+.flight-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 24px 48px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.flight-controls[hidden] {
+  display: none;
+}
+
+.flight-controls label {
+  font-weight: 600;
+}
+
+.flight-controls input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(#a9c0ea, #a9c0ea) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+
+.flight-controls input:focus-visible {
+  outline-offset: -2px;
+}
+
+.flight-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.flight-controls input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.flight-controls button {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flight-range {
+  display: flex;
+  justify-content: space-between;
+  color: #cad8f3;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.flight-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px 48px;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flight-points p {
+  margin: 8px 0 0;
+  color: #dbe6fa;
+}
+
+.flight-note {
+  max-width: 90ch;
+  margin: 40px 0 0;
+  color: #cad8f3;
+  font-size: 0.9rem;
 }
 
 /* Calculation modes: the line above each mode is its line in the chart */
@@ -1036,6 +1176,15 @@ footer p {
 
   .feature:not(.half) .picture {
     height: 170px;
+  }
+
+  .flight-controls,
+  .flight-points {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-verdicts {
+    min-height: 6.5em;
   }
 
   .mode-choice,
