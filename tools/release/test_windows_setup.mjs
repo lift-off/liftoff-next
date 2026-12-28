@@ -28,6 +28,8 @@ const oldModels = join(process.env.APPDATA, "LiftOff", "Models");
 const documents = powershell("[Environment]::GetFolderPath('MyDocuments')");
 const ownModel = join(documents, "Liftoff", "Setup test.liftoff");
 const ownAirfoil = join(data, "airfoils", "Setup test.liftoff");
+/** At the start, the hidden page of the model already has the name of a sample. */
+const isModelOpen = `!document.getElementById("model").hidden && document.getElementById("title").value === "ASW 15B"`;
 const results = [];
 
 function powershell(script) {
@@ -56,6 +58,60 @@ function screenshot(name) {
     $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
     [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
     $i.Save('${join(pictures, `${name}.png`)}')`);
+}
+
+/** Saves with the suggested name. Without the keyboard, because other windows of the runner may lie on top. */
+function confirmSaving() {
+  const script = join(pictures, "..", "confirm-saving.ps1");
+  writeFileSync(script, `Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class SaveDialog {
+  delegate bool Visit(IntPtr window, IntPtr data);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, string title);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, Visit visit, IntPtr data);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder name, int size);
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr window);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr size, StringBuilder text);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);
+  const uint GetText = 0x000D, Click = 0x00F5;
+
+  static string Read(IntPtr edit) {
+    var text = new StringBuilder(1024);
+    SendMessage(edit, GetText, (IntPtr)text.Capacity, text);
+    return text.ToString();
+  }
+
+  static IntPtr Find(IntPtr dialog, string type, int id) {
+    IntPtr found = IntPtr.Zero;
+    EnumChildWindows(dialog, (window, _) => {
+      var name = new StringBuilder(64);
+      GetClassName(window, name, name.Capacity);
+      if (name.ToString() != type || GetDlgCtrlID(window) != id) return true;
+      found = window;
+      return false;
+    }, IntPtr.Zero);
+    return found;
+  }
+
+  public static bool Save(IntPtr dialog) {
+    IntPtr edit = Find(dialog, "Edit", 1001), button = Find(dialog, "Button", 1);
+    // The suggested name appears a moment after the dialog.
+    if (edit == IntPtr.Zero || button == IntPtr.Zero || Read(edit) == "") return false;
+    System.Threading.Thread.Sleep(1000);
+    return PostMessage(button, Click, IntPtr.Zero, IntPtr.Zero);
+  }
+}
+'@
+for ($i = 0; $i -lt 40; $i++) {
+  Start-Sleep -Milliseconds 500
+  if ([SaveDialog]::Save([SaveDialog]::FindWindow('#32770', 'Save As'))) { exit 0 }
+}
+exit 1
+`);
+  const { status, stderr } = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script], { encoding: "utf8" });
+  if (status !== 0) console.log(`The save dialog did not open. ${stderr}`);
 }
 
 function countFiles(folder) {
@@ -237,19 +293,18 @@ await step("First start with models of the old Liftoff", () =>
 await step("Open a model with a double click", () => {
   mkdirSync(join(documents, "Liftoff"), { recursive: true });
   cpSync("apps/desktop/src-tauri/samples/asw-15b.liftoff", ownModel);
-  const { name } = JSON.parse(readFileSync(ownModel, "utf8"));
   return withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
-    const wait = await page.waitFor(`document.getElementById("title").value === ${JSON.stringify(name)}`, 30);
+    const wait = await page.waitFor(isModelOpen, 30);
     await sleep(1000);
     await page.picture("4-model");
-    check("The model opens", wait !== undefined, name);
+    check("The model opens", wait !== undefined);
     check("The model is drawn", await page.read(`document.querySelectorAll("#model-3d *").length > 20`));
   });
 });
 
 await step("Test flight and plan in full size", () =>
   withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
-    await page.waitFor(`document.getElementById("title").value !== ""`, 30);
+    await page.waitFor(isModelOpen, 30);
     await page.read(`[...document.querySelectorAll("#views button")].find((b) => /Test flight|Probeflug/.test(b.textContent)).click()`);
     const verdict = `document.querySelector("#verdict h2")?.textContent`;
     const wait = await page.waitFor(`${verdict} && document.querySelector("#flight .path") !== null`, 30);
@@ -273,13 +328,11 @@ await step("Test flight and plan in full size", () =>
     await page.read(`[...document.querySelectorAll("#reports [aria-pressed]")].find((b) => b.textContent.startsWith("Plan")).click()`);
     await page.waitFor(`document.querySelectorAll(".plan-files button").length === 4`, 10);
     await page.picture("7-plan");
-    const formats = [["page", "%PDF"], ["sheets", "%PDF"], ["templates", "%PDF"], ["plan", "0"]];
+    const formats = [["Plan full size.pdf", "%PDF"], ["Plan full size A4.pdf", "%PDF"], ["Airfoil templates.pdf", "%PDF"], ["Plan.dxf", "0"]];
     for (const [i, [name, start]] of formats.entries()) {
-      const file = join(pictures, "..", `${name}.${start === "0" ? "dxf" : "pdf"}`);
+      const file = join(documents, `ASW 15B ${name}`);
       await page.read(`document.querySelectorAll(".plan-files button")[${i}].click()`);
-      await sleep(3000);
-      if (i === 0) screenshot("8-save-plan");
-      powershell(`(New-Object -ComObject WScript.Shell).SendKeys('${file}{ENTER}')`);
+      confirmSaving();
       for (let tries = 0; tries < 20 && !existsSync(file); tries++) await sleep(500);
       const isWritten = existsSync(file) && readFileSync(file, "latin1").trimStart().startsWith(start);
       check(`The plan is saved: ${basename(file)}`, isWritten, isWritten ? `${Math.round(readFileSync(file).length / 1024)} KB` : "");
@@ -318,7 +371,7 @@ await step("Update the published version to this one", async () => {
     await withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
       const button = `document.querySelector(".update-card:not([hidden]) .primary")`;
       const isOffered = (await page.waitFor(`${button} !== null`, 30)) !== undefined;
-      await page.picture("9-update-offered");
+      await page.picture("8-update-offered");
       check("The app offers the update", isOffered, version);
       await page.read(`${button}.click()`);
       const end = Date.now() + MAX_UPDATE_SECONDS * 1000;
@@ -326,7 +379,7 @@ await step("Update the published version to this one", async () => {
       check("The update is installed", installedVersion() === version, installedVersion());
       const updated = await Page.connect(60);
       await updated.waitFor(`document.getElementById("title").value !== ""`, 30);
-      await updated.picture("10-updated");
+      await updated.picture("9-updated");
       check(name, true, `${published} to ${version}, starts again`);
     });
   } finally {
