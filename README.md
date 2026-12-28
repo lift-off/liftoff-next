@@ -12,6 +12,8 @@ This is the new version of [Lift-Off for Windows](https://github.com/lift-off/li
 
 Report bugs, wrong results, wishes and questions as an [issue](https://github.com/lift-off/liftoff-next/issues/new/choose), in German or English. In the app, use Help > Give Feedback. Without a GitHub account, write to liftoff@idev.ch.
 
+Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What is here
 
 | Folder | Content |
