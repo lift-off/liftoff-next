@@ -1622,6 +1622,10 @@ version = "0.10.0"
 dependencies = [
  "liftoff-adapters",
  "liftoff-core",
+ "liftoff-use-cases",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]

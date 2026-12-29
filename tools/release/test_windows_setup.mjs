@@ -292,7 +292,7 @@ await step("First start with models of the old Liftoff", () =>
 
 await step("Open a model with a double click", () => {
   mkdirSync(join(documents, "Liftoff"), { recursive: true });
-  cpSync("apps/desktop/src-tauri/samples/asw-15b.liftoff", ownModel);
+  cpSync("use-cases/samples/asw-15b.liftoff", ownModel);
   return withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
     const wait = await page.waitFor(isModelOpen, 30);
     await sleep(1000);
