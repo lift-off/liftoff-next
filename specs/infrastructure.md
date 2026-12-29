@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
 
-Status: 27 December 2026. The desktop app is public since version 0.9.0, and the website is online. The apps for iOS and Android do not exist yet.
+Status: 29 December 2026. The desktop app is public since version 0.9.0, and the website is online. The apps for iOS and Android do not exist yet.
 
 ## Decided
 
@@ -32,6 +32,8 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 - Downloads are on GitHub Releases, which saves space on Hostpoint. `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb` and `Liftoff.rpm` keep their names, so the website can link `releases/latest/download/<name>`.
 - Decided: the DMG window and the Windows setup look like the blueprint of the app. The images are in `apps/desktop/src-tauri/installer`. The setup speaks German or English, like the system. Linux packages have no window of their own, only an icon and a description.
 - `gh workflow run release-builds.yml -f windows_only=true` builds only the setup, for tests. It also works without the update key.
+- The packages contain the command line `liftoff` next to the app, so it is signed, updated and removed with it. `tools/release/build_cli.sh` builds it. Only the release uses `tauri.cli.conf.json`, so a build from the source does not need this step.
+- An assistant can still run `liftoff.exe` during an update. Windows cannot replace a running program, so the setup renames the old one first.
 - The Linux packages are built on Ubuntu 22.04, because they need at least the system libraries of the build.
 - Without a paid certificate, Windows shows a warning at the first start.
 - Builds in GitHub Actions are free, because the repository is public.
@@ -65,7 +67,7 @@ For each version:
 
 1. Set the version in `Cargo.toml`. Write what changed for users to `docs/releases/<version>.de.md` and `<version>.en.md`. Push to `main`. Then push nothing more until the draft exists, because all builds must be from the same commit.
 2. `tools/release/release.sh` runs these steps:
-   - `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release. Then `tools/release/test_windows_setup.mjs` installs the setup, starts the app with models of the old Liftoff, opens a model, installs again and uninstalls, on Windows Server and on Windows 11 for ARM. It also installs the published version and lets it update itself to the new one: the test takes the place of github.com on that computer, so this works before the release. It stops the release if something fails and keeps pictures. It cannot check the warnings of Edge and SmartScreen, printing, and the speed of a normal computer.
+   - `gh workflow run release-builds.yml` builds the packages for Windows and Linux. It creates no release. Then `tools/release/test_windows_setup.mjs` installs the setup, starts the app with models of the old Liftoff, opens a model, installs again while the command line runs, and uninstalls, on Windows Server and on Windows 11 for ARM. It also installs the published version and lets it update itself to the new one: the test takes the place of github.com on that computer, so this works before the release. It stops the release if something fails and keeps pictures. It cannot check the warnings of Edge and SmartScreen, printing, and the speed of a normal computer.
    - `tools/release/build_macos.sh` builds, signs and notarizes the macOS app. At the end it installs the app from the DMG like a user and checks it.
    - `tools/release/publish.sh` checks that all files belong to this commit and creates a draft.
 3. Look at the pictures of the Windows test. Open the DMG of the draft and start the app from there, so that the installed version can test the update later. Then `tools/release/go_live.sh` publishes the draft and checks the public downloads. Installed apps see the version from then on.

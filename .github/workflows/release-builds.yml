@@ -38,8 +38,10 @@ jobs:
       - name: Desktop UI
         run: npm ci && npm run build
         working-directory: apps/desktop
+      - name: Command line
+        run: tools/release/build_cli.sh
       - name: App and packages
-        run: ../../tools/release/tauri.sh build --ci --bundles ${{ matrix.bundles }} -- --locked
+        run: ../../tools/release/tauri.sh build --ci --bundles ${{ matrix.bundles }} --config src-tauri/tauri.cli.conf.json -- --locked
         working-directory: apps/desktop
       # A step of its own, so that the build scripts of the dependencies never see the key.
       - name: Sign the updates
