@@ -236,13 +236,13 @@ impl Page<'_> {
             }
         }
         let library = self.airfoils.library();
-        let own_folder = self.airfoils.own_folder();
+        let own_folder = &self.airfoils.own_folder();
         airfoil_page::search(&in_model, &library, own_folder, text, thickness)
     }
 
     /// The value tells whether the model has the airfoil and so changed too.
     fn save(&self, name: &str, airfoil: Airfoil, is_new: bool) -> Answer {
-        let own_folder = self.airfoils.own_folder();
+        let own_folder = &self.airfoils.own_folder();
         if is_new && !self.airfoils.library().is_free(own_folder, name) {
             return Err(PageProblem::NameTaken);
         }
@@ -279,7 +279,7 @@ impl Page<'_> {
     }
 
     fn import(&self, paths: &[PathBuf]) -> Result<AirfoilImport, PageProblem> {
-        let own_folder = self.airfoils.own_folder();
+        let own_folder = &self.airfoils.own_folder();
         let library = self.airfoils.library();
         let report = match paths {
             [folder] if folder.is_dir() => import_folder(folder, &library, own_folder)?,

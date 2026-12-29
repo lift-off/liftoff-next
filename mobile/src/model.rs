@@ -13,8 +13,8 @@ use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilChara
 use liftoff_core::test_flight::CoefficientTable;
 use liftoff_use_cases::calculation::{DesignResult, design_model};
 use liftoff_use_cases::model_files::{
-    Note, OldAirfoils, add_used_library_airfoils, airfoil_names, find_airfoil, missing_airfoils,
-    read_old_model,
+    Note, OldAirfoils, add_used_library_airfoils, airfoil_names, copy_of, find_airfoil,
+    missing_airfoils, read_old_model,
 };
 use liftoff_use_cases::plan::{PlanFormat, PlanLanguage, PlanRequest};
 use liftoff_use_cases::suggestions::renew_suggestions;
@@ -116,6 +116,15 @@ impl OpenModel {
     #[uniffi::constructor]
     pub fn new_model(name: String, airfoils: Arc<Airfoils>) -> Arc<Self> {
         Self::new(samples::new_model(name), Vec::new(), airfoils)
+    }
+
+    /// The same content as a model of its own.
+    pub fn duplicate(&self) -> Arc<Self> {
+        Self::new(
+            copy_of(&self.file),
+            self.notes.clone(),
+            Arc::clone(&self.airfoils),
+        )
     }
 
     pub fn inputs(&self) -> ModelInputs {

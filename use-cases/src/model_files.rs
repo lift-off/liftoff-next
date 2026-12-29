@@ -239,6 +239,14 @@ pub fn stem(path: &Path) -> String {
     stem.trim().to_owned()
 }
 
+/// The same content as a model of its own.
+pub fn copy_of(file: &ModelFile) -> ModelFile {
+    ModelFile {
+        id: uuid::Uuid::new_v4().to_string(),
+        ..file.clone()
+    }
+}
+
 /// Where the copy of an old model goes if nothing is in the way.
 pub fn place_in(folder: &Path, name: &str) -> PathBuf {
     folder.join(file_name_for(name))

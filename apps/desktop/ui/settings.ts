@@ -8,6 +8,7 @@ import {
   removeSkill,
   resetFolder,
   setAutomaticUpdates,
+  shareWithMobile,
   showAirfoilFolder,
 } from "./backend.ts";
 import type { AssistantsView, FileProblem, Preferences, Settings } from "./backend.ts";
@@ -127,7 +128,9 @@ function storage(): HTMLElement[] {
       element("small", { textContent: explanation }),
       element("div", {}, ...buttons),
     );
+  const share = element("div", { className: "folder" }, element("b", { textContent: s.mobile }), element("small", { textContent: s.mobileNote }), element("div", {}, button(s.share, shareWithMobile)));
   return [
+    ...(settings.canShareWithMobile ? [group(share)] : []),
     group(
       folder(s.models, modelFolder ?? s.noModelFolder, s.modelsNote, [
         button(s.choose, () => chooseFolder("models")),

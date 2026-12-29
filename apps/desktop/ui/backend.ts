@@ -256,6 +256,8 @@ export interface Settings extends Preferences {
   /** Airfoils that the user imported. */
   airfoilFolder: string;
   isDefaultAirfoilFolder: boolean;
+  /** The app for iPhone and iPad has a folder in iCloud Drive, and Liftoff does not use it yet. */
+  canShareWithMobile: boolean;
   automaticUpdates: boolean;
   /** The user has left the welcome page. */
   isWelcomed: boolean;
@@ -532,6 +534,9 @@ export const chooseFolder = (folder: Folder) => invoke<void>("choose_folder", { 
 
 export const resetFolder = (folder: Folder) => invoke<void>("reset_folder", { folder });
 
+/** Keeps models and airfoils where the app for iPhone and iPad keeps them. */
+export const shareWithMobile = () => invoke<void>("share_with_mobile");
+
 /** Shows the folder in the file manager of the system. */
 export const showAirfoilFolder = () => invoke<void>("show_airfoil_folder");
 
@@ -621,6 +626,10 @@ export const openOwnModel = (path: string) => invoke<OpenedFiles>("open_own_mode
 
 /** The files that the user double-clicked. */
 export const openRequested = () => invoke<OpenedFiles>("open_requested");
+
+/** What other devices or programs changed. `ids` are open models without unsaved changes. */
+export const readOutsideChanges = (ids: number[]) =>
+  invoke<{ models: OpenModel[]; isLibraryChanged: boolean }>("read_outside_changes", { ids });
 
 /** There is something for `openRequested`. */
 export const onOpenRequested = (handler: () => void) => window.__TAURI__.event.listen("open-requested", handler);
