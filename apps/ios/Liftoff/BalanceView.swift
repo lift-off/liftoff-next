@@ -1,0 +1,200 @@
+import SwiftUI
+
+/// Center of gravity, neutral point and decalage.
+struct BalanceView: View {
+    let model: ModelContext
+
+    var body: some View {
+        DrawingAndValues {
+            if let stability = model.result.stability {
+                BalanceFigure(model: model, stability: stability)
+            } else {
+                ContentUnavailableView("No center of gravity yet", systemImage: "scalemass")
+            }
+        } values: {
+            Form {
+                if let stability = model.result.stability {
+                    level
+                    adopted
+                    facts(stability)
+                    table(stability)
+                } else if let problem = model.result.problem {
+                    ProblemRow(problem)
+                }
+            }
+        }
+    }
+
+    private var level: some View {
+        Section {
+            Picker("Level", selection: model.$level) {
+                ForEach(StabilityLevel.allCases) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            NumberRow(term: .liftCoefficient, step: 0.1, decimals: 2, range: Limits.liftCoefficient, value: model.variant.design.liftCoefficient) {
+                model.variant.design.liftCoefficient = $0
+            }
+        } footer: {
+            Text(model.level.use)
+        }
+    }
+
+    @ViewBuilder private var adopted: some View {
+        if let centerOfGravityMm = model.variant.design.centerOfGravityMm {
+            Section {
+                ResultRow(term: .adoptedBalance, value: centerOfGravityMm.text(1, unit: "mm"))
+                if let decalageDegrees = model.variant.design.decalageDegrees {
+                    ResultRow(term: .decalage, value: decalageDegrees.text(1, unit: "°"))
+                }
+                Button("Remove", role: .destructive) {
+                    model.variant.design.centerOfGravityMm = nil
+                    model.variant.design.decalageDegrees = nil
+                }
+            }
+        }
+    }
+
+    private func facts(_ stability: Stability) -> some View {
+        Section {
+            ResultRow(term: .neutralPoint, value: stability.neutralPointMm.text(unit: "mm"))
+            ResultRow(term: .neutralPointMethods, name: "Althaus", value: stability.althausMm.text(unit: "mm"))
+            ResultRow(term: .neutralPointMethods, name: "Perseke", value: stability.persekeMm.text(unit: "mm"))
+            ResultRow(term: .neutralPointMethods, name: "Schenk", value: stability.schenkMm.text(unit: "mm"))
+            ResultRow(term: .meanAerodynamicChord, value: stability.meanAerodynamicChordMm.text(unit: "mm"))
+            ResultRow(term: .tailArm, value: stability.tailArmMm.text(unit: "mm"))
+        }
+    }
+
+    private func table(_ stability: Stability) -> some View {
+        let range = model.variant.neutralPoint
+        let lowest = range?.minLiftCoefficient ?? Usual.lowestLiftCoefficient
+        let highest = range?.maxLiftCoefficient ?? Usual.highestLiftCoefficient
+        let design = model.variant.design.liftCoefficient ?? 0
+        return Section("Center of gravity by lift, in mm") {
+            NumberRow(term: .lowestLiftCoefficient, step: 0.1, decimals: 2, range: Limits.liftCoefficient.lowerBound...max(0.1, highest), value: lowest) {
+                model.variant.enterLowestLiftCoefficient($0)
+            }
+            NumberRow(term: .highestLiftCoefficient, step: 0.1, decimals: 2, range: min(1.2, lowest)...Limits.liftCoefficient.upperBound, value: highest) {
+                model.variant.enterHighestLiftCoefficient($0)
+            }
+            ValueTable(
+                heads: [String(localized: "CL"), Term.centerOfPressure.name] + StabilityLevel.allCases.map(\.name) + [Term.decalage.name],
+                rows: stability.range.map { row in
+                    .init(
+                        cells: [row.liftCoefficient.text(2), row.centerOfPressureMm.text()]
+                            + StabilityLevel.allCases.map { row.centersOfGravityMm[$0].text() }
+                            + [row.decalageDegrees.text(1, unit: "°")],
+                        isSelected: abs(row.liftCoefficient - design) < 0.01
+                    )
+                }
+            )
+        }
+    }
+}
+
+/// The airfoil of the wing root on a balance, with the center of gravity as a big number.
+private struct BalanceFigure: View {
+    let model: ModelContext
+    let stability: Stability
+
+    @State private var outline: [OutlinePoint] = []
+
+    private var centerOfGravityMm: Double { stability.centersOfGravityMm[model.level] }
+    private var chordMm: Double { model.variant.wing.sections[0].chordMm }
+    private var isStable: Bool { centerOfGravityMm < stability.neutralPointMm }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(centerOfGravityMm.text(unit: "mm"))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(Color(.mark))
+                .contentTransition(.numericText())
+            Text("behind the leading edge of the wing root").font(.footnote).foregroundStyle(.secondary)
+            if !isStable {
+                Label(String(localized: "Unstable: behind the neutral point"), systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+            }
+            figure.frame(maxHeight: 190)
+        }
+        .padding()
+        .animation(.default, value: model.level)
+        .task(id: model.variant.wing.sections[0].airfoil) {
+            guard let name = model.variant.wing.sections[0].airfoil else { return outline = [] }
+            outline = model.file.airfoilOutline(name: name) ?? []
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var figure: some View {
+        Canvas { context, size in
+            let frontMm = min(0, centerOfGravityMm)
+            let backMm = max(chordMm, stability.neutralPointMm, centerOfGravityMm)
+            let scale = (size.width - 40) / (backMm - frontMm)
+            let x = { (mm: Double) in 20 + (mm - frontMm) * scale }
+            let y = size.height * 0.42
+            let airfoil = AirfoilShape(outline: outline).path(in: CGRect(x: x(0), y: y - 1, width: chordMm * scale, height: 2))
+            context.fill(airfoil, with: .color(Color(.surface)))
+            context.stroke(airfoil, with: .color(Color(.outline)), lineWidth: 1.5)
+            if outline.isEmpty {
+                context.stroke(Path { $0.addLines([CGPoint(x: x(0), y: y), CGPoint(x: x(chordMm), y: y)]) }, with: .color(Color(.outline)), lineWidth: 2)
+            }
+
+            let foot = y + size.height * 0.22
+            for level in StabilityLevel.allCases where level != model.level {
+                mark(in: context, x: x(stability.centersOfGravityMm[level]), from: y - 14, to: foot, Color(.mutedInk))
+            }
+            let neutralX = x(stability.neutralPointMm)
+            mark(in: context, x: neutralX, from: y - 24, to: foot, Color(.ink), dash: [4, 3])
+            context.draw(
+                Text("NP \(stability.neutralPointMm.text())").font(.caption).foregroundStyle(Color(.ink)),
+                at: CGPoint(x: min(neutralX, size.width - 34), y: y - 34)
+            )
+
+            let centerX = x(centerOfGravityMm)
+            mark(in: context, x: centerX, from: y - 24, to: foot, Color(.mark), width: 2)
+            let support = Path {
+                $0.addLines([CGPoint(x: centerX, y: foot), CGPoint(x: centerX + 14, y: foot + 24), CGPoint(x: centerX - 14, y: foot + 24)])
+                $0.closeSubpath()
+            }
+            context.fill(support, with: .color(Color(.mark)))
+        }
+    }
+
+    private func mark(in context: GraphicsContext, x: Double, from top: Double, to bottom: Double, _ color: Color, width: Double = 1, dash: [Double] = []) {
+        let line = Path { $0.addLines([CGPoint(x: x, y: top), CGPoint(x: x, y: bottom)]) }
+        context.stroke(line, with: .color(color), style: .init(lineWidth: width, dash: dash.map { CGFloat($0) }))
+    }
+}
+
+/// Numbers in columns. It scrolls sideways where the screen is too narrow.
+struct ValueTable: View {
+    struct Row {
+        let cells: [String]
+        var isSelected = false
+        var isUncertain = false
+    }
+
+    let heads: [String]
+    let rows: [Row]
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            Grid(alignment: .trailing, horizontalSpacing: 16, verticalSpacing: 6) {
+                GridRow {
+                    ForEach(heads.indices, id: \.self) { Text(heads[$0]).font(.caption).foregroundStyle(.secondary) }
+                }
+                ForEach(rows.indices, id: \.self) { index in
+                    let row = rows[index]
+                    GridRow {
+                        ForEach(row.cells.indices, id: \.self) { Text(row.cells[$0]) }
+                    }
+                    .monospacedDigit()
+                    .fontWeight(row.isSelected ? .bold : .regular)
+                    .foregroundStyle(row.isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                    .opacity(row.isUncertain ? 0.5 : 1)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+}

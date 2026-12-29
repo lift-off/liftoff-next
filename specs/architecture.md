@@ -1,8 +1,8 @@
 # Architecture
 
-> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die Apps für iOS und Android gibt es noch nicht.
+> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Eine erste App für iPhone und iPad lässt sich bauen, ist aber noch nicht veröffentlicht. Die App für Android gibt es noch nicht.
 
-Status: 28 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The apps for iOS and Android, their bindings and the sync do not exist yet.
+Status: 29 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. A first app for iOS with its bindings exists in the source, but is not released. The app for Android and the sync do not exist yet.
 
 ## Decisions
 
@@ -58,8 +58,10 @@ Proposed. One repository for everything.
 | `airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
 | `adapters` | File formats, airfoil library, export |
 | `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
+| `mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) |
 | `cli` | Command line |
-| `apps/desktop` | User interface for the desktop. `apps/ios` and `apps/android` come later |
+| `apps/desktop` | User interface for the desktop |
+| `apps/ios` | App for iPhone and iPad. `apps/android` comes later |
 | `help` | Help texts in German and English |
 | `data/airfoils` | Airfoil library, each source in its own folder with a README about its rights |
 | `docs` | File format, release notes, questions for a model builder |
@@ -277,6 +279,24 @@ Proposed:
 - If two devices changed the same model, both versions stay and the user decides. Conflicts are found by content, not by clock.
 - On Android, Google Drive may need its own adapter. Check this on a real device.
 
+## iOS app
+
+Proposed, and in use in `apps/ios`. It needs iOS 18.
+
+- **Bindings.** The crate `mobile` is the only one that knows UniFFI. `mobile/src/remote.rs` mirrors the types of `use-cases` and `adapters`, and the compiler reports every difference. The same crate can serve Android. A section is called `WingSection` in Swift, because SwiftUI has its own `Section`.
+- **State.** The app holds the inputs of a model as plain Swift values. `OpenModel` keeps the file as it was read, with polars and unknown fields, and never changes. Each change calls `calculate` in the background, with the whole variant in and all results out.
+- **Suggestions.** A missing input stays missing in the variant. The app shows the suggested value from the result. So a suggestion can never reach a file.
+- **Documents.** The app uses the document system of iOS (`DocumentGroup`) and has no model list of its own. Users open, rename, move and share models as in the Files app, from the device, iCloud Drive or another storage. iOS saves by itself. The name of a model follows the name of its file.
+- **Texts.** Texts are in a string catalog with English as the key and German as the translation. The terms with their explanations have the same words as in the desktop app. A change there needs the same change here.
+- **Build.** The Xcode project builds the Rust code itself with `apps/ios/build-core.sh` and writes the Swift interface to `apps/ios/Generated`, which is not in Git. The Rust code is always optimized.
+- **Scope.** The first version opens models, shows results, changes values and flies the test flight. It also imports `.mdl` files. The shape cannot be edited in the drawing yet. Reports, plans, comparison, own airfoils and the help pages are missing.
+
+| Package | Reason |
+|---|---|
+| `uniffi` | Writes the Swift and Kotlin interface to the Rust code. Decided. License MPL-2.0 |
+
+Swift packages: none.
+
 ## Polar calculation
 
 NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. The original is written in Python. `airfoil-analysis` is our port of version 0.4.3 to Rust. It has its own crate because the network adds 5 MB, and the core does not depend on it. Every app that contains it must show the license notice in `airfoil-analysis/LICENSE-NeuralFoil.txt`. XFOIL is not integrated because it is GPL.
@@ -285,7 +305,7 @@ The port uses the largest network (`xlarge`), the same as the JX polars. It leav
 
 NeuralFoil also says how sure it is, from 0 to 1. A polar stores the median of its points as `confidence`. Below 0.8 the app marks the polar as uncertain. This limit is proposed. The JX airfoils are at 0.96 or more at all Reynolds numbers. Of 742 old airfoils, 4 % are below 0.8 at Re 100,000. A polar is the longest range of angles where lift rises and the confidence is at least 0.5. It does not always contain zero lift, because the network is not sure there if the camber is large. A Reynolds number with fewer than 5 useful points gets no polar.
 
-The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `apps/desktop/ui/texts.ts`. After a change of the crates, `tools/licenses/build_third_party.py` writes the list again. A test fails if a version no longer fits.
+The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `apps/desktop/ui/texts.ts`. The iOS app shows the same files. After a change of the crates, `tools/licenses/build_third_party.py` writes the lists again. A test fails if a version no longer fits.
 
 Checked on 26 December 2026:
 

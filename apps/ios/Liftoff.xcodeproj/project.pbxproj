@@ -1,0 +1,365 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		4C4600000000000000000023 = {isa = PBXBuildFile; fileRef = 4C460000000000000000000B; };
+		4C4600000000000000000024 = {isa = PBXBuildFile; fileRef = 4C460000000000000000000C; };
+		4C4600000000000000000025 = {isa = PBXBuildFile; fileRef = 4C460000000000000000000D; };
+		4C4600000000000000000026 = {isa = PBXBuildFile; fileRef = 4C460000000000000000000E; };
+		4C4600000000000000000027 = {isa = PBXBuildFile; fileRef = 4C460000000000000000000F; };
+		4C460000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = liftoff_mobile.swift; sourceTree = "<group>"; };
+		4C460000000000000000000C = {isa = PBXFileReference; lastKnownFileType = folder; name = airfoils; path = ../../data/airfoils; sourceTree = "<group>"; };
+		4C460000000000000000000D = {isa = PBXFileReference; lastKnownFileType = text; name = NOTICE; path = ../../NOTICE; sourceTree = "<group>"; };
+		4C460000000000000000000F = {isa = PBXFileReference; lastKnownFileType = text; name = LICENSE; path = ../../LICENSE; sourceTree = "<group>"; };
+		4C460000000000000000000E = {isa = PBXFileReference; lastKnownFileType = text; name = "LICENSE-NeuralFoil.txt"; path = "../../airfoil-analysis/LICENSE-NeuralFoil.txt"; sourceTree = "<group>"; };
+		4C4600000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Liftoff.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C4600000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = LiftoffTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C4600000000000000000019 = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4C4600000000000000000004 /* Liftoff */;
+		};
+		4C4600000000000000000008 /* Liftoff */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4C4600000000000000000019,
+			);
+			path = Liftoff;
+			sourceTree = "<group>";
+		};
+		4C4600000000000000000009 /* LiftoffTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LiftoffTests;
+			sourceTree = "<group>";
+		};
+		4C460000000000000000000A /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				4C460000000000000000000B,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+		4C4600000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				4C4600000000000000000008 /* Liftoff */,
+				4C4600000000000000000009 /* LiftoffTests */,
+				4C460000000000000000000A /* Generated */,
+				4C460000000000000000000C,
+				4C460000000000000000000D,
+				4C460000000000000000000F,
+				4C460000000000000000000E,
+				4C4600000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4C4600000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4C4600000000000000000006,
+				4C4600000000000000000007,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4C4600000000000000000004 /* Liftoff */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C4600000000000000000021;
+			buildPhases = (
+				4C4600000000000000000013 /* Build the Rust core */,
+				4C4600000000000000000011,
+				4C4600000000000000000012,
+				4C4600000000000000000010,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4C4600000000000000000008 /* Liftoff */,
+			);
+			name = Liftoff;
+			productName = Liftoff;
+			productReference = 4C4600000000000000000006;
+			productType = "com.apple.product-type.application";
+		};
+		4C4600000000000000000005 /* LiftoffTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C4600000000000000000022;
+			buildPhases = (
+				4C4600000000000000000014,
+				4C4600000000000000000015,
+				4C4600000000000000000016,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4C4600000000000000000017,
+			);
+			fileSystemSynchronizedGroups = (
+				4C4600000000000000000009 /* LiftoffTests */,
+			);
+			name = LiftoffTests;
+			productName = LiftoffTests;
+			productReference = 4C4600000000000000000007;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4C4600000000000000000018 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4C4600000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = 4C4600000000000000000004;
+			remoteInfo = Liftoff;
+		};
+		4C4600000000000000000017 = {
+			isa = PBXTargetDependency;
+			target = 4C4600000000000000000004;
+			targetProxy = 4C4600000000000000000018;
+		};
+		4C4600000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					4C4600000000000000000005 = {
+						TestTargetID = 4C4600000000000000000004;
+					};
+				};
+			};
+			buildConfigurationList = 4C4600000000000000000020;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				de,
+				Base,
+			);
+			mainGroup = 4C4600000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4C4600000000000000000003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4C4600000000000000000004 /* Liftoff */,
+				4C4600000000000000000005 /* LiftoffTests */,
+			);
+		};
+		4C4600000000000000000013 /* Build the Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Build the Rust core";
+			outputPaths = (
+				"$(SRCROOT)/Generated/liftoff_mobile.swift",
+				"$(SRCROOT)/Generated/liftoff_mobileFFI.h",
+				"$(SRCROOT)/Generated/module.modulemap",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec \"$SRCROOT/build-core.sh\"\n";
+		};
+		4C4600000000000000000011 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C4600000000000000000023,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C4600000000000000000012 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C4600000000000000000010 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C4600000000000000000024,
+				4C4600000000000000000025,
+				4C4600000000000000000026,
+				4C4600000000000000000027,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C4600000000000000000014 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C4600000000000000000015 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C4600000000000000000016 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C460000000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 0.10.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4C460000000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 0.10.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4C460000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ARCHS[sdk=iphonesimulator*]" = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Liftoff/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/../../target/aarch64-apple-ios/release";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/aarch64-apple-ios-sim/release";
+				OTHER_LDFLAGS = "-lliftoff_mobile";
+				PRODUCT_BUNDLE_IDENTIFIER = ch.idev.liftoff.mobile;
+				PRODUCT_NAME = Liftoff;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Generated";
+			};
+			name = Debug;
+		};
+		4C460000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ARCHS[sdk=iphonesimulator*]" = arm64;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Liftoff/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				"LIBRARY_SEARCH_PATHS[sdk=iphoneos*]" = "$(SRCROOT)/../../target/aarch64-apple-ios/release";
+				"LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(SRCROOT)/../../target/aarch64-apple-ios-sim/release";
+				OTHER_LDFLAGS = "-lliftoff_mobile";
+				PRODUCT_BUNDLE_IDENTIFIER = ch.idev.liftoff.mobile;
+				PRODUCT_NAME = Liftoff;
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Generated";
+			};
+			name = Release;
+		};
+		4C460000000000000000001E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ARCHS[sdk=iphonesimulator*]" = arm64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.idev.liftoff.mobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Generated";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Liftoff.app/Liftoff";
+			};
+			name = Debug;
+		};
+		4C460000000000000000001F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ARCHS[sdk=iphonesimulator*]" = arm64;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ch.idev.liftoff.mobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/Generated";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Liftoff.app/Liftoff";
+			};
+			name = Release;
+		};
+		4C4600000000000000000020 /* Build configuration list for PBXProject "Liftoff" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C460000000000000000001A /* Debug */,
+				4C460000000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C4600000000000000000021 /* Build configuration list for PBXNativeTarget "Liftoff" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C460000000000000000001C /* Debug */,
+				4C460000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C4600000000000000000022 /* Build configuration list for PBXNativeTarget "LiftoffTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C460000000000000000001E /* Debug */,
+				4C460000000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 4C4600000000000000000001 /* Project object */;
+}

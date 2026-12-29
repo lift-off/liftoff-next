@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
 
-Status: 27 December 2026. The desktop app is public since version 0.9.0, and the website is online. The apps for iOS and Android do not exist yet.
+Status: 29 December 2026. The desktop app is public since version 0.9.0, and the website is online. A first app for iOS can be built from the source, but is not released. The app for Android does not exist yet.
 
 ## Decided
 
@@ -35,6 +35,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 - The Linux packages are built on Ubuntu 22.04, because they need at least the system libraries of the build.
 - Without a paid certificate, Windows shows a warning at the first start.
 - Builds in GitHub Actions are free, because the repository is public.
+- The iOS app is built and tested on the Mac of the maintainer. CI checks only its Rust code.
 - Google Play asks new private accounts for a test with 12 testers over 14 days. Check the current rule before the release.
 
 ### Beta
@@ -140,5 +141,7 @@ Signing keys and store credentials belong in GitHub secrets or in the keychain o
 
 ## Open
 
+- May the airfoils of the old Liftoff ship in an app of the App Store? Their rights are unclear.
+- Proposed: the iOS app has the bundle identifier `ch.idev.liftoff.mobile`. It cannot change after the first release.
 - How do we test on a real Android device?
 - When does the update check of the old Liftoff point to the new version?
