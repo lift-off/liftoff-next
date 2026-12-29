@@ -17,7 +17,13 @@ struct DesignView: View {
 
     var body: some View {
         DrawingAndValues {
-            TurnableModel(solid: model.results.solid).background { GridPaper() }
+            TurnableModel(solid: model.results.solid)
+                .background { GridPaper() }
+                .overlay(alignment: .bottomTrailing) {
+                    if RealSizeButton.isAvailable {
+                        RealSizeButton(solid: model.results.solid, name: model.variant.name).padding(10)
+                    }
+                }
         } values: {
             Cards {
                 if let chooseStart = model.chooseStart {

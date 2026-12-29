@@ -590,6 +590,16 @@
         }
       }
     },
+    "In Real Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In echter Grösse"
+          }
+        }
+      }
+    },
     "In the model": {
       "localizations": {
         "de": {
