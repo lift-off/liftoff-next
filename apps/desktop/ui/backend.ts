@@ -261,7 +261,7 @@ export interface Settings extends Preferences {
   isWelcomed: boolean;
 }
 
-export type Assistant = "claude" | "claudeCode" | "chatGpt" | "gemini";
+export type Assistant = "claude" | "claudeCode" | "chatGpt" | "antigravity" | "geminiCli";
 
 export interface AssistantsView {
   /** False if this Liftoff is not installed, for example if it runs from the disk image. */

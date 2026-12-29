@@ -28,7 +28,7 @@ Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md
 | [`apps/desktop`](apps/desktop) | Desktop app |
 | [`apps/ios`](apps/ios) | App for iPhone and iPad, not released yet |
 | [`help`](help) | Help texts of the app, in German and English |
-| [`skills`](skills) | Design knowledge for assistants such as Claude |
+| [`skills`](skills) | Skill that tells assistants such as Claude how to design a model |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
 | [`tools`](tools) | Scripts for airfoils, licenses, releases and the website |
 | [`assets`](assets) | App icon |

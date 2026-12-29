@@ -123,7 +123,7 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 |---|---|---|---|---|
 | Assistent | assistant | `Assistant` | KI-Programm, das Liftoff als Werkzeug benutzt, z.B. Claude | fehlt |
 | Verbindung | connection | `Connection` | Eintrag beim Assistenten, damit er Liftoff findet | fehlt |
-| Auslegungswissen | design knowledge | `Skill` | Anleitung für Assistenten, wie man ein Modell auslegt | fehlt |
+| Skill «Modelle auslegen» | skill "Design models" | `Skill` | Anleitung für Assistenten, wie man ein Modell auslegt | fehlt |
 
 ### Airfoil
 
