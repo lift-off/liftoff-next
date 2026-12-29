@@ -42,16 +42,29 @@ Claude and other assistants that support MCP can use Liftoff as a tool. For exam
 
 This is how you connect an assistant:
 
-1. Open the settings in Liftoff and go to "Assistants".
-2. Click "Connect" next to your assistant. This works with Claude, Claude Code, ChatGPT on the computer together with Codex, and Gemini CLI.
+1. Open the settings in Liftoff and go to "AI".
+2. Click "Connect" next to your assistant. This works with Claude, Claude Code, ChatGPT on the computer together with Codex, and Google Antigravity. If you still have Gemini CLI, it appears too.
 3. Quit the assistant completely and start it again.
 
 The assistant then also knows your own airfoils. If you moved Liftoff or changed the folder for your airfoils, it says "Connection is outdated". Then "Renew" helps. ChatGPT and Claude in the browser cannot use Liftoff on your computer.
 
 <a id="skill"></a>
-## Design knowledge
+## Skill: Design models
 
-"Design knowledge" is a set of instructions for the assistant, a so-called skill. It shows the way from the purpose over airfoil, wing, tail and center of gravity to the spar. You install it in the settings under "Assistants", for Claude Code, ChatGPT and Gemini CLI. If an update brings a new version, Liftoff asks once whether it should replace yours.
+The skill is a set of instructions for the assistant. It shows the way from the purpose over airfoil, wing, tail and center of gravity to the spar. You install it in the settings under "AI", for Claude Code, ChatGPT and Antigravity. Connect the assistant too, because it can only calculate with Liftoff.
+
+Then you just write what you want, for example:
+
+- "Design a slope glider with a wingspan of 2 m with Liftoff."
+- "Check my model and suggest a better airfoil."
+
+Mostly the assistant then takes the skill by itself. If not, choose "liftoff-design" yourself:
+
+- **Claude Code and Antigravity**: `/liftoff-design`
+- **ChatGPT**: type `@` and choose the skill
+- **Codex**: `$liftoff-design`
+
+If an update brings a new version, Liftoff asks once whether it should replace the installed one.
 
 <a id="by-hand"></a>
 ## Connect by hand
@@ -66,7 +79,7 @@ If the file already has other entries, add only the part with "liftoff". On Wind
 
 In Claude Code this is enough: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
-In the ChatGPT app on the computer, open "MCP servers" in the settings and add a server of the type STDIO, with the path of the program and the argument `mcp`. In Gemini CLI one command is enough: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+In the ChatGPT app on the computer, open "MCP servers" in the settings and add a server of the type STDIO, with the path of the program and the argument `mcp`. In the command line of Antigravity one command is enough: `agy mcp add liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
 Add your own airfoils with `--airfoils` and the folder after `mcp`.
 
