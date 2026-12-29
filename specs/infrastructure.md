@@ -52,9 +52,12 @@ Decided: the desktop app is public as a beta. Proposed is how:
 
 ### TestFlight
 
-Proposed. Nothing is uploaded yet.
+Proposed. The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.idev.liftoff.mobile` are decided and registered at Apple. The name in the store is "Liftoff Modellsegler" and "Liftoff Model Gliders". Nothing is uploaded yet.
 
-- `tools/release/build_ios.sh` builds the app for real devices and uploads nothing. With `UPLOAD=1` it sends the build to App Store Connect. It takes the version from `Cargo.toml`, and the time in UTC as the build number.
+- Proposed: the iOS app has its own version, `MARKETING_VERSION` in the Xcode project, because not every release changes all apps. The desktop app keeps the version in `Cargo.toml`. Each has its own skill: `/deploy-release-desktop`, `/deploy-testflight` and `/deploy-release-ios`.
+- `tools/release/build_ios.sh` builds the app, signs it for the store and checks it, and sends no build. With `UPLOAD=1` it sends the build to App Store Connect. The build number is the time in UTC.
+- The same build goes from the maintainer to the external testers and later to the App Store. So it is not marked as internal only.
+- A release for iOS is a tag `ios/<version>`, never a release on GitHub. The desktop app and the website read `releases/latest`.
 - First the maintainer tests as an internal tester. Then a group of external testers gets a public link. Apple reviews the first build for external testers. Only the maintainer decides when the link opens.
 - The skill `/deploy-testflight` in `.claude/skills/deploy-testflight` leads through all steps in Claude Code. External testers and the public link need an extra yes from Marc.
 - The texts for testers and for the review are in `docs/testflight`.
@@ -72,7 +75,7 @@ Once, already done for this repository:
 4. `rustup target add x86_64-apple-darwin`
 5. Put the password of the update key into the keychain of the Mac, see the top of `tools/release/build_macos.sh`. macOS asks before it hands it out, so no tool reads it unnoticed.
 
-The skill `/deploy-release` in `.claude/skills/deploy-release` leads through all steps in Claude Code. It publishes only after Marc has tested the draft and says yes.
+The skill `/deploy-release-desktop` in `.claude/skills/deploy-release-desktop` leads through all steps in Claude Code. It publishes only after Marc has tested the draft and says yes.
 
 For each version:
 

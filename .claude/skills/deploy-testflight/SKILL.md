@@ -12,13 +12,15 @@ Marc wants this short. He starts `/deploy-testflight`, agrees to the text for te
 
 Testers: `$ARGUMENTS`. If it is empty, take `internal`: only Marc and the people in his team at Apple get the build. `external` also gives it to the group behind the public link.
 
+This is only for the app for iPhone and iPad. It has its own version, `MARKETING_VERSION` in `apps/ios/Liftoff.xcodeproj`, and does not touch the version of the desktop app.
+
 The background is in `specs/infrastructure.md`, section "TestFlight".
 
 ## Limits
 
 - `/deploy-testflight` is the yes for the upload and for internal testers, not for more.
 - Send a build to external testers or to the review by Apple, or open the public link, only after Marc has tested this build and said yes in this session.
-- The first upload registers the bundle id and the iCloud container in the Apple account. The container can never be deleted, and the bundle id is fixed after the upload. Name both and wait for his yes, unless he has already given it for exactly these names.
+- The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.idev.liftoff.mobile` are registered. Do not change them.
 - Never ask for the password of the Apple account or a code, and never type one. Marc signs in himself.
 - Do not submit anything to the App Store. TestFlight is not a release.
 - Do not work around a check that fails. Show the error in one sentence, with a proposal.
@@ -45,7 +47,7 @@ The texts are in `docs/testflight/de.md` and `docs/testflight/en.md`.
 
 ## 3. Build and upload
 
-Run `UPLOAD=1 tools/release/build_ios.sh` in the background. The Mac must be unlocked. The script sets the build number and checks the signature and the privacy manifest.
+Run `UPLOAD=1 tools/release/build_ios.sh` in the background. The Mac must be unlocked. The script sets the build number and checks the signed app before the upload: signature, iCloud and privacy manifest.
 
 After the upload, tag the commit with `git tag testflight/<version>-<build>` and push only this tag.
 

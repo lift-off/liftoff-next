@@ -1,5 +1,5 @@
 ---
-name: deploy-release
+name: deploy-release-desktop
 description: Builds and publishes a release of the Liftoff desktop app on the Mac.
 argument-hint: "[version]"
 disable-model-invocation: true
@@ -8,7 +8,7 @@ allowed-tools: Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git l
 
 # Release of the desktop app
 
-Marc wants this short. He does four things: start `/deploy-release`, agree to the notes, test the files, say yes. Do the rest yourself and ask nothing else, unless a check fails. Speak German with him, in short sentences.
+Marc wants this short. He does four things: start `/deploy-release-desktop`, agree to the notes, test the files, say yes. Do the rest yourself and ask nothing else, unless a check fails. Speak German with him, in short sentences.
 
 Version: `$ARGUMENTS`. If it is empty, take the version in `Cargo.toml` if it has no public release yet, also when a draft exists. Otherwise take the next patch version, or the next minor version if there are new features, and name it together with the notes.
 
