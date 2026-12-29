@@ -7,29 +7,36 @@ struct ModelDetailsView: View {
 
     var body: some View {
         SheetStack(Text("Model and Variants")) {
-            ColoredForm {
+            Cards {
                 Section("Description of the model") {
                     TextField("Description", text: $inputs.description.orEmpty, axis: .vertical)
                 }
                 Section {
-                    Picker("Calculation mode", selection: Binding { inputs.calculationMode ?? .modern } set: { inputs.calculationMode = $0 }) {
-                        Text("New").tag(CalculationMode.modern)
-                        Text("Classic").tag(CalculationMode.classic)
-                    }
+                    ChoiceRow(
+                        name: "Calculation mode", selection: Binding { inputs.calculationMode ?? .modern } set: { inputs.calculationMode = $0 },
+                        options: [(.modern, "New"), (.classic, "Classic")]
+                    )
                 } footer: {
                     Text("Counts for all variants. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it.")
                 }
                 Section("Variants") {
                     ForEach($inputs.variants, id: \.id) { $variant in
-                        NavigationLink(variant.name) { VariantDetails(variant: $variant) }
-                            .swipeActions {
-                                if inputs.variants.count > 1 {
-                                    Button("Delete", role: .destructive) { inputs.variants.removeAll { $0.id == variant.id } }
-                                }
-                                Button("Copy") { add(variant.copy(named: String(localized: "\(variant.name) Copy"))) }.tint(.blue)
+                        HStack {
+                            NavigationLink { VariantDetails(variant: $variant) } label: {
+                                Text(variant.name).foregroundStyle(Color(.text)).frame(maxWidth: .infinity, minHeight: 34, alignment: .leading).contentShape(.rect)
                             }
+                            Menu {
+                                Button("Copy", systemImage: "plus.square.on.square") { add(variant.copy(named: String(localized: "\(variant.name) Copy"))) }
+                                if inputs.variants.count > 1 {
+                                    Button("Delete", systemImage: "trash", role: .destructive) { inputs.variants.removeAll { $0.id == variant.id } }
+                                }
+                            } label: {
+                                Image(systemName: "ellipsis").foregroundStyle(Color(.text)).controlBox()
+                            }
+                            .accessibilityLabel(variant.name)
+                        }
                     }
-                    Button("New Variant", systemImage: "plus") { add(.new()) }
+                    Button("New Variant", systemImage: "plus") { add(.new()) }.wideButton()
                 }
             }
         }
@@ -45,7 +52,7 @@ private struct VariantDetails: View {
     @Binding var variant: Variant
 
     var body: some View {
-        ColoredForm {
+        Cards {
             Section("Name") { TextField("Name", text: $variant.name) }
             Section("Description") { TextField("Description", text: $variant.description.orEmpty, axis: .vertical) }
         }

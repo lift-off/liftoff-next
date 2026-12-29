@@ -47,7 +47,7 @@ struct TestFlightView: View {
             )
             .overlay { if settings != nil && flown == nil { ProgressView() } }
         } values: {
-            ColoredForm {
+            Cards {
                 if let result = flown?.result { verdict(result) }
                 if let settings {
                     trial(settings)
@@ -88,16 +88,19 @@ struct TestFlightView: View {
         if let flight = result.flight {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(flight.verdict.name, systemImage: flight.verdict.isGood ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    Text(flight.verdict.name)
                         .font(.headline)
-                        .foregroundStyle(flight.verdict.isGood ? .green : .red)
+                        .foregroundStyle(flight.verdict.isGood ? Color(.text) : Color(.problem))
                     ForEach(Trial.advice(for: flight, fitting: result.fitting).map(\.text), id: \.self) { Text($0) }
                 }
-                ResultRow(term: .speed, value: (flight.trim?.speedMPerS).text(1))
-                ResultRow(term: .glideRatio, value: (flight.trim?.glideRatio).text(1))
-                ResultRow(term: .sinkRate, value: (flight.trim?.sinkRateMPerS).text(2))
-                ResultRow(term: .trimLift, value: (flight.trim?.liftCoefficient).text(2))
-                ResultRow(term: .flightMargin, value: flight.staticMarginPercent.text(1, unit: "%"))
+                ResultGrid(results: [
+                    (.speed, (flight.trim?.speedMPerS).text(1)),
+                    (.glideRatio, (flight.trim?.glideRatio).text(1)),
+                    (.sinkRate, (flight.trim?.sinkRateMPerS).text(2)),
+                    (.trimLift, (flight.trim?.liftCoefficient).text(2)),
+                    (.neutralPoint, (model.result.stability?.neutralPointMm).text(unit: "mm")),
+                    (.flightMargin, flight.staticMarginPercent.text(1, unit: "%")),
+                ])
             } footer: {
                 Text("This is an approximation. It does not replace a careful first flight and does not guarantee that it succeeds.")
             }
@@ -107,13 +110,10 @@ struct TestFlightView: View {
     @ViewBuilder private func trial(_ settings: FlightSettings) -> some View {
         let ranges = Trial.Ranges(settings, model.result)
         Section {
-            Picker("Start", selection: Binding { start } set: { start = $0; self.settings?.start = $0 }) {
-                Text("Glide").tag(StartMode.glide)
-                Text("Nose down").tag(StartMode.noseDown)
-            }
-            .pickerStyle(.segmented)
-            Button("Start Again", systemImage: "arrow.counterclockwise") { flightNumber += 1 }
-                .disabled(flown?.result.flight == nil)
+            Segments(
+                name: "Start", selection: Binding { start } set: { start = $0; self.settings?.start = $0 },
+                options: [(.glide, "Glide"), (.noseDown, "Nose down")]
+            )
         } header: {
             TermLabel(term: .startMode)
         }
@@ -124,19 +124,23 @@ struct TestFlightView: View {
             TrialSlider(term: .decalage, unit: "°", step: 0.1, decimals: 1, range: ranges.decalageDegrees, value: settings.decalageDegrees ?? 0) {
                 self.settings?.decalageDegrees = $0
             }
-            if let fitting = flown?.result.fitting?.decalageDegrees {
-                Button("Set Fitting Decalage") { self.settings?.decalageDegrees = fitting }
-                    .disabled(fitting == settings.decalageDegrees)
-            }
             TrialSlider(term: .mass, unit: "g", step: 10, decimals: 0, range: ranges.massG, value: settings.massG) {
                 self.settings?.massG = $0
             }
+            if let fitting = flown?.result.fitting?.decalageDegrees {
+                Button("Set Fitting Decalage") { self.settings?.decalageDegrees = fitting }
+                    .disabled(fitting == settings.decalageDegrees)
+                    .wideButton()
+            }
+            Button("Start Again") { flightNumber += 1 }
+                .disabled(flown?.result.flight == nil)
+                .wideButton()
+            let adopted = Trial.adopted(settings, in: model.variant, model.result)
+            Button("Adopt in the Model") { model.variant = adopted }
+                .disabled(adopted == model.variant)
+                .wideButton(isPrimary: true)
         } header: {
             Text("Settings to try out")
-        }
-        Section {
-            let adopted = Trial.adopted(settings, in: model.variant, model.result)
-            Button("Adopt in the Model") { model.variant = adopted }.disabled(adopted == model.variant)
         } footer: {
             Text("Trying out does not change your model. Only “Adopt in the Model” writes center of gravity, decalage and weight into it. “Undo” takes it back.")
         }
@@ -157,22 +161,13 @@ private struct TrialSlider: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                TermLabel(term: term)
-                Spacer()
-                Text(value.text(decimals, unit: unit)).monospacedDigit().foregroundStyle(.tint)
-                Stepper(term.name) { move(by: step) } onDecrement: { move(by: -step) }.labelsHidden()
-            }
+            NumberRow(term: term, unit: unit, step: step, decimals: decimals, range: range, value: value, change: change)
             Slider(value: Binding { value } set: { set($0) }, in: heldRange ?? range) {
                 Text(term.name)
             } onEditingChanged: { isHeld in
                 heldRange = isHeld ? range : nil
             }
         }
-    }
-
-    private func move(by step: Double) {
-        set(min(range.upperBound, max(range.lowerBound, value + step)))
     }
 
     private func set(_ new: Double) {

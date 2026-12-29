@@ -27,7 +27,7 @@ struct TermLabel: View {
         } label: {
             HStack(spacing: 4) {
                 Text(name ?? term.name).multilineTextAlignment(.leading)
-                Image(systemName: "info.circle").font(.footnote).foregroundStyle(.secondary)
+                Image(systemName: "info.circle").font(.footnote).foregroundStyle(Color(.muted))
             }
             .contentShape(.rect)
         }
@@ -40,6 +40,7 @@ struct TermLabel: View {
             }
             .padding()
             .frame(width: 300, alignment: .leading)
+            .liftoffText()
             .presentationCompactAdaptation(.popover)
         }
     }
@@ -53,9 +54,9 @@ struct ResultRow: View {
 
     var body: some View {
         HStack {
-            TermLabel(term: term, name: name)
+            TermLabel(term: term, name: name).foregroundStyle(Color(.muted))
             Spacer()
-            Text(value).monospacedDigit().foregroundStyle(.secondary)
+            Text(value).monospacedDigit().fontWeight(.semibold)
         }
     }
 }

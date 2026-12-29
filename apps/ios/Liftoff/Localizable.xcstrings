@@ -1,3463 +1,3453 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%@ Copy": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ Kopie"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ Copy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Kopie"
           }
         }
       }
     },
-    "%@ at %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ bei %@"
+    "%@ at %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bei %@"
           }
         }
       }
     },
-    "%@ at %@ m/s": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ bei %@ m/s"
+    "%@ at %@ m/s" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bei %@ m/s"
           }
         }
       }
     },
-    "%@ × %@": {
-      "shouldTranslate": false
+    "%@ × %@" : {
+      "shouldTranslate" : false
     },
-    "%@%% thick": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ %% dick"
+    "%@%% thick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% dick"
           }
         }
       }
     },
-    "%@: %@ m/s": {
-      "shouldTranslate": false
+    "%@: %@ m/s" : {
+      "shouldTranslate" : false
     },
-    "%lld airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Profile"
+    "%lld airfoils" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Profile"
           }
         }
       }
     },
-    "%lld of %lld airfoils. Keep typing to shorten the list.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld von %lld Profilen. Tippe weiter, um die Liste zu kürzen."
+    "%lld of %lld airfoils. Keep typing to shorten the list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld Profilen. Tippe weiter, um die Liste zu kürzen."
           }
         }
       }
     },
-    "A decalage of %@ fits this center of gravity.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zu diesem Schwerpunkt passt eine EWD von %@."
+    "A decalage of %@ fits this center of gravity." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu diesem Schwerpunkt passt eine EWD von %@."
           }
         }
       }
     },
-    "A value in the model is not valid.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Wert im Modell ist ungültig."
+    "A value in the model is not valid." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Wert im Modell ist ungültig."
           }
         }
       }
     },
-    "About Liftoff": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über Liftoff"
+    "About Liftoff" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über Liftoff"
           }
         }
       }
     },
-    "Adopt in the Model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ins Modell übernehmen"
+    "Adopt in the Model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ins Modell übernehmen"
           }
         }
       }
     },
-    "Airfoil “%@”: the outline is probably damaged. Please check it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil «%@»: Der Umriss ist vermutlich beschädigt. Bitte prüfen."
+    "Airfoil “%@”: the outline is probably damaged. Please check it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil «%@»: Der Umriss ist vermutlich beschädigt. Bitte prüfen."
           }
         }
       }
     },
-    "Airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profile"
+    "Airfoils" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
           }
         }
       }
     },
-    "Allowed: %@ to %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erlaubt: %@ bis %@"
+    "Allowed: %@ to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt: %@ bis %@"
           }
         }
       }
     },
-    "Allround": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allround"
+    "Allround" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allround"
           }
         }
       }
     },
-    "Amount": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menge"
+    "Amount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge"
           }
         }
       }
     },
-    "Appearance": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Darstellung"
+    "Appearance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung"
           }
         }
       }
     },
-    "Automatic": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisch"
+    "Automatic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
           }
         }
       }
     },
-    "Balance": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwerpunkt"
+    "Balance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwerpunkt"
           }
         }
       }
     },
-    "Barely stable": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaum stabil"
+    "Barely stable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaum stabil"
           }
         }
       }
     },
-    "Blend Between the Neighbors": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus den Nachbarn mischen"
+    "Blend Between the Neighbors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus den Nachbarn mischen"
           }
         }
       }
     },
-    "Blended": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übergang"
+    "Blended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergang"
           }
         }
       }
     },
-    "CL": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ca"
+    "CL" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca"
           }
         }
       }
     },
-    "Calculated with %@ N of lift, spread evenly over the wingspan, and 1.6 mm sheeting.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerechnet mit %@ N Auftrieb, gleichmässig über die Spannweite verteilt, und 1,6 mm Beplankung."
+    "Calculated with %@ N of lift, spread evenly over the wingspan, and 1.6 mm sheeting." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerechnet mit %@ N Auftrieb, gleichmässig über die Spannweite verteilt, und 1,6 mm Beplankung."
           }
         }
       }
     },
-    "Calculation mode": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechenmodus"
+    "Calculation mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechenmodus"
           }
         }
       }
     },
-    "Cancel": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbrechen"
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
           }
         }
       }
     },
-    "Carbon": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CFK"
+    "Carbon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CFK"
           }
         }
       }
     },
-    "Center of gravity and decalage fit together.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwerpunkt und EWD passen zusammen."
+    "Center of gravity and decalage fit together." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwerpunkt und EWD passen zusammen."
           }
         }
       }
     },
-    "Center of gravity by lift, in mm": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwerpunkt nach Auftrieb, in mm"
+    "Center of gravity by lift, in mm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwerpunkt nach Auftrieb, in mm"
           }
         }
       }
     },
-    "Check outline": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kontur prüfen"
+    "Check outline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontur prüfen"
           }
         }
       }
     },
-    "Choose…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wählen…"
+    "Choose…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen…"
           }
         }
       }
     },
-    "Classic": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klassisch"
+    "Classic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassisch"
           }
         }
       }
     },
-    "Copy": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopieren"
+    "Copy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
           }
         }
       }
     },
-    "Counts for all variants. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gilt für alle Varianten. «Klassisch» rechnet wie das alte Liftoff, samt seinen Fehlern. Bei mehreren Knicken kann der Holm damit zu schwach werden."
+    "Counts for all variants. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt für alle Varianten. «Klassisch» rechnet wie das alte Liftoff, samt seinen Fehlern. Bei mehreren Knicken kann der Holm damit zu schwach werden."
           }
         }
       }
     },
-    "Credits": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mitwirkende"
+    "Credits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitwirkende"
           }
         }
       }
     },
-    "Cut at %@ mm": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schnitt bei %@ mm"
+    "Cut at %@ mm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnitt bei %@ mm"
           }
         }
       }
     },
-    "Dark": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dunkel"
+    "Dark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
           }
         }
       }
     },
-    "Delete": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Löschen"
+    "Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
           }
         }
       }
     },
-    "Description": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beschreibung"
+    "Description" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung"
           }
         }
       }
     },
-    "Description of the model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beschreibung des Modells"
+    "Description of the model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschreibung des Modells"
           }
         }
       }
     },
-    "Design": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auslegung"
+    "Design" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslegung"
           }
         }
       }
     },
-    "Design, calculate, build and fly model gliders.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modellsegler entwerfen, rechnen, bauen und fliegen."
+    "Design, calculate, build and fly model gliders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modellsegler entwerfen, rechnen, bauen und fliegen."
           }
         }
       }
     },
-    "Dives into the ground": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unterschneidet"
+    "Dives into the ground" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterschneidet"
           }
         }
       }
     },
-    "Done": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fertig"
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
           }
         }
       }
     },
-    "Everyday glider": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alltagssegler"
+    "Everyday glider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alltagssegler"
           }
         }
       }
     },
-    "Explains this value": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erklärt diesen Wert"
+    "Explains this value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erklärt diesen Wert"
           }
         }
       }
     },
-    "Extreme load": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extreme Belastung"
+    "Extreme load" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extreme Belastung"
           }
         }
       }
     },
-    "F3B, F3J, F3F": {
-      "shouldTranslate": false
+    "F3B, F3J, F3F" : {
+      "shouldTranslate" : false
     },
-    "Finds no equilibrium": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Findet kein Gleichgewicht"
+    "Finds no equilibrium" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findet kein Gleichgewicht"
           }
         }
       }
     },
-    "Flies too fast": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fliegt zu schnell"
+    "Flies too fast" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fliegt zu schnell"
           }
         }
       }
     },
-    "Flies too slowly and porpoises": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fliegt zu langsam und pumpt"
+    "Flies too slowly and porpoises" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fliegt zu langsam und pumpt"
           }
         }
       }
     },
-    "For high speed, for example F3B and F3F. Only for experts.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für hohes Tempo, zum Beispiel F3B und F3F. Nur für Experten."
+    "For high speed, for example F3B and F3F. Only for experts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für hohes Tempo, zum Beispiel F3B und F3F. Nur für Experten."
           }
         }
       }
     },
-    "For the best glide, for example F3J and large gliders. Only for skilled pilots.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für bestes Gleiten, zum Beispiel F3J und Grosssegler. Nur für Geübte."
+    "For the best glide, for example F3J and large gliders. Only for skilled pilots." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für bestes Gleiten, zum Beispiel F3J und Grosssegler. Nur für Geübte."
           }
         }
       }
     },
-    "Fuselage, vertical tail and dihedral are assumed. The calculation does not use them.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rumpf, Seitenleitwerk und V-Form sind angenommen, die Rechnung braucht sie nicht."
+    "Fuselage, vertical tail and dihedral are assumed. The calculation does not use them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumpf, Seitenleitwerk und V-Form sind angenommen, die Rechnung braucht sie nicht."
           }
         }
       }
     },
-    "Glass": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GFK"
+    "Glass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GFK"
           }
         }
       }
     },
-    "Glide": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleiten"
+    "Glide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiten"
           }
         }
       }
     },
-    "Glides calmly": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleitet ruhig"
+    "Glides calmly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleitet ruhig"
           }
         }
       }
     },
-    "Height of the pine caps in mm, every 100 mm from the center": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dicke der Kieferngurte in mm, alle 100 mm ab Mitte"
+    "Height of the pine caps in mm, every 100 mm from the center" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicke der Kieferngurte in mm, alle 100 mm ab Mitte"
           }
         }
       }
     },
-    "Horizontal tail": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Höhenleitwerk"
+    "Horizontal tail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhenleitwerk"
           }
         }
       }
     },
-    "Import from the Old Liftoff…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus dem alten Liftoff übernehmen…"
+    "Import from the Old Liftoff…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem alten Liftoff übernehmen…"
           }
         }
       }
     },
-    "In the model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Modell"
+    "In the model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Modell"
           }
         }
       }
     },
-    "Insert Break": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Knick einfügen"
+    "Insert Break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knick einfügen"
           }
         }
       }
     },
-    "Large glider": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grosssegler"
+    "Large glider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grosssegler"
           }
         }
       }
     },
-    "Less": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weniger"
+    "Less" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger"
           }
         }
       }
     },
-    "Level": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stufe"
-          }
-        }
-      }
-    },
-    "Liftoff": {
-      "shouldTranslate": false
+    "Liftoff" : {
+      "shouldTranslate" : false
     },
-    "Liftoff can suggest a tail as soon as the other values are complete.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liftoff kann ein Leitwerk vorschlagen, sobald die anderen Werte vollständig sind."
+    "Liftoff can suggest a tail as soon as the other values are complete." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liftoff kann ein Leitwerk vorschlagen, sobald die anderen Werte vollständig sind."
           }
         }
       }
     },
-    "Liftoff cannot read this file. It contains something else or is damaged.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liftoff kann diese Datei nicht lesen. Sie enthält etwas anderes oder ist beschädigt."
+    "Liftoff cannot read this file. It contains something else or is damaged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liftoff kann diese Datei nicht lesen. Sie enthält etwas anderes oder ist beschädigt."
           }
         }
       }
     },
-    "Light": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hell"
+    "Light" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
           }
         }
       }
     },
-    "Load": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belastung"
+    "Load" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastung"
           }
         }
       }
     },
-    "Material": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Material"
+    "Material" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Material"
           }
         }
       }
     },
-    "Model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modell"
+    "Model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell"
           }
         }
       }
     },
-    "Model and Variants": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modell und Varianten"
+    "Model and Variants" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell und Varianten"
           }
         }
       }
     },
-    "Model and Variants…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modell und Varianten…"
+    "Model and Variants…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell und Varianten…"
           }
         }
       }
     },
-    "Model in 3D": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modell in 3D"
+    "Model in 3D" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell in 3D"
           }
         }
       }
     },
-    "More": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehr"
+    "More" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
           }
         }
       }
     },
-    "More values": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weitere Werte"
+    "More values" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Werte"
           }
         }
       }
     },
-    "Move the center of gravity forward and then set the fitting decalage.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schieb den Schwerpunkt nach vorn und setze danach die EWD passend."
+    "Move the center of gravity forward and then set the fitting decalage." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schieb den Schwerpunkt nach vorn und setze danach die EWD passend."
           }
         }
       }
     },
-    "NP %@": {
-      "shouldTranslate": false
+    "NP %@" : {
+      "shouldTranslate" : false
     },
-    "Name": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name"
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
     },
-    "New": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neu"
+    "New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
           }
         }
       }
     },
-    "New Model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neues Modell"
+    "New Model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Modell"
           }
         }
       }
     },
-    "New Variant": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Variante"
+    "New Variant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Variante"
           }
         }
       }
     },
-    "No center of gravity yet": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch kein Schwerpunkt"
+    "No center of gravity yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Schwerpunkt"
           }
         }
       }
     },
-    "No exact match. Similar names:": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein genauer Treffer. Ähnliche Namen:"
+    "No exact match. Similar names:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein genauer Treffer. Ähnliche Namen:"
           }
         }
       }
     },
-    "Nose down": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anstechen"
+    "Nose down" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstechen"
           }
         }
       }
     },
-    "Not possible": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar"
+    "Not possible" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar"
           }
         }
       }
     },
-    "Not possible: airfoil is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Profil fehlt"
+    "Not possible: airfoil is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Profil fehlt"
           }
         }
       }
     },
-    "Not possible: aspect ratio too low": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Streckung zu klein"
+    "Not possible: aspect ratio too low" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Streckung zu klein"
           }
         }
       }
     },
-    "Not possible: choose an airfoil": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Profil wählen"
+    "Not possible: choose an airfoil" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Profil wählen"
           }
         }
       }
     },
-    "Not possible: horizontal tail is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Höhenleitwerk fehlt"
+    "Not possible: horizontal tail is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Höhenleitwerk fehlt"
           }
         }
       }
     },
-    "Not possible: lift CL is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Auftrieb Ca fehlt"
+    "Not possible: lift CL is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Auftrieb Ca fehlt"
           }
         }
       }
     },
-    "Not possible: spar width is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Holmbreite fehlt"
+    "Not possible: spar width is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Holmbreite fehlt"
           }
         }
       }
     },
-    "Not possible: static margin is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Stabilitätsmass fehlt"
+    "Not possible: static margin is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Stabilitätsmass fehlt"
           }
         }
       }
     },
-    "Not possible: tail too close to the wing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Leitwerk zu nah am Flügel"
+    "Not possible: tail too close to the wing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Leitwerk zu nah am Flügel"
           }
         }
       }
     },
-    "Not possible: thickness is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Profildicke fehlt"
+    "Not possible: thickness is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Profildicke fehlt"
           }
         }
       }
     },
-    "Not possible: wing loading is missing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht berechenbar: Flächenbelastung fehlt"
+    "Not possible: wing loading is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht berechenbar: Flächenbelastung fehlt"
           }
         }
       }
     },
-    "Pale rows and dashed lines are uncertain: the airfoil data does not reach that far.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blasse Zeilen und gestrichelte Linien sind unsicher: Die Profildaten reichen nicht so weit."
+    "Pale rows and dashed lines are uncertain: the airfoil data does not reach that far." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blasse Zeilen und gestrichelte Linien sind unsicher: Die Profildaten reichen nicht so weit."
           }
         }
       }
     },
-    "Panel break %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Knick %lld"
+    "Panel break %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knick %lld"
           }
         }
       }
     },
-    "Part": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teil"
+    "Part" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil"
           }
         }
       }
     },
-    "People and airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menschen und Profile"
+    "People and airfoils" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menschen und Profile"
           }
         }
       }
     },
-    "Performance": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leistung"
+    "Performance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung"
           }
         }
       }
     },
-    "Pine": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kiefer"
+    "Pine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiefer"
           }
         }
       }
     },
-    "Please check the imported model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bitte prüfe das übernommene Modell"
+    "Please check the imported model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte prüfe das übernommene Modell"
           }
         }
       }
     },
-    "Porpoises and stalls": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pumpt und reisst ab"
+    "Porpoises and stalls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pumpt und reisst ab"
           }
         }
       }
     },
-    "Position": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abstand"
+    "Position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand"
           }
         }
       }
     },
-    "Position of the joiner from the center": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lage der Steckung ab Mitte"
+    "Position of the joiner from the center" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lage der Steckung ab Mitte"
           }
         }
       }
     },
-    "Recovers well": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fängt sich gut"
+    "Recovers well" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fängt sich gut"
           }
         }
       }
     },
-    "Rectangular": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechteckig"
+    "Rectangular" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechteckig"
           }
         }
       }
     },
-    "Redo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wiederholen"
+    "Redo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
           }
         }
       }
     },
-    "Remove": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entfernen"
+    "Remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
           }
         }
       }
     },
-    "Remove Break": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Knick entfernen"
+    "Remove Break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knick entfernen"
           }
         }
       }
     },
-    "Root": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wurzel"
+    "Root" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wurzel"
           }
         }
       }
     },
-    "Round": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rund"
+    "Round" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rund"
           }
         }
       }
     },
-    "Rovings per cap, every 100 mm from the center": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rovings pro Gurt, alle 100 mm ab Mitte"
+    "Rovings per cap, every 100 mm from the center" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rovings pro Gurt, alle 100 mm ab Mitte"
           }
         }
       }
     },
-    "Rust libraries": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rust-Bibliotheken"
+    "Rust libraries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust-Bibliotheken"
           }
         }
       }
     },
-    "Safe": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sicher"
+    "Safe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicher"
           }
         }
       }
     },
-    "Sample or Old Model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beispiel oder altes Modell"
+    "Sample or Old Model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiel oder altes Modell"
           }
         }
       }
     },
-    "Samples": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beispiele"
+    "Samples" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiele"
           }
         }
       }
     },
-    "Search airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil suchen"
+    "Search airfoils" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil suchen"
           }
         }
       }
     },
-    "Set Fitting Decalage": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EWD passend setzen"
+    "Set Fitting Decalage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EWD passend setzen"
           }
         }
       }
     },
-    "Settings to try out": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einstellungen zum Ausprobieren"
+    "Settings to try out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen zum Ausprobieren"
           }
         }
       }
     },
-    "Shape": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Form"
+    "Shape" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form"
           }
         }
       }
     },
-    "Size and weight": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grösse und Gewicht"
+    "Size and weight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grösse und Gewicht"
           }
         }
       }
     },
-    "Spar": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Holm"
+    "Spar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holm"
           }
         }
       }
     },
-    "Spar width": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Holmbreite"
+    "Spar width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holmbreite"
           }
         }
       }
     },
-    "Speed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speed"
+    "Speed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed"
           }
         }
       }
     },
-    "Stable position after Perseke, for all models and the first flight.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stabile Lage nach Perseke, für alle Modelle und den Erstflug."
+    "Stable position after Perseke, for all models and the first flight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabile Lage nach Perseke, für alle Modelle und den Erstflug."
           }
         }
       }
     },
-    "Start": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start"
+    "Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }
     },
-    "Start Again": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nochmals starten"
+    "Start Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nochmals starten"
           }
         }
       }
     },
-    "Start from a Sample or an Old Model…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Beispiel oder altem Modell beginnen…"
+    "Start from a Sample or an Old Model…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Beispiel oder altem Modell beginnen…"
           }
         }
       }
     },
-    "Steel": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stahl"
+    "Steel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahl"
           }
         }
       }
     },
-    "Suggest the Tail Again": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leitwerk wieder vorschlagen lassen"
+    "Suggest the Tail Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitwerk wieder vorschlagen lassen"
           }
         }
       }
     },
-    "Suggestion": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorschlag"
+    "Suggestion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag"
           }
         }
       }
     },
-    "Suggestion. The tail follows the other values. As soon as you change it, it stays as it is.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorschlag. Das Leitwerk passt sich an. Sobald du es selbst änderst, bleibt es so."
+    "Suggestion. The tail follows the other values. As soon as you change it, it stays as it is." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag. Das Leitwerk passt sich an. Sobald du es selbst änderst, bleibt es so."
           }
         }
       }
     },
-    "Test Flight": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probeflug"
+    "Test Flight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeflug"
           }
         }
       }
     },
-    "Test flight from the side": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probeflug von der Seite"
+    "Test flight from the side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeflug von der Seite"
           }
         }
       }
     },
-    "The airfoils of the old Liftoff are not under the license of Liftoff. The rights stay with their authors. The JX airfoils by Jochen Guenzel are under CC BY-SA 4.0. Liftoff changed their file format and added polars.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Profile des alten Liftoff stehen nicht unter der Lizenz von Liftoff. Die Rechte bleiben bei ihren Autoren. Die JX-Profile von Jochen Guenzel stehen unter CC BY-SA 4.0. Liftoff hat ihr Dateiformat gewechselt und Polaren ergänzt."
+    "The airfoils of the old Liftoff are not under the license of Liftoff. The rights stay with their authors. The JX airfoils by Jochen Guenzel are under CC BY-SA 4.0. Liftoff changed their file format and added polars." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Profile des alten Liftoff stehen nicht unter der Lizenz von Liftoff. Die Rechte bleiben bei ihren Autoren. Die JX-Profile von Jochen Guenzel stehen unter CC BY-SA 4.0. Liftoff hat ihr Dateiformat gewechselt und Polaren ergänzt."
           }
         }
       }
     },
-    "The calculation follows the proven formulas of the classic Liftoff. A safety margin is not included. Liftoff calculates, but how strong the model is in the end depends a lot on how carefully you build and which material you use. So plan a reserve.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Rechnung folgt den bewährten Formeln des klassischen Liftoff. Eine Sicherheitsreserve ist nicht eingerechnet. Liftoff rechnet, aber wie fest das Modell am Ende ist, hängt stark davon ab, wie genau du baust und welches Material du verwendest. Plane darum eine Reserve ein."
+    "The calculation follows the proven formulas of the classic Liftoff. A safety margin is not included. Liftoff calculates, but how strong the model is in the end depends a lot on how carefully you build and which material you use. So plan a reserve." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Rechnung folgt den bewährten Formeln des klassischen Liftoff. Eine Sicherheitsreserve ist nicht eingerechnet. Liftoff rechnet, aber wie fest das Modell am Ende ist, hängt stark davon ab, wie genau du baust und welches Material du verwendest. Plane darum eine Reserve ein."
           }
         }
       }
     },
-    "The center of gravity lies behind the neutral point. Every disturbance grows by itself.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Schwerpunkt liegt hinter dem Neutralpunkt. Jede Störung wird von selbst grösser."
+    "The center of gravity lies behind the neutral point. Every disturbance grows by itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schwerpunkt liegt hinter dem Neutralpunkt. Jede Störung wird von selbst grösser."
           }
         }
       }
     },
-    "The center of gravity lies just ahead of the neutral point. Even a small disturbance hardly dies out.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Schwerpunkt liegt knapp vor dem Neutralpunkt. Schon eine kleine Störung klingt kaum ab."
+    "The center of gravity lies just ahead of the neutral point. Even a small disturbance hardly dies out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schwerpunkt liegt knapp vor dem Neutralpunkt. Schon eine kleine Störung klingt kaum ab."
           }
         }
       }
     },
-    "The decalage fits. A lower CL keeps the model further away from the stall.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die EWD passt. Ein tieferer Ca gibt dem Modell mehr Abstand zum Strömungsabriss."
+    "The decalage fits. A lower CL keeps the model further away from the stall." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die EWD passt. Ein tieferer Ca gibt dem Modell mehr Abstand zum Strömungsabriss."
           }
         }
       }
     },
-    "The file comes from a newer version of Liftoff.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Datei stammt aus einer neueren Version von Liftoff."
+    "The file comes from a newer version of Liftoff." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei stammt aus einer neueren Version von Liftoff."
           }
         }
       }
     },
-    "The model climbs, gets too slow and loses its lift.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell steigt, wird zu langsam und verliert den Auftrieb."
+    "The model climbs, gets too slow and loses its lift." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell steigt, wird zu langsam und verliert den Auftrieb."
           }
         }
       }
     },
-    "The model does not raise its nose again and flies into the ground.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell nimmt die Nase nicht mehr hoch und fliegt in den Boden."
+    "The model does not raise its nose again and flies into the ground." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell nimmt die Nase nicht mehr hoch und fliegt in den Boden."
           }
         }
       }
     },
-    "The model finds its way from the dive back into the glide by itself.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus dem Sturz findet das Modell von selbst zurück in den Gleitflug."
+    "The model finds its way from the dive back into the glide by itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Sturz findet das Modell von selbst zurück in den Gleitflug."
           }
         }
       }
     },
-    "The model glides faster than at the CL that you design it for.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell gleitet schneller als beim Ca, für den du es auslegst."
+    "The model glides faster than at the CL that you design it for." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell gleitet schneller als beim Ca, für den du es auslegst."
           }
         }
       }
     },
-    "The model glides more slowly than at the CL that you design it for. It comes closer to the stall.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell gleitet langsamer als beim Ca, für den du es auslegst. Es kommt dem Strömungsabriss näher."
+    "The model glides more slowly than at the CL that you design it for. It comes closer to the stall." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell gleitet langsamer als beim Ca, für den du es auslegst. Es kommt dem Strömungsabriss näher."
           }
         }
       }
     },
-    "The model has no complete wing.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell enthält keinen vollständigen Flügel."
+    "The model has no complete wing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell enthält keinen vollständigen Flügel."
           }
         }
       }
     },
-    "The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Beispiele rechnen mit JX-Profilen von Jochen Guenzel (CC BY-SA 4.0) statt mit den Originalprofilen."
+    "The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Beispiele rechnen mit JX-Profilen von Jochen Guenzel (CC BY-SA 4.0) statt mit den Originalprofilen."
           }
         }
       }
     },
-    "The static margin is small. For the first flight, the center of gravity belongs further forward.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Stabilitätsmass ist klein. Für den Erstflug gehört der Schwerpunkt weiter nach vorn."
+    "The static margin is small. For the first flight, the center of gravity belongs further forward." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Stabilitätsmass ist klein. Für den Erstflug gehört der Schwerpunkt weiter nach vorn."
           }
         }
       }
     },
-    "The wing is too thin for this load (cut at %@ mm)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Flügel ist für diese Belastung zu dünn (Schnitt bei %@ mm)"
+    "The wing is too thin for this load (cut at %@ mm)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Flügel ist für diese Belastung zu dünn (Schnitt bei %@ mm)"
           }
         }
       }
     },
-    "There are no polars for these airfoils.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für diese Profile gibt es keine Polaren."
+    "There are no polars for these airfoils." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Profile gibt es keine Polaren."
           }
         }
       }
     },
-    "There is no steady glide with these values.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit diesen Werten gibt es keinen ruhigen Gleitflug."
+    "There is no steady glide with these values." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Werten gibt es keinen ruhigen Gleitflug."
           }
         }
       }
     },
-    "Thermal": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thermik"
+    "Thermal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thermik"
           }
         }
       }
     },
-    "Thermal glider": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thermiksegler"
+    "Thermal glider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thermiksegler"
           }
         }
       }
     },
-    "These airfoils are missing: %@. Replace them with others.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Profile fehlen: %@. Ersetze sie durch andere."
+    "These airfoils are missing: %@. Replace them with others." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Profile fehlen: %@. Ersetze sie durch andere."
           }
         }
       }
     },
-    "This is an approximation. It does not replace a careful first flight and does not guarantee that it succeeds.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist eine Näherung. Sie ersetzt keinen vorsichtigen Erstflug und garantiert nicht, dass er gelingt."
+    "This is an approximation. It does not replace a careful first flight and does not guarantee that it succeeds." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist eine Näherung. Sie ersetzt keinen vorsichtigen Erstflug und garantiert nicht, dass er gelingt."
           }
         }
       }
     },
-    "Tip": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Randbogen"
+    "Tip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randbogen"
           }
         }
       }
     },
-    "Trying out does not change your model. Only “Adopt in the Model” writes center of gravity, decalage and weight into it. “Undo” takes it back.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausprobieren ändert dein Modell nicht. Erst «Ins Modell übernehmen» schreibt Schwerpunkt, EWD und Fluggewicht hinein. «Widerrufen» macht es rückgängig."
+    "Trying out does not change your model. Only “Adopt in the Model” writes center of gravity, decalage and weight into it. “Undo” takes it back." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausprobieren ändert dein Modell nicht. Erst «Ins Modell übernehmen» schreibt Schwerpunkt, EWD und Fluggewicht hinein. «Widerrufen» macht es rückgängig."
           }
         }
       }
     },
-    "Undo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widerrufen"
+    "Undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widerrufen"
           }
         }
       }
     },
-    "Unstable": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instabil"
+    "Unstable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instabil"
           }
         }
       }
     },
-    "Unstable: behind the neutral point": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instabil: hinter dem Neutralpunkt"
+    "Unstable: behind the neutral point" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instabil: hinter dem Neutralpunkt"
           }
         }
       }
     },
-    "Use suggestion": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorschlag nehmen"
+    "Use suggestion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag nehmen"
           }
         }
       }
     },
-    "Usual loads": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übliche Belastungen"
+    "Usual loads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übliche Belastungen"
           }
         }
       }
     },
-    "Variant": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante"
+    "Variant" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante"
           }
         }
       }
     },
-    "Variant “%@” was incomplete and is missing.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante «%@» war unvollständig und fehlt."
+    "Variant “%@” was incomplete and is missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante «%@» war unvollständig und fehlt."
           }
         }
       }
     },
-    "Variant “%@”: a panel break does not lie between its neighbors. Please check the positions.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante «%@»: Ein Knick liegt nicht zwischen seinen Nachbarn. Bitte die Abstände prüfen."
+    "Variant “%@”: a panel break does not lie between its neighbors. Please check the positions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante «%@»: Ein Knick liegt nicht zwischen seinen Nachbarn. Bitte die Abstände prüfen."
           }
         }
       }
     },
-    "Variant “%@”: a panel break had no sweep. Liftoff assumes a straight quarter-chord line.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante «%@»: Ein Knick hatte keine Pfeilung. Liftoff nimmt eine gerade t/4-Linie an."
+    "Variant “%@”: a panel break had no sweep. Liftoff assumes a straight quarter-chord line." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante «%@»: Ein Knick hatte keine Pfeilung. Liftoff nimmt eine gerade t/4-Linie an."
           }
         }
       }
     },
-    "Variant “%@”: a panel break was entered twice with different values. Please check the shape.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante «%@»: Ein Knick war doppelt und verschieden erfasst. Bitte die Form prüfen."
+    "Variant “%@”: a panel break was entered twice with different values. Please check the shape." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante «%@»: Ein Knick war doppelt und verschieden erfasst. Bitte die Form prüfen."
           }
         }
       }
     },
-    "Variant “%@”: an incomplete panel break is missing.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante «%@»: Ein unvollständiger Knick fehlt."
+    "Variant “%@”: an incomplete panel break is missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante «%@»: Ein unvollständiger Knick fehlt."
           }
         }
       }
     },
-    "Variant “%@”: the horizontal tail was incomplete and is missing.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variante «%@»: Das Höhenleitwerk war unvollständig und fehlt."
+    "Variant “%@”: the horizontal tail was incomplete and is missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variante «%@»: Das Höhenleitwerk war unvollständig und fehlt."
           }
         }
       }
     },
-    "Variants": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varianten"
+    "Variants" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varianten"
           }
         }
       }
     },
-    "Various licenses": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschiedene Lizenzen"
+    "Various licenses" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiedene Lizenzen"
           }
         }
       }
     },
-    "Version": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
+    "Version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
           }
         }
       }
     },
-    "Website": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Webseite"
+    "Website" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webseite"
           }
         }
       }
     },
-    "Wing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tragflügel"
+    "Wing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tragflügel"
           }
         }
       }
     },
-    "at least %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mindestens %@"
+    "at least %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mindestens %@"
           }
         }
       }
     },
-    "behind the leading edge of the wing root": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ab Nase der Flügelwurzel"
+    "behind the leading edge of the wing root" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ab Nase der Flügelwurzel"
           }
         }
       }
     },
-    "fits, max. %@ mm": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "passt, max. %@ mm"
+    "fits, max. %@ mm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "passt, max. %@ mm"
           }
         }
       }
     },
-    "level.glide": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glide"
+    "level.glide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleitflug"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleitflug"
           }
         }
       }
     },
-    "level.speed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speed"
+    "level.speed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schnellflug"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellflug"
           }
         }
       }
     },
-    "m/s": {
-      "shouldTranslate": false
+    "m/s" : {
+      "shouldTranslate" : false
     },
-    "mm": {
-      "shouldTranslate": false
+    "mm" : {
+      "shouldTranslate" : false
     },
-    "own": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "eigene"
+    "own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eigene"
           }
         }
       }
     },
-    "stalled": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strömung reisst ab"
+    "stalled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strömung reisst ab"
           }
         }
       }
     },
-    "term.adoptedBalance": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From the test flight"
+    "term.adoptedBalance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the test flight"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus dem Probeflug"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Probeflug"
           }
         }
       }
     },
-    "term.adoptedBalance.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You adopted these values from the test flight. The three levels stay suggestions of Liftoff."
+    "term.adoptedBalance.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You adopted these values from the test flight. The three levels stay suggestions of Liftoff."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Werte hast du im Probeflug ins Modell übernommen. Die drei Stufen bleiben Vorschläge von Liftoff."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werte hast du im Probeflug ins Modell übernommen. Die drei Stufen bleiben Vorschläge von Liftoff."
           }
         }
       }
     },
-    "term.airfoil": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Airfoil"
+    "term.airfoil" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Airfoil"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
           }
         }
       }
     },
-    "term.airfoil.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cross-section of the wing at this section. Blended means: mixed from the two neighbors."
+    "term.airfoil.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cross-section of the wing at this section. Blended means: mixed from the two neighbors."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Querschnitt des Flügels an diesem Schnitt. Übergang heisst: gemischt aus den beiden Nachbarn."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Querschnitt des Flügels an diesem Schnitt. Übergang heisst: gemischt aus den beiden Nachbarn."
           }
         }
       }
     },
-    "term.area": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wing area"
+    "term.area" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wing area"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flügelfläche"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flügelfläche"
           }
         }
       }
     },
-    "term.area.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan view of both wing halves."
+    "term.area.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan view of both wing halves."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grundriss beider Flügelhälften."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundriss beider Flügelhälften."
           }
         }
       }
     },
-    "term.aspectRatio": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aspect ratio"
+    "term.aspectRatio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspect ratio"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Streckung"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streckung"
           }
         }
       }
     },
-    "term.aspectRatio.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wingspan squared divided by wing area. Slender wings have a high aspect ratio."
+    "term.aspectRatio.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wingspan squared divided by wing area. Slender wings have a high aspect ratio."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spannweite im Quadrat durch Flügelfläche. Schlanke Flügel haben eine hohe Streckung."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannweite im Quadrat durch Flügelfläche. Schlanke Flügel haben eine hohe Streckung."
           }
         }
       }
     },
-    "term.bendingMoment": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bending moment"
+    "term.bendingMoment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bending moment"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Biegemoment"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biegemoment"
           }
         }
       }
     },
-    "term.bendingMoment.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How hard the air bends the wing upwards here."
+    "term.bendingMoment.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How hard the air bends the wing upwards here."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So stark will die Luft den Flügel an dieser Stelle nach oben biegen."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So stark will die Luft den Flügel an dieser Stelle nach oben biegen."
           }
         }
       }
     },
-    "term.bestGlideRatio": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Best glide ratio"
+    "term.bestGlideRatio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best glide ratio"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beste Gleitzahl"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste Gleitzahl"
           }
         }
       }
     },
-    "term.bestGlideRatio.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How many meters the model flies in calm air per meter of height. Useful for comparing shapes. \"At least\" means that the airfoil data does not cover the best point. Then this is the best value that is certain."
+    "term.bestGlideRatio.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many meters the model flies in calm air per meter of height. Useful for comparing shapes. \"At least\" means that the airfoil data does not cover the best point. Then this is the best value that is certain."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So viele Meter weit kommt das Modell in ruhiger Luft pro Meter Höhe. Gut, um Formen zu vergleichen. «Mindestens» heisst, dass die Profildaten den besten Punkt nicht abdecken. Dann steht hier der beste Wert, der sicher ist."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viele Meter weit kommt das Modell in ruhiger Luft pro Meter Höhe. Gut, um Formen zu vergleichen. «Mindestens» heisst, dass die Profildaten den besten Punkt nicht abdecken. Dann steht hier der beste Wert, der sicher ist."
           }
         }
       }
     },
-    "term.centerOfGravity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Center of gravity"
+    "term.centerOfGravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center of gravity"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwerpunkt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwerpunkt"
           }
         }
       }
     },
-    "term.centerOfGravity.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The model should balance here, measured from the leading edge of the root. It is valid for the chosen CL and level."
+    "term.centerOfGravity.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model should balance here, measured from the leading edge of the root. It is valid for the chosen CL and level."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hier soll das Modell waagrecht balancieren, gemessen ab der Nase der Wurzel. Er gilt für den gewählten Ca und die gewählte Stufe."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier soll das Modell waagrecht balancieren, gemessen ab der Nase der Wurzel. Er gilt für den gewählten Ca und die gewählte Stufe."
           }
         }
       }
     },
-    "term.centerOfPressure": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Center of pressure"
+    "term.centerOfPressure" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center of pressure"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Druckpunkt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckpunkt"
           }
         }
       }
     },
-    "term.centerOfPressure.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The lift acts here. It moves with the CL. The center of gravity lies in front of it."
+    "term.centerOfPressure.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lift acts here. It moves with the CL. The center of gravity lies in front of it."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hier greift der Auftrieb an. Er wandert mit dem Ca. Der Schwerpunkt liegt davor."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier greift der Auftrieb an. Er wandert mit dem Ca. Der Schwerpunkt liegt davor."
           }
         }
       }
     },
-    "term.chord": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chord"
+    "term.chord" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chord"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiefe"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe"
           }
         }
       }
     },
-    "term.chord.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From the leading edge to the trailing edge."
+    "term.chord.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the leading edge to the trailing edge."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von der Nase bis zur Endkante."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Nase bis zur Endkante."
           }
         }
       }
     },
-    "term.coreShearCapacity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Core carries"
+    "term.coreShearCapacity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core carries"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kern trägt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kern trägt"
           }
         }
       }
     },
-    "term.coreShearCapacity.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shear force that the core can take alone."
+    "term.coreShearCapacity.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shear force that the core can take alone."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So viel Querkraft hält der Kern allein aus."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel Querkraft hält der Kern allein aus."
           }
         }
       }
     },
-    "term.decalage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Decalage"
+    "term.decalage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decalage"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EWD"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EWD"
           }
         }
       }
     },
-    "term.decalage.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The angle between wing and horizontal tail. It belongs to the center of gravity."
+    "term.decalage.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The angle between wing and horizontal tail. It belongs to the center of gravity."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einstellwinkeldifferenz: der Winkel zwischen Flügel und Höhenleitwerk. Schwerpunkt und EWD gehören zusammen."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellwinkeldifferenz: der Winkel zwischen Flügel und Höhenleitwerk. Schwerpunkt und EWD gehören zusammen."
           }
         }
       }
     },
-    "term.distanceFromWing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance"
+    "term.distanceFromWing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abstand"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand"
           }
         }
       }
     },
-    "term.distanceFromWing.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From the leading edge of the wing root to the leading edge of the tail root."
+    "term.distanceFromWing.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the leading edge of the wing root to the leading edge of the tail root."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von der Nase der Flügelwurzel bis zur Nase der Leitwerkswurzel."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Nase der Flügelwurzel bis zur Nase der Leitwerkswurzel."
           }
         }
       }
     },
-    "term.dragCoefficient": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CD"
+    "term.dragCoefficient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CD"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "cw"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cw"
           }
         }
       }
     },
-    "term.dragCoefficient.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag coefficient: how much the air slows the model down. Lower is better."
+    "term.dragCoefficient.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag coefficient: how much the air slows the model down. Lower is better."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widerstandsbeiwert: wie stark die Luft bremst. Kleiner ist besser."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widerstandsbeiwert: wie stark die Luft bremst. Kleiner ist besser."
           }
         }
       }
     },
-    "term.flightMargin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Static margin"
+    "term.flightMargin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Static margin"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stabilitätsmass"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabilitätsmass"
           }
         }
       }
     },
-    "term.flightMargin.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How far the chosen center of gravity lies ahead of the neutral point, in percent of the mean aerodynamic chord. Negative means unstable."
+    "term.flightMargin.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far the chosen center of gravity lies ahead of the neutral point, in percent of the mean aerodynamic chord. Negative means unstable."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So weit liegt der eingestellte Schwerpunkt vor dem Neutralpunkt, in Prozent der Bezugsflügeltiefe. Negativ heisst instabil."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So weit liegt der eingestellte Schwerpunkt vor dem Neutralpunkt, in Prozent der Bezugsflügeltiefe. Negativ heisst instabil."
           }
         }
       }
     },
-    "term.glideRatio": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glide ratio"
+    "term.glideRatio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide ratio"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleitzahl"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleitzahl"
           }
         }
       }
     },
-    "term.glideRatio.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How many meters the model flies per meter of height in calm air."
+    "term.glideRatio.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How many meters the model flies per meter of height in calm air."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So viele Meter weit kommt das Modell pro Meter Höhe, bei ruhiger Luft."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viele Meter weit kommt das Modell pro Meter Höhe, bei ruhiger Luft."
           }
         }
       }
     },
-    "term.highestLiftCoefficient": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CL to"
+    "term.highestLiftCoefficient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CL to"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ca bis"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca bis"
           }
         }
       }
     },
-    "term.highestLiftCoefficient.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Highest CL in the table. High means slow flight."
+    "term.highestLiftCoefficient.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest CL in the table. High means slow flight."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Höchster Ca in der Tabelle. Hoch heisst langsam fliegen."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchster Ca in der Tabelle. Hoch heisst langsam fliegen."
           }
         }
       }
     },
-    "term.joiner": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joiner"
+    "term.joiner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joiner"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steckung"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steckung"
           }
         }
       }
     },
-    "term.joiner.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The rod that connects the wing parts. The closer to the center, the higher the load. If it does not fit, try another material, a wider spar or another position."
+    "term.joiner.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rod that connects the wing parts. The closer to the center, the higher the load. If it does not fit, try another material, a wider spar or another position."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Stab, der die Flügelteile verbindet. Je näher an der Mitte, desto grösser die Last. Passt er nicht, hilft ein anderes Material, ein breiterer Holm oder eine andere Lage."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Stab, der die Flügelteile verbindet. Je näher an der Mitte, desto grösser die Last. Passt er nicht, hilft ein anderes Material, ein breiterer Holm oder eine andere Lage."
           }
         }
       }
     },
-    "term.liftCoefficient": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lift CL"
+    "term.liftCoefficient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift CL"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auftrieb Ca"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftrieb Ca"
           }
         }
       }
     },
-    "term.liftCoefficient.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lift coefficient: how hard the wing works. A high CL means slow flight, a low one fast flight. The center of gravity is calculated for this CL."
+    "term.liftCoefficient.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift coefficient: how hard the wing works. A high CL means slow flight, a low one fast flight. The center of gravity is calculated for this CL."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auftriebsbeiwert: wie stark der Flügel trägt. Ein hoher Ca heisst langsam fliegen, ein tiefer schnell. Für diesen Ca wird der Schwerpunkt gerechnet."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftriebsbeiwert: wie stark der Flügel trägt. Ein hoher Ca heisst langsam fliegen, ein tiefer schnell. Für diesen Ca wird der Schwerpunkt gerechnet."
           }
         }
       }
     },
-    "term.lowestLiftCoefficient": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CL from"
+    "term.lowestLiftCoefficient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CL from"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ca von"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca von"
           }
         }
       }
     },
-    "term.lowestLiftCoefficient.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lowest CL in the table. Low means fast flight."
+    "term.lowestLiftCoefficient.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lowest CL in the table. Low means fast flight."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiefster Ca in der Tabelle. Tief heisst schnell fliegen."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefster Ca in der Tabelle. Tief heisst schnell fliegen."
           }
         }
       }
     },
-    "term.mass": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flying weight"
+    "term.mass" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flying weight"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fluggewicht"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluggewicht"
           }
         }
       }
     },
-    "term.mass.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wing area times wing loading."
+    "term.mass.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wing area times wing loading."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flügelfläche mal Flächenbelastung."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flügelfläche mal Flächenbelastung."
           }
         }
       }
     },
-    "term.massWithoutWing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weight without wing"
+    "term.massWithoutWing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight without wing"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gewicht ohne Flügel"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht ohne Flügel"
           }
         }
       }
     },
-    "term.massWithoutWing.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuselage, tail, battery and electronics. Liftoff adds a usual weight for the wing and suggests the wing loading from it."
+    "term.massWithoutWing.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuselage, tail, battery and electronics. Liftoff adds a usual weight for the wing and suggests the wing loading from it."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rumpf, Leitwerk, Akku und Technik. Liftoff schätzt das Gewicht des Flügels dazu und schlägt daraus die Flächenbelastung vor."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumpf, Leitwerk, Akku und Technik. Liftoff schätzt das Gewicht des Flügels dazu und schlägt daraus die Flächenbelastung vor."
           }
         }
       }
     },
-    "term.meanAerodynamicChord": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mean aerodynamic chord"
+    "term.meanAerodynamicChord" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mean aerodynamic chord"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezugsflügeltiefe"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezugsflügeltiefe"
           }
         }
       }
     },
-    "term.meanAerodynamicChord.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chord of an imagined rectangular wing that behaves like yours."
+    "term.meanAerodynamicChord.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chord of an imagined rectangular wing that behaves like yours."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiefe eines gedachten Rechteckflügels, der sich gleich verhält wie deiner."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe eines gedachten Rechteckflügels, der sich gleich verhält wie deiner."
           }
         }
       }
     },
-    "term.neutralPoint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neutral point"
+    "term.neutralPoint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutral point"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neutralpunkt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutralpunkt"
           }
         }
       }
     },
-    "term.neutralPoint.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With the center of gravity behind it, the model is no longer stable. Liftoff uses three methods and shows the foremost value."
+    "term.neutralPoint.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the center of gravity behind it, the model is no longer stable. Liftoff uses three methods and shows the foremost value."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liegt der Schwerpunkt dahinter, ist das Modell nicht mehr stabil. Liftoff rechnet nach drei Verfahren und zeigt den vordersten Wert."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liegt der Schwerpunkt dahinter, ist das Modell nicht mehr stabil. Liftoff rechnet nach drei Verfahren und zeigt den vordersten Wert."
           }
         }
       }
     },
-    "term.neutralPointMethods": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neutral point by"
+    "term.neutralPointMethods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutral point by"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neutralpunkt nach"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neutralpunkt nach"
           }
         }
       }
     },
-    "term.neutralPointMethods.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liftoff uses three methods. The foremost value counts."
+    "term.neutralPointMethods.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liftoff uses three methods. The foremost value counts."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liftoff rechnet nach drei Verfahren. Es zählt der vorderste Wert."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liftoff rechnet nach drei Verfahren. Es zählt der vorderste Wert."
           }
         }
       }
     },
-    "term.performanceIndex": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Performance index"
+    "term.performanceIndex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance index"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leistungsindex"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistungsindex"
           }
         }
       }
     },
-    "term.performanceIndex.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compares models of different size. Higher is better. Allround covers CL 0.3 to 0.9, thermal 0.6 to 1.0, speed 0.2 to 0.6."
+    "term.performanceIndex.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compares models of different size. Higher is better. Allround covers CL 0.3 to 0.9, thermal 0.6 to 1.0, speed 0.2 to 0.6."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vergleicht Modelle verschiedener Grösse. Höher ist besser. Allround zählt Ca 0,3 bis 0,9, Thermik 0,6 bis 1,0, Speed 0,2 bis 0,6."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleicht Modelle verschiedener Grösse. Höher ist besser. Allround zählt Ca 0,3 bis 0,9, Thermik 0,6 bis 1,0, Speed 0,2 bis 0,6."
           }
         }
       }
     },
-    "term.position": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Position"
+    "term.position" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abstand"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand"
           }
         }
       }
     },
-    "term.position.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From the center of the fuselage to this section."
+    "term.position.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the center of the fuselage to this section."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von der Mitte des Rumpfs bis zu diesem Schnitt."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Mitte des Rumpfs bis zu diesem Schnitt."
           }
         }
       }
     },
-    "term.reynolds": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Re"
+    "term.reynolds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Re"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re"
           }
         }
       }
     },
-    "term.reynolds.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reynolds number in thousands, at the chord that halves the wing area. Small and slow wings have small numbers. Many airfoils get much worse there."
+    "term.reynolds.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reynolds number in thousands, at the chord that halves the wing area. Small and slow wings have small numbers. Many airfoils get much worse there."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Re-Zahl in Tausend, an der Stelle, die die Flügelfläche halbiert. Kleine und langsame Flügel haben kleine Re-Zahlen. Viele Profile werden dort deutlich schlechter."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Re-Zahl in Tausend, an der Stelle, die die Flügelfläche halbiert. Kleine und langsame Flügel haben kleine Re-Zahlen. Viele Profile werden dort deutlich schlechter."
           }
         }
       }
     },
-    "term.rovings": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spar"
+    "term.rovings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spar"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Holm"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holm"
           }
         }
       }
     },
-    "term.rovings.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bending is strongest in the center, so most rovings are there. Upper and lower cap get the same number. Touch a bar to see the cut."
+    "term.rovings.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bending is strongest in the center, so most rovings are there. Upper and lower cap get the same number. Touch a bar to see the cut."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In der Mitte ist die Biegung am grössten, darum liegen dort am meisten Rovings. Ober- und Untergurt bekommen gleich viele. Ein Finger auf einem Balken zeigt den Schnitt."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Mitte ist die Biegung am grössten, darum liegen dort am meisten Rovings. Ober- und Untergurt bekommen gleich viele. Ein Finger auf einem Balken zeigt den Schnitt."
           }
         }
       }
     },
-    "term.shearForce": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shear force"
+    "term.shearForce" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shear force"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Querkraft"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Querkraft"
           }
         }
       }
     },
-    "term.shearForce.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The web takes this force."
+    "term.shearForce.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The web takes this force."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Kraft nimmt der Steg auf."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kraft nimmt der Steg auf."
           }
         }
       }
     },
-    "term.shearWeb": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web"
+    "term.shearWeb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steg"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steg"
           }
         }
       }
     },
-    "term.shearWeb.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Height between the caps."
+    "term.shearWeb.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height between the caps."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Höhe zwischen den Gurten."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe zwischen den Gurten."
           }
         }
       }
     },
-    "term.shearWebThickness": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web wall"
+    "term.shearWebThickness" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web wall"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stegwand"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stegwand"
           }
         }
       }
     },
-    "term.shearWebThickness.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thickness of each of the two web walls."
+    "term.shearWebThickness.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thickness of each of the two web walls."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dicke jeder der beiden Stegwände."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicke jeder der beiden Stegwände."
           }
         }
       }
     },
-    "term.sinkRate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sink m/s"
+    "term.sinkRate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sink m/s"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sinken m/s"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinken m/s"
           }
         }
       }
     },
-    "term.sinkRate.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Height that the model loses per second in calm air. A low value helps in weak thermals."
+    "term.sinkRate.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height that the model loses per second in calm air. A low value helps in weak thermals."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So viel Höhe verliert das Modell pro Sekunde in ruhiger Luft. Ein kleiner Wert hilft in schwacher Thermik."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel Höhe verliert das Modell pro Sekunde in ruhiger Luft. Ein kleiner Wert hilft in schwacher Thermik."
           }
         }
       }
     },
-    "term.sparCap": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cap"
+    "term.sparCap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cap"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gurt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gurt"
           }
         }
       }
     },
-    "term.sparCap.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Height of the upper and the lower spar cap."
+    "term.sparCap.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height of the upper and the lower spar cap."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Höhe von Ober- und Untergurt."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe von Ober- und Untergurt."
           }
         }
       }
     },
-    "term.sparLiftCoefficient": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Max. CL"
+    "term.sparLiftCoefficient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max. CL"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ca max."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca max."
           }
         }
       }
     },
-    "term.sparLiftCoefficient.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Highest lift coefficient for the spar. Together with the speed it gives the highest load."
+    "term.sparLiftCoefficient.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highest lift coefficient for the spar. Together with the speed it gives the highest load."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grösster Auftriebsbeiwert, mit dem der Holm rechnet. Zusammen mit der Geschwindigkeit ergibt er die grösste Last."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grösster Auftriebsbeiwert, mit dem der Holm rechnet. Zusammen mit der Geschwindigkeit ergibt er die grösste Last."
           }
         }
       }
     },
-    "term.sparSpeed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Max. speed"
+    "term.sparSpeed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max. speed"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "V max."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V max."
           }
         }
       }
     },
-    "term.sparSpeed.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Up to this speed the spar carries full lift. Twice the speed means four times the load. If in doubt, take the higher value."
+    "term.sparSpeed.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to this speed the spar carries full lift. Twice the speed means four times the load. If in doubt, take the higher value."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bis zu diesem Tempo hält der Holm vollen Auftrieb aus. Doppeltes Tempo heisst vierfache Last. Im Zweifel den höheren Wert wählen."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu diesem Tempo hält der Holm vollen Auftrieb aus. Doppeltes Tempo heisst vierfache Last. Im Zweifel den höheren Wert wählen."
           }
         }
       }
     },
-    "term.sparWidth": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spar width"
+    "term.sparWidth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spar width"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Holmbreite"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holmbreite"
           }
         }
       }
     },
-    "term.sparWidth.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Width of the spar at this section. It changes evenly in between. A wide spar needs less height in the caps."
+    "term.sparWidth.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width of the spar at this section. It changes evenly in between. A wide spar needs less height in the caps."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Breite des Holms an diesem Schnitt. Dazwischen ändert sie sich gleichmässig. Ein breiter Holm kommt mit dünneren Gurten aus."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite des Holms an diesem Schnitt. Dazwischen ändert sie sich gleichmässig. Ein breiter Holm kommt mit dünneren Gurten aus."
           }
         }
       }
     },
-    "term.speed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "V m/s"
+    "term.speed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V m/s"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "V m/s"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V m/s"
           }
         }
       }
     },
-    "term.speed.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speed of the model at this CL. Times 3.6 gives km/h."
+    "term.speed.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed of the model at this CL. Times 3.6 gives km/h."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So schnell fliegt das Modell bei diesem Ca. Mal 3,6 gibt km/h."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So schnell fliegt das Modell bei diesem Ca. Mal 3,6 gibt km/h."
           }
         }
       }
     },
-    "term.stabilityLevel": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Center of gravity level"
+    "term.stabilityLevel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center of gravity level"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwerpunkt-Stufe"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwerpunkt-Stufe"
           }
         }
       }
     },
-    "term.stabilityLevel.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Safe is the foremost and suits the first flight. Glide lies 5 % further back, speed 10 %. Both need more experience."
+    "term.stabilityLevel.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safe is the foremost and suits the first flight. Glide lies 5 % further back, speed 10 %. Both need more experience."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sicher liegt am weitesten vorn und passt für den Erstflug. Gleitflug liegt 5 % weiter hinten, Schnellflug 10 %. Beide verlangen mehr Erfahrung."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicher liegt am weitesten vorn und passt für den Erstflug. Gleitflug liegt 5 % weiter hinten, Schnellflug 10 %. Beide verlangen mehr Erfahrung."
           }
         }
       }
     },
-    "term.startMode": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start"
+    "term.startMode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
           }
         }
       }
     },
-    "term.startMode.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glide starts level at the speed that belongs to the CL. Nose down starts with the nose 20° down and shows whether the model recovers."
+    "term.startMode.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide starts level at the speed that belongs to the CL. Nose down starts with the nose 20° down and shows whether the model recovers."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleiten startet waagrecht mit dem Tempo, das zum Ca gehört. Anstechen startet mit der Nase 20° nach unten und zeigt, ob sich das Modell fängt."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiten startet waagrecht mit dem Tempo, das zum Ca gehört. Anstechen startet mit der Nase 20° nach unten und zeigt, ob sich das Modell fängt."
           }
         }
       }
     },
-    "term.staticMargin": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Static margin"
+    "term.staticMargin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Static margin"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stabilitätsmass"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabilitätsmass"
           }
         }
       }
     },
-    "term.staticMargin.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wanted distance of the center of gravity ahead of the neutral point, in percent of the chord. It sets the size of the suggested tail and affects the glide ratio. The center of gravity under “Balance” comes from the drawn shape."
+    "term.staticMargin.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanted distance of the center of gravity ahead of the neutral point, in percent of the chord. It sets the size of the suggested tail and affects the glide ratio. The center of gravity under “Balance” comes from the drawn shape."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gewünschter Abstand des Schwerpunkts vor dem Neutralpunkt, in Prozent der Tiefe. Er bestimmt die Grösse des vorgeschlagenen Leitwerks und wirkt auf die Gleitzahl. Der Schwerpunkt unter «Schwerpunkt» kommt aus der gezeichneten Form."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewünschter Abstand des Schwerpunkts vor dem Neutralpunkt, in Prozent der Tiefe. Er bestimmt die Grösse des vorgeschlagenen Leitwerks und wirkt auf die Gleitzahl. Der Schwerpunkt unter «Schwerpunkt» kommt aus der gezeichneten Form."
           }
         }
       }
     },
-    "term.sweepOffset": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sweep offset"
+    "term.sweepOffset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sweep offset"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pfeilung"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfeilung"
           }
         }
       }
     },
-    "term.sweepOffset.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How far the leading edge of this section lies behind the leading edge of the root. Negative means forward. It is a distance, not an angle."
+    "term.sweepOffset.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far the leading edge of this section lies behind the leading edge of the root. Negative means forward. It is a distance, not an angle."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So weit liegt die Nase dieses Schnitts hinter der Nase der Wurzel. Nach vorn ist der Wert negativ. Es ist ein Abstand, kein Winkel."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So weit liegt die Nase dieses Schnitts hinter der Nase der Wurzel. Nach vorn ist der Wert negativ. Es ist ein Abstand, kein Winkel."
           }
         }
       }
     },
-    "term.tailArm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tail arm"
+    "term.tailArm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tail arm"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leitwerkshebel"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leitwerkshebel"
           }
         }
       }
     },
-    "term.tailArm.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance between wing and horizontal tail, from quarter chord to quarter chord."
+    "term.tailArm.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance between wing and horizontal tail, from quarter chord to quarter chord."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abstand zwischen Flügel und Höhenleitwerk, von t/4-Punkt zu t/4-Punkt."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand zwischen Flügel und Höhenleitwerk, von t/4-Punkt zu t/4-Punkt."
           }
         }
       }
     },
-    "term.thickness": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thickness"
+    "term.thickness" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thickness"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profildicke"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profildicke"
           }
         }
       }
     },
-    "term.thickness.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Largest thickness of the built wing in percent of the chord. It limits the height of the spar."
+    "term.thickness.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest thickness of the built wing in percent of the chord. It limits the height of the spar."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grösste Dicke des gebauten Flügels in Prozent der Tiefe. Sie bestimmt, wie hoch der Holm sein kann."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grösste Dicke des gebauten Flügels in Prozent der Tiefe. Sie bestimmt, wie hoch der Holm sein kann."
           }
         }
       }
     },
-    "term.trialCenterOfGravity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Center of gravity"
+    "term.trialCenterOfGravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center of gravity"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwerpunkt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwerpunkt"
           }
         }
       }
     },
-    "term.trialCenterOfGravity.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Distance behind the leading edge of the root. Further forward, the model gets more stable and faster, further back more sensitive."
+    "term.trialCenterOfGravity.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance behind the leading edge of the root. Further forward, the model gets more stable and faster, further back more sensitive."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abstand hinter der Nase der Wurzel. Weiter vorn wird das Modell stabiler und schneller, weiter hinten empfindlicher."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand hinter der Nase der Wurzel. Weiter vorn wird das Modell stabiler und schneller, weiter hinten empfindlicher."
           }
         }
       }
     },
-    "term.trimLift": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CL"
+    "term.trimLift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CL"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ca"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca"
           }
         }
       }
     },
-    "term.trimLift.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lift coefficient in the steady glide with these settings. It is best close to the CL that you design the model for."
+    "term.trimLift.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lift coefficient in the steady glide with these settings. It is best close to the CL that you design the model for."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auftriebsbeiwert im ruhigen Gleitflug mit diesen Einstellungen. Am besten liegt er nahe beim Ca, für den du das Modell auslegst."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftriebsbeiwert im ruhigen Gleitflug mit diesen Einstellungen. Am besten liegt er nahe beim Ca, für den du das Modell auslegst."
           }
         }
       }
     },
-    "term.wingLoading": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wing loading"
+    "term.wingLoading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wing loading"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flächenbelastung"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flächenbelastung"
           }
         }
       }
     },
-    "term.wingLoading.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weight per square decimeter of wing. It gives the flying weight."
+    "term.wingLoading.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight per square decimeter of wing. It gives the flying weight."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gewicht pro Quadratdezimeter Flügel. Daraus ergibt sich das Fluggewicht."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht pro Quadratdezimeter Flügel. Daraus ergibt sich das Fluggewicht."
           }
         }
       }
     },
-    "term.wingspan": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wingspan"
+    "term.wingspan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wingspan"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spannweite"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spannweite"
           }
         }
       }
     },
-    "term.wingspan.explanation": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From tip to tip. When you change it, the whole wing grows with it and keeps its shape."
+    "term.wingspan.explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From tip to tip. When you change it, the whole wing grows with it and keeps its shape."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von Randbogen zu Randbogen. Beim Ändern wächst der ganze Flügel im gleichen Verhältnis mit, die Form bleibt."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Randbogen zu Randbogen. Beim Ändern wächst der ganze Flügel im gleichen Verhältnis mit, die Form bleibt."
           }
         }
       }
     },
-    "too big, max. %@ mm": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "zu gross, max. %@ mm"
+    "too big, max. %@ mm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zu gross, max. %@ mm"
           }
         }
       }
     },
-    "with fitting decalage %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mit passender EWD %@"
+    "with fitting decalage %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mit passender EWD %@"
           }
         }
       }
     },
-    "ø %@": {
-      "shouldTranslate": false
+    "ø %@" : {
+      "shouldTranslate" : false
     },
-    "–": {
-      "shouldTranslate": false
+    "–" : {
+      "shouldTranslate" : false
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

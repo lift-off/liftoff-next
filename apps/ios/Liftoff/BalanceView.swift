@@ -14,7 +14,7 @@ struct BalanceView: View {
                 ContentUnavailableView("No center of gravity yet", systemImage: "scalemass")
             }
         } values: {
-            ColoredForm {
+            Cards {
                 if let stability = model.result.stability {
                     level
                     adopted
@@ -27,15 +27,34 @@ struct BalanceView: View {
         }
     }
 
-    private var level: some View {
+    @ViewBuilder private var level: some View {
         Section {
-            Picker("Level", selection: model.$level) {
-                ForEach(StabilityLevel.allCases) { Text($0.name).tag($0) }
-            }
-            .pickerStyle(.segmented)
             NumberRow(term: .liftCoefficient, step: 0.1, decimals: 2, range: Limits.liftCoefficient, value: model.variant.design.liftCoefficient) {
                 model.variant.design.liftCoefficient = $0
             }
+        }
+        Section {
+            ForEach(StabilityLevel.allCases) { level in
+                let isSelected = level == model.level
+                Button {
+                    model.level = level
+                } label: {
+                    HStack {
+                        Text(level.name)
+                        Spacer()
+                        Text((model.result.stability?.centersOfGravityMm[level]).text(unit: "mm")).monospacedDigit().fontWeight(.semibold)
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 40)
+                    .background(isSelected ? Color(.selected) : .clear, in: .rect(cornerRadius: 7))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .outsideCard()
+            }
+        } header: {
+            TermLabel(term: .stabilityLevel)
         } footer: {
             Text(model.level.use)
         }
@@ -52,6 +71,7 @@ struct BalanceView: View {
                     model.variant.design.centerOfGravityMm = nil
                     model.variant.design.decalageDegrees = nil
                 }
+                .wideButton()
             }
         }
     }
@@ -108,12 +128,13 @@ private struct BalanceFigure: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(centerOfGravityMm.text(unit: "mm"))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
-                .foregroundStyle(Color(.mark))
+                .font(.largeTitle.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(Color(.ink))
                 .contentTransition(.numericText())
-            Text("behind the leading edge of the wing root").font(.footnote).foregroundStyle(.secondary)
+            Text("behind the leading edge of the wing root").font(.footnote).foregroundStyle(Color(.mutedInk))
             if !isStable {
-                Label(String(localized: "Unstable: behind the neutral point"), systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                Label(String(localized: "Unstable: behind the neutral point"), systemImage: "exclamationmark.triangle").foregroundStyle(Color(.problem))
             }
             figure.frame(maxHeight: 190)
         }
@@ -135,9 +156,9 @@ private struct BalanceFigure: View {
             let y = size.height * 0.42
             let airfoil = AirfoilShape(outline: outline).path(in: CGRect(x: x(0), y: y - 1, width: chordMm * scale, height: 2))
             context.fill(airfoil, with: .color(Color(.surface)))
-            context.stroke(airfoil, with: .color(Color(.outline)), lineWidth: 1.5)
+            context.stroke(airfoil, with: .color(Color(.ink)), lineWidth: 1.5)
             if outline.isEmpty {
-                context.stroke(Path { $0.addLines([CGPoint(x: x(0), y: y), CGPoint(x: x(chordMm), y: y)]) }, with: .color(Color(.outline)), lineWidth: 2)
+                context.stroke(Path { $0.addLines([CGPoint(x: x(0), y: y), CGPoint(x: x(chordMm), y: y)]) }, with: .color(Color(.ink)), lineWidth: 2)
             }
 
             let foot = y + size.height * 0.22
@@ -180,23 +201,29 @@ struct ValueTable: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            Grid(alignment: .trailing, horizontalSpacing: 16, verticalSpacing: 6) {
+            Grid(alignment: .trailing, horizontalSpacing: 0, verticalSpacing: 0) {
                 GridRow {
-                    ForEach(heads.indices, id: \.self) { Text(heads[$0]).font(.caption).foregroundStyle(.secondary) }
+                    ForEach(heads.indices, id: \.self) { cell(heads[$0]).font(.caption).foregroundStyle(Color(.muted)) }
                 }
                 ForEach(rows.indices, id: \.self) { index in
                     let row = rows[index]
+                    Separator().gridCellUnsizedAxes(.horizontal)
                     GridRow {
-                        ForEach(row.cells.indices, id: \.self) { Text(row.cells[$0]) }
+                        ForEach(row.cells.indices, id: \.self) {
+                            cell(row.cells[$0]).background(row.isSelected ? Color(.selected) : .clear)
+                        }
                     }
                     .monospacedDigit()
-                    .fontWeight(row.isSelected ? .bold : .regular)
-                    .foregroundStyle(row.isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-                    .opacity(row.isUncertain ? 0.5 : 1)
+                    .fontWeight(row.isSelected ? .semibold : .regular)
+                    .foregroundStyle(row.isUncertain ? Color(.muted) : Color(.text))
                 }
             }
             .padding(.vertical, 4)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+
+    private func cell(_ text: String) -> some View {
+        Text(text).padding(.horizontal, 8).padding(.vertical, 5).frame(maxWidth: .infinity, alignment: .trailing)
     }
 }

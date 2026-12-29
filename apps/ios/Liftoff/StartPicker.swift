@@ -10,7 +10,7 @@ struct StartPicker: View {
 
     var body: some View {
         SheetStack(Text("Sample or Old Model"), closing: .cancel) {
-            ColoredForm {
+            Cards {
                 Section {
                     ForEach(ModelDocument.samples, id: \.inputs.name) { sample in
                         Button {
@@ -26,9 +26,9 @@ struct StartPicker: View {
                     Text("The samples use JX airfoils by Jochen Guenzel (CC BY-SA 4.0) instead of the original ones.")
                 }
                 Section {
-                    Button("Import from the Old Liftoff…", systemImage: "square.and.arrow.down") { isChoosingOldModel = true }
+                    Button("Import from the Old Liftoff…", systemImage: "square.and.arrow.down") { isChoosingOldModel = true }.wideButton()
                 } footer: {
-                    if let importProblem { Text(importProblem).foregroundStyle(.red) }
+                    if let importProblem { Text(importProblem).foregroundStyle(Color(.problem)) }
                 }
             }
             .fileImporter(isPresented: $isChoosingOldModel, allowedContentTypes: [.oldLiftoffModel]) { result in

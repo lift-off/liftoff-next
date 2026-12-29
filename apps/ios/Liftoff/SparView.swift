@@ -11,7 +11,7 @@ struct SparView: View {
     private var isCarbon: Bool { model.variant.sparConstruction == .carbon }
 
     var body: some View {
-        ColoredForm {
+        Cards {
             if let spar = model.result.spar, let station = station(in: spar) {
                 chart(spar, station)
                 cut(station)
@@ -42,7 +42,7 @@ struct SparView: View {
                     term: .rovings,
                     name: isCarbon ? String(localized: "Rovings per cap, every 100 mm from the center") : String(localized: "Height of the pine caps in mm, every 100 mm from the center")
                 )
-                .font(.headline)
+                .fontWeight(.semibold)
                 Chart(spar.stations, id: \.positionMm) { station in
                     RectangleMark(
                         xStart: .value("Position", station.positionMm - 35),
@@ -81,17 +81,13 @@ struct SparView: View {
 
     private func joiner(_ spar: Spar, _ station: SparStation) -> some View {
         Section {
-            Picker("Shape", selection: model.$variant.joinerShape) {
-                Text("Round").tag(JoinerShape.round)
-                Text("Rectangular").tag(JoinerShape.rectangular)
-            }
-            .pickerStyle(.segmented)
+            ChoiceRow(name: "Shape", selection: model.$variant.joinerShape, options: [(.round, "Round"), (.rectangular, "Rectangular")])
             if let last = spar.stations.last, last.positionMm > 0 {
                 VStack(alignment: .leading) {
                     HStack {
                         Text("Position of the joiner from the center")
                         Spacer()
-                        Text(station.positionMm.text(unit: "mm")).monospacedDigit().foregroundStyle(.secondary)
+                        Text(station.positionMm.text(unit: "mm")).monospacedDigit().fontWeight(.semibold)
                     }
                     Slider(value: Binding { station.positionMm } set: { positionMm = $0 }, in: 0...last.positionMm)
                         .accessibilityLabel("Position of the joiner from the center")
@@ -116,7 +112,7 @@ struct SparView: View {
                 Text(material)
                 Text(rod.fits ? "fits, max. \(room.text(1)) mm" : "too big, max. \(room.text(1)) mm")
                     .font(.footnote)
-                    .foregroundStyle(rod.fits ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+                    .foregroundStyle(rod.fits ? AnyShapeStyle(Color(.muted)) : AnyShapeStyle(Color(.problem)))
             }
             Spacer()
             if let size {
@@ -130,10 +126,10 @@ struct SparView: View {
 
     private var load: some View {
         Section("Load") {
-            Picker("Material", selection: Binding { model.variant.sparConstruction } set: { value in model.variant.changeSpar { $0.construction = value } }) {
-                Text("Carbon").tag(SparConstruction.carbon)
-                Text("Pine").tag(SparConstruction.pine)
-            }
+            ChoiceRow(
+                name: "Material", selection: Binding { model.variant.sparConstruction } set: { value in model.variant.changeSpar { $0.construction = value } },
+                options: [(.carbon, "Carbon"), (.pine, "Pine")]
+            )
             Menu {
                 ForEach(LoadCase.all(for: model.variant.sparConstruction)) { load in
                     Button("\(load.name): \(load.speedMPerS.text()) m/s") {
@@ -194,8 +190,8 @@ private struct CrossSection: View {
                 CGRect(x: size.width / 2 - boxWidth / 2 * scale, y: size.height / 2 + top * scale, width: boxWidth * scale, height: boxHeight * scale)
             }
             context.fill(Path(box(width, web, -web / 2)), with: .color(Color(.surface)))
-            context.fill(Path(box(width, cap, -height / 2)), with: .color(Color(.canopyLight)))
-            context.fill(Path(box(width, cap, web / 2)), with: .color(Color(.canopyLight)))
+            context.fill(Path(box(width, cap, -height / 2)), with: .color(Color(.mutedInk)))
+            context.fill(Path(box(width, cap, web / 2)), with: .color(Color(.mutedInk)))
             if let rod {
                 let frame = box(rod.size.width, rod.size.height, -rod.size.height / 2)
                 context.fill(rod.isRound ? Path(ellipseIn: frame) : Path(frame), with: .color(Color(.mark)))

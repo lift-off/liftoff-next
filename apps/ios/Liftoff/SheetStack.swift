@@ -25,6 +25,7 @@ struct SheetStack<Content: View>: View {
                 header
                 content
             }
+            .liftoffText()
             .background(Color(.page))
             .toolbar(.hidden, for: .navigationBar)
         }

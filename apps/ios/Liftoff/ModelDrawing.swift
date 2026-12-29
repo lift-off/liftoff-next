@@ -5,7 +5,7 @@ struct Camera: Equatable {
     var turn: Double
     var tilt: Double
 
-    static let usual = Camera(turn: -0.6, tilt: 0.5)
+    static let usual = Camera(turn: 2.55, tilt: 0.5)
 }
 
 /// The model as shaded faces in millimeters. The leading edge of the wing root is at the origin.
@@ -23,6 +23,7 @@ struct ModelDrawing {
 
     private let parts: [Part]
     private let camera: Camera
+    private let axis: Path
     let bounds: CGRect
 
     init(_ solid: Solid, camera: Camera) {
@@ -34,6 +35,14 @@ struct ModelDrawing {
             let depths = faces.flatMap { $0.corners.map(\.z) }
             return depths.reduce(0, +) / Double(depths.count)
         }
+        let backsMm = solid.parts.flatMap(\.faces).flatMap(\.corners).map(\.backMm)
+        let (noseMm, endMm) = (backsMm.min() ?? 0, backsMm.max() ?? 0)
+        axis = Path { path in
+            path.addLines([noseMm * 1.12, endMm - noseMm * 0.12].map { mm in
+                let end = Self.turned(Corner(rightMm: 0, backMm: mm, upMm: 0), by: camera)
+                return CGPoint(x: end.x, y: end.y)
+            })
+        }
         parts = turned.map { (faces: $0, depth: depth($0)) }.sorted { $0.depth < $1.depth }.map { Self.part($0.faces) }
         bounds = parts.reduce(CGRect.null) { $0.union($1.outline.boundingRect) }
     }
@@ -42,6 +51,10 @@ struct ModelDrawing {
     func point(behindRootMm: Double) -> CGPoint {
         let point = Self.turned(Corner(rightMm: 0, backMm: behindRootMm, upMm: 0), by: camera)
         return CGPoint(x: point.x, y: point.y)
+    }
+
+    func drawAxis(in context: GraphicsContext, _ placement: CGAffineTransform) {
+        context.stroke(axis.applying(placement), with: .color(Color(.mark)), style: .init(lineWidth: 1, dash: [14, 5, 3, 5]))
     }
 
     func draw(in context: GraphicsContext, _ placement: CGAffineTransform) {
@@ -118,6 +131,7 @@ struct TurnableModel: View {
                 .scaledBy(x: scale, y: scale)
                 .translatedBy(x: -bounds.midX, y: -bounds.midY)
             drawing.draw(in: context, placement)
+            drawing.drawAxis(in: context, placement)
         }
         .contentShape(.rect)
         .gesture(

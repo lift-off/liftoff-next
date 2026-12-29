@@ -5,7 +5,7 @@ struct AboutView: View {
 
     var body: some View {
         SheetStack(Text("About Liftoff")) {
-            ColoredForm {
+            Cards {
                 Section {
                     LabeledContent("Version", value: Self.version)
                     Link("Website", destination: URL(string: "https://github.com/lift-off/liftoff-next")!)
@@ -28,7 +28,7 @@ struct AboutView: View {
         NavigationLink {
             LicenseText(file: file).navigationTitle(title)
         } label: {
-            LabeledContent(title, value: details)
+            OpenRow(title: title, value: details)
         }
     }
 }
