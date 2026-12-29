@@ -13,6 +13,7 @@ export class HelpView {
   readonly #body = element("div", { className: "help-body", tabIndex: 0 });
   readonly #search = element("input", { type: "search" });
   readonly #pages = new Map<Language, Promise<Map<HelpPageName, Block[]>>>();
+  readonly #names: readonly HelpPageName[];
   #language: Language;
   #t: Texts;
   #shown: Shown | undefined;
@@ -20,7 +21,8 @@ export class HelpView {
   /** Only the last request to show something counts. */
   #renders = 0;
 
-  constructor(root: HTMLElement, language: Language, t: Texts) {
+  constructor(root: HTMLElement, language: Language, t: Texts, names: readonly HelpPageName[] = HELP_PAGES) {
+    this.#names = names;
     this.#language = language;
     this.#t = t;
     this.#toolbar.dataset["tauriDragRegion"] = "";
@@ -62,7 +64,7 @@ export class HelpView {
     const known = this.#pages.get(language);
     if (known) return known;
     const pages = Promise.all(
-      HELP_PAGES.map(async (page) => {
+      this.#names.map(async (page) => {
         const response = await fetch(`help/${language}/${page}.md`);
         return [page, parseMarkdown(await response.text())] as const;
       }),

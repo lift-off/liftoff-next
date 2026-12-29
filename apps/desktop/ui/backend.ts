@@ -261,6 +261,17 @@ export interface Settings extends Preferences {
   isWelcomed: boolean;
 }
 
+export type Assistant = "claude" | "claudeCode" | "chatGpt" | "gemini";
+
+export interface AssistantsView {
+  /** False if this Liftoff is not installed, for example if it runs from the disk image. */
+  canConnect: boolean;
+  /** Outdated: connected with a Liftoff in another place or with another folder of airfoils. */
+  assistants: { assistant: Assistant; connection: "notFound" | "notConnected" | "connected" | "outdated" }[];
+  /** Outdated: differs from the one of this Liftoff, or an assistant does not have it. */
+  skill: "notPossible" | "notInstalled" | "installed" | "outdated";
+}
+
 export interface AvailableUpdate {
   version: string;
   currentVersion: string;
@@ -523,6 +534,21 @@ export const resetFolder = (folder: Folder) => invoke<void>("reset_folder", { fo
 
 /** Shows the folder in the file manager of the system. */
 export const showAirfoilFolder = () => invoke<void>("show_airfoil_folder");
+
+export const loadAssistants = () => invoke<AssistantsView>("assistants");
+
+/** Also renews an outdated connection. Rejects with a `FileProblem`, like the next three. */
+export const connectAssistant = (assistant: Assistant) => invoke<void>("connect_assistant", { assistant });
+
+export const disconnectAssistant = (assistant: Assistant) => invoke<void>("disconnect_assistant", { assistant });
+
+/** Replaces an older one. */
+export const installSkill = () => invoke<void>("install_skill");
+
+export const removeSkill = () => invoke<void>("remove_skill");
+
+/** True once for each new skill, if the user has another one installed. */
+export const shouldOfferSkill = () => invoke<boolean>("should_offer_skill");
 
 /** Every window hears of every change. */
 export const onSettings = (handler: (settings: Settings) => void) =>

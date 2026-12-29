@@ -1,16 +1,28 @@
-import { changePreferences, chooseFolder, resetFolder, setAutomaticUpdates, showAirfoilFolder } from "./backend.ts";
-import type { FileProblem, Preferences, Settings } from "./backend.ts";
+import {
+  changePreferences,
+  chooseFolder,
+  connectAssistant,
+  disconnectAssistant,
+  installSkill,
+  loadAssistants,
+  removeSkill,
+  resetFolder,
+  setAutomaticUpdates,
+  showAirfoilFolder,
+} from "./backend.ts";
+import type { AssistantsView, FileProblem, Preferences, Settings } from "./backend.ts";
 import { byId, element } from "./dom.ts";
 import { runSmallWindow } from "./smallwindow.ts";
 import type { Texts } from "./texts.ts";
 
-const TABS = ["general", "calculation", "storage"] as const;
+const TABS = ["general", "calculation", "storage", "assistants"] as const;
 type Tab = (typeof TABS)[number];
 
 const ICONS: Record<Tab, string> = {
   general: "M3 6H9M15 6H19M3 16H7M13 16H19M9 6A3 3 0 0 0 15 6A3 3 0 0 0 9 6M7 16A3 3 0 0 0 13 16A3 3 0 0 0 7 16",
   calculation: "M5 2.5H17V19.5H5ZM8 6H14M8 10.5H8.01M11 10.5H11.01M14 10.5H14.01M8 15H8.01M11 15H11.01M14 15H14.01",
   storage: "M2.5 17.5V4.5H8.5L10.5 7H19.5V17.5Z",
+  assistants: "M3 4H19V15H11L6.5 18.5V15H3ZM7.5 9.5H7.51M11 9.5H11.01M14.5 9.5H14.51",
 };
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -19,6 +31,10 @@ let settings: Settings;
 let t: Texts;
 /** Of the last change. */
 let problem: FileProblem | undefined;
+/** Missing until the page of the assistants was open. */
+let assistantsView: AssistantsView | undefined;
+/** An assistant can take a moment. */
+let isBusy = false;
 
 async function run(action: Promise<void>): Promise<void> {
   try {
@@ -93,14 +109,15 @@ function calculation(): HTMLElement[] {
   return [group(...modes), footnote(s.modeNote)];
 }
 
+function button(textContent: string, action: () => Promise<void>): HTMLButtonElement {
+  const node = element("button", { type: "button", textContent, disabled: isBusy });
+  node.addEventListener("click", () => void run(action()));
+  return node;
+}
+
 function storage(): HTMLElement[] {
   const s = t.settings;
   const { modelFolder, airfoilFolder, isDefaultAirfoilFolder } = settings;
-  const button = (textContent: string, action: () => Promise<void>) => {
-    const node = element("button", { type: "button", textContent });
-    node.addEventListener("click", () => void run(action()));
-    return node;
-  };
   const folder = (name: string, place: string, explanation: string, buttons: HTMLElement[]) =>
     element(
       "div",
@@ -126,7 +143,42 @@ function storage(): HTMLElement[] {
   ];
 }
 
-const PAGES: Record<Tab, () => HTMLElement[]> = { general, calculation, storage };
+async function changeAssistants(change: () => Promise<void>): Promise<void> {
+  isBusy = true;
+  render();
+  try {
+    await change();
+  } finally {
+    isBusy = false;
+    assistantsView = await loadAssistants();
+  }
+}
+
+function assistants(): HTMLElement[] {
+  if (!assistantsView) return [];
+  const s = t.settings.assistants;
+  const { canConnect, skill } = assistantsView;
+  const row = (name: string, state: string, buttons: HTMLElement[]) =>
+    element("div", { className: "setting assistant" }, element("span", {}, element("b", { textContent: name }), element("small", { textContent: state })), element("div", {}, ...buttons));
+  const rows = assistantsView.assistants.map(({ assistant, connection }) => {
+    const connect = (label: string) => button(label, () => changeAssistants(() => connectAssistant(assistant)));
+    const isConnected = connection === "connected" || connection === "outdated";
+    return row(s.names[assistant], s.connections[connection], [
+      ...(canConnect && connection === "notConnected" ? [connect(s.connect)] : []),
+      ...(canConnect && connection === "outdated" ? [connect(s.renew)] : []),
+      ...(isConnected ? [button(s.remove, () => changeAssistants(() => disconnectAssistant(assistant)))] : []),
+    ]);
+  });
+  const install = (label: string) => button(label, () => changeAssistants(installSkill));
+  const skillRow = row(s.skill, s.skillStates[skill], [
+    ...(skill === "notInstalled" ? [install(s.install)] : []),
+    ...(skill === "outdated" ? [install(s.renew)] : []),
+    ...(skill === "installed" || skill === "outdated" ? [button(s.remove, () => changeAssistants(removeSkill))] : []),
+  ]);
+  return [group(...rows), footnote(canConnect ? s.note : s.notInstalled), group(skillRow), footnote(s.skillNote)];
+}
+
+const PAGES: Record<Tab, () => HTMLElement[]> = { general, calculation, storage, assistants };
 
 function render(): void {
   const focused = document.activeElement;
@@ -139,11 +191,12 @@ function render(): void {
         tab = name;
         problem = undefined;
         render();
+        if (name === "assistants") void run(loadAssistants().then((view) => void (assistantsView = view)));
       });
       return button;
     }),
   );
-  const failure = problem && element("p", { className: "problem", role: "alert", textContent: t.settings.failed });
+  const failure = problem && element("p", { className: "problem", role: "alert", textContent: tab === "assistants" ? t.settings.assistants.failed : t.settings.failed });
   byId("page").replaceChildren(...PAGES[tab](), ...(failure ? [failure] : []));
   // The keyboard stays where it was, because the page is built again after each change.
   document.querySelectorAll<HTMLElement>("button, input")[place]?.focus({ preventScroll: true });

@@ -28,6 +28,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
+use crate::assistants::{Assistant, Assistants, AssistantsView, skill_fingerprint};
 use crate::documents::{
     AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, KnownTables, OpenModel,
 };
@@ -954,6 +955,59 @@ pub fn show_airfoil_folder(state: State<AppState>) -> Result<(), FileProblem> {
     let folder = state.settings().airfoil_folder().to_owned();
     fs::create_dir_all(&folder)?;
     Ok(open_in_system(folder.as_os_str())?)
+}
+
+fn assistants_on(app: &AppHandle, state: &AppState) -> Result<Assistants, FileProblem> {
+    let folder = |folder: tauri::Result<PathBuf>| folder.map_err(|_| FileProblem::Inaccessible);
+    let home = folder(app.path().home_dir())?;
+    let configuration = folder(app.path().config_dir())?;
+    let own_airfoils = state.settings().airfoil_folder().to_owned();
+    Ok(Assistants::new(home, &configuration, &own_airfoils)?)
+}
+
+#[tauri::command(async)]
+pub fn assistants(app: AppHandle, state: State<AppState>) -> Result<AssistantsView, FileProblem> {
+    Ok(assistants_on(&app, &state)?.view())
+}
+
+#[tauri::command(async)]
+pub fn connect_assistant(
+    app: AppHandle,
+    state: State<AppState>,
+    assistant: Assistant,
+) -> Result<(), FileProblem> {
+    assistants_on(&app, &state)?.connect(assistant)
+}
+
+#[tauri::command(async)]
+pub fn disconnect_assistant(
+    app: AppHandle,
+    state: State<AppState>,
+    assistant: Assistant,
+) -> Result<(), FileProblem> {
+    assistants_on(&app, &state)?.disconnect(assistant)
+}
+
+#[tauri::command(async)]
+pub fn install_skill(app: AppHandle, state: State<AppState>) -> Result<(), FileProblem> {
+    Ok(assistants_on(&app, &state)?.install_skill()?)
+}
+
+#[tauri::command(async)]
+pub fn remove_skill(app: AppHandle, state: State<AppState>) -> Result<(), FileProblem> {
+    Ok(assistants_on(&app, &state)?.remove_skill()?)
+}
+
+/// True once for each new skill, if the user has another one installed.
+#[tauri::command(async)]
+pub fn should_offer_skill(app: AppHandle, state: State<AppState>) -> Result<bool, FileProblem> {
+    let offered = Some(skill_fingerprint());
+    let is_new = state.settings().settings().offered_skill != offered;
+    if !is_new || !assistants_on(&app, &state)?.has_other_skill() {
+        return Ok(false);
+    }
+    change_settings(&state, |settings| settings.offered_skill = offered)?;
+    Ok(true)
 }
 
 /// Must not run on the main thread, because Windows would hang.

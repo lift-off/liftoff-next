@@ -6,6 +6,8 @@ const root = import.meta.dirname;
 
 export const LANGUAGES = ["de", "en"];
 
+const ONLY_ON_DESKTOP = ["command-line.md"];
+
 /** File names and texts. A part replaces the one with the same heading. Without a text, it removes it. */
 export function helpPages(language) {
   const shared = join(root, "../../help", language);
@@ -13,7 +15,8 @@ export function helpPages(language) {
   for (const name of readdirSync(own)) {
     if (!existsSync(join(shared, name))) throw new Error(`The help has no page ${name}`);
   }
-  return readdirSync(shared).map((name) => {
+  const names = readdirSync(shared).filter((name) => !ONLY_ON_DESKTOP.includes(name));
+  return names.map((name) => {
     const text = readFileSync(join(shared, name), "utf8");
     const file = join(own, name);
     return [name, existsSync(file) ? withParts(text, readFileSync(file, "utf8"), `${language}/${name}`) : text];

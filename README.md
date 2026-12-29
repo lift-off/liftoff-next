@@ -23,11 +23,12 @@ Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md
 | [`airfoil-analysis`](airfoil-analysis) | Computes airfoil polars |
 | [`adapters`](adapters) | File formats and airfoil library |
 | [`use-cases`](use-cases) | What the apps and the command line share |
-| [`cli`](cli) | Command line, so far only for airfoils |
+| [`cli`](cli) | Command line for models and airfoils, and the server for assistants (MCP). See the [help](help/en/command-line.md) |
 | [`mobile`](mobile) | Connects the Rust code with the apps on phones and tablets |
 | [`apps/desktop`](apps/desktop) | Desktop app |
 | [`apps/ios`](apps/ios) | App for iPhone and iPad, not released yet |
 | [`help`](help) | Help texts of the app, in German and English |
+| [`skills`](skills) | Design knowledge for assistants such as Claude |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
 | [`tools`](tools) | Scripts for airfoils, licenses, releases and the website |
 | [`assets`](assets) | App icon |

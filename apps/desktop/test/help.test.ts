@@ -29,7 +29,7 @@ test("reads headings with anchors, lists, tables and tips", () => {
     { kind: "table", rows: [["p", "q"], ["1", "2"]] },
     { kind: "tip", text: "Tip" },
   ]);
-  assert.equal(plainText("**a** and [b](c.md#d)"), "a and b");
+  assert.equal(plainText("**a**, `b` and [c](d.md#e)"), "a, b and c");
 });
 
 for (const language of ["de", "en"]) {
@@ -52,7 +52,7 @@ const mobilePages = (language: string) => new Map<string, string>(helpPages(lang
 for (const language of LANGUAGES) {
   test(`every link in the help for iPhone and iPad exists (${language})`, () => {
     const texts = mobilePages(language);
-    const pages = new Map(HELP_PAGES.map((page) => [page, parseMarkdown(texts.get(`${page}.md`)!)] as const));
+    const pages = new Map([...texts].map(([name, text]) => [name.replace(".md", "") as HelpPageName, parseMarkdown(text)] as const));
     for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP)]) assertExists(pages, target, "app");
     for (const [name, text] of texts) {
       for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) assertExists(pages, link!.replace(".md", ""), name);
