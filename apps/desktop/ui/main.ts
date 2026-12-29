@@ -35,6 +35,7 @@ import {
   onMenu,
   onOpenRequested,
   onSettings,
+  installSkill,
   openFiles,
   openLink,
   openOwnModel,
@@ -45,6 +46,7 @@ import {
   saveModel,
   savePlan,
   setMenu,
+  shouldOfferSkill,
   showHelp,
   showModelFile,
   undoDelete,
@@ -1321,6 +1323,14 @@ const fileActions = {
 };
 byId("save").addEventListener("click", () => void fileActions.save());
 
+async function offerSkill(): Promise<void> {
+  // Without an answer, nothing is lost: the settings show the state too.
+  if (!(await shouldOfferSkill().catch(() => false))) return;
+  const { offerSkill: question, renew } = texts[language].settings.assistants;
+  if ((await ask(question, [texts[language].updates.later, renew])) !== 1) return;
+  await installSkill().catch(() => tell(texts[language].settings.assistants.failed));
+}
+
 const menuActions: Record<string, () => void> = {
   ...fileActions,
   import: () => openWelcome(true),
@@ -1381,3 +1391,4 @@ welcome.update(language, settings);
 if (settings.isWelcomed) showModels();
 else openWelcome(false);
 void openRequestedFiles();
+void offerSkill();

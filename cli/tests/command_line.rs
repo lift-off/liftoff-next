@@ -50,7 +50,7 @@ fn json_of(arguments: &[&str]) -> Value {
 
 /// Sends the messages in one session and returns the answers.
 fn session(messages: &[Value]) -> Vec<Value> {
-    let mut server = command(&["mcp"]);
+    let mut server = command(&["mcp", "--airfoils", "not/there"]);
     let server = server.stdin(Stdio::piped()).stdout(Stdio::piped());
     let mut server = server.spawn().unwrap();
     let mut input = server.stdin.take().unwrap();

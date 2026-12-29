@@ -208,11 +208,16 @@ impl OldAirfoils {
     }
 }
 
-/// Writes to a temporary file first, so that a crash never leaves half a model.
+/// Writes to a temporary file first, so that a crash never leaves half a file. A replaced file keeps
+/// its permissions.
 pub fn write_file(path: &Path, content: &[u8]) -> io::Result<()> {
     let temporary = path.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
     let result = fs::File::create_new(&temporary)
         .and_then(|mut file| {
+            #[cfg(unix)]
+            if let Ok(replaced) = fs::metadata(path) {
+                file.set_permissions(replaced.permissions())?;
+            }
             file.write_all(content)?;
             file.sync_all()
         })

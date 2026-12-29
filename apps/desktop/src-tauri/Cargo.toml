@@ -14,10 +14,11 @@ liftoff-airfoil-analysis.workspace = true
 liftoff-core.workspace = true
 liftoff-use-cases.workspace = true
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 tauri = { version = "2.13", default-features = false, features = ["wry", "x11", "common-controls-v6", "compression"] }
 tauri-plugin-dialog = "2.9"
 tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["native-tls", "system-proxy"] }
+toml = { version = "1", default-features = false, features = ["display", "parse", "serde", "std"] }
 trash = { version = "5.4.2", default-features = false, features = ["coinit_apartmentthreaded", "freedesktop"] }
 uuid = { version = "1", features = ["v4"] }
 

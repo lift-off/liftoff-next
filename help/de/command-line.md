@@ -40,7 +40,23 @@ Das Programm spricht Englisch. Statt Modell.liftoff kannst du auch eine alte .md
 
 Claude und andere Assistenten, die MCP unterstützen, können Liftoff als Werkzeug benutzen. Du beschreibst dann zum Beispiel ein Modell in Worten, und der Assistent legt es an, lässt Liftoff rechnen und sichert die Datei. Danach öffnest du sie in der App. Er kann auch Profile im Windkanal vergleichen, ein eigenes Profil entwerfen und es im Modell verwenden.
 
-In der App Claude auf dem Computer:
+So verbindest du einen Assistenten:
+
+1. Öffne in Liftoff die Einstellungen und dort «Assistenten».
+2. Klicke bei deinem Assistenten auf «Verbinden». Das geht mit Claude, Claude Code, ChatGPT auf dem Computer samt Codex und Gemini CLI.
+3. Beende den Assistenten ganz und starte ihn neu.
+
+Der Assistent kennt dann auch deine eigenen Profile. Hast du Liftoff verschoben oder den Ordner für deine Profile gewechselt, steht dort «Verbindung ist veraltet». Dann hilft «Erneuern». ChatGPT und Claude im Browser können Liftoff auf deinem Computer nicht benutzen.
+
+<a id="skill"></a>
+## Auslegungswissen
+
+«Auslegungswissen» ist eine Anleitung für den Assistenten, ein sogenannter Skill. Sie zeigt ihm den Weg vom Einsatzzweck über Profil, Flügel, Leitwerk und Schwerpunkt bis zum Holm. Du installierst sie in den Einstellungen unter «Assistenten», für Claude Code, ChatGPT und Gemini CLI. Bringt ein Update eine neue Fassung mit, fragt Liftoff einmal, ob es sie ersetzen soll.
+
+<a id="by-hand"></a>
+## Von Hand verbinden
+
+Das brauchst du nur, wenn «Verbinden» nicht klappt oder du einen anderen Assistenten benutzt. In der App Claude auf dem Computer:
 
 1. Öffne die Einstellungen, dann «Entwickler» und «Konfiguration bearbeiten».
 2. Trage Liftoff in die Datei ein: `{"mcpServers": {"liftoff": {"command": "/Applications/Liftoff.app/Contents/MacOS/liftoff", "args": ["mcp"]}}}`
@@ -48,9 +64,14 @@ In der App Claude auf dem Computer:
 
 Stehen in der Datei schon andere Einträge, ergänze nur den Teil mit «liftoff». Unter Windows schreibst du den Pfad ausgeschrieben und mit doppelten Schrägstrichen: `C:\\Users\\DeinName\\AppData\\Local\\Liftoff\\liftoff.exe`
 
-In Claude Code genügt ein Befehl: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+In Claude Code genügt: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
-In der App ChatGPT auf dem Computer fügst du in den Einstellungen unter «MCP-Server» einen Server vom Typ STDIO hinzu, mit dem Pfad des Programms und dem Argument `mcp`. In Gemini CLI genügt: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+In ChatGPT auf dem Computer fügst du in den Einstellungen unter «MCP-Server» einen Server vom Typ STDIO hinzu, mit dem Pfad des Programms und dem Argument `mcp`. In Gemini CLI genügt: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+
+Eigene Profile kommen mit `--airfoils` und dem Ordner nach `mcp` dazu.
+
+<a id="careful"></a>
+## Worauf du achten solltest
 
 > Der Assistent kann Modelle an jedem Ort lesen und sichern, auf den du Zugriff hast. Vorhandene Dateien ersetzt er nur, wenn er das ausdrücklich verlangt. Lies darum, was er tun will, bevor du zustimmst.
 
