@@ -50,7 +50,7 @@ Eine .dat-Datei beginnt mit dem Namen. Danach folgen die Punkte der Kontur als x
 «Neu…» beginnt mit einem gewöhnlichen Profil, das du umformst. Bei jedem Profil findest du «Bearbeiten…», «Kopieren…» und «Exportieren…».
 
 - **Koordinaten:** Ziehe die Punkte in der Zeichnung oder tippe die Werte in die Tabelle, in Prozent der Tiefe. Die Reihenfolge ist wichtig: von der Endkante über die Oberseite zur Nase und unten zurück.
-- **Polaren:** Wähle links eine Re-Zahl und ändere daneben Auftrieb und Widerstand. Für eine neue Polare tippst du eine Re-Zahl und klickst auf «Neu».
+- **Polaren:** Wähle links eine Re-Zahl und ändere daneben Auftrieb und Widerstand. Für eine neue Polare tippst du eine Re-Zahl und wählst «Neu».
 - **Windkanal:** «Polaren im Windkanal rechnen» ersetzt alle Polaren durch gerechnete. Das ist nötig, wenn du die Kontur änderst.
 - **Aus Datei:** liest nur die Koordinaten oder nur die Polaren einer Datei.
 

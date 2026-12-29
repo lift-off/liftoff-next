@@ -15,19 +15,21 @@ use liftoff_adapters::airfoil_library::{
 use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Polar, Section, Variant};
 use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::units::Millimeters;
+use liftoff_use_cases::airfoil_page::{
+    self, AirfoilDetails, AirfoilImport, AirfoilSearch, ThicknessRange,
+};
 use liftoff_use_cases::calculation::{self, DesignResult};
 use liftoff_use_cases::model_files::{MODEL_EXTENSION, OLD_MODEL_EXTENSION, write_file};
 use liftoff_use_cases::plan::PlanRequest;
 use liftoff_use_cases::test_flight::{self, TestFlightResult};
+use liftoff_use_cases::wing_designer::{self, Surface};
 use liftoff_use_cases::{panel_break, samples, wind_tunnel};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
-use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
 use crate::documents::{
     AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, KnownTables, OpenModel,
-    file_name,
 };
 use crate::menu;
 use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView, OwnAirfoilView};
@@ -37,7 +39,6 @@ use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
 use crate::trash_can::DeletedFile;
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
-use crate::wing_designer::{self, Surface};
 
 pub struct AppState {
     documents: Mutex<Documents>,
@@ -185,7 +186,7 @@ pub fn airfoil_details(
         (airfoil, documents.mode(id), documents.is_own_airfoil(&name))
     };
     let chord = Millimeters(chord_mm);
-    Some(airfoils::details(&name, &airfoil, chord, mode, is_own))
+    Some(airfoil_page::details(&name, &airfoil, chord, mode, is_own))
 }
 
 /// The complete airfoil for the editor.
@@ -201,7 +202,7 @@ pub fn load_airfoil(
 /// A usual outline to begin with.
 #[tauri::command]
 pub fn new_airfoil() -> Airfoil {
-    airfoils::new_airfoil()
+    airfoil_page::new_airfoil()
 }
 
 /// Stores an airfoil of the user. True if the model `id` has this airfoil and so changed too.
@@ -304,18 +305,6 @@ fn file_name_for(name: &str) -> String {
     name.replace(['/', '\\', ':'], "-")
 }
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AirfoilImport {
-    imported: Vec<String>,
-    already_there: Vec<String>,
-    /// The library has another airfoil with this name.
-    name_taken: Vec<String>,
-    outline_unclear: Vec<String>,
-    /// File names.
-    failed: Vec<String>,
-}
-
 /// Lets the user choose `.airfoil`, `.dat` and `.koo` files, or a folder with such files. `None` if the
 /// user cancels.
 #[tauri::command(async)]
@@ -336,14 +325,7 @@ pub fn import_airfoils(
         return Ok(None);
     };
     let report = state.documents().import_airfoils(&source)?;
-    let failed = report.failed.iter().map(|(path, _)| file_name(path));
-    Ok(Some(AirfoilImport {
-        failed: failed.collect(),
-        imported: report.imported,
-        already_there: report.already_there,
-        name_taken: report.name_taken,
-        outline_unclear: report.outline_unclear,
-    }))
+    Ok(Some(report.into()))
 }
 
 /// Computes the polars of an airfoil that has none and stores them. False if there is no useful

@@ -2,7 +2,7 @@
 //! difference. Meaning and units are documented there.
 
 use liftoff_adapters::{full_size_plan, liftoff_file};
-use liftoff_use_cases::{calculation, model_files, plan, suggestions, test_flight};
+use liftoff_use_cases::{calculation, model_files, plan, suggestions, test_flight, wing_designer};
 
 type UnknownFields = liftoff_file::UnknownFields;
 
@@ -46,6 +46,7 @@ type Verdict = test_flight::VerdictResult;
 type ImportNote = model_files::Note;
 type PlanFormat = plan::PlanFormat;
 type PlanLanguage = plan::PlanLanguage;
+type Surface = wing_designer::Surface;
 type PlanError = full_size_plan::PlanError;
 
 uniffi::custom_type!(UnknownFields, String, {
@@ -431,4 +432,10 @@ pub enum PlanError {
     MissingAirfoil,
     SheetingTooThick,
     TooLarge,
+}
+
+#[uniffi::remote(Enum)]
+pub enum Surface {
+    Wing,
+    HorizontalTail,
 }

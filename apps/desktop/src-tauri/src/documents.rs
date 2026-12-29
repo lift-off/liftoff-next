@@ -9,7 +9,6 @@ use liftoff_adapters::airfoil_library::{
     AirfoilLibrary, ImportFailure, ImportReport, OwnAirfoil, Renamed, copy_airfoils, import_files,
     import_folder, import_own_versions,
 };
-use liftoff_adapters::dat::goes_around;
 use liftoff_adapters::full_size_plan::PlanError;
 use liftoff_adapters::legacy::{AirfoilNameMatch, ImportError, find_airfoil_name};
 use liftoff_adapters::liftoff_file::{
@@ -18,6 +17,7 @@ use liftoff_adapters::liftoff_file::{
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use liftoff_core::model::CalculationMode;
 use liftoff_core::test_flight::CoefficientTable;
+use liftoff_use_cases::airfoil_page::{self, AirfoilSearch, ThicknessRange};
 use liftoff_use_cases::model_files::{
     MODEL_EXTENSION, Note, OLD_MODEL_EXTENSION, OldAirfoils, add_used_library_airfoils,
     airfoil_names, has_extension, missing_airfoils, read_old_model, stem, unclear_outline,
@@ -27,7 +27,6 @@ use liftoff_use_cases::suggestions::remove_suggestions;
 use liftoff_use_cases::sweep::{fill_missing_offsets, remove_filled_offsets};
 use serde::Serialize;
 
-use crate::airfoils::{self, AirfoilSearch, ThicknessRange};
 use crate::trash_can::DeletedFile;
 
 pub type DocumentId = u32;
@@ -453,7 +452,7 @@ impl Documents {
             }
         }
         let own_folder = &self.airfoil_folders.own;
-        let found = airfoils::search(&in_model, &self.library, own_folder, text, thickness);
+        let found = airfoil_page::search(&in_model, &self.library, own_folder, text, thickness);
         Some(found)
     }
 
@@ -520,7 +519,7 @@ impl Documents {
         &mut self,
         id: impl Into<Option<DocumentId>>,
         name: &str,
-        mut airfoil: Airfoil,
+        airfoil: Airfoil,
         is_new: bool,
     ) -> Result<bool, FileProblem> {
         let id = id.into();
@@ -529,9 +528,7 @@ impl Documents {
             return Err(FileProblem::NameTaken);
         }
         let before = self.airfoil(id, name);
-        if before.is_none_or(|before| before.coordinates != airfoil.coordinates) {
-            airfoil.outline_unclear = !goes_around(&airfoil.coordinates);
-        }
+        let airfoil = airfoil_page::with_checked_outline(airfoil, before.as_ref());
         self.library.save(own, name, airfoil.clone())?;
         for document in self.open.values_mut() {
             document.characteristics.remove(name);
@@ -1036,7 +1033,7 @@ pub mod tests {
         let mut model = sample(&mut documents);
         let id = model.id;
         let mine = "My airfoil";
-        let airfoil = crate::airfoils::new_airfoil();
+        let airfoil = airfoil_page::new_airfoil();
         assert_eq!(
             documents.save_airfoil(id, mine, airfoil.clone(), true),
             Ok(false)
@@ -1068,7 +1065,7 @@ pub mod tests {
         let folder = TestFolder::new();
         let mut documents = Documents::new(folders(folder.file("own"))).unwrap();
         let mine = "My airfoil";
-        let airfoil = crate::airfoils::new_airfoil();
+        let airfoil = airfoil_page::new_airfoil();
         let saved = documents.save_airfoil(None, mine, airfoil.clone(), true);
         assert_eq!(saved, Ok(false));
         assert_eq!(documents.airfoil(None, mine), Some(airfoil));

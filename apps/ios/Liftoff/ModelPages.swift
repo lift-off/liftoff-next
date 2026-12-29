@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The views of a model, in the order of the desktop app.
 enum ModelPage: CaseIterable {
-    case design, form, balance, performance, testFlight, spar, wingJoiner, comparison, reports, help
+    case design, form, balance, performance, testFlight, airfoils, spar, wingJoiner, comparison, reports, help
 
     var name: LocalizedStringKey {
         switch self {
@@ -11,6 +11,7 @@ enum ModelPage: CaseIterable {
         case .balance: "Balance"
         case .performance: "Performance"
         case .testFlight: "Test Flight"
+        case .airfoils: "Airfoils"
         case .spar: "Spar"
         case .wingJoiner: "Joiner"
         case .comparison: "Compare"
@@ -26,6 +27,7 @@ enum ModelPage: CaseIterable {
         case .balance: .iconBalance
         case .performance: .iconPerformance
         case .testFlight: .iconTestFlight
+        case .airfoils: .iconAirfoils
         case .spar: .iconSpar
         case .wingJoiner: .iconWingJoiner
         case .comparison: .iconComparison
@@ -42,6 +44,7 @@ enum ModelPage: CaseIterable {
         case .balance: "center-of-gravity"
         case .performance: "performance"
         case .testFlight: "test-flight"
+        case .airfoils: "airfoils"
         case .spar: "spar"
         case .wingJoiner: "wing-joiner"
         case .comparison: "files#compare"
@@ -108,6 +111,7 @@ struct ModelPages: View {
         case .balance: BalanceView(model: model)
         case .performance: PerformanceView(model: model)
         case .testFlight: TestFlightView(model: model, isShown: self.page == .testFlight)
+        case .airfoils: AirfoilsView(model: model, place: .wholeWing(of: model.variant)) { self.page = .design }
         case .spar: SparView(model: model)
         case .wingJoiner: WingJoinerView(model: model)
         case .comparison: ComparisonView(model: model)

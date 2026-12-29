@@ -50,7 +50,7 @@ A .dat file starts with the name. The points of the outline follow as x and y. T
 "New…" begins with a usual airfoil that you reshape. Every airfoil has the buttons "Edit…", "Copy…" and "Export…".
 
 - **Coordinates:** drag the points in the drawing or type the values in the table, in percent of the chord. The order matters: from the trailing edge over the upper side to the nose and back below.
-- **Polars:** choose a Reynolds number on the left and change lift and drag next to it. For a new polar, type a Reynolds number and click "New".
+- **Polars:** choose a Reynolds number on the left and change lift and drag next to it. For a new polar, type a Reynolds number and choose "New".
 - **Airfoil analysis:** "Compute the polars" replaces all polars with computed ones. You need this when you change the outline.
 - **From file:** reads only the coordinates or only the polars of a file.
 

@@ -1,8 +1,9 @@
 // Builds the pages that the app shares with the desktop app. Xcode runs this in every build.
 // Node removes the types, so no package is needed. `tsc -p apps/ios/Web` checks them.
-import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
+import { LANGUAGES, helpPages } from "./help.mjs";
 
 const root = import.meta.dirname;
 const output = resolve(process.argv[2]);
@@ -29,4 +30,7 @@ for (const name of readdirSync(pages)) {
   else if (/\.(html|css)$/.test(name)) copyFileSync(join(pages, name), join(output, name));
 }
 copyFileSync(join(root, "../desktop/ui/styles.css"), join(output, "styles.css"));
-cpSync(join(root, "../../help"), join(output, "help"), { recursive: true });
+for (const language of LANGUAGES) {
+  mkdirSync(join(output, "help", language), { recursive: true });
+  for (const [name, text] of helpPages(language)) writeFileSync(join(output, "help", language, name), text);
+}

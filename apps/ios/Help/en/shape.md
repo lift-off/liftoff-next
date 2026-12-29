@@ -1,0 +1,15 @@
+## Work in the drawing
+
+- **Drag a point at the leading edge:** moves the section outward, inward, forward or back.
+- **Drag a point at the trailing edge:** changes the chord.
+- **Plus button:** inserts a panel break.
+
+You can also type all dimensions. They are below or beside the drawing.
+
+## Zoom and 3D
+
+- Two fingers enlarge the drawing.
+- When the drawing is enlarged, drag an empty place to move it.
+- "3D" in the design shows the whole model. One finger turns it.
+
+Fuselage, vertical tail and dihedral in the drawing are assumed. The calculation does not use them.

@@ -20,6 +20,7 @@ bindgen = ["uniffi/cli"]
 liftoff-adapters.workspace = true
 liftoff-core.workspace = true
 liftoff-use-cases.workspace = true
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uniffi = { version = "0.33", default-features = false, features = ["macro-scaffolding"] }
 

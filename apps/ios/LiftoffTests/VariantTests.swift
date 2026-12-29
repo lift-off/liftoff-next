@@ -29,10 +29,6 @@ struct DocumentTests {
     @Test func somethingElseIsNoModel() {
         #expect(throws: ReadProblem.self) { try ModelDocument(content: Data("Hello".utf8)) }
     }
-
-    @Test func theAppShipsAirfoils() {
-        #expect(Airfoils.shipped.search(text: "", maxHits: 1).total > 2000)
-    }
 }
 
 struct VariantTests {

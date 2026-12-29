@@ -9,7 +9,7 @@ struct DesignView: View {
     @State private var selection: PlanSelection? = PlanSelection(surface: .wing, index: 0)
 
     private enum Sheet: Identifiable, Hashable {
-        case wingAirfoil, section(Int), tail
+        case wingAirfoil, missingAirfoil(String), section(Int), tail
 
         var id: Self { self }
     }
@@ -48,6 +48,9 @@ struct DesignView: View {
                 }
                 if !model.results.missingAirfoils.isEmpty {
                     ProblemRow(text: String(localized: "These airfoils are missing: \(model.results.missingAirfoils.formatted()). Replace them with others."))
+                    ForEach(model.results.missingAirfoils, id: \.self) { name in
+                        Button("Replace \(name)…") { sheet = .missingAirfoil(name) }.wideButton()
+                    }
                 }
                 results
                 size
@@ -58,11 +61,8 @@ struct DesignView: View {
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
-            case .wingAirfoil:
-                AirfoilPicker(model: model, selected: model.variant.airfoilNames.first) { name in
-                    let thickness = model.file.airfoilThicknessPercent(name: name)
-                    model.variant.useAirfoil(name, thicknessPercent: thickness?.rounded(toDecimals: 1))
-                }
+            case .wingAirfoil: AirfoilSheet(model: model, place: .wholeWing(of: model.variant))
+            case .missingAirfoil(let name): AirfoilSheet(model: model, place: .missing(name, in: model.variant))
             case .section(let index): SectionView(model: model, index: index)
             case .tail: TailView(model: model)
             }

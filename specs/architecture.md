@@ -287,13 +287,16 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **State.** The app holds the inputs of a model as plain Swift values. `OpenModel` keeps the file as it was read, with polars and unknown fields, and never changes. Each change calls `calculate` in the background, with the whole variant in and all results out.
 - **Suggestions.** A missing input stays missing in the variant. The app shows the suggested value from the result. So a suggestion can never reach a file.
 - **Documents.** The app uses the document system of iOS (`DocumentGroup`) and has no model list of its own. Users open, rename, move and share models as in the Files app, from the device, iCloud Drive or another storage. iOS saves by itself. The name of a model follows the name of its file.
-- **Samples and old models.** A new model offers them as long as nobody has changed it. They do not start on the first screen, because `NewDocumentButton` ignores its template on iOS 27.2.
+- **Samples and old models.** The first screen shows the samples. A tap opens a copy that belongs to the user. A new model also offers them and the import of `.mdl` files, as long as nobody has changed it.
 - **Appearance.** Automatic, light or dark, with the colors of the desktop app: paper when light, blueprint when dark. The drawings lie on grid paper.
 - **Samples.** The first screen shows the samples as drawings. A tap puts a copy into the folder of the app and opens it, so the sample itself never changes. An unchanged copy serves again.
 - **Model in 3D.** The drawing starts as a plan from above with the wingspan, then the model rises from the paper. It swings on after a finger lets go, and new values change its shape softly. With "Reduce Motion", nothing of this moves by itself.
 - **Real size.** The app writes the assumed solid as a USDZ file in meters, and the viewer of iOS puts it in the room. The app needs no access to the camera. The button is missing in the simulator, which has no AR.
 - **Navigation.** A bar in the solid blue of the blueprint, beside the page on wide screens and below it on a phone. It is our own, because the bar of the system is made of glass. The first screen is always a blueprint, in the light appearance too.
-- **Shared pages.** Reports, comparison and help are the pages of the desktop app in a web view, so that both apps always show the same. `apps/ios/Web` holds only the frame. `apps/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
+- **Shared pages.** Airfoils, reports, comparison and help are the pages of the desktop app in a web view, so that both apps always show the same. `apps/ios/Web` holds only the frame. `apps/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
+- **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `apps/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder for application data on the device. Open: how they sync.
+- **Changed airfoils.** An open model never changes in Rust. If the user changes an airfoil of the model, Rust returns a new one and the document takes it. A deleted airfoil stays available for the open models until the app ends.
+- **Help.** The app uses the pages in `help`. `apps/ios/Help` has only the parts that differ on a touch screen. `apps/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it.
 - **Print.** A PDF has A4 sheets in real size. A test checks the pages.
 - **Plan in full size.** The same PDF and DXF files as in the desktop app, from `use-cases/src/plan.rs`.
 - **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `apps/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.
@@ -302,7 +305,7 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Sheets.** They have a header of their own. In the bar of the system, iOS shows the buttons of the document in every sheet.
 - **Texts.** Texts are in a string catalog with English as the key and German as the translation. The terms with their explanations have the same words as in the desktop app. A change there needs the same change here.
 - **Build.** The Xcode project builds the Rust code itself with `apps/ios/build-core.sh` and writes the Swift interface to `apps/ios/Generated`, which is not in Git. The Rust code is always optimized.
-- **Scope.** The first version opens models, shows results, changes values and flies the test flight. It also imports `.mdl` files. Reports, plans, comparison, own airfoils and the help pages are missing.
+- **Scope.** The app has the features of the desktop app. Still missing: the tour, the welcome page, the airfoil page without an open model, and the feedback forms. Updates come from the App Store.
 
 | Package | Reason |
 |---|---|

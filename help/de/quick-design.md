@@ -36,7 +36,7 @@ Das ist alles ausser dem Flügel: Rumpf, Leitwerk, Akku und Technik. Liftoff sch
 <a id="steps"></a>
 ## Die nächsten Schritte
 
-Die Karten unter den Resultaten zeigen, was noch grob ist, was du festgelegt hast und was fehlt. Ein Klick führt zur passenden Ansicht.
+Die Karten unter den Resultaten zeigen, was noch grob ist, was du festgelegt hast und was fehlt. Jede Karte führt zur passenden Ansicht.
 
 - **Form:** [Knicke und Pfeilung](shape.md)
 - **Höhenleitwerk:** [Grösse und Abstand](shape.md#tail)

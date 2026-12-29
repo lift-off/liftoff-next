@@ -69,7 +69,7 @@ pub fn replace(
 
 #[cfg(test)]
 mod tests {
-    use liftoff_use_cases::samples;
+    use crate::samples;
 
     use super::*;
 

@@ -13,9 +13,9 @@ struct Results {
 
 /// What the tabs of a model share.
 struct ModelContext {
-    let file: OpenModel
+    @Binding var file: OpenModel
     /// With all variants, as they are in the document.
-    let inputs: ModelInputs
+    @Binding var inputs: ModelInputs
     @Binding var variant: Variant
     /// Shown while a finger still drags. It becomes the variant at the end, as one step to undo.
     @Binding var draft: Variant?
@@ -33,6 +33,8 @@ struct ModelView: View {
     @Binding var document: ModelDocument
 
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
+    /// For models without a mode of their own.
+    @AppStorage("isClassicMode") private var isClassicMode = false
     @Environment(\.undoManager) private var undoManager
     @State private var variantId: String?
     @State private var level = StabilityLevel.safe
@@ -51,11 +53,13 @@ struct ModelView: View {
     }
 
     private struct Question: Equatable {
+        /// Changes with an airfoil of the model.
+        let file: ObjectIdentifier
         let variant: Variant
         let mode: CalculationMode
     }
 
-    private var mode: CalculationMode { document.inputs.calculationMode ?? .modern }
+    private var mode: CalculationMode { document.inputs.calculationMode ?? (isClassicMode ? .classic : .modern) }
 
     private var variantIndex: Int {
         document.inputs.variants.firstIndex { $0.id == variantId } ?? 0
@@ -65,7 +69,7 @@ struct ModelView: View {
 
     var body: some View {
         content
-            .task(id: Question(variant: variant, mode: mode)) {
+            .task(id: Question(file: ObjectIdentifier(document.file), variant: variant, mode: mode)) {
                 let calculated = await Self.calculate(document.file, variant, mode)
                 if !Task.isCancelled { results = calculated }
             }
@@ -106,8 +110,8 @@ struct ModelView: View {
     @ViewBuilder private var content: some View {
         if let results {
             let context = ModelContext(
-                file: document.file,
-                inputs: document.inputs,
+                file: $document.file,
+                inputs: $document.inputs,
                 variant: Binding { variant } set: {
                     draft = nil
                     document.inputs.variants[variantIndex] = $0
@@ -137,6 +141,11 @@ struct ModelView: View {
             Divider()
             Picker("Appearance", systemImage: "circle.lefthalf.filled", selection: $appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.name) }
+            }
+            .pickerStyle(.menu)
+            Picker("Calculation mode", systemImage: "function", selection: $isClassicMode) {
+                Text("New").tag(false)
+                Text("Classic").tag(true)
             }
             .pickerStyle(.menu)
             Button("About Liftoff", systemImage: "info.circle") { sheet = .about }
