@@ -20,6 +20,9 @@ struct DesignView: View {
             TurnableModel(solid: model.results.solid)
         } values: {
             Form {
+                if let chooseStart = model.chooseStart {
+                    Button("Start from a Sample or an Old Model…", systemImage: "square.and.arrow.down", action: chooseStart)
+                }
                 if let problem = model.result.problem {
                     ProblemRow(problem)
                 }
@@ -171,8 +174,8 @@ struct OpenRow: View {
         HStack {
             Text(title).foregroundStyle(Color.primary)
             Spacer()
-            Text(value).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            Text(value).foregroundStyle(Color.secondary).multilineTextAlignment(.trailing)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Color(.tertiaryLabel))
         }
         .contentShape(.rect)
     }

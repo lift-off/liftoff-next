@@ -12,7 +12,13 @@ struct AirfoilPicker: View {
     nonisolated private static let maxHits: UInt32 = 200
 
     var body: some View {
-        NavigationStack {
+        SheetStack(Text("Airfoils"), closing: .cancel) {
+            TextField("Search airfoils", text: $text)
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                .padding(.horizontal, 20)
             List {
                 if text.isEmpty, !model.variant.airfoilNames.isEmpty {
                     Section("In the model") {
@@ -33,14 +39,6 @@ struct AirfoilPicker: View {
                 } else if found?.hits.isEmpty == true {
                     ContentUnavailableView.search(text: text)
                 }
-            }
-            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search airfoils")
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
-            .navigationTitle("Airfoils")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
             .task(id: text) {
                 let hits = await Self.search(text)
@@ -72,7 +70,7 @@ struct AirfoilPicker: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text(name).foregroundStyle(Color.primary)
-                    if let details { Text(details).font(.footnote).foregroundStyle(.secondary) }
+                    if let details { Text(details).font(.footnote).foregroundStyle(Color.secondary) }
                 }
                 Spacer()
                 OutlinePreview(file: model.file, name: name).frame(width: 110, height: 24)

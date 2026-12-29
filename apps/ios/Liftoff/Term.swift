@@ -63,7 +63,8 @@ struct ResultRow: View {
 extension Double {
     /// For the eye, in the notation of the user.
     func text(_ decimals: Int = 0, unit: String = "") -> String {
-        let number = formatted(.number.precision(.fractionLength(decimals)))
+        // The sum turns -0 into 0.
+        let number = (rounded(toDecimals: decimals) + 0).formatted(.number.precision(.fractionLength(decimals)))
         return unit.isEmpty ? number : unit == "°" ? number + unit : "\(number) \(unit)"
     }
 

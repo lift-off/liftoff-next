@@ -44,13 +44,19 @@ struct SparView: View {
                 )
                 .font(.headline)
                 Chart(spar.stations, id: \.positionMm) { station in
-                    BarMark(x: .value("Position", station.positionMm), y: .value("Amount", amount(station)), width: .ratio(0.7))
+                    RectangleMark(
+                        xStart: .value("Position", station.positionMm - 35),
+                        xEnd: .value("Position", station.positionMm + 35),
+                        yStart: .value("Amount", 0),
+                        yEnd: .value("Amount", amount(station))
+                    )
                         .foregroundStyle(station == selected ? Color(.mark) : Color.accentColor)
                         .annotation(position: .top) {
                             if station == selected { Text(amount(station).text(isCarbon ? 0 : 1)).font(.caption).bold() }
                         }
                 }
                 .chartXSelection(value: Binding { positionMm } set: { if let touched = $0 { positionMm = touched } })
+                .chartXScale(domain: -50...(spar.stations.last?.positionMm ?? 0) + 50)
                 .chartXAxisLabel("mm")
                 .frame(height: 170)
             }

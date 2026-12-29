@@ -18,6 +18,14 @@ struct DocumentTests {
         #expect(try ModelDocument(content: content).inputs.name == "Amsel 2.5")
     }
 
+    @Test func onlyAnUntouchedModelOffersAnotherStart() throws {
+        var document = try ModelDocument(content: ModelDocument.new().content(fileName: "Untitled"))
+        #expect(document.isUntouched)
+        document.inputs.variants[0] = withWingspan(variant: document.inputs.variants[0], wingspanMm: 3000)
+        #expect(!document.isUntouched)
+        #expect(ModelDocument.samples.allSatisfy { !$0.isUntouched })
+    }
+
     @Test func somethingElseIsNoModel() {
         #expect(throws: ReadProblem.self) { try ModelDocument(content: Data("Hello".utf8)) }
     }
@@ -48,6 +56,10 @@ struct VariantTests {
         let copy = sample.copy(named: "Copy")
         #expect(copy.id != sample.id)
         #expect(copy.wing == sample.wing)
+    }
+
+    @Test func zeroHasNoSign() {
+        #expect((-0.04).text(1) == 0.0.text(1))
     }
 
     @Test(arguments: [("12,5", 12.5), ("12.5", 12.5), ("−3", -3), ("2’500", 2500), (".5", 0.5)])
