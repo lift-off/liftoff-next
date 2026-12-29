@@ -4,7 +4,18 @@ import SwiftUI
 struct StartScreen: View {
     let geometry: DocumentLaunchGeometryProxy
 
+    @AppStorage("isWelcomed") private var isWelcomed = false
     @State private var samples: [Sample] = []
+    @State private var sheet: Sheet?
+    /// It opens when the sheet is gone.
+    @State private var next: ModelDocument?
+    @State private var problem: String?
+
+    enum Sheet: Identifiable {
+        case welcome, importOld, airfoils, help, feedback, about
+
+        var id: Self { self }
+    }
 
     struct Sample: Identifiable {
         let document: ModelDocument
@@ -23,24 +34,74 @@ struct StartScreen: View {
                     .position(x: title.midX, y: title.minY + title.height * 0.18)
                     .accessibilityHidden(true)
             }
-            SampleRow(samples: samples)
+            // Beside the title.
+            StartMenu(sheet: $sheet)
+                .padding(.horizontal, 18)
+                .frame(width: title.width, alignment: .trailing)
+                .position(x: title.midX, y: title.minY + title.height * 0.415)
+            SampleRow(samples: samples, open: { open($0) })
                 .frame(width: title.width, height: title.height * 0.27)
                 .position(x: title.midX, y: title.minY + title.height * 0.865)
         }
         .ignoresSafeArea()
+        .sheet(item: $sheet, onDismiss: openNext, content: content)
+        .alert(problem ?? "", isPresented: .init { problem != nil } set: { if !$0 { problem = nil } }) {}
         .task {
             samples = ModelDocument.samples.map { document in
                 let variant = document.file.calculate(variant: document.inputs.variants[0], mode: .modern).complete
                 return Sample(document: document, solid: solidOf(variant: variant))
             }
+            if !isWelcomed { sheet = .welcome }
+        }
+    }
+
+    @ViewBuilder private func content(of sheet: Sheet) -> some View {
+        switch sheet {
+        case .welcome: WelcomeView(startsWithImport: false, choose: startTour).onDisappear { isWelcomed = true }
+        case .importOld: WelcomeView(startsWithImport: true, choose: startTour)
+        case .airfoils:
+            SheetStack(Text("Airfoils")) { AirfoilsView() }
+                .presentationSizing(.page)
+                // A drag in the page must not close the sheet.
+                .interactiveDismissDisabled()
+        case .help: SheetStack(Text("Help")) { HelpView(subject: ModelPage.help.helpSubject) }.presentationSizing(.page)
+        case .feedback: FeedbackView()
+        case .about: AboutView()
+        }
+    }
+
+    private func startTour(in document: ModelDocument) {
+        next = document
+        sheet = nil
+    }
+
+    private func openNext() {
+        guard let document = next else { return }
+        next = nil
+        Tour.request()
+        if !open(document) { _ = Tour.takeRequest() }
+    }
+
+    @discardableResult
+    private func open(_ document: ModelDocument) -> Bool {
+        do {
+            let url = try document.ownCopy(in: .documentsDirectory)
+            guard let browser = UIDocumentBrowserViewController.shown else {
+                problem = String(localized: "The model is now in the folder of Liftoff. Open it from there.")
+                return false
+            }
+            browser.open(url)
+            return true
+        } catch {
+            problem = error.localizedDescription
+            return false
         }
     }
 }
 
 private struct SampleRow: View {
     let samples: [StartScreen.Sample]
-
-    @State private var problem: String?
+    let open: (ModelDocument) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -56,7 +117,6 @@ private struct SampleRow: View {
         }
         .padding(.horizontal, 18)
         .liftoffText()
-        .alert(problem ?? "", isPresented: .init { problem != nil } set: { if !$0 { problem = nil } }) {}
     }
 
     private func card(_ sample: StartScreen.Sample) -> some View {
@@ -70,18 +130,58 @@ private struct SampleRow: View {
         .clipShape(.rect(cornerRadius: 10))
         .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color(.border)) }
     }
+}
 
-    private func open(_ sample: ModelDocument) {
-        do {
-            let url = try sample.ownCopy(in: .documentsDirectory)
-            guard let browser = UIDocumentBrowserViewController.shown else {
-                problem = String(localized: "The sample is now in the folder of Liftoff. Open it from there.")
-                return
+/// What the app offers without a model.
+private struct StartMenu: View {
+    @Binding var sheet: StartScreen.Sheet?
+
+    @AppStorage(CalculationMode.classicKey) private var isClassicMode = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            // Below the first screen, the system swallows taps on a button that is not in a scroll view.
+            ScrollView(.horizontal, showsIndicators: false) {
+                Button { sheet = .airfoils } label: {
+                    HStack(spacing: 7) {
+                        Image(.iconAirfoils)
+                        Text("Airfoils")
+                    }
+                    .startButton()
+                }
             }
-            browser.open(url)
-        } catch {
-            problem = error.localizedDescription
+            .scrollBounceBehavior(.basedOnSize)
+            .fixedSize()
+            Menu {
+                Button("Welcome", systemImage: "hand.wave") { sheet = .welcome }
+                Button("Bring Over Old Models…", systemImage: "square.and.arrow.down") { sheet = .importOld }
+                Divider()
+                Picker("Calculation mode", systemImage: "function", selection: $isClassicMode) {
+                    Text("New").tag(false)
+                    Text("Classic").tag(true)
+                }
+                .pickerStyle(.menu)
+                Divider()
+                Button("Help", systemImage: "questionmark.circle") { sheet = .help }
+                Button("Give Feedback…", systemImage: "bubble.left") { sheet = .feedback }
+                Button("About Liftoff", systemImage: "info.circle") { sheet = .about }
+            } label: {
+                Image(systemName: "ellipsis").frame(minWidth: 20).startButton()
+            }
+            .accessibilityLabel("More")
         }
+        .buttonStyle(.plain)
+    }
+}
+
+private extension View {
+    func startButton() -> some View {
+        liftoffText()
+            .fontWeight(.medium)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(.white.opacity(0.14), in: .rect(cornerRadius: 10))
+            .contentShape(.rect)
     }
 }
 

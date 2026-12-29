@@ -81,6 +81,7 @@ struct DesignView: View {
                 (.aspectRatio, model.variant.aspectRatio.text(1)),
                 (.bestGlideRatio, bestGlideRatio),
             ])
+            .tourTarget(.results)
         }
     }
 
@@ -94,6 +95,7 @@ struct DesignView: View {
             NumberRow(term: .wingspan, unit: "mm", step: 50, range: Limits.wingspanMm, value: wingspanMm(variant: model.variant)) {
                 model.variant = withWingspan(variant: model.variant, wingspanMm: $0)
             }
+            .tourTarget(.wingspan)
             NumberRow(term: .aspectRatio, step: 0.5, decimals: 1, range: Limits.aspectRatio, value: model.variant.aspectRatio) {
                 model.variant = withAspectRatio(variant: model.variant, aspectRatio: $0)
             }

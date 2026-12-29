@@ -140,7 +140,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
 ### First start and old models
 
-Decided: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `old_liftoff.rs`, `welcome.ts` and `tour.ts`.
+Decided: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `use-cases/src/old_liftoff.rs`, `welcome.ts` and `tour.ts`.
 
 - The first start shows a welcome page at once. Liftoff looks for files of the old one in the background, only while this page or the import from the menu is open. If there are any, the choice for old models says so. Leaving the page stores `isWelcomed` in the settings.
 - Only on Windows does Liftoff know where to look: `%APPDATA%\LiftOff\Models` and `STEPFOUR\airfoils` in the common program files, also in the `VirtualStore` of the user. Elsewhere the user chooses a folder with copies. It is searched three levels deep.
@@ -339,7 +339,10 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Sheets.** They have a header of their own. In the bar of the system, iOS shows the buttons of the document in every sheet.
 - **Texts.** Texts are in a string catalog with English as the key and German as the translation. The terms with their explanations have the same words as in the desktop app. A change there needs the same change here.
 - **Build.** The Xcode project builds the Rust code itself with `apps/ios/build-core.sh` and writes the Swift interface to `apps/ios/Generated`, which is not in Git. The Rust code is always optimized.
-- **Scope.** The app has the features of the desktop app. Still missing: the tour, the welcome page, the airfoil page without an open model, and the feedback forms. Updates come from the App Store.
+- **Welcome page and old Liftoff.** The page of the desktop app in a web view, `welcomepage.ts`. It opens at the first start, and later from the menu on the first screen. iOS cannot look for the old Liftoff, so the user chooses a folder. The rules for the copies are in `use-cases/src/old_liftoff.rs`, for both apps.
+- **Tour.** The same steps as on the desktop, in `Tour.swift`. It is native, because it points to native controls. The hint waits while the user types.
+- **Lists.** `Cards` lays out all rows at once. With a lazy stack, SwiftUI sometimes never finished the layout when the keyboard came up.
+- **Scope.** The app has the features of the desktop app. Updates come from the App Store.
 
 | Package | Reason |
 |---|---|

@@ -16,7 +16,11 @@ Profile, die du importierst oder zeichnest, bleiben auf diesem Gerät. Ein Model
 
 ## Alte Modelle übernehmen
 
-Beginne ein neues Modell und tippe auf «Mit Beispiel oder altem Modell beginnen…». Dort wählst du eine .mdl-Datei. Die alte Datei bleibt unverändert.
+Kopiere die Dateien des alten Liftoff zuerst in die App «Dateien», zum Beispiel in iCloud Drive. Auf dem Startbildschirm tippst du dann im Menü «…» auf «Alte Modelle übernehmen…» und wählst den Ordner. So holst du Modelle und eigene Profile zusammen.
+
+Liftoff kopiert nur. Die alten Dateien bleiben unverändert, und das alte Liftoff kannst du weiter benutzen. Beispiele und mitgelieferte Profile bleiben dort. Hast du ein mitgeliefertes Profil geändert, kommt es als «eigene Version» dazu, und deine Modelle verwenden sie.
+
+Für eine einzelne .mdl-Datei beginnst du ein neues Modell und tippst auf «Mit Beispiel oder altem Modell beginnen…».
 
 Sind in der alten Datei Angaben unvollständig oder widersprüchlich, zeigt Liftoff einen Hinweis. Prüfe dann die Form. Fehlt ein Profil, hilft [Fehlende Profile](airfoils.md#missing).
 

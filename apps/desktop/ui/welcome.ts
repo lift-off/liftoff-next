@@ -6,6 +6,7 @@ import { FROM_THE_SIDE, drawModel, solidOf } from "./solid.ts";
 import { problemText, texts } from "./texts.ts";
 import type { Language } from "./texts.ts";
 import { welcomeTexts } from "./welcometexts.ts";
+import type { WelcomeTexts } from "./welcometexts.ts";
 
 const HERO = { width: 640, height: 250, margin: 14 };
 const PICTURE = { width: 240, height: 110, margin: 8 };
@@ -33,6 +34,8 @@ interface Found extends OldLiftoff {
   search: Promise<void>;
 }
 
+type ShownSettings = Pick<Settings, "calculationMode" | "modelTarget">;
+
 export interface WelcomeEvents {
   create(): void;
   sample(): void;
@@ -57,8 +60,9 @@ export class Welcome {
   readonly #root: HTMLElement;
   readonly #events: WelcomeEvents;
   readonly #hero: Variant;
+  readonly #allTexts: Record<Language, WelcomeTexts>;
   #language: Language = "de";
-  #settings: Settings | undefined;
+  #settings: ShownSettings | undefined;
   #page: Page = "newcomer";
   /** The user asked for the import, so this is no greeting. */
   #isLater = false;
@@ -77,17 +81,18 @@ export class Welcome {
   /** The chosen folder has no files of the old Liftoff. */
   #isNothingThere = false;
 
-  constructor(root: HTMLElement, hero: Variant, events: WelcomeEvents) {
+  constructor(root: HTMLElement, hero: Variant, events: WelcomeEvents, allTexts = welcomeTexts) {
     this.#root = root;
     this.#hero = hero;
     this.#events = events;
+    this.#allTexts = allTexts;
   }
 
   get isOpen(): boolean {
     return !this.#root.hidden;
   }
 
-  update(language: Language, settings: Settings): void {
+  update(language: Language, settings: ShownSettings): void {
     this.#language = language;
     this.#settings = settings;
     if (this.isOpen) this.#draw();
@@ -142,7 +147,7 @@ export class Welcome {
   }
 
   get #texts() {
-    return welcomeTexts[this.#language];
+    return this.#allTexts[this.#language];
   }
 
   #take(old: Found): void {

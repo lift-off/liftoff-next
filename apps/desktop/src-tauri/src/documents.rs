@@ -10,7 +10,7 @@ use liftoff_adapters::airfoil_library::{
     import_folder, import_own_versions,
 };
 use liftoff_adapters::full_size_plan::PlanError;
-use liftoff_adapters::legacy::{AirfoilNameMatch, ImportError, find_airfoil_name};
+use liftoff_adapters::legacy::{AirfoilNameMatch, ImportError};
 use liftoff_adapters::liftoff_file::{
     self, Airfoil, LiftoffFile, ModelFile, Polar, ReadError, Variant, WriteError,
 };
@@ -19,9 +19,9 @@ use liftoff_core::model::CalculationMode;
 use liftoff_core::test_flight::CoefficientTable;
 use liftoff_use_cases::airfoil_page::{self, AirfoilSearch, ThicknessRange};
 use liftoff_use_cases::model_files::{
-    MODEL_EXTENSION, Note, OLD_MODEL_EXTENSION, OldAirfoils, add_used_library_airfoils,
-    airfoil_names, has_extension, missing_airfoils, read_old_model, stem, unclear_outline,
-    usual_airfoil_folders, write_file,
+    Note, OLD_MODEL_EXTENSION, OldAirfoils, add_used_library_airfoils, airfoil_names, file_name,
+    file_name_for, free_place, has_extension, missing_airfoils, place_in, read_old_model,
+    rename_airfoils, stem, unclear_outline, usual_airfoil_folders, write_file,
 };
 use liftoff_use_cases::suggestions::remove_suggestions;
 use liftoff_use_cases::sweep::{fill_missing_offsets, remove_filled_offsets};
@@ -713,55 +713,8 @@ fn view(id: DocumentId, document: &Document, library: &AirfoilLibrary) -> OpenMo
     }
 }
 
-fn rename_airfoils(file: &mut ModelFile, renamed: &[Renamed]) {
-    for name in airfoil_names(&file.variants) {
-        let to = renamed.iter().find(|renamed| {
-            matches!(
-                find_airfoil_name(&name, &[&renamed.from]),
-                AirfoilNameMatch::Found(_)
-            )
-        });
-        let Some(Renamed { to, .. }) = to else {
-            continue;
-        };
-        if let Some(airfoil) = file.airfoils.remove(&name) {
-            file.airfoils.insert(to.clone(), airfoil);
-        }
-        let sections = file.variants.iter_mut().flat_map(|v| &mut v.wing.sections);
-        for section in sections {
-            if section.airfoil.as_ref() == Some(&name) {
-                section.airfoil = Some(to.clone());
-            }
-        }
-    }
-}
-
-/// Where the copy of an old model goes if nothing is in the way.
-pub fn place_in(folder: &Path, name: &str) -> PathBuf {
-    folder.join(file_name_for(name))
-}
-
-/// Without the characters that Windows does not allow in file names.
-fn file_name_for(name: &str) -> String {
-    let name = name.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-");
-    format!("{name}.{MODEL_EXTENSION}")
-}
-
-fn free_place(folder: &Path, name: &str) -> PathBuf {
-    let numbered = (2..).map(|number| place_in(folder, &format!("{name} {number}")));
-    std::iter::once(place_in(folder, name))
-        .chain(numbered)
-        .find(|place| !place.exists())
-        .expect("there is always another number")
-}
-
 fn is_named(content: &[u8], name: &str) -> bool {
     matches!(liftoff_file::read(content), Ok(LiftoffFile::Model(file)) if file.name == name)
-}
-
-pub fn file_name(path: &Path) -> String {
-    let name = path.file_name().unwrap_or_default();
-    name.to_string_lossy().into_owned()
 }
 
 #[cfg(test)]

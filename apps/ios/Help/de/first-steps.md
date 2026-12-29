@@ -8,6 +8,8 @@
 
 Einen Knopf zum Rechnen gibt es nicht. Jede Änderung rechnet alles neu.
 
+Im Menü «…» eines Modells startest du den «Rundgang». Er führt mit kurzen Hinweisen durch alle Seiten. «Willkommen» im Menü «…» auf dem Startbildschirm zeigt noch einmal die Seite vom ersten Start.
+
 ## Dein eigenes Modell
 
 1. Tippe auf dem Startbildschirm auf «Neues Modell», oder [übernimm ein altes Modell](files.md#old-models).
@@ -25,5 +27,7 @@ Du kannst auch mit einem Beispiel beginnen, das deinem Modell ähnlich ist. Das 
 ## Hilfe
 
 Der kleine Knopf «i» erklärt einen Wert kurz. «Hilfe» in der blauen Leiste öffnet die Seite zur Ansicht, die du gerade benutzt.
+
+Fehlt etwas oder stimmt ein Ergebnis nicht? «Rückmeldung geben…» findest du in beiden Menüs «…».
 
 > Liftoff ersetzt keine Erfahrung beim Bauen und Einfliegen. Was die Rechnung annimmt, steht unter [So rechnet Liftoff](calculation.md).

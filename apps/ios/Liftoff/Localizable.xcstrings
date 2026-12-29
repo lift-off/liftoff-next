@@ -37,6 +37,22 @@
     "%@: %@ m/s": {
       "shouldTranslate": false
     },
+    "%lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld"
+          }
+        }
+      }
+    },
     "3D": {
       "shouldTranslate": false
     },
@@ -46,6 +62,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zu diesem Schwerpunkt passt eine EWD von %@."
+          }
+        }
+      }
+    },
+    "A rod connects the wing halves. Choose round or rectangular, Liftoff calculates the size it needs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Stab verbindet die Flügelhälften. Wähle rund oder rechteckig, Liftoff rechnet die nötige Grösse."
           }
         }
       }
@@ -200,12 +226,32 @@
         }
       }
     },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        }
+      }
+    },
     "Balance": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schwerpunkt"
+          }
+        }
+      }
+    },
+    "Balance: where the center of gravity belongs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerpunkt: wo er liegen soll"
           }
         }
       }
@@ -236,6 +282,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übergang"
+          }
+        }
+      }
+    },
+    "Bring Over Old Models…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alte Modelle übernehmen…"
+          }
+        }
+      }
+    },
+    "Bug": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehler"
           }
         }
       }
@@ -320,6 +386,26 @@
         }
       }
     },
+    "Change the wingspan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändere die Spannweite"
+          }
+        }
+      }
+    },
+    "Choose a level here. “Safe” is good-natured, “Speed” is for experienced pilots.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle hier eine Stufe. «Sicher» fliegt gutmütig, «Schnellflug» ist etwas für Geübte."
+          }
+        }
+      }
+    },
     "Choose…": {
       "localizations": {
         "de": {
@@ -346,6 +432,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vergleich"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
           }
         }
       }
@@ -500,6 +596,36 @@
         }
       }
     },
+    "Drag the points in the drawing or type the sizes here. This is where breaks and sweep come in.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehe die Punkte in der Zeichnung oder tippe hier die Masse ein. So kommen Knicke und Pfeilung dazu."
+          }
+        }
+      }
+    },
+    "End Tour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beenden"
+          }
+        }
+      }
+    },
+    "Enter the spar width for each section and choose the material. Liftoff calculates how much of it the spar needs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage für jeden Schnitt die Holmbreite ein und wähle das Material. Liftoff rechnet, wie viel davon der Holm braucht."
+          }
+        }
+      }
+    },
     "Everyday glider": {
       "localizations": {
         "de": {
@@ -543,6 +669,16 @@
     "F3B, F3J, F3F": {
       "shouldTranslate": false
     },
+    "Feedback on Liftoff %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückmeldung zu Liftoff %@"
+          }
+        }
+      }
+    },
     "Finds no equilibrium": {
       "localizations": {
         "de": {
@@ -569,6 +705,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fliegt zu langsam und pumpt"
+          }
+        }
+      }
+    },
+    "For example, type 3000 and tap “Done”. The model grows with it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zum Beispiel 3000 ein und dann auf «Fertig». Das Modell wächst mit."
           }
         }
       }
@@ -609,6 +755,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rumpf, Seitenleitwerk und V-Form sind angenommen, die Rechnung braucht sie nicht."
+          }
+        }
+      }
+    },
+    "GitHub opens in your browser. You need a free account there, and everyone can read along.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür öffnet sich GitHub im Browser. Dort brauchst du ein Gratis-Konto, und alle können mitlesen."
+          }
+        }
+      }
+    },
+    "Give Feedback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückmeldung"
+          }
+        }
+      }
+    },
+    "Give Feedback…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückmeldung geben…"
+          }
+        }
+      }
+    },
+    "Give your model a name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib deinem Modell einen Namen"
           }
         }
       }
@@ -683,6 +869,16 @@
         }
       }
     },
+    "If something is new to you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du etwas nicht kennst"
+          }
+        }
+      }
+    },
     "Import Shape…": {
       "localizations": {
         "de": {
@@ -723,12 +919,32 @@
         }
       }
     },
+    "It is the first step for every model. You only set the rough sizes, Liftoff suggests the rest. Then you refine everything on the other pages in the blue bar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie ist der erste Schritt für jedes Modell. Du legst nur die groben Masse fest, Liftoff schlägt den Rest vor. Auf den anderen Seiten in der blauen Leiste verfeinerst du dann alles."
+          }
+        }
+      }
+    },
     "Joiner": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Steckung"
+          }
+        }
+      }
+    },
+    "Joiner: if the wing comes apart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steckung: wenn der Flügel teilbar ist"
           }
         }
       }
@@ -886,6 +1102,16 @@
         }
       }
     },
+    "Move the center of gravity, the decalage and the weight and see what happens. Your model does not change. It may even crash.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschiebe Schwerpunkt, EWD und Fluggewicht und schau, was passiert. Dein Modell ändert sich dabei nicht. Es darf auch abstürzen."
+          }
+        }
+      }
+    },
     "NP %@": {
       "shouldTranslate": false
     },
@@ -945,6 +1171,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch kein Schwerpunkt"
+          }
+        }
+      }
+    },
+    "No mail app is set up on this device. The address is %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät ist keine Mail-App eingerichtet. Die Adresse ist %@."
           }
         }
       }
@@ -1135,6 +1371,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leistung"
+          }
+        }
+      }
+    },
+    "Performance: how well it glides": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leistung: wie gut es gleitet"
           }
         }
       }
@@ -1419,6 +1665,16 @@
         }
       }
     },
+    "Shape: wing and tail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form: Flügel und Leitwerk"
+          }
+        }
+      }
+    },
     "Share PDF": {
       "localizations": {
         "de": {
@@ -1455,6 +1711,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Holmbreite"
+          }
+        }
+      }
+    },
+    "Spar: what carries the wing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holm: was den Flügel trägt"
           }
         }
       }
@@ -1559,6 +1825,16 @@
         }
       }
     },
+    "Tap the name at the very top and choose “Rename”. You can change it at any time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe ganz oben auf den Namen und wähle «Umbenennen». Du kannst ihn jederzeit ändern."
+          }
+        }
+      }
+    },
     "Test Flight": {
       "localizations": {
         "de": {
@@ -1575,6 +1851,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probeflug von der Seite"
+          }
+        }
+      }
+    },
+    "Test flight: fly before you build": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeflug: fliegen vor dem Bauen"
           }
         }
       }
@@ -1615,6 +1901,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Schwerpunkt liegt knapp vor dem Neutralpunkt. Schon eine kleine Störung klingt kaum ab."
+          }
+        }
+      }
+    },
+    "The curves show how fast the model sinks and how far it gets.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kurven zeigen, wie schnell das Modell sinkt und wie weit es kommt."
           }
         }
       }
@@ -1699,22 +1995,32 @@
         }
       }
     },
+    "The model is now in the folder of Liftoff. Open it from there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell liegt jetzt im Ordner von Liftoff. Öffne es von dort."
+          }
+        }
+      }
+    },
+    "The results are here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier stehen die Ergebnisse"
+          }
+        }
+      }
+    },
     "The right half in its real size, to build from.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Rechte Hälfte in echter Grösse, zum Bauen."
-          }
-        }
-      }
-    },
-    "The sample is now in the folder of Liftoff. Open it from there.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Beispiel liegt jetzt im Ordner von Liftoff. Öffne es dort."
           }
         }
       }
@@ -1839,6 +2145,16 @@
         }
       }
     },
+    "They follow every change. Measure the center of gravity from the leading edge at the wing root.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie rechnen bei jeder Änderung mit. Den Schwerpunkt misst du ab der Vorderkante an der Wurzel."
+          }
+        }
+      }
+    },
     "This is an approximation. It does not replace a careful first flight and does not guarantee that it succeeds.": {
       "localizations": {
         "de": {
@@ -1849,12 +2165,32 @@
         }
       }
     },
+    "This is the design": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist die Auslegung"
+          }
+        }
+      }
+    },
     "Tip": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Randbogen"
+          }
+        }
+      }
+    },
+    "Tour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundgang"
           }
         }
       }
@@ -1895,6 +2231,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instabil: hinter dem Neutralpunkt"
+          }
+        }
+      }
+    },
+    "Use E-Mail Instead": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieber per E-Mail"
           }
         }
       }
@@ -2029,6 +2375,36 @@
         }
       }
     },
+    "Welcome": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen"
+          }
+        }
+      }
+    },
+    "What did you notice?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist dir aufgefallen?"
+          }
+        }
+      }
+    },
+    "What would you like to report?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was möchtest du melden?"
+          }
+        }
+      }
+    },
     "Wing": {
       "localizations": {
         "de": {
@@ -2041,6 +2417,26 @@
     },
     "Wing Designer (.s4w)": {
       "shouldTranslate": false
+    },
+    "Wish or question": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wunsch oder Frage"
+          }
+        }
+      }
+    },
+    "Wrong result": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falsches Ergebnis"
+          }
+        }
+      }
     },
     "at least %@": {
       "localizations": {
@@ -3787,6 +4183,36 @@
     },
     "–": {
       "shouldTranslate": false
+    },
+    "“Airfoils” lets you search and compare airfoils. The first screen has them too, without a model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter «Profile» suchst und vergleichst du Flügelprofile. Das geht auch ohne Modell, auf dem Startbildschirm."
+          }
+        }
+      }
+    },
+    "“Reports” prints the plan and the numbers for your workshop.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Berichte» druckt Plan und Zahlen für die Werkstatt."
+          }
+        }
+      }
+    },
+    "“i” next to a number explains it. “Help” opens the page about what you see. You can start this tour again in the menu “…”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«i» neben einer Zahl erklärt sie kurz. «Hilfe» öffnet die Seite zur Ansicht. Im Menü «…» startest du diesen Rundgang wieder."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

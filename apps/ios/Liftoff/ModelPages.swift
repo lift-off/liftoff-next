@@ -61,28 +61,47 @@ enum ModelPage: CaseIterable {
 struct ModelPages: View {
     let model: ModelContext
     @Binding var page: ModelPage
+    let tour: Tour
 
+    @State private var isKeyboardShown = false
+    /// On an iPad, digits come from a small window that is not a keyboard to the system.
+    @State private var isTyping = false
+    /// Without a keyboard, so that typing does not move the pages.
+    @State private var wholeSize: CGSize?
     @State private var visited: Set<ModelPage> = []
     @State private var helpSubject = ModelPage.help.helpSubject
 
     var body: some View {
         GeometryReader { area in
-            let isBeside = area.size.width > min(700, area.size.height)
+            let size = wholeSize ?? area.size
+            let isBeside = size.width > min(700, size.height)
+            let barStyle = !isBeside ? PageBar.Style.bottom : size.width > 1000 ? .wide : .narrow
             let layout = isBeside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
                 if isBeside {
-                    PageBar(page: $page, style: area.size.width > 1000 ? .wide : .narrow)
+                    PageBar(page: $page, style: barStyle, shown: tour.shownButton)
                     edge.frame(width: 1)
                 }
-                pages.frame(maxWidth: .infinity, maxHeight: .infinity)
+                pages
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .environment(\.isDrawingBeside, size.width - (barStyle.width ?? 0) > size.height)
                 if !isBeside {
                     edge.frame(height: 1)
-                    PageBar(page: $page, style: .bottom)
+                    PageBar(page: $page, style: barStyle, shown: tour.shownButton)
                 }
             }
         }
+        .environment(\.shownTourTarget, tour.step?.target)
+        .overlayPreferenceValue(TourTargets.self) { TourHint(tour: tour, targets: $0, isHidden: isKeyboardShown || isTyping) { page = .design } }
+        .onGeometryChange(for: CGSize.self, of: \.size) { if !isKeyboardShown || $0.width != wholeSize?.width { wholeSize = $0 } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isKeyboardShown = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isKeyboardShown = false }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in isTyping = true }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in isTyping = false }
+        .onChange(of: tour.step?.page) { if let page = tour.step?.page { self.page = page } }
         .onChange(of: page, initial: true) { before, _ in
             visited.insert(page)
+            tour.follow(to: page)
             if page == .help, before != .help { helpSubject = before.helpSubject }
         }
     }
@@ -99,6 +118,7 @@ struct ModelPages: View {
                     .opacity(lasting == page ? 1 : 0)
                     .allowsHitTesting(lasting == page)
                     .accessibilityHidden(lasting != page)
+                    .transformPreference(TourTargets.self) { if lasting != page { $0 = [:] } }
             }
             if !ModelPage.lasting.contains(page) { content(of: page) }
         }
@@ -122,24 +142,37 @@ struct ModelPages: View {
 }
 
 private struct PageBar: View {
-    enum Style { case bottom, narrow, wide }
+    enum Style {
+        case bottom, narrow, wide
+
+        var width: CGFloat? {
+            switch self {
+            case .bottom: nil
+            case .narrow: 96
+            case .wide: 200
+            }
+        }
+    }
 
     @Binding var page: ModelPage
     let style: Style
+    /// The bar scrolls to this button.
+    let shown: ModelPage?
 
     var body: some View {
         ScrollViewReader { scroll in
             ScrollView(style == .bottom ? .horizontal : .vertical, showsIndicators: false) {
                 let layout = style == .bottom ? AnyLayout(HStackLayout(spacing: 2)) : AnyLayout(VStackLayout(spacing: 4))
                 layout {
-                    ForEach(ModelPage.allCases, id: \.self) { button($0).id($0) }
+                    ForEach(ModelPage.allCases, id: \.self) { button($0).tourTarget(.button($0)).id($0) }
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, style == .bottom ? 6 : 14)
             }
             .onChange(of: page) { withAnimation { scroll.scrollTo(page) } }
+            .onChange(of: shown) { if let shown { withAnimation { scroll.scrollTo(shown) } } }
         }
-        .frame(width: style == .wide ? 200 : style == .narrow ? 96 : nil)
+        .frame(width: style.width)
         .frame(maxHeight: style == .bottom ? 62 : .infinity)
         .background { Color(.rail).ignoresSafeArea() }
     }

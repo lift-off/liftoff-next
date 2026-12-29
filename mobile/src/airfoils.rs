@@ -2,7 +2,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::{fs, io};
 
-use liftoff_adapters::airfoil_library::{AirfoilLibrary, ImportFailure};
+use liftoff_adapters::airfoil_library::{
+    AirfoilLibrary, ImportFailure, ImportReport, OwnAirfoil, import_own_versions,
+};
 use liftoff_adapters::liftoff_file::Airfoil;
 
 /// The airfoils that the app ships and the ones of the user. Their names are read when they are
@@ -73,6 +75,18 @@ impl Airfoils {
         let mut library = lock(&self.library);
         let library = library.get_or_insert_default();
         Arc::make_mut(library).save(&self.own_folder, name, airfoil)
+    }
+
+    /// Imports airfoils of the old Liftoff. A changed one gets a name with the `label`.
+    pub(crate) fn import_own(
+        &self,
+        airfoils: &[OwnAirfoil],
+        label: &str,
+    ) -> io::Result<ImportReport> {
+        let paths: Vec<_> = airfoils.iter().map(|a| a.path.clone()).collect();
+        let report = import_own_versions(&paths, &self.library(), &self.own_folder, label)?;
+        self.reload()?;
+        Ok(report)
     }
 
     pub(crate) fn delete(&self, name: &str) -> io::Result<()> {

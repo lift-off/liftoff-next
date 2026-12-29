@@ -1,12 +1,13 @@
 // First, because the other modules use it when they load.
 import { askApp } from "./appbackend.ts";
 import { AirfoilPage } from "../../desktop/ui/airfoils.ts";
-import type { AirfoilPlace } from "../../desktop/ui/airfoils.ts";
+import type { AirfoilPageState, AirfoilPlace } from "../../desktop/ui/airfoils.ts";
 import { ask } from "../../desktop/ui/dom.ts";
 import { onOpenHelp } from "../../desktop/ui/help.ts";
 import { OwnAirfoils } from "../../desktop/ui/ownairfoils.ts";
 import { sectionName, texts } from "../../desktop/ui/texts.ts";
 import type { FileProblem } from "../../desktop/ui/backend.ts";
+import type { Texts } from "../../desktop/ui/texts.ts";
 import { UndoNotice } from "../../desktop/ui/undonotice.ts";
 import { formatFor, onShow, tellApp } from "./page.ts";
 import type { Options } from "./page.ts";
@@ -90,15 +91,20 @@ async function tellProblem(error: unknown): Promise<void> {
 
 onOpenHelp((target) => tellApp(`help:${target}`));
 
+/** Without a place, the page shows only the library. */
+function modelOf({ modelName }: Options, t: Texts, shownPlace: Place | null): AirfoilPageState["model"] {
+  if (!shownPlace) return undefined;
+  const { index, sectionCount, ...place } = shownPlace;
+  // The app knows the variants.
+  return { id: MODEL, name: modelName, variants: [], place: { ...place, section: sectionName(t, sectionCount, index) } };
+}
+
 onShow((shown, t, json) => {
   const isFirst = options === undefined;
   options = shown;
   // Later only the colors change.
   if (!isFirst) return;
-  const { index, sectionCount, ...place }: Place = JSON.parse(json);
-  const section = sectionName(t, sectionCount, index);
-  // The app knows the variants.
-  page.open({ model: { id: MODEL, name: shown.modelName, variants: [], place: { ...place, section } }, ...look() });
+  page.open({ model: modelOf(shown, t, JSON.parse(json)), ...look() });
   // The page starts with the search, but iOS shows no keyboard before the first tap.
   endInput();
 });

@@ -34,20 +34,21 @@ struct ModelView: View {
 
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     /// For models without a mode of their own.
-    @AppStorage("isClassicMode") private var isClassicMode = false
+    @AppStorage(CalculationMode.classicKey) private var isClassicMode = false
     @Environment(\.undoManager) private var undoManager
     @State private var variantId: String?
     @State private var level = StabilityLevel.safe
     @State private var results: Results?
     @State private var draft: Variant?
     @State private var page = ModelPage.design
+    @State private var tour = Tour()
     @State private var sheet: Sheet?
     /// They wait here until the sheet is gone.
     @State private var importedNotes: [ImportNote] = []
     @State private var importNotes: [ImportNote] = []
 
     private enum Sheet: Identifiable {
-        case details, about, start
+        case details, about, start, feedback
 
         var id: Self { self }
     }
@@ -59,7 +60,7 @@ struct ModelView: View {
         let mode: CalculationMode
     }
 
-    private var mode: CalculationMode { document.inputs.calculationMode ?? (isClassicMode ? .classic : .modern) }
+    private var mode: CalculationMode { document.inputs.calculationMode ?? CalculationMode(isClassic: isClassicMode) }
 
     private var variantIndex: Int {
         document.inputs.variants.firstIndex { $0.id == variantId } ?? 0
@@ -91,6 +92,7 @@ struct ModelView: View {
                 switch sheet {
                 case .details: ModelDetailsView(inputs: $document.inputs, variantId: $variantId)
                 case .about: AboutView()
+                case .feedback: FeedbackView()
                 case .start:
                     StartPicker { start in
                         document = start
@@ -123,7 +125,9 @@ struct ModelView: View {
                 chooseStart: document.isUntouched ? { sheet = .start } : nil,
                 editVariants: { sheet = .details }
             )
-            ModelPages(model: context, page: $page)
+            ModelPages(model: context, page: $page, tour: tour)
+                .onAppear { if Tour.takeRequest() { tour.start() } }
+                .onChange(of: wingspanMm(variant: document.inputs.variants[variantIndex])) { tour.wingspanChanged() }
         } else {
             ProgressView()
         }
@@ -148,6 +152,9 @@ struct ModelView: View {
                 Text("Classic").tag(true)
             }
             .pickerStyle(.menu)
+            Divider()
+            Button("Tour", systemImage: "signpost.right") { tour.start() }
+            Button("Give Feedback…", systemImage: "bubble.left") { sheet = .feedback }
             Button("About Liftoff", systemImage: "info.circle") { sheet = .about }
         }
     }
@@ -162,14 +169,29 @@ struct ModelView: View {
     }
 }
 
+extension CalculationMode {
+    /// Where the app keeps its own mode.
+    static let classicKey = "isClassicMode"
+
+    init(isClassic: Bool) {
+        self = isClassic ? .classic : .modern
+    }
+}
+
+extension EnvironmentValues {
+    /// The page is wider than high.
+    @Entry var isDrawingBeside = false
+}
+
 /// A drawing with its values: above them on a phone, beside them where there is room.
 struct DrawingAndValues<Drawing: View, Values: View>: View {
     @ViewBuilder let drawing: Drawing
     @ViewBuilder let values: Values
 
+    @Environment(\.isDrawingBeside) private var isWide
+
     var body: some View {
         GeometryReader { area in
-            let isWide = area.size.width > area.size.height
             let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
                 drawing
@@ -177,7 +199,7 @@ struct DrawingAndValues<Drawing: View, Values: View>: View {
                     .frame(height: isWide ? nil : area.size.height * (area.size.width > 600 ? 0.45 : 0.36))
                     .background(Color(.paper))
                 Rectangle().fill(Color(.border)).frame(width: isWide ? 1 : nil, height: isWide ? nil : 1)
-                values.frame(width: isWide ? min(380, area.size.width * 0.5) : nil)
+                values.frame(width: isWide ? min(380, area.size.width * 0.5) : nil).tourTarget(.values)
             }
         }
     }

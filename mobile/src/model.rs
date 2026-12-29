@@ -397,6 +397,13 @@ impl OpenModel {
         })
     }
 
+    /// Knows only the library.
+    pub(crate) fn without_airfoils(airfoils: Arc<Airfoils>) -> Arc<Self> {
+        let mut file = samples::new_model(String::new());
+        file.airfoils.clear();
+        Self::new(file, Vec::new(), airfoils)
+    }
+
     pub(crate) fn airfoils(&self) -> &Airfoils {
         &self.airfoils
     }

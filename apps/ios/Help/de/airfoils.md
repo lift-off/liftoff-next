@@ -6,6 +6,8 @@ Wurzel und Randbogen brauchen ein eigenes Profil. Bei einem Knick kannst du «Ü
 
 ## Ohne Modell nachschauen
 
+«Profile» steht auch auf dem Startbildschirm. Dort suchst, betrachtest und bearbeitest du Profile, ohne ein Modell zu öffnen. Einsetzen kannst du ein Profil nur in einem geöffneten Modell. Das Tempo bei den Re-Zahlen gilt dann für 200 mm Flügeltiefe.
+
 ## Fehlende Profile
 
 Alte Modelle nennen nur den Namen des Profils. Findet Liftoff es nicht, ersetzt du es in der Auslegung durch ein anderes. Oder du importierst es zuerst unter «Profile», mit demselben Namen.

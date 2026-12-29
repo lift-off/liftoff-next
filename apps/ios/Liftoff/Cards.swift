@@ -4,17 +4,21 @@ import SwiftUI
 struct Cards<Content: View>: View {
     @ViewBuilder let content: Content
 
+    @Environment(\.shownTourTarget) private var shownTourTarget
     @State private var editor = NumberEditor()
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 18) {
-                Group(sections: content) { sections in
-                    ForEach(sections) { CardSection(section: $0) }
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Group(sections: content) { sections in
+                        ForEach(sections) { CardSection(section: $0) }
+                    }
                 }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 16)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 16)
+            .onChange(of: shownTourTarget) { if let shownTourTarget { withAnimation { scroll.scrollTo(shownTourTarget, anchor: .center) } } }
         }
         .scrollDismissesKeyboard(.interactively)
         .liftoffText()
@@ -54,12 +58,12 @@ private struct CardSection: View {
     var body: some View {
         let rows = section.content.filter { !$0.containerValues.isOutsideCard }
         let others = section.content.filter(\.containerValues.isOutsideCard)
-        LazyVStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             if !section.header.isEmpty {
                 section.header.fontWeight(.semibold).accessibilityAddTraits(.isHeader)
             }
             if !rows.isEmpty {
-                LazyVStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { row in
                         if row.id != rows.first?.id { Separator() }
                         row.padding(.vertical, 5).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

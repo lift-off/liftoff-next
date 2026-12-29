@@ -7,6 +7,7 @@
 mod airfoil_page;
 mod airfoils;
 mod model;
+mod old_liftoff;
 mod remote;
 
 pub use airfoil_page::PageAnswer;
@@ -17,5 +18,6 @@ pub use model::{
     with_aspect_ratio, with_chord, with_panel_break, with_position, with_sweep_offset,
     with_wingspan, without_panel_break,
 };
+pub use old_liftoff::OldLiftoffImport;
 
 uniffi::setup_scaffolding!();

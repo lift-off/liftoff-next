@@ -8,6 +8,8 @@
 
 There is no button to calculate. Every change calculates everything again.
 
+In the menu "…" of a model, "Tour" leads you through all pages with short hints. "Welcome" in the menu "…" on the first screen shows the page of the first start again.
+
 ## Your own model
 
 1. Tap "New Model" on the first screen, or [import an old model](files.md#old-models).
@@ -25,5 +27,7 @@ You can also begin with a sample that is similar to your model. The sample itsel
 ## Help
 
 The small button "i" explains a value in short. "Help" in the blue bar opens the page for the view that you are using.
+
+Is something missing, or is a result wrong? Both menus "…" have "Give Feedback…".
 
 > Liftoff does not replace experience in building and test flying. What the calculation assumes is listed under [How Liftoff calculates](calculation.md).
