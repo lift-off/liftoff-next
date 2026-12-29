@@ -26,17 +26,19 @@ Das Programm spricht Englisch. Statt Modell.liftoff kannst du auch eine alte .md
 | `liftoff models calculate Modell.liftoff` | berechnet Schwerpunkt, Leistung, Holm und Flächenverbinder |
 | `liftoff models plan Modell.liftoff Plan.pdf --language de` | schreibt den Bauplan in Originalgrösse, mit der Endung .dxf für CAD |
 | `liftoff airfoils search MH32` | sucht Profile |
+| `liftoff airfoils analyze "MH 32" Eigenes.dat` | rechnet Profile im Windkanal und vergleicht sie |
 | `liftoff --help` | zeigt alle Befehle und Optionen |
 
 - Mit `--json` kommt das Ergebnis in einer Form, die andere Programme lesen können.
+- Im Windkanal wählst du die Re-Zahlen mit `--reynolds 100000,200000`, die Ruhe der Luft mit `--ncrit` und einen Turbulator auf der Oberseite mit `--forced-transition-upper 0.6`, also bei 60 % der Tiefe. Siehe [Windkanal](airfoils.md#wind-tunnel).
 - Hat ein Modell mehrere Varianten, wählst du für den Bauplan eine mit `--variant` und ihrem Namen.
 - Eigene Profile findet das Programm im Modell selbst. Weitere gibst du mit `--airfoils` und dem Ordner an.
 - Eine vorhandene Datei bleibt, wie sie ist, ausser du gibst `--overwrite` an.
 
 <a id="assistants"></a>
-## Mit Claude an Modellen arbeiten
+## Mit einem Assistenten an Modellen arbeiten
 
-Claude und andere Assistenten, die MCP unterstützen, können Liftoff als Werkzeug benutzen. Du beschreibst dann zum Beispiel ein Modell in Worten, und der Assistent legt es an, lässt Liftoff rechnen und sichert die Datei. Danach öffnest du sie in der App.
+Claude und andere Assistenten, die MCP unterstützen, können Liftoff als Werkzeug benutzen. Du beschreibst dann zum Beispiel ein Modell in Worten, und der Assistent legt es an, lässt Liftoff rechnen und sichert die Datei. Danach öffnest du sie in der App. Er kann auch Profile im Windkanal vergleichen, ein eigenes Profil entwerfen und es im Modell verwenden.
 
 In der App Claude auf dem Computer:
 
@@ -47,6 +49,8 @@ In der App Claude auf dem Computer:
 Stehen in der Datei schon andere Einträge, ergänze nur den Teil mit «liftoff». Unter Windows schreibst du den Pfad ausgeschrieben und mit doppelten Schrägstrichen: `C:\\Users\\DeinName\\AppData\\Local\\Liftoff\\liftoff.exe`
 
 In Claude Code genügt ein Befehl: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+
+In der App ChatGPT auf dem Computer fügst du in den Einstellungen unter «MCP-Server» einen Server vom Typ STDIO hinzu, mit dem Pfad des Programms und dem Argument `mcp`. In Gemini CLI genügt: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
 > Der Assistent kann Modelle an jedem Ort lesen und sichern, auf den du Zugriff hast. Vorhandene Dateien ersetzt er nur, wenn er das ausdrücklich verlangt. Lies darum, was er tun will, bevor du zustimmst.
 

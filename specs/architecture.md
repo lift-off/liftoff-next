@@ -271,10 +271,12 @@ As a test, the 22 model files of the old repository were converted to the new fo
 
 Decided: the command line ships inside the desktop app, and `liftoff mcp` makes it a tool for assistants such as Claude. Proposed is how:
 
-- `liftoff models` creates, imports, checks and calculates models and writes the plan. `liftoff airfoils` searches and imports airfoils. `--json` gives every result as JSON, except for the import of airfoils.
+- `liftoff models` creates, imports, checks and calculates models and writes the plan. `liftoff airfoils` searches, imports and analyzes airfoils. `--json` gives every result as JSON, except for the import of airfoils.
 - An existing file is replaced only with `--overwrite`.
 - Text and errors are in English. Only the plan has a language.
 - It finds the shipped airfoils next to itself, like the app. `--airfoils` adds folders. It does not read the settings of the app, so it does not know the folder for own airfoils.
+- The wind tunnel gives more than in the app: moment, transition, and other conditions such as Ncrit and a turbulator. The polars in a file always have the usual conditions.
+- An assistant can design an airfoil and use it in a model. The airfoil is only in that model, not in the library.
 - The tools of the MCP server do the same as the commands. The code is in `cli/src/mcp`. There is no logic of its own, so app, command line and assistants give the same results.
 - The server talks over standard input and output. It opens no port and has no network access.
 - It speaks MCP 2026-07-28 and the older versions with a handshake, back to 2024-11-05, because many programs still use them.

@@ -191,7 +191,7 @@ fn an_assistant_with_the_handshake_designs_and_saves_a_model() {
     ]);
     assert_eq!(answers.len(), 9);
     assert_eq!(answers[0]["result"]["protocolVersion"], "2025-06-18");
-    assert_eq!(answers[1]["result"]["tools"].as_array().unwrap().len(), 7);
+    assert_eq!(answers[1]["result"]["tools"].as_array().unwrap().len(), 8);
     let calculation = content(&answers[2]);
     assert!(safe_center_mm(&calculation) > 0.0);
     assert_eq!(
@@ -208,6 +208,84 @@ fn an_assistant_with_the_handshake_designs_and_saves_a_model() {
     );
     assert_eq!(answers[7]["result"]["isError"], true);
     assert_eq!(answers[8]["error"]["code"], -32602);
+}
+
+#[test]
+fn the_wind_tunnel_compares_airfoils() {
+    let folder = TestFolder::new();
+    let file = folder.file("Own.dat");
+    let naca =
+        "Own\n1 0\n0.7 0.06\n0.3 0.1\n0.05 0.05\n0 0\n0.05 -0.03\n0.3 -0.04\n0.7 -0.02\n1 0\n";
+    fs::write(&file, naca).unwrap();
+    let analyze = ["airfoils", "analyze", "MH 32", &file, "--json"];
+    let result = json_of(&[&analyze[..], &["--reynolds", "100000,300000"]].concat());
+    let airfoils = result["airfoils"].as_array().unwrap();
+    assert_eq!(airfoils[1]["name"], "Own");
+    let polars = airfoils[0]["polars"].as_array().unwrap();
+    let best = |polar: &Value| polar["bestGlide"]["glideRatio"].as_f64().unwrap();
+    assert_eq!(polars[1]["reynolds"], 300_000.0);
+    assert!(best(&polars[1]) > best(&polars[0]));
+    assert!(polars[0]["points"].as_array().unwrap().len() > 10);
+    for wrong in [
+        ["--reynolds", "0"],
+        ["--ncrit", "-1"],
+        ["--forced-transition-upper", "60"],
+    ] {
+        let output = run(&[&analyze[..], &wrong].concat());
+        assert_eq!(output.status.code(), Some(1), "{wrong:?}");
+    }
+    assert_eq!(run(&["airfoils", "analyze"]).status.code(), Some(2));
+}
+
+#[test]
+fn an_assistant_designs_an_airfoil_and_uses_it_in_a_model() {
+    let folder = TestFolder::new();
+    let path = folder.file("Own airfoil.liftoff");
+    let shipped =
+        fs::read(Path::new(REPOSITORY).join("data/airfoils/old-liftoff/MH/MH 32.liftoff")).unwrap();
+    let shipped: Value = serde_json::from_slice(&shipped).unwrap();
+    let points = shipped["coordinates"].as_array().unwrap().iter();
+    let thinner: Vec<Value> = points
+        .map(|p| json!([p[0], p[1].as_f64().unwrap() * 0.9]))
+        .collect();
+    let section =
+        |position: f64| json!({ "positionMm": position, "chordMm": 200, "airfoil": "Thin" });
+    let model = json!({ "airfoils": { "Thin": { "coordinates": thinner } }, "variants": [{
+        "wing": { "sections": [section(0.0), section(1000.0)] },
+        "design": { "massWithoutWingG": 800, "liftCoefficient": 0.5 } }] });
+    let answers = session(&[
+        call(
+            "analyze_airfoils",
+            json!({ "airfoils": [{ "name": "MH 32" }, { "name": "Thin", "coordinates": thinner }] }),
+        ),
+        call("save_model", json!({ "path": path, "model": model })),
+        call(
+            "analyze_airfoils",
+            json!({ "airfoils": [{ "name": "A", "path": "A.dat" }] }),
+        ),
+        call(
+            "analyze_airfoils",
+            json!({ "airfoils": [{ "name": "No such airfoil" }] }),
+        ),
+    ]);
+    let analysis = content(&answers[0]);
+    let thickness = |i: usize| {
+        analysis["airfoils"][i]["thicknessPercent"]
+            .as_f64()
+            .unwrap()
+    };
+    assert!((thickness(1) / thickness(0) - 0.9).abs() < 0.01);
+    assert_eq!(analysis["airfoils"][0]["polars"][0].get("points"), None);
+    assert_eq!(content(&answers[1])["isOk"], true);
+    let saved: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    assert!(
+        !saved["airfoils"]["Thin"]["polars"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(answers[2]["result"]["isError"], true);
+    assert_eq!(answers[3]["result"]["isError"], true);
 }
 
 #[test]

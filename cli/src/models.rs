@@ -1,5 +1,6 @@
 //! What the command line and MCP do with models. Every result maps to JSON.
 
+use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
 use std::path::Path;
@@ -17,8 +18,11 @@ use liftoff_use_cases::model_files::{
 use liftoff_use_cases::plan::{PlanFormat, PlanLanguage, PlanRequest};
 use liftoff_use_cases::samples;
 use liftoff_use_cases::sweep::fill_missing_offsets;
+use liftoff_use_cases::wind_tunnel;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+
+use crate::airfoils::OutlineInput;
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -45,13 +49,16 @@ pub struct ModelView<'a> {
     pub notes: &'a [Note],
 }
 
-/// The part of a model that a caller can write. The airfoils come from the library or from the file.
+/// The part of a model that a caller can write. Other airfoils come from the library or from the file.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ModelInput {
     name: Option<String>,
     description: Option<String>,
     calculation_mode: Option<CalculationMode>,
+    /// Own airfoils by name. The wind tunnel gives them polars.
+    #[serde(default)]
+    pub airfoils: BTreeMap<String, OutlineInput>,
     variants: Vec<Value>,
 }
 
@@ -125,7 +132,7 @@ impl Model {
         }
     }
 
-    /// Takes over what the input has. Id, airfoils and unknown fields of the model stay.
+    /// Takes over what the input has. Id, other airfoils and unknown fields of the model stay.
     pub fn change(&mut self, input: ModelInput) -> Result<()> {
         if let Some(name) = input.name {
             self.file.name = name;
@@ -138,6 +145,16 @@ impl Model {
                 variant_of(variant).map_err(|error| format!("variants[{index}]: {error}").into())
             })
             .collect::<Result<_>>()?;
+        for (name, outline) in input.airfoils {
+            let mut airfoil = outline.read().map_err(|e| format!("{name}: {e}"))?;
+            if airfoil.polars.is_empty() {
+                airfoil.polars = wind_tunnel::polars(&airfoil.coordinates);
+            }
+            if airfoil.polars.is_empty() {
+                return Err(format!("{name}: the outline gives no useful polars").into());
+            }
+            self.file.airfoils.insert(name, airfoil);
+        }
         // Writing checks the rules of the format.
         liftoff_file::write_model(&self.file)?;
         Ok(())

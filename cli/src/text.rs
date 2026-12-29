@@ -8,6 +8,7 @@ use liftoff_use_cases::calculation::{
 };
 use liftoff_use_cases::model_files::Note;
 
+use crate::airfoils::Analysis;
 use crate::models::{Calculation, Check};
 
 pub const SPAR_NOTE: &str = "The spar and joiner values contain no safety margin.";
@@ -58,6 +59,49 @@ pub fn calculation(calculation: &Calculation) -> String {
         text += &design(&variant.result);
     }
     text
+}
+
+pub fn analysis(analysis: &Analysis) -> String {
+    let percent = |v: Option<f64>| v.map_or("-".to_owned(), |v| format!("{v:.1} %"));
+    let mut text = String::new();
+    let mut is_uncertain = false;
+    for airfoil in &analysis.airfoils {
+        let _ = writeln!(
+            text,
+            "{}: thickness {}, camber {}",
+            airfoil.name,
+            percent(airfoil.thickness_percent),
+            percent(airfoil.camber_percent),
+        );
+        if airfoil.outline_unclear {
+            text += "Check the outline\n";
+        }
+        text += "        Re   Highest CL   Lowest CD   at CL   Best L/D   at CL\n";
+        for polar in &airfoil.polars {
+            is_uncertain |= polar.is_uncertain;
+            let mark = if polar.is_uncertain { " *" } else { "" };
+            let points = (polar.highest_lift, polar.lowest_drag, polar.best_glide);
+            let (Some(lift), Some(drag), Some(glide)) = points else {
+                let _ = writeln!(text, "{:>10.0}   no useful result", polar.reynolds);
+                continue;
+            };
+            let _ = writeln!(
+                text,
+                "{:>10.0}{:>13.2}{:>12.4}{:>8.2}{:>11.1}{:>8.2}{mark}",
+                polar.reynolds,
+                lift.lift_coefficient,
+                drag.drag_coefficient,
+                drag.lift_coefficient,
+                glide.glide_ratio,
+                glide.lift_coefficient,
+            );
+        }
+        text.push('\n');
+    }
+    if is_uncertain {
+        text += "* not reliable for this airfoil\n";
+    }
+    text + "Calculated with NeuralFoil, not measured\n"
 }
 
 fn design(result: &DesignResult) -> String {

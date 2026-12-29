@@ -13,6 +13,7 @@ use liftoff_adapters::airfoil_library::AirfoilLibrary;
 use liftoff_use_cases::plan::PlanLanguage;
 use serde::Serialize;
 
+use crate::airfoils::Conditions;
 use crate::arguments::{Arguments, UsageError};
 use crate::models::{Model, PlanOptions, Result, choice};
 
@@ -25,6 +26,8 @@ Usage:
   liftoff models plan <model> <new .pdf or .dxf file> [--variant <name>]
       [--format page|sheets|airfoilTemplates|dxf] [--sheeting-mm <0 to 20>] [--language de|en]
   liftoff airfoils search <text> [<folder>...]
+  liftoff airfoils analyze <name or .dat, .koo or .airfoil file>... [--reynolds <number>,...]
+      [--ncrit <0 to 20>] [--forced-transition-upper <0 to 1>] [--forced-transition-lower <0 to 1>]
   liftoff airfoils import <folder with .airfoil or .dat files> <folder for the airfoils>
   liftoff mcp
   liftoff --version
@@ -157,6 +160,23 @@ fn run(given: Vec<String>) -> Result<Answer> {
             let found = airfoils::search(&library, text);
             Ok(output(is_json, &found, |found| airfoils::list(found))?.into())
         }
+        ["airfoils", "analyze", ref names @ ..] if !names.is_empty() => {
+            allow(&[
+                "--json",
+                "--airfoils",
+                "--reynolds",
+                "--ncrit",
+                "--forced-transition-upper",
+                "--forced-transition-lower",
+            ])?;
+            let conditions = conditions(&arguments)?;
+            let library = library()?;
+            let airfoils = names
+                .iter()
+                .map(|name| airfoils::named_or_file(name, &library));
+            let analysis = airfoils::analyze(airfoils.collect::<Result<_>>()?, conditions)?;
+            Ok(output(is_json, &analysis, text::analysis)?.into())
+        }
         ["mcp"] => {
             allow(&["--airfoils"])?;
             mcp::serve(library()?)?;
@@ -207,6 +227,28 @@ fn plan_options(arguments: &Arguments) -> Result<PlanOptions> {
         language: language.transpose()?.unwrap_or(PlanLanguage::English),
         variant: arguments.value("--variant").map(str::to_owned),
     })
+}
+
+fn conditions(arguments: &Arguments) -> Result<Conditions> {
+    let number = |name: &str| -> Result<Option<f64>> {
+        arguments
+            .value(name)
+            .map(|v| parse_number(name, v))
+            .transpose()
+    };
+    let reynolds = arguments.values("--reynolds").flat_map(|v| v.split(','));
+    let reynolds = reynolds.map(|value| parse_number("--reynolds", value.trim()));
+    Ok(Conditions {
+        reynolds: reynolds.collect::<Result<_>>()?,
+        critical_amplification: number("--ncrit")?,
+        forced_transition_upper: number("--forced-transition-upper")?,
+        forced_transition_lower: number("--forced-transition-lower")?,
+    })
+}
+
+fn parse_number(name: &str, value: &str) -> Result<f64> {
+    let number = value.parse();
+    Ok(number.map_err(|_| UsageError(format!("{name} cannot be \"{value}\"")))?)
 }
 
 fn option<T: for<'a> serde::Deserialize<'a>>(name: &str) -> impl Fn(&str) -> Result<T> {
