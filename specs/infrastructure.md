@@ -22,7 +22,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 
 | Platform | Package | Channel |
 |---|---|---|
-| iOS, iPadOS | App Store build | App Store, planned |
+| iOS, iPadOS | App Store build | TestFlight in preparation, App Store planned |
 | macOS | Signed and notarized app for Apple and Intel processors, as DMG | Download |
 | Windows | Installer | Download |
 | Linux | `.deb` and `.rpm`, for x86_64 | Download |
@@ -49,6 +49,15 @@ Decided: the desktop app is public as a beta. Proposed is how:
 - The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
 - Decided: feedback comes as GitHub issues, with forms in German and English in `.github/ISSUE_TEMPLATE`. The menu Help opens them and fills in the version and the system. In the iOS app they are in the menus "…". Mail is the way for people without an account.
 - The setup is not signed. The release text explains the warning of Windows. The next step is to apply for a free certificate at the [SignPath Foundation](https://signpath.org/terms). It asks for an open source license for all components, and the rights to the old airfoils are unclear.
+
+### TestFlight
+
+Proposed. Nothing is uploaded yet.
+
+- `tools/release/build_ios.sh` builds the app for real devices and uploads nothing. With `UPLOAD=1` it sends the build to App Store Connect. It takes the version from `Cargo.toml`, and the time in UTC as the build number.
+- First the maintainer tests as an internal tester. Then a group of external testers gets a public link. Apple reviews the first build for external testers. Only the maintainer decides when the link opens.
+- The texts for testers and for the review are in `docs/testflight`.
+- `apps/ios/Liftoff/PrivacyInfo.xcprivacy` tells Apple that the app collects nothing and why it reads settings and file dates. A new system interface can need a new entry.
 
 ### Steps of a release
 
