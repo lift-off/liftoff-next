@@ -6,6 +6,8 @@ Liftoff designs model gliders: wing, airfoil, tail, center of gravity, performan
 
 ## What to test
 
+- New navigation: the iPhone has four areas at the bottom and their pages at the top, the iPad has a sidebar. Do you find everything?
+- In the test flight, move the center of gravity far back and see what happens after the crash.
 - Open a sample and change wingspan, weight and airfoil.
 - Create your own model, close it and open it again, also from iCloud Drive.
 - Import a model of the old Liftoff (.mdl).
