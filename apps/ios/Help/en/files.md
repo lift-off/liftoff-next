@@ -4,9 +4,17 @@ A model is a file that ends in .liftoff. It holds all variants and all airfoils 
 
 ## Folders
 
-Your models are in the app "Files", on the device or in iCloud Drive. If they are in iCloud Drive, you have them on all your devices.
+On the first screen, the line under "My Models" shows where your models are. Tap it to choose the storage. It is also in the menu "…".
 
-Airfoils that you import or draw stay on this device. But a model always holds the airfoils that it uses.
+- **iCloud Drive:** All your devices with the same Apple Account show the same models and your own airfoils. This is the default if iCloud Drive is on.
+- **Only This Device:** The models are in the app "Files", in the folder "Liftoff".
+- **Another Folder:** for example in OneDrive or Dropbox. If a storage app is gray in the selection, it does not let Liftoff choose a folder.
+
+When you change the storage, Liftoff copies your own airfoils and asks whether to move the models.
+
+You can also work without the internet. The changes appear on the other devices as soon as both are connected again. If you changed a model on two devices at the same time, Liftoff keeps both versions as models of their own.
+
+**Mac:** In Liftoff, open the settings and then "Storage". With iCloud Drive, choose "Share Storage". The button appears as soon as the folder of the iPhone app has arrived on the Mac. With another folder, choose the same one on the Mac, for models and for your airfoils.
 
 ## Save
 
@@ -20,7 +28,7 @@ First copy the files of the old Liftoff to the app "Files", for example to iClou
 
 Liftoff only copies. The old files stay as they are, and you can keep using the old Liftoff. Samples and included airfoils stay there. If you changed an included airfoil, it comes as your "own version", and your models use it.
 
-For a single .mdl file, begin a new model and tap "Start from a Sample or an Old Model…".
+To open a single .mdl file, tap "Open…" on the first screen. Liftoff makes a model of your own from it.
 
 If something in the old file is incomplete or contradicts itself, Liftoff shows a note. Check the shape then. If an airfoil is missing, see [Missing airfoils](airfoils.md#missing).
 
@@ -48,11 +56,13 @@ Liftoff compares the panel breaks in their order, starting at the root.
 
 ## Rename, copy, send and delete
 
-Hold your finger on a model on the first screen. Then you can rename, copy, share or delete it. Whoever gets it only needs Liftoff, because the airfoils are included.
+On the first screen, each model has a button "…". It renames, copies, shares or deletes the model. You can also hold your finger on the model. Whoever gets it only needs Liftoff, because the airfoils are included.
+
+"Open…" opens a model that is not in your storage. It stays where it is.
 
 ## Bring back what you deleted
 
-- **Model:** In the app "Files" it stays under "Recently Deleted" for a while.
+- **Model:** After you delete it, a message with "Undo" appears at the bottom. Later you find it in the app "Files" under "Recently Deleted", as long as the storage offers that.
 - **Your own airfoil:** After you delete it, a message with "Undo" appears at the bottom. Later you cannot bring it back. Models that use the airfoil keep it.
 
 ## Wing Designer

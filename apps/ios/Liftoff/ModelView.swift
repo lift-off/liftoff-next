@@ -31,11 +31,14 @@ struct ModelContext {
 
 struct ModelView: View {
     @Binding var document: ModelDocument
+    /// What the user should know after an import.
+    var notes: [ImportNote] = []
+    let undoManager: UndoManager
+    let close: () -> Void
 
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     /// For models without a mode of their own.
     @AppStorage(CalculationMode.classicKey) private var isClassicMode = false
-    @Environment(\.undoManager) private var undoManager
     @State private var variantId: String?
     @State private var level = StabilityLevel.safe
     @State private var results: Results?
@@ -75,10 +78,13 @@ struct ModelView: View {
                 if !Task.isCancelled { results = calculated }
             }
             .showsAppearance()
+            .onAppear { importNotes = notes }
             .toolbar {
                 if #available(iOS 26, *) {
+                    ToolbarItem(placement: .topBarLeading) { back }.sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .primaryAction) { menu }.sharedBackgroundVisibility(.hidden)
                 } else {
+                    ToolbarItem(placement: .topBarLeading) { back }
                     ToolbarItem(placement: .primaryAction) { menu }
                 }
             }
@@ -133,6 +139,10 @@ struct ModelView: View {
         }
     }
 
+    private var back: some View {
+        Button(action: close) { Label("Models", systemImage: "chevron.left").labelStyle(.titleAndIcon) }
+    }
+
     private var menu: some View {
         Menu("Model", systemImage: "ellipsis.circle") {
             Picker("Variant", selection: Binding { document.inputs.variants[variantIndex].id } set: { variantId = $0 }) {
@@ -140,8 +150,8 @@ struct ModelView: View {
             }
             Button("Model and Variants…", systemImage: "square.stack") { sheet = .details }
             Divider()
-            Button("Undo", systemImage: "arrow.uturn.backward") { undoManager?.undo() }
-            Button("Redo", systemImage: "arrow.uturn.forward") { undoManager?.redo() }
+            Button("Undo", systemImage: "arrow.uturn.backward") { undoManager.undo() }
+            Button("Redo", systemImage: "arrow.uturn.forward") { undoManager.redo() }
             Divider()
             Picker("Appearance", systemImage: "circle.lefthalf.filled", selection: $appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.name) }

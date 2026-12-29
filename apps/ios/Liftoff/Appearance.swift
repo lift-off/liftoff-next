@@ -14,7 +14,7 @@ enum Appearance: String, CaseIterable {
         }
     }
 
-    /// Sets the windows, because the first screen and the document browser belong to the system.
+    /// Sets the windows, so that the sheets and menus follow.
     @MainActor
     func show() {
         Self.show(style)
