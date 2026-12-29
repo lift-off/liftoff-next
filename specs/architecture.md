@@ -292,12 +292,14 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Samples.** The first screen shows the samples as drawings. A tap puts a copy into the folder of the app and opens it, so the sample itself never changes. An unchanged copy serves again.
 - **Model in 3D.** The drawing starts as a plan from above with the wingspan, then the model rises from the paper. It swings on after a finger lets go, and new values change its shape softly. With "Reduce Motion", nothing of this moves by itself.
 - **Real size.** The app writes the assumed solid as a USDZ file in meters, and the viewer of iOS puts it in the room. The app needs no access to the camera. The button is missing in the simulator, which has no AR.
-- **Controls.** Cards, gray input boxes, result grid, buttons and line icons look like the ones of the desktop app. `Cards` replaces the form of the system. On a wide iPad, the views are in a sidebar.
+- **Navigation.** A bar in the solid blue of the blueprint, beside the page on wide screens and below it on a phone. It is our own, because the bar of the system is made of glass. The first screen is always a blueprint, in the light appearance too.
+- **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `apps/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.
+- **Controls.** Cards, gray input boxes, result grid, buttons and line icons look like the ones of the desktop app. `Cards` replaces the form of the system.
 - **Buttons above the keyboard.** They are a part of `Cards`. The keyboard toolbar of SwiftUI was sometimes missing.
 - **Sheets.** They have a header of their own. In the bar of the system, iOS shows the buttons of the document in every sheet.
 - **Texts.** Texts are in a string catalog with English as the key and German as the translation. The terms with their explanations have the same words as in the desktop app. A change there needs the same change here.
 - **Build.** The Xcode project builds the Rust code itself with `apps/ios/build-core.sh` and writes the Swift interface to `apps/ios/Generated`, which is not in Git. The Rust code is always optimized.
-- **Scope.** The first version opens models, shows results, changes values and flies the test flight. It also imports `.mdl` files. The shape cannot be edited in the drawing yet. Reports, plans, comparison, own airfoils and the help pages are missing.
+- **Scope.** The first version opens models, shows results, changes values and flies the test flight. It also imports `.mdl` files. Reports, plans, comparison, own airfoils and the help pages are missing.
 
 | Package | Reason |
 |---|---|

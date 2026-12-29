@@ -4,8 +4,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use liftoff_adapters::liftoff_file::{
-    self, Airfoil, CalculationMode, FORMAT_VERSION, LiftoffFile, ModelFile, ReadError, Variant,
-    WriteError,
+    self, Airfoil, CalculationMode, FORMAT_VERSION, LiftoffFile, ModelFile, ReadError, Section,
+    Variant, WriteError,
 };
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use liftoff_core::test_flight::CoefficientTable;
@@ -17,7 +17,7 @@ use liftoff_use_cases::model_files::{
 use liftoff_use_cases::suggestions::renew_suggestions;
 use liftoff_use_cases::sweep::enter_missing_offsets;
 use liftoff_use_cases::test_flight::{Settings, TestFlightResult, fly};
-use liftoff_use_cases::{samples, solid, wind_tunnel, wing_shape};
+use liftoff_use_cases::{panel_break, samples, solid, wind_tunnel, wing_shape};
 
 use crate::airfoils::{Airfoils, OutlinePoint, outline};
 
@@ -290,6 +290,13 @@ pub fn with_sweep_offset(variant: Variant, section: u32, offset_mm: f64) -> Vari
 #[uniffi::export]
 pub fn with_panel_break(variant: Variant) -> Variant {
     wing_shape::with_panel_break(variant)
+}
+
+/// Adds a panel break on the straight line between its neighbors. Every section needs a sweep
+/// offset. `None` if the position is not between two sections.
+#[uniffi::export]
+pub fn inserted_break(sections: Vec<Section>, position_mm: f64) -> Option<Vec<Section>> {
+    panel_break::insert(sections, position_mm)
 }
 
 /// Root and tip always stay.

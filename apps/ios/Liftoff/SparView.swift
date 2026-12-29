@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// The spar and the wing joiner.
+/// The spar.
 struct SparView: View {
     let model: ModelContext
 
@@ -11,24 +11,21 @@ struct SparView: View {
     private var isCarbon: Bool { model.variant.sparConstruction == .carbon }
 
     var body: some View {
-        Cards {
-            if let spar = model.result.spar, let station = station(in: spar) {
-                chart(spar, station)
-                cut(station)
-                joiner(spar, station)
-            } else if let problem = model.result.sparProblem {
-                ProblemRow(problem)
-            }
-            load
-            widths
-            Section {} footer: {
-                Text("The calculation follows the proven formulas of the classic Liftoff. A safety margin is not included. Liftoff calculates, but how strong the model is in the end depends a lot on how carefully you build and which material you use. So plan a reserve.")
+        DrawingAndValues {
+            PlanDrawing(model: model, content: .spar(positionMm: positionMm ?? 0), selection: .constant(nil))
+        } values: {
+            Cards {
+                if let spar = model.result.spar, let station = spar.station(at: positionMm ?? 0) {
+                    chart(spar, station)
+                    cut(station)
+                } else if let problem = model.result.sparProblem {
+                    ProblemRow(problem)
+                }
+                LoadCard(model: model)
+                widths
+                StrengthNote()
             }
         }
-    }
-
-    private func station(in spar: Spar) -> SparStation? {
-        spar.stations.min { abs($0.positionMm - (positionMm ?? 0)) < abs($1.positionMm - (positionMm ?? 0)) }
     }
 
     private func amount(_ station: SparStation) -> Double {
@@ -79,52 +76,23 @@ struct SparView: View {
         }
     }
 
-    private func joiner(_ spar: Spar, _ station: SparStation) -> some View {
-        Section {
-            ChoiceRow(name: "Shape", selection: model.$variant.joinerShape, options: [(.round, "Round"), (.rectangular, "Rectangular")])
-            if let last = spar.stations.last, last.positionMm > 0 {
-                VStack(alignment: .leading) {
-                    HStack {
-                        Text("Position of the joiner from the center")
-                        Spacer()
-                        Text(station.positionMm.text(unit: "mm")).monospacedDigit().fontWeight(.semibold)
-                    }
-                    Slider(value: Binding { station.positionMm } set: { positionMm = $0 }, in: 0...last.positionMm)
-                        .accessibilityLabel("Position of the joiner from the center")
+    private var widths: some View {
+        Section("Spar width") {
+            let sections = model.variant.wing.sections
+            ForEach(sections.indices, id: \.self) { index in
+                NumberRow(term: .sparWidth, name: sectionName(index, of: sections.count), unit: "mm", decimals: 1, range: Limits.sparWidthMm, value: sections[index].sparWidthMm) {
+                    model.variant.wing.sections[index].sparWidthMm = $0
                 }
             }
-            rod(String(localized: "Carbon"), station.wingJoiner.carbon, station)
-            rod(String(localized: "Glass"), station.wingJoiner.glass, station)
-            rod(String(localized: "Steel"), station.wingJoiner.steel, station)
-        } header: {
-            TermLabel(term: .joiner)
         }
     }
+}
 
-    private func rod(_ material: String, _ rod: JoinerRod, _ station: SparStation) -> some View {
-        let isRound = model.variant.joinerShape == .round
-        let sizes = station.wingJoiner
-        let room = max(0, isRound ? min(sizes.maxWidthMm, sizes.maxHeightMm) : sizes.maxWidthMm)
-        let size = rod.sizeMm.map { (width: $0, height: isRound ? $0 : max(0, sizes.maxHeightMm)) }
-        return HStack(spacing: 12) {
-            CrossSection(station: station, rod: size.map { .init(size: CGSize(width: $0.width, height: $0.height), isRound: isRound) }).frame(width: 56, height: 56)
-            VStack(alignment: .leading) {
-                Text(material)
-                Text(rod.fits ? "fits, max. \(room.text(1)) mm" : "too big, max. \(room.text(1)) mm")
-                    .font(.footnote)
-                    .foregroundStyle(rod.fits ? AnyShapeStyle(Color(.muted)) : AnyShapeStyle(Color(.problem)))
-            }
-            Spacer()
-            if let size {
-                Text(isRound ? "ø \(size.width.text(1, unit: "mm"))" : "\(size.width.text(1)) × \(size.height.text(1, unit: "mm"))").monospacedDigit().bold()
-            } else {
-                Text("–")
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
+/// The load that the spar and the wing joiner must carry.
+struct LoadCard: View {
+    let model: ModelContext
 
-    private var load: some View {
+    var body: some View {
         Section("Load") {
             ChoiceRow(
                 name: "Material", selection: Binding { model.variant.sparConstruction } set: { value in model.variant.changeSpar { $0.construction = value } },
@@ -158,21 +126,25 @@ struct SparView: View {
         let cases = LoadCase.all(for: model.variant.sparConstruction)
         return cases.first { $0.speedMPerS == speedMPerS && $0.liftCoefficient == liftCoefficient }?.name ?? String(localized: "own")
     }
+}
 
-    private var widths: some View {
-        Section("Spar width") {
-            let sections = model.variant.wing.sections
-            ForEach(sections.indices, id: \.self) { index in
-                NumberRow(term: .sparWidth, name: sectionName(index, of: sections.count), unit: "mm", decimals: 1, range: Limits.sparWidthMm, value: sections[index].sparWidthMm) {
-                    model.variant.wing.sections[index].sparWidthMm = $0
-                }
-            }
+struct StrengthNote: View {
+    var body: some View {
+        Section {} footer: {
+            Text("The calculation follows the proven formulas of the classic Liftoff. A safety margin is not included. Liftoff calculates, but how strong the model is in the end depends a lot on how carefully you build and which material you use. So plan a reserve.")
         }
     }
 }
 
+extension Spar {
+    /// The nearest one that Liftoff calculated.
+    func station(at positionMm: Double) -> SparStation? {
+        stations.min { abs($0.positionMm - positionMm) < abs($1.positionMm - positionMm) }
+    }
+}
+
 /// Spar caps, web and the joiner between them, to scale.
-private struct CrossSection: View {
+struct CrossSection: View {
     struct Rod {
         let size: CGSize
         let isRound: Bool
