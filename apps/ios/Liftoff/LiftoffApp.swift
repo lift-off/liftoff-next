@@ -14,6 +14,7 @@ private struct RootView: View {
     @State private var file: OpenFile?
     @State private var isBusy = false
     @State private var problem: String?
+    @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -25,6 +26,8 @@ private struct RootView: View {
             }
         }
         .animation(.snappy, value: file.map(ObjectIdentifier.init))
+        .onChange(of: file == nil, initial: true) { showAppearance() }
+        .onChange(of: appearance) { showAppearance() }
         .disabled(isBusy)
         .alert(problem ?? "", isPresented: .init { problem != nil } set: { if !$0 { problem = nil } }) {}
         .onOpenURL { url in Task { await open(.file(url)) } }
@@ -37,6 +40,10 @@ private struct RootView: View {
             default: break
             }
         }
+    }
+
+    private func showAppearance() {
+        if file == nil { Appearance.showBlueprint() } else { appearance.show() }
     }
 
     private func open(_ request: OpenRequest) async {
@@ -119,14 +126,18 @@ private struct OpenModelView: View {
 
     var body: some View {
         NavigationStack {
-            ModelView(document: Binding { file.model } set: { file.change(to: $0) }, notes: file.notes, undoManager: file.undoManager, close: close)
-                .navigationTitle(Binding { file.name } set: { name in Task { await file.rename(to: name) } })
+            ModelView(document: Binding { file.model } set: { file.change(to: $0) }, notes: file.notes, undoManager: file.undoManager, rename: rename, close: close)
+                .navigationTitle(Binding { file.name } set: { rename(to: $0) })
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbarTitleMenu { RenameButton() }
         }
         .focusedSceneValue(\.modelUndoManager, file.undoManager)
         .alert(file.problem ?? "", isPresented: .init { file.problem != nil } set: { if !$0 { file.forgetProblem() } }) {}
         .onChange(of: file.isGone) { close() }
+    }
+
+    private func rename(to name: String) {
+        Task { await file.rename(to: name) }
     }
 }
 

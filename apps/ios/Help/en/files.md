@@ -19,7 +19,7 @@ You can also work without the internet. The changes appear on the other devices 
 ## Save
 
 - Liftoff saves every change by itself.
-- To change the name of the model, use the small arrow next to the name at the top. The file always has the same name as the model.
+- To change the name of the model, use the small arrow next to the name at the top. On an iPad, tap the name in the sidebar. The file always has the same name as the model.
 - Samples always stay as they are. Opening one creates a model of your own.
 
 ## Import old models
@@ -36,9 +36,9 @@ The results can differ from the old Liftoff, because several old errors are fixe
 
 ## Variants
 
-A variant is one design of the same model, for example with another airfoil. You switch between them in the menu "…" at the top right. The [comparison](files.md#compare) shows them side by side.
+A variant is one design of the same model, for example with another airfoil. You switch between them in the menu "…" at the top right on an iPhone, and under the name in the sidebar on an iPad. The [comparison](files.md#compare) shows them side by side.
 
-The same menu opens "Model and Variants". Here you can:
+The same menu opens "Model and Variants". On an iPad, use "…" beside the variant. Here you can:
 
 - add a new variant or copy an existing one
 - rename and delete variants
@@ -46,7 +46,7 @@ The same menu opens "Model and Variants". Here you can:
 
 ## Compare variants
 
-"Compare" in the blue bar shows the variants of the model side by side: one column per variant, with your inputs and the calculated values.
+"Compare" shows the variants of the model side by side: one column per variant, with your inputs and the calculated values.
 
 - At the top you choose which variants to compare.
 - "Hide identical values" leaves only the rows that differ. The values count as the table shows them, so rounded.

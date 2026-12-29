@@ -63,7 +63,6 @@ struct StartScreen: View {
         .background { GridPaper() }
         .overlay(alignment: .bottom) { if let deleted { undoBar(deleted) } }
         .animation(.snappy, value: deleted)
-        .onAppear { Appearance.showBlueprint() }
         .task {
             samples = await Self.samples()
             if !isWelcomed { sheet = .welcome }
@@ -225,7 +224,7 @@ struct StartScreen: View {
                 .presentationSizing(.page)
                 // A drag in the page must not close the sheet.
                 .interactiveDismissDisabled()
-        case .help: SheetStack(Text("Help")) { HelpView(subject: ModelPage.help.helpSubject) }.presentationSizing(.page)
+        case .help: SheetStack(Text("Help")) { HelpView(subject: ModelPage.firstHelpSubject) }.presentationSizing(.page)
         case .feedback: FeedbackView()
         case .about: AboutView()
         }

@@ -41,17 +41,3 @@ enum Appearance: String, CaseIterable {
         }
     }
 }
-
-private struct ShowsAppearance: ViewModifier {
-    @AppStorage(Appearance.key) private var appearance = Appearance.automatic
-
-    func body(content: Content) -> some View {
-        content.onAppear { appearance.show() }.onDisappear { Appearance.showBlueprint() }.onChange(of: appearance) { appearance.show() }
-    }
-}
-
-extension View {
-    func showsAppearance() -> some View {
-        modifier(ShowsAppearance())
-    }
-}

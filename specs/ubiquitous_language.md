@@ -25,6 +25,7 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 |---|---|---|---|---|
 | Modell | model | `Model` | Ein Flugmodell mit einer oder mehreren Varianten | modell |
 | Variante | variant | `Variant` | Eine Auslegung des Modells, z.B. mit anderem Profil | variante, im UI «Version» |
+| Bereich | page area | `PageArea` | Gruppe von Ansichten eines Modells in der App für iPhone: Entwurf (draft), Flug (flight), Bau (building, im UI «Build»), Ausgabe (output) | – |
 | Rechenmodus | calculation mode | `CalculationMode` | «Neu» (modern) oder «Klassisch Liftoff, inkl. Fehler» (classic) | neu |
 | Auslegung | design calculation | `designModel` | Rechnet Schwerpunkt, Leitwerke und Leistung aus den Eingaben | AuslegungBerechnen |
 | Schnelle Auslegung, im UI «Auslegung» | quick design | `QuickDesign` | Erste Ansicht eines Modells. Wenige Eingaben ergeben ein grobes Modell | Basisdaten |
