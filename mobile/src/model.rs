@@ -1,0 +1,290 @@
+use std::collections::BTreeMap;
+use std::fmt;
+use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use liftoff_adapters::liftoff_file::{
+    self, Airfoil, CalculationMode, FORMAT_VERSION, LiftoffFile, ModelFile, ReadError, Variant,
+    WriteError,
+};
+use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
+use liftoff_core::test_flight::CoefficientTable;
+use liftoff_use_cases::calculation::{DesignResult, design_model};
+use liftoff_use_cases::model_files::{
+    Note, OldAirfoils, add_used_library_airfoils, airfoil_names, find_airfoil, missing_airfoils,
+    read_old_model,
+};
+use liftoff_use_cases::suggestions::renew_suggestions;
+use liftoff_use_cases::sweep::fill_missing_offsets;
+use liftoff_use_cases::test_flight::{Settings, TestFlightResult, fly};
+use liftoff_use_cases::{samples, wind_tunnel, wing_shape};
+
+use crate::airfoils::{Airfoils, OutlinePoint, outline};
+
+/// What the user can change in a model. `None` means "not entered".
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct ModelInputs {
+    pub name: String,
+    pub description: Option<String>,
+    /// `None` means: as in the settings of the app.
+    pub calculation_mode: Option<CalculationMode>,
+    /// At least one.
+    pub variants: Vec<Variant>,
+}
+
+#[derive(Debug, uniffi::Record)]
+pub struct Calculation {
+    pub result: DesignResult,
+    /// The variant with all suggestions and sweep offsets filled in, for drawings. Never save it.
+    pub complete: Variant,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Error)]
+pub enum FileError {
+    /// The file or folder cannot be read.
+    Inaccessible,
+    /// Not a model, or damaged.
+    Unreadable,
+    /// An old model without a complete wing.
+    NoWing,
+    /// Written by a newer Liftoff.
+    NewerVersion,
+    /// A value breaks a rule of the file format.
+    Invalid,
+}
+
+impl fmt::Display for FileError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+
+impl std::error::Error for FileError {}
+
+/// A model file as it was read. It keeps what the app does not show, such as polars and fields of
+/// other versions, and never changes. The app has the inputs.
+#[derive(uniffi::Object)]
+pub struct OpenModel {
+    file: ModelFile,
+    notes: Vec<Note>,
+    airfoils: Arc<Airfoils>,
+    prepared: Mutex<PreparedAirfoils>,
+}
+
+/// Preparing an airfoil takes longer than the calculation itself.
+#[derive(Default)]
+struct PreparedAirfoils {
+    modern: AirfoilCharacteristicsByName,
+    classic: AirfoilCharacteristicsByName,
+    tables: BTreeMap<String, Arc<CoefficientTable>>,
+}
+
+#[uniffi::export]
+impl OpenModel {
+    /// Reads the content of a `.liftoff` file.
+    #[uniffi::constructor]
+    pub fn read(content: &[u8], airfoils: Arc<Airfoils>) -> Result<Arc<Self>, FileError> {
+        match liftoff_file::read(content) {
+            Ok(LiftoffFile::Model(file)) => Ok(Self::new(*file, Vec::new(), airfoils)),
+            Ok(LiftoffFile::Airfoil(_)) => Err(FileError::Unreadable),
+            Err(ReadError::NewerVersion(_)) => Err(FileError::NewerVersion),
+            Err(_) => Err(FileError::Unreadable),
+        }
+    }
+
+    /// Imports the content of a `.mdl` file of the old Liftoff as a new model.
+    #[uniffi::constructor]
+    pub fn import_old(
+        content: &[u8],
+        file_name: &str,
+        airfoils: Arc<Airfoils>,
+    ) -> Result<Arc<Self>, FileError> {
+        let path = Path::new(file_name);
+        let old = read_old_model(path, content, &OldAirfoils::default(), &airfoils.library);
+        let old = old.map_err(|error| match error {
+            liftoff_adapters::legacy::ImportError::NoUsableVariant => FileError::NoWing,
+            _ => FileError::Unreadable,
+        })?;
+        Ok(Self::new(old.file, old.notes, airfoils))
+    }
+
+    /// A usual glider with only a few inputs, so that Liftoff suggests the rest.
+    #[uniffi::constructor]
+    pub fn new_model(name: String, airfoils: Arc<Airfoils>) -> Arc<Self> {
+        Self::new(samples::new_model(name), Vec::new(), airfoils)
+    }
+
+    pub fn inputs(&self) -> ModelInputs {
+        ModelInputs {
+            name: self.file.name.clone(),
+            description: self.file.description.clone(),
+            calculation_mode: self.file.calculation_mode,
+            variants: self.file.variants.clone(),
+        }
+    }
+
+    /// What the user should know after an import.
+    pub fn notes(&self) -> Vec<Note> {
+        self.notes.clone()
+    }
+
+    /// True if a newer Liftoff wrote the file. Saving it could lose data.
+    pub fn is_read_only(&self) -> bool {
+        self.file.format_version > FORMAT_VERSION
+    }
+
+    /// The content of the file with these inputs. It holds all airfoils it uses.
+    pub fn write(&self, inputs: ModelInputs) -> Result<Vec<u8>, FileError> {
+        let mut file = ModelFile {
+            name: inputs.name,
+            description: inputs.description,
+            calculation_mode: inputs.calculation_mode,
+            variants: inputs.variants,
+            ..self.file.clone()
+        };
+        add_used_library_airfoils(&mut file, &self.airfoils.library);
+        let content = liftoff_file::write_model(&file).map_err(|error| match error {
+            WriteError::NewerVersion(_) => FileError::NewerVersion,
+            WriteError::Invalid(_) => FileError::Invalid,
+        })?;
+        Ok(content.into_bytes())
+    }
+
+    /// Fast enough for every move of a finger, except for the first time with an airfoil.
+    pub fn calculate(&self, variant: Variant, mode: CalculationMode) -> Calculation {
+        let characteristics = self.characteristics(&variant, mode);
+        let result = design_model(&variant, &characteristics, mode.into());
+        let mut complete = variant;
+        renew_suggestions(&mut complete, &characteristics, mode.into());
+        fill_missing_offsets(&mut complete);
+        Calculation { result, complete }
+    }
+
+    /// The first flight with an airfoil takes longer, because its coefficients are computed.
+    pub fn fly(
+        &self,
+        variant: Variant,
+        mode: CalculationMode,
+        settings: Settings,
+    ) -> TestFlightResult {
+        let characteristics = self.characteristics(&variant, mode);
+        let tables = self.coefficient_tables(&variant);
+        fly(&variant, &characteristics, &tables, mode.into(), settings)
+    }
+
+    /// Airfoils that a section names, but that neither the file nor the library has.
+    pub fn missing_airfoils(&self, variants: Vec<Variant>) -> Vec<String> {
+        let file = ModelFile {
+            variants,
+            ..self.file.clone()
+        };
+        missing_airfoils(&file, &self.airfoils.library)
+    }
+
+    /// From the model or, if the model does not have the airfoil, from the library.
+    pub fn airfoil_outline(&self, name: &str) -> Option<Vec<OutlinePoint>> {
+        Some(outline(&self.airfoil(name)?))
+    }
+
+    pub fn airfoil_thickness_percent(&self, name: &str) -> Option<f64> {
+        let thickness = self.airfoil(name)?.to_domain().thickness_percent();
+        thickness.map(|percent| percent.0)
+    }
+}
+
+/// The samples as new models.
+#[uniffi::export]
+pub fn sample_models(airfoils: Arc<Airfoils>) -> Vec<Arc<OpenModel>> {
+    let files = samples::files().into_iter();
+    files
+        .map(|file| OpenModel::new(file, Vec::new(), Arc::clone(&airfoils)))
+        .collect()
+}
+
+#[uniffi::export]
+pub fn wingspan_mm(variant: &Variant) -> f64 {
+    wing_shape::wingspan_mm(variant)
+}
+
+/// The whole wing grows or shrinks and keeps its shape.
+#[uniffi::export]
+pub fn with_wingspan(variant: Variant, wingspan_mm: f64) -> Variant {
+    wing_shape::with_wingspan(variant, wingspan_mm)
+}
+
+/// Only the chords change, and with them the sweep.
+#[uniffi::export]
+pub fn with_aspect_ratio(variant: Variant, aspect_ratio: f64) -> Variant {
+    wing_shape::with_aspect_ratio(variant, aspect_ratio)
+}
+
+/// Keeps the leading edges of a wing with entered sweep offsets. Without any, the quarter-chord
+/// line stays straight.
+#[uniffi::export]
+pub fn with_chord(variant: Variant, section: u32, chord_mm: f64) -> Variant {
+    wing_shape::with_chord(variant, section as usize, chord_mm)
+}
+
+impl OpenModel {
+    fn new(file: ModelFile, notes: Vec<Note>, airfoils: Arc<Airfoils>) -> Arc<Self> {
+        Arc::new(Self {
+            file,
+            notes,
+            airfoils,
+            prepared: Mutex::default(),
+        })
+    }
+
+    fn airfoil(&self, name: &str) -> Option<Airfoil> {
+        find_airfoil(&self.file, &self.airfoils.library, name)
+    }
+
+    fn prepared(&self) -> MutexGuard<'_, PreparedAirfoils> {
+        // A cache is never half changed, so it stays usable after a panic.
+        self.prepared.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn characteristics(
+        &self,
+        variant: &Variant,
+        mode: CalculationMode,
+    ) -> AirfoilCharacteristicsByName {
+        let mut prepared = self.prepared();
+        let known = match mode {
+            CalculationMode::Modern => &mut prepared.modern,
+            CalculationMode::Classic => &mut prepared.classic,
+        };
+        let mut used = AirfoilCharacteristicsByName::new();
+        for name in airfoil_names(std::slice::from_ref(variant)) {
+            if !known.contains_key(&name)
+                && let Some(airfoil) = self.airfoil(&name)
+                && let Ok(new) = AirfoilCharacteristics::new(&airfoil.to_domain(), mode.into())
+            {
+                known.insert(name.clone(), new);
+            }
+            if let Some(characteristics) = known.get(&name) {
+                used.insert(name, characteristics.clone());
+            }
+        }
+        used
+    }
+
+    fn coefficient_tables(&self, variant: &Variant) -> BTreeMap<String, Arc<CoefficientTable>> {
+        let mut used = BTreeMap::new();
+        for name in airfoil_names(std::slice::from_ref(variant)) {
+            let known = self.prepared().tables.get(&name).cloned();
+            // Without the lock, so that other results do not wait.
+            let table = known.or_else(|| {
+                let airfoil = self.airfoil(&name)?.to_domain();
+                let table = Arc::new(wind_tunnel::coefficient_table(&airfoil)?);
+                let mut prepared = self.prepared();
+                prepared.tables.insert(name.clone(), Arc::clone(&table));
+                Some(table)
+            });
+            if let Some(table) = table {
+                used.insert(name, table);
+            }
+        }
+        used
+    }
+}

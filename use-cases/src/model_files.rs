@@ -20,7 +20,7 @@ pub const OLD_MODEL_EXTENSION: &str = "mdl";
 pub const OLD_AIRFOIL_EXTENSION: &str = "airfoil";
 
 /// What the user should know after an import.
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase", tag = "kind")]
 pub enum Note {
     VariantSkipped {

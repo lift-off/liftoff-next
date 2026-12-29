@@ -1,0 +1,17 @@
+//! Liftoff for the apps on phones and tablets. UniFFI turns this crate into Swift code, and later
+//! into Kotlin code.
+//!
+//! An app keeps the inputs of a model as plain values. Every call takes them and returns results,
+//! so that undo and saving are simple for the app.
+
+mod airfoils;
+mod model;
+mod remote;
+
+pub use airfoils::{AirfoilHit, AirfoilSearch, Airfoils, OutlinePoint};
+pub use model::{
+    Calculation, FileError, ModelInputs, OpenModel, sample_models, wingspan_mm, with_aspect_ratio,
+    with_chord, with_wingspan,
+};
+
+uniffi::setup_scaffolding!();
