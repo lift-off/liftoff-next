@@ -11,7 +11,7 @@ struct SparView: View {
     private var isCarbon: Bool { model.variant.sparConstruction == .carbon }
 
     var body: some View {
-        Form {
+        ColoredForm {
             if let spar = model.result.spar, let station = station(in: spar) {
                 chart(spar, station)
                 cut(station)

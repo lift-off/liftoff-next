@@ -8,11 +8,13 @@ struct BalanceView: View {
         DrawingAndValues {
             if let stability = model.result.stability {
                 BalanceFigure(model: model, stability: stability)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background { GridPaper() }
             } else {
                 ContentUnavailableView("No center of gravity yet", systemImage: "scalemass")
             }
         } values: {
-            Form {
+            ColoredForm {
                 if let stability = model.result.stability {
                     level
                     adopted

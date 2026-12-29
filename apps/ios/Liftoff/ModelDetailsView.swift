@@ -7,7 +7,7 @@ struct ModelDetailsView: View {
 
     var body: some View {
         SheetStack(Text("Model and Variants")) {
-            Form {
+            ColoredForm {
                 Section("Description of the model") {
                     TextField("Description", text: $inputs.description.orEmpty, axis: .vertical)
                 }
@@ -45,7 +45,7 @@ private struct VariantDetails: View {
     @Binding var variant: Variant
 
     var body: some View {
-        Form {
+        ColoredForm {
             Section("Name") { TextField("Name", text: $variant.name) }
             Section("Description") { TextField("Description", text: $variant.description.orEmpty, axis: .vertical) }
         }

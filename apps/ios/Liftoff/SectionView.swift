@@ -22,7 +22,7 @@ struct SectionView: View {
     }
 
     private var form: some View {
-        Form {
+        ColoredForm {
             Section {
                 if index > 0 {
                     NumberRow(term: .position, unit: "mm", step: 10, decimals: 1, range: Limits.positionMm(of: index, in: sections), value: sections[index].positionMm) {
@@ -82,7 +82,7 @@ struct TailView: View {
 
     var body: some View {
         SheetStack(Text("Horizontal tail")) {
-            Form {
+            ColoredForm {
                 if let tail {
                     NumberRow(term: .distanceFromWing, unit: "mm", step: 10, range: Limits.tailDistanceMm, value: tail.distanceFromWingMm) { value in
                         change { $0.distanceFromWingMm = value }

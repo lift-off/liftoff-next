@@ -10,7 +10,7 @@ struct StartPicker: View {
 
     var body: some View {
         SheetStack(Text("Sample or Old Model"), closing: .cancel) {
-            List {
+            ColoredForm {
                 Section {
                     ForEach(ModelDocument.samples, id: \.inputs.name) { sample in
                         Button {

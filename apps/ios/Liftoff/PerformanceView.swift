@@ -11,7 +11,7 @@ struct PerformanceView: View {
         if let performance = model.result.performance, !performance.points.isEmpty {
             let points = performance.points
             let selected = selectedIndex(in: points)
-            Form {
+            ColoredForm {
                 Section {
                     chart(.glideRatio, points, selected, decimals: 1, value: \.glideRatio)
                     chart(.sinkRate, points, selected, decimals: 2, value: \.sinkRateMPerS)
@@ -30,7 +30,7 @@ struct PerformanceView: View {
                 }
             }
         } else {
-            Form {
+            ColoredForm {
                 if let problem = model.result.problem {
                     ProblemRow(problem)
                 } else {
