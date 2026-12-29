@@ -8,7 +8,7 @@ enum Term: String, CaseIterable {
     case centerOfGravity, stabilityLevel, neutralPoint, neutralPointMethods, meanAerodynamicChord, centerOfPressure, decalage, adoptedBalance
     case speed, reynolds, dragCoefficient, glideRatio, sinkRate, performanceIndex
     case startMode, trialCenterOfGravity, trimLift, flightMargin
-    case sparLiftCoefficient, sparSpeed, rovings, sparCap, shearWeb, shearWebThickness, bendingMoment, shearForce, coreShearCapacity, joiner
+    case sparLiftCoefficient, sparSpeed, rovings, sparCap, shearWeb, shearWebThickness, bendingMoment, shearForce, coreShearCapacity, joiner, sheeting
 
     var name: String { Bundle.main.localizedString(forKey: "term.\(rawValue)", value: nil, table: nil) }
     var explanation: String { Bundle.main.localizedString(forKey: "term.\(rawValue).explanation", value: nil, table: nil) }

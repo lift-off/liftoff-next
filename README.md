@@ -43,7 +43,7 @@ npm start --prefix apps/desktop
 
 ## Start the iOS app from the source
 
-It needs a Mac with Xcode 27 and [Rust](https://rustup.rs). Open `apps/ios/Liftoff.xcodeproj` and run the scheme Liftoff in a simulator. The first build takes a few minutes, because it also builds the Rust code. For a real device, choose your own team under Signing & Capabilities.
+It needs a Mac with Xcode 27, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.13 or newer. Open `apps/ios/Liftoff.xcodeproj` and run the scheme Liftoff in a simulator. The first build takes a few minutes, because it also builds the Rust code. For a real device, choose your own team under Signing & Capabilities.
 
 No experienced model builder has checked all results yet. Compare them with a proven model before you build.
 

@@ -110,6 +110,26 @@
         }
       }
     },
+    "Airfoil Templates as PDF": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profilschablonen als PDF"
+          }
+        }
+      }
+    },
+    "Airfoil templates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profilschablonen"
+          }
+        }
+      }
+    },
     "Airfoil “%@”: the outline is probably damaged. Please check it.": {
       "localizations": {
         "de": {
@@ -126,6 +146,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profile"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
           }
         }
       }
@@ -156,6 +186,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menge"
+          }
+        }
+      }
+    },
+    "An airfoil of the wing is missing. Check the root, the breaks and the tip: Liftoff needs at least one airfoil and must know each one you chose.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Profil des Flügels fehlt. Prüfe Wurzel, Knicke und Randbogen: Liftoff braucht mindestens ein Profil und muss jedes gewählte kennen."
           }
         }
       }
@@ -330,6 +370,16 @@
         }
       }
     },
+    "Compare": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergleich"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "de": {
@@ -366,6 +416,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schnitt bei %@ mm"
+          }
+        }
+      }
+    },
+    "DXF for CAD, Laser and Mill": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DXF für CAD, Laser und Fräse"
           }
         }
       }
@@ -411,6 +471,16 @@
       }
     },
     "Design": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auslegung"
+          }
+        }
+      }
+    },
+    "Design data": {
       "localizations": {
         "de": {
           "stringUnit": {
@@ -543,6 +613,16 @@
         }
       }
     },
+    "Full Size…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bauplan 1:1…"
+          }
+        }
+      }
+    },
     "Fuselage, vertical tail and dihedral are assumed. The calculation does not use them.": {
       "localizations": {
         "de": {
@@ -599,6 +679,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dicke der Kieferngurte in mm, alle 100 mm ab Mitte"
+          }
+        }
+      }
+    },
+    "Help": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
           }
         }
       }
@@ -819,6 +909,16 @@
         }
       }
     },
+    "Neutral point": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neutralpunkt"
+          }
+        }
+      }
+    },
     "New": {
       "localizations": {
         "de": {
@@ -989,6 +1089,26 @@
         }
       }
     },
+    "PDF for a Plotter or Copy Shop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF für Plotter oder Druckerei"
+          }
+        }
+      }
+    },
+    "PDF on A4 Sheets": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF auf A4-Blättern"
+          }
+        }
+      }
+    },
     "Pale rows and dashed lines are uncertain: the airfoil data does not reach that far.": {
       "localizations": {
         "de": {
@@ -1059,6 +1179,36 @@
         }
       }
     },
+    "Plan full size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan 1-1"
+          }
+        }
+      }
+    },
+    "Plan full size A4": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan 1-1 A4"
+          }
+        }
+      }
+    },
+    "Plan in full size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bauplan 1:1"
+          }
+        }
+      }
+    },
     "Please check the imported model": {
       "localizations": {
         "de": {
@@ -1095,6 +1245,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lage der Steckung ab Mitte"
+          }
+        }
+      }
+    },
+    "Print": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drucken"
           }
         }
       }
@@ -1145,6 +1305,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Knick entfernen"
+          }
+        }
+      }
+    },
+    "Report": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bericht"
+          }
+        }
+      }
+    },
+    "Reports": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berichte"
           }
         }
       }
@@ -1255,6 +1435,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Form"
+          }
+        }
+      }
+    },
+    "Share PDF": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF teilen"
           }
         }
       }
@@ -1529,6 +1719,16 @@
         }
       }
     },
+    "The right half in its real size, to build from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechte Hälfte in echter Grösse, zum Bauen."
+          }
+        }
+      }
+    },
     "The sample is now in the folder of Liftoff. Open it from there.": {
       "localizations": {
         "de": {
@@ -1549,6 +1749,16 @@
         }
       }
     },
+    "The sheeting is too thick. Nothing is left of the thinnest rib.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Beplankung ist zu dick. Von der dünnsten Rippe bleibt nichts übrig."
+          }
+        }
+      }
+    },
     "The static margin is small. For the first flight, the center of gravity belongs further forward.": {
       "localizations": {
         "de": {
@@ -1565,6 +1775,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Werte neben dem Plan ändern ihn auch."
+          }
+        }
+      }
+    },
+    "The wing is too long for a single PDF page. Use the A4 sheets or DXF.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Flügel ist zu lang für eine einzige PDF-Seite. Nimm die A4-Blätter oder DXF."
           }
         }
       }
@@ -1805,16 +2025,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
-          }
-        }
-      }
-    },
-    "Views": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ansichten"
           }
         }
       }
@@ -2977,6 +3187,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dicke jeder der beiden Stegwände."
+          }
+        }
+      }
+    },
+    "term.sheeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtract sheeting"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beplankung abziehen"
+          }
+        }
+      }
+    },
+    "term.sheeting.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makes the ribs in the templates and in the DXF smaller all around. 0 shows the whole airfoil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macht die Rippen in den Schablonen und im DXF ringsum kleiner. 0 zeigt das ganze Profil."
           }
         }
       }

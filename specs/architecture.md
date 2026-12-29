@@ -293,6 +293,9 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Model in 3D.** The drawing starts as a plan from above with the wingspan, then the model rises from the paper. It swings on after a finger lets go, and new values change its shape softly. With "Reduce Motion", nothing of this moves by itself.
 - **Real size.** The app writes the assumed solid as a USDZ file in meters, and the viewer of iOS puts it in the room. The app needs no access to the camera. The button is missing in the simulator, which has no AR.
 - **Navigation.** A bar in the solid blue of the blueprint, beside the page on wide screens and below it on a phone. It is our own, because the bar of the system is made of glass. The first screen is always a blueprint, in the light appearance too.
+- **Shared pages.** Reports, comparison and help are the pages of the desktop app in a web view, so that both apps always show the same. `apps/ios/Web` holds only the frame. `apps/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
+- **Print.** A PDF has A4 sheets in real size. A test checks the pages.
+- **Plan in full size.** The same PDF and DXF files as in the desktop app, from `use-cases/src/plan.rs`.
 - **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `apps/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.
 - **Controls.** Cards, gray input boxes, result grid, buttons and line icons look like the ones of the desktop app. `Cards` replaces the form of the system.
 - **Buttons above the keyboard.** They are a part of `Cards`. The keyboard toolbar of SwiftUI was sometimes missing.

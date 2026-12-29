@@ -77,6 +77,7 @@
 				4C4600000000000000000011,
 				4C4600000000000000000012,
 				4C4600000000000000000010,
+				4C46000000000000000000A1 /* Build the pages */,
 			);
 			buildRules = (
 			);
@@ -171,6 +172,22 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "exec \"$SRCROOT/build-core.sh\"\n";
+		};
+		4C46000000000000000000A1 /* Build the pages */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Build the pages";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Pages",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\nexec node --disable-warning=ExperimentalWarning \"$SRCROOT/build-pages.mjs\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Pages\"\n";
 		};
 		4C4600000000000000000011 = {
 			isa = PBXSourcesBuildPhase;

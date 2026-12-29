@@ -80,7 +80,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 
 ## Not in the beta yet
 
-- The apps for iOS and Android. A first app for iPhone and iPad exists in the source: open models, see results, change values and test flight. See [architecture.md](architecture.md#ios-app)
+- The apps for iOS and Android. Decided: they get the same features as the desktop app. The app for iPhone and iPad in the source already has all views, reports, the plan in full size, the comparison and the help. The airfoil pages and the exchange with Wing Designer are still missing. See [architecture.md](architecture.md#ios-app)
 - Sync between devices. Until then, a folder in the user's own cloud works on the desktop
 - The help pages on the web
 - Turns, wind and steering in the test flight, and an export for flight simulators
