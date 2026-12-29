@@ -1,0 +1,19 @@
+[package]
+name = "liftoff-use-cases"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+liftoff-adapters.workspace = true
+liftoff-airfoil-analysis.workspace = true
+liftoff-core.workspace = true
+serde = { version = "1", features = ["derive"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+serde_json = "1"

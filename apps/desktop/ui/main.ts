@@ -50,7 +50,7 @@ import {
   undoDelete,
   showWindow,
 } from "./backend.ts";
-import type { Airfoil, AirfoilImport, CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, PlanFormat, PlanLabels, Settings } from "./backend.ts";
+import type { Airfoil, AirfoilImport, CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, PlanFormat, Settings } from "./backend.ts";
 import { editAirfoil } from "./airfoileditor.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
@@ -1081,31 +1081,8 @@ async function saveFullSizePlan(format: PlanFormat, sheeting: string): Promise<v
     return;
   }
   const { variant } = current.history;
-  const names = (surface: Surface) => {
-    const sections = sectionsOf(variant, surface);
-    return sections.map((_, i) => sectionName(t, sections.length, i));
-  };
-  const subject = [current.name, variant.name].filter(Boolean).join(", ");
-  const labels: PlanLabels = {
-    title: `${subject} · ${plan.rightHalf}`,
-    wing: t.surfaces.wing,
-    horizontalTail: t.surfaces.horizontalTail,
-    wingSections: names("wing"),
-    tailSections: names("horizontalTail"),
-    fromCenter: plan.fromCenter,
-    chord: t.terms.chordMm[0]!,
-    spar: plan.spar,
-    missingSpar: plan.missingSpar,
-    blendedAirfoil: t.blendedAirfoil,
-    sheeting: plan.subtractedSheeting,
-    sheet: plan.sheet,
-    overview: plan.overview,
-    printHint: plan.printHint,
-    glueHint: plan.glueHint,
-    decimalSeparator: plan.decimalSeparator,
-  };
   try {
-    await savePlan(current.id, variant, { format, sheetingMm, labels, fileName: `${current.name} ${plan.fileNames[format]}` });
+    await savePlan(current.id, variant, { format, sheetingMm, language, modelName: current.name, fileName: `${current.name} ${plan.fileNames[format]}` });
   } catch (error) {
     await tell(problemOf(error));
   }

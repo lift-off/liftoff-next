@@ -1,23 +1,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod airfoils;
-mod calculation;
 mod commands;
 mod documents;
 mod menu;
 mod old_liftoff;
 mod own_models;
-mod panel_break;
-mod plan;
 mod recent;
-mod samples;
 mod settings;
-mod suggestions;
-mod sweep;
-mod test_flight;
 mod trash_can;
 mod updates;
-mod wind_tunnel;
 mod windows;
 mod wing_designer;
 

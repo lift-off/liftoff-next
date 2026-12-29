@@ -15,27 +15,29 @@ use liftoff_adapters::airfoil_library::{
 use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Polar, Section, Variant};
 use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::units::Millimeters;
+use liftoff_use_cases::calculation::{self, DesignResult};
+use liftoff_use_cases::model_files::{MODEL_EXTENSION, OLD_MODEL_EXTENSION, write_file};
+use liftoff_use_cases::plan::PlanRequest;
+use liftoff_use_cases::test_flight::{self, TestFlightResult};
+use liftoff_use_cases::{panel_break, samples, wind_tunnel};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
 use crate::airfoils::{self, AirfoilDetails, AirfoilSearch, ThicknessRange};
-use crate::calculation::{self, DesignResult};
 use crate::documents::{
-    AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, KnownTables, MODEL_EXTENSION,
-    OLD_MODEL_EXTENSION, OpenModel, file_name, write_file,
+    AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, KnownTables, OpenModel,
+    file_name,
 };
+use crate::menu;
 use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView, OwnAirfoilView};
 use crate::own_models::{self, OwnModel};
-use crate::plan::PlanRequest;
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
-use crate::test_flight::{self, TestFlightResult};
 use crate::trash_can::DeletedFile;
 use crate::updates::{self, AvailableUpdate, UpdateProblem};
 use crate::windows::{self, SmallWindow};
 use crate::wing_designer::{self, Surface};
-use crate::{menu, panel_break, samples, wind_tunnel};
 
 pub struct AppState {
     documents: Mutex<Documents>,
@@ -758,6 +760,15 @@ pub fn export_to_wing_designer(
     Ok(true)
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanToSave {
+    #[serde(flatten)]
+    request: PlanRequest,
+    /// Without the extension.
+    file_name: String,
+}
+
 /// Writes the right half in full size. False if the user cancels.
 #[tauri::command(async)]
 pub fn save_plan(
@@ -765,14 +776,14 @@ pub fn save_plan(
     state: State<AppState>,
     id: DocumentId,
     variant: Variant,
-    plan: PlanRequest,
+    plan: PlanToSave,
 ) -> Result<bool, FileProblem> {
     let content = {
         let documents = state.documents();
         let find = |name: &str| documents.airfoil(id, name).map(|a| a.coordinates);
-        plan.content(variant, find)?
+        plan.request.content(variant, find)?
     };
-    let extension = plan.format.extension();
+    let extension = plan.request.format.extension();
     let dialog = app.dialog().file();
     let dialog = dialog
         .add_filter(extension.to_uppercase(), &[extension])

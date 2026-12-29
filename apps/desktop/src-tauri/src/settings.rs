@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::{fs, io};
 
 use liftoff_adapters::liftoff_file::CalculationMode;
+use liftoff_use_cases::model_files::write_file;
 use serde::{Deserialize, Serialize};
 
-use crate::documents::write_file;
 use crate::updates::UpdateSettings;
 
 /// Liftoff makes this folder in the one that the user chooses. So it never searches a large folder

@@ -18,22 +18,22 @@ use crate::suggestions::{Suggestions, renew_suggestions};
 #[serde(rename_all = "camelCase")]
 pub struct DesignResult {
     /// The results already count with these.
-    suggestions: Suggestions,
+    pub suggestions: Suggestions,
     #[serde(skip_serializing_if = "Option::is_none")]
-    overview: Option<Overview>,
+    pub overview: Option<Overview>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    details: Option<Details>,
+    pub details: Option<Details>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    stability: Option<Stability>,
+    pub stability: Option<Stability>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    performance: Option<PerformanceResult>,
+    pub performance: Option<PerformanceResult>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    problem: Option<Problem>,
+    pub problem: Option<Problem>,
     /// Needs neither airfoils nor a tail, so it has its own problem.
     #[serde(skip_serializing_if = "Option::is_none")]
-    spar: Option<SparResult>,
+    pub spar: Option<SparResult>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    spar_problem: Option<Problem>,
+    pub spar_problem: Option<Problem>,
 }
 
 /// To compare two calculations of a model.
@@ -46,7 +46,7 @@ pub struct KeyFigures {
     pub best_glide_ratio: Option<f64>,
     /// Why a figure is missing.
     #[serde(skip_serializing_if = "Option::is_none")]
-    problem: Option<Problem>,
+    pub problem: Option<Problem>,
 }
 
 impl DesignResult {
@@ -64,19 +64,19 @@ impl DesignResult {
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Overview {
+pub struct Overview {
     #[serde(skip_serializing_if = "Option::is_none")]
-    mass_g: Option<f64>,
+    pub mass_g: Option<f64>,
     /// Leaves out the usual mass of such a wing.
     #[serde(skip_serializing_if = "Option::is_none")]
-    mass_without_wing_g: Option<f64>,
+    pub mass_without_wing_g: Option<f64>,
     /// A rule of thumb for this wing loading.
     #[serde(skip_serializing_if = "Option::is_none")]
-    usual_airfoil_thickness_percent: Option<f64>,
-    area_dm2: f64,
-    aspect_ratio: f64,
+    pub usual_airfoil_thickness_percent: Option<f64>,
+    pub area_dm2: f64,
+    pub aspect_ratio: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
-    best_glide_ratio: Option<BestGlideRatio>,
+    pub best_glide_ratio: Option<BestGlideRatio>,
 }
 
 impl From<design::Overview> for Overview {
@@ -96,75 +96,75 @@ impl From<design::Overview> for Overview {
 /// Only the reports show these. All positions and tail sizes assume a straight quarter-chord line.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Details {
-    root_airfoil: AirfoilResult,
-    tip_airfoil: AirfoilResult,
-    mean_chord_mm: f64,
-    area_bisecting_chord_mm: f64,
-    area_bisecting_position_mm: f64,
-    effective_taper_ratio: f64,
-    zero_lift_moment_coefficient: f64,
-    fai_wing_loading_g_per_dm2: f64,
-    neutral_point_mm: f64,
-    center_of_gravity_mm: f64,
-    static_margin_mm: f64,
-    recommended_static_margin_percent: f64,
-    tail_arm_mm: f64,
-    tail_area_dm2: f64,
-    tail_area_percent_of_wing: f64,
-    tail_wingspan_mm: f64,
-    tail_mean_chord_mm: f64,
-    vertical_tail_area_dm2: f64,
-    horizontal_tail_volume_coefficient: f64,
-    thies_yaw_stability_factor: f64,
+pub struct Details {
+    pub root_airfoil: AirfoilResult,
+    pub tip_airfoil: AirfoilResult,
+    pub mean_chord_mm: f64,
+    pub area_bisecting_chord_mm: f64,
+    pub area_bisecting_position_mm: f64,
+    pub effective_taper_ratio: f64,
+    pub zero_lift_moment_coefficient: f64,
+    pub fai_wing_loading_g_per_dm2: f64,
+    pub neutral_point_mm: f64,
+    pub center_of_gravity_mm: f64,
+    pub static_margin_mm: f64,
+    pub recommended_static_margin_percent: f64,
+    pub tail_arm_mm: f64,
+    pub tail_area_dm2: f64,
+    pub tail_area_percent_of_wing: f64,
+    pub tail_wingspan_mm: f64,
+    pub tail_mean_chord_mm: f64,
+    pub vertical_tail_area_dm2: f64,
+    pub horizontal_tail_volume_coefficient: f64,
+    pub thies_yaw_stability_factor: f64,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct AirfoilResult {
-    name: String,
-    zero_lift_angle_degrees: f64,
-    zero_lift_moment_coefficient: f64,
+pub struct AirfoilResult {
+    pub name: String,
+    pub zero_lift_angle_degrees: f64,
+    pub zero_lift_moment_coefficient: f64,
 }
 
 /// Positions are behind the leading edge of the wing root.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Stability {
+pub struct Stability {
     /// At the entered lift coefficient.
-    centers_of_gravity_mm: CentersOfGravity,
-    neutral_point_mm: f64,
-    althaus_mm: f64,
-    perseke_mm: f64,
-    schenk_mm: f64,
-    mean_aerodynamic_chord_mm: f64,
-    tail_arm_mm: f64,
-    wing_aerodynamic_center_mm: f64,
+    pub centers_of_gravity_mm: CentersOfGravity,
+    pub neutral_point_mm: f64,
+    pub althaus_mm: f64,
+    pub perseke_mm: f64,
+    pub schenk_mm: f64,
+    pub mean_aerodynamic_chord_mm: f64,
+    pub tail_arm_mm: f64,
+    pub wing_aerodynamic_center_mm: f64,
     /// Behind the leading edge of the tail root.
-    tail_aerodynamic_center_mm: f64,
-    tail_area_dm2: f64,
-    tail_aspect_ratio: f64,
-    tail_mean_aerodynamic_chord_mm: f64,
+    pub tail_aerodynamic_center_mm: f64,
+    pub tail_area_dm2: f64,
+    pub tail_aspect_ratio: f64,
+    pub tail_mean_aerodynamic_chord_mm: f64,
     /// For the entered range of lift coefficients.
-    range: Vec<StabilityAtLift>,
+    pub range: Vec<StabilityAtLift>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct StabilityAtLift {
-    lift_coefficient: f64,
-    center_of_pressure_mm: f64,
-    centers_of_gravity_mm: CentersOfGravity,
+pub struct StabilityAtLift {
+    pub lift_coefficient: f64,
+    pub center_of_pressure_mm: f64,
+    pub centers_of_gravity_mm: CentersOfGravity,
     /// Known only in steps of 0.1.
     #[serde(skip_serializing_if = "Option::is_none")]
-    decalage_degrees: Option<f64>,
+    pub decalage_degrees: Option<f64>,
 }
 
 #[derive(Debug, Serialize)]
-struct CentersOfGravity {
-    safe: f64,
-    glide: f64,
-    speed: f64,
+pub struct CentersOfGravity {
+    pub safe: f64,
+    pub glide: f64,
+    pub speed: f64,
 }
 
 impl From<&CenterOfGravityAtLift> for CentersOfGravity {
@@ -179,84 +179,84 @@ impl From<&CenterOfGravityAtLift> for CentersOfGravity {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct PerformanceResult {
-    points: Vec<PointResult>,
-    allround_index: f64,
-    thermal_index: f64,
-    speed_index: f64,
+pub struct PerformanceResult {
+    pub points: Vec<PointResult>,
+    pub allround_index: f64,
+    pub thermal_index: f64,
+    pub speed_index: f64,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct PointResult {
-    lift_coefficient: f64,
-    speed_m_per_s: f64,
+pub struct PointResult {
+    pub lift_coefficient: f64,
+    pub speed_m_per_s: f64,
     /// At the chord that halves the area.
-    reynolds: f64,
-    reynolds_at_root: f64,
-    reynolds_at_tip: f64,
-    profile_drag_coefficient: f64,
-    induced_drag_coefficient: f64,
+    pub reynolds: f64,
+    pub reynolds_at_root: f64,
+    pub reynolds_at_tip: f64,
+    pub profile_drag_coefficient: f64,
+    pub induced_drag_coefficient: f64,
     /// Fuselage, interference and horizontal tail.
-    other_drag_coefficient: f64,
-    drag_coefficient: f64,
-    glide_ratio: f64,
-    sink_rate_m_per_s: f64,
-    decalage_degrees: f64,
+    pub other_drag_coefficient: f64,
+    pub drag_coefficient: f64,
+    pub glide_ratio: f64,
+    pub sink_rate_m_per_s: f64,
+    pub decalage_degrees: f64,
     /// Assumes a straight quarter-chord line.
-    center_of_gravity_mm: f64,
-    is_uncertain: bool,
+    pub center_of_gravity_mm: f64,
+    pub is_uncertain: bool,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct SparResult {
-    max_lift_n: f64,
-    stations: Vec<StationResult>,
+pub struct SparResult {
+    pub max_lift_n: f64,
+    pub stations: Vec<StationResult>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct StationResult {
-    position_mm: f64,
-    spar_width_mm: f64,
-    airfoil_thickness_mm: f64,
-    section_modulus_mm3: f64,
-    shear_area_mm2: f64,
-    spar_cap_height_mm: f64,
-    shear_web_height_mm: f64,
-    shear_web_thickness_mm: f64,
-    roving_count: u32,
-    bending_moment_nm: f64,
-    shear_force_n: f64,
-    core_shear_capacity_n: f64,
-    wing_joiner: JoinerResult,
+pub struct StationResult {
+    pub position_mm: f64,
+    pub spar_width_mm: f64,
+    pub airfoil_thickness_mm: f64,
+    pub section_modulus_mm3: f64,
+    pub shear_area_mm2: f64,
+    pub spar_cap_height_mm: f64,
+    pub shear_web_height_mm: f64,
+    pub shear_web_thickness_mm: f64,
+    pub roving_count: u32,
+    pub bending_moment_nm: f64,
+    pub shear_force_n: f64,
+    pub core_shear_capacity_n: f64,
+    pub wing_joiner: JoinerResult,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct JoinerResult {
-    carbon: RodResult,
-    glass: RodResult,
-    steel: RodResult,
-    max_width_mm: f64,
-    max_height_mm: f64,
+pub struct JoinerResult {
+    pub carbon: RodResult,
+    pub glass: RodResult,
+    pub steel: RodResult,
+    pub max_width_mm: f64,
+    pub max_height_mm: f64,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct RodResult {
+pub struct RodResult {
     /// Width or diameter.
     #[serde(skip_serializing_if = "Option::is_none")]
-    size_mm: Option<f64>,
-    fits: bool,
+    pub size_mm: Option<f64>,
+    pub fits: bool,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct BestGlideRatio {
-    value: f64,
-    is_uncertain: bool,
+pub struct BestGlideRatio {
+    pub value: f64,
+    pub is_uncertain: bool,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -522,26 +522,15 @@ fn best_glide_ratio(points: &[PerformancePoint]) -> Option<BestGlideRatio> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::documents::OpenModel;
-    use crate::documents::tests::test_documents;
     use crate::samples;
+    use crate::test_support::first_variant;
 
     const MODE: CalculationMode = CalculationMode::Modern;
 
     /// The samples with their airfoils.
     fn sample_variants() -> Vec<(Variant, AirfoilCharacteristicsByName)> {
-        let mut documents = test_documents();
-        samples::files()
-            .into_iter()
-            .map(|file| {
-                let OpenModel {
-                    id, mut variants, ..
-                } = documents.open_unsaved(file);
-                let variant = variants.swap_remove(0);
-                let airfoils = documents.characteristics(id, &variant).unwrap().clone();
-                (variant, airfoils)
-            })
-            .collect()
+        let files = samples::files().into_iter();
+        files.map(|file| first_variant(file, MODE)).collect()
     }
 
     #[test]
@@ -648,12 +637,8 @@ mod tests {
 
     #[test]
     fn a_new_model_has_all_flight_results() {
-        let mut documents = test_documents();
-        let model = documents.open_unsaved(samples::new_model("New".to_owned()));
-        assert!(model.missing_airfoils.is_empty());
-        let variant = &model.variants[0];
-        let airfoils = documents.characteristics(model.id, variant).unwrap();
-        let result = design_model(variant, airfoils, MODE);
+        let (variant, airfoils) = first_variant(samples::new_model("New".to_owned()), MODE);
+        let result = design_model(&variant, &airfoils, MODE);
         assert_eq!(result.problem, None);
         let stability = result.stability.unwrap();
         assert!(stability.centers_of_gravity_mm.safe < stability.neutral_point_mm);
@@ -682,12 +667,8 @@ mod tests {
     #[test]
     fn the_classic_mode_gives_other_results() {
         let glide_ratio = |mode| {
-            let mut documents = test_documents();
-            documents.set_default_mode(mode);
-            let model = documents.open_unsaved(samples::files().swap_remove(0));
-            let variant = &model.variants[0];
-            let airfoils = documents.characteristics(model.id, variant).unwrap();
-            let result = design_model(variant, airfoils, mode);
+            let (variant, airfoils) = first_variant(samples::files().swap_remove(0), mode);
+            let result = design_model(&variant, &airfoils, mode);
             assert_eq!(result.problem, None);
             result.overview.unwrap().best_glide_ratio.unwrap().value
         };

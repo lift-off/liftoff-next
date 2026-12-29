@@ -6,14 +6,15 @@ use std::{env, fs};
 use liftoff_adapters::airfoil_library::{AirfoilLibrary, OwnAirfoil};
 use liftoff_adapters::liftoff_file::{ModelFile, Variant};
 use liftoff_core::model::CalculationMode;
+use liftoff_use_cases::calculation::{KeyFigures, design_model};
+use liftoff_use_cases::model_files::{
+    OLD_AIRFOIL_EXTENSION, OLD_MODEL_EXTENSION, OldAirfoils, file_characteristics, has_extension,
+    missing_airfoils, read_old_model,
+};
+use liftoff_use_cases::sweep::fill_missing_offsets;
 use serde::Serialize;
 
-use crate::calculation::{KeyFigures, design_model};
-use crate::documents::{
-    FailedFile, FileProblem, OLD_AIRFOIL_EXTENSION, OLD_MODEL_EXTENSION, OldAirfoils,
-    file_characteristics, has_extension, missing_airfoils, place_in, read_old_model,
-};
-use crate::sweep::fill_missing_offsets;
+use crate::documents::{FailedFile, FileProblem, place_in};
 
 /// Enough for a copy of both old folders. Keeps the search short if the user chooses a large
 /// folder.
@@ -87,7 +88,7 @@ impl OldLiftoff {
         let mut failed = Vec::new();
         for path in files.models {
             let content = fs::read(&path).map_err(FileProblem::from);
-            match content.and_then(|c| read_old_model(&path, &c, &airfoils, library)) {
+            match content.and_then(|c| Ok(read_old_model(&path, &c, &airfoils, library)?)) {
                 Ok(old) => {
                     views.push(OldModelView::new(old.file, library, target));
                     models.push(path);
@@ -210,9 +211,11 @@ fn collect(folder: &Path, depth: u32, files: &mut Files) {
 mod tests {
     use liftoff_adapters::airfoil_library::own_airfoils;
 
+    use liftoff_use_cases::model_files::airfoil_names;
+
     use super::*;
+    use crate::documents::Documents;
     use crate::documents::tests::{TestFolder, folders, old_models};
-    use crate::documents::{Documents, airfoil_names};
 
     const LABEL: &str = "own version";
 

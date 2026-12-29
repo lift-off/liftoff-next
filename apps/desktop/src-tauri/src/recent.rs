@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-use crate::documents::write_file;
+use liftoff_use_cases::model_files::write_file;
 
 const MAX_MODELS: usize = 10;
 

@@ -22,6 +22,7 @@ Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md
 | [`core`](core) | Calculation, without user interface and files |
 | [`airfoil-analysis`](airfoil-analysis) | Computes airfoil polars |
 | [`adapters`](adapters) | File formats and airfoil library |
+| [`use-cases`](use-cases) | What the apps and the command line share |
 | [`cli`](cli) | Command line, so far only for airfoils |
 | [`apps/desktop`](apps/desktop) | Desktop app |
 | [`help`](help) | Help texts of the app, in German and English |

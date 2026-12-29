@@ -46,7 +46,7 @@ An arrow means "depends on". All arrows point to the core.
 - Structure by use case, not by technical layer: design, neutral point, spar, wing joiner, airfoils, comparison.
 - Calls into the core are few and coarse: model in, result out.
 - Calculating never changes the input. The old code did that.
-- Logic, drawings and texts live in shared code, so that the UIs do not drift apart.
+- Logic, drawings and texts live in shared code, so that the UIs do not drift apart. `use-cases` puts core, adapters and airfoil analysis together. The apps and the command line add only their own surface.
 
 ## Repository layout
 
@@ -57,6 +57,7 @@ Proposed. One repository for everything.
 | `core` | Domain model, calculation, use cases |
 | `airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
 | `adapters` | File formats, airfoil library, export |
+| `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
 | `cli` | Command line |
 | `apps/desktop` | User interface for the desktop. `apps/ios` and `apps/android` come later |
 | `help` | Help texts in German and English |
@@ -115,7 +116,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - Decided: the sidebar is always there, except on the welcome page. "Models" is at the top, the views and reports of the open model follow. The airfoils belong to no model, so they stay at the bottom. Without an open model they show the library, and nothing can be put into a wing.
 - Each card of the models page has a menu to rename, copy and delete the model, also with a right click. Copying saves a new file in the same folder. Renaming saves the model at once, unless it has other unsaved changes.
 - Decided: a toolbar holds only the main action of its page and the help. Rare actions are in the menu. Content opens with a click on its card.
-- "New model" starts with a few inputs from `samples/new-model.liftoff`. Everything else is a suggestion.
+- "New model" starts with a few inputs from `use-cases/samples/new-model.liftoff`. Everything else is a suggestion.
 - The first view of a model is the quick design. It has the few inputs of a rough design, then the results, and below them one card per next step. The cards say what is rough, decided or missing.
 - One dialog holds the descriptions of the model and its variants, and adds, copies, renames and deletes variants. Nothing changes until the user confirms. A deleted variant cannot be undone, all else can. A new variant starts like a new model.
 - Decided: a page compares the variants of a model, one column per variant, with inputs and results by topic. The user chooses the variants and can hide identical values. Two values are identical if they look the same after rounding. Breaks are compared by their order from the root. The printed comparison stays short.

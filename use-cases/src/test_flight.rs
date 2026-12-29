@@ -36,55 +36,55 @@ pub enum StartMode {
 #[serde(rename_all = "camelCase")]
 pub struct TestFlightResult {
     #[serde(skip_serializing_if = "Option::is_none")]
-    flight: Option<FlightResult>,
+    pub flight: Option<FlightResult>,
     /// The same center of gravity with the fitting decalage. Missing if there is none.
     #[serde(skip_serializing_if = "Option::is_none")]
-    fitting: Option<FittingResult>,
+    pub fitting: Option<FittingResult>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    problem: Option<Problem>,
+    pub problem: Option<Problem>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct FlightResult {
-    decalage_degrees: f64,
-    verdict: VerdictResult,
-    is_crash: bool,
-    static_margin_percent: f64,
+pub struct FlightResult {
+    pub decalage_degrees: f64,
+    pub verdict: VerdictResult,
+    pub is_crash: bool,
+    pub static_margin_percent: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
-    trim: Option<TrimResult>,
-    points: Vec<PointResult>,
+    pub trim: Option<TrimResult>,
+    pub points: Vec<PointResult>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct FittingResult {
-    decalage_degrees: f64,
-    points: Vec<PointResult>,
+pub struct FittingResult {
+    pub decalage_degrees: f64,
+    pub points: Vec<PointResult>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct TrimResult {
-    lift_coefficient: f64,
-    speed_m_per_s: f64,
-    glide_ratio: f64,
-    sink_rate_m_per_s: f64,
+pub struct TrimResult {
+    pub lift_coefficient: f64,
+    pub speed_m_per_s: f64,
+    pub glide_ratio: f64,
+    pub sink_rate_m_per_s: f64,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct PointResult {
-    time_s: f64,
-    distance_m: f64,
-    height_m: f64,
-    pitch_degrees: f64,
-    is_stalled: bool,
+pub struct PointResult {
+    pub time_s: f64,
+    pub distance_m: f64,
+    pub height_m: f64,
+    pub pitch_degrees: f64,
+    pub is_stalled: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum VerdictResult {
+pub enum VerdictResult {
     Unstable,
     DivesIn,
     Stalls,
@@ -212,8 +212,8 @@ mod tests {
     use liftoff_adapters::liftoff_file::ModelFile;
     use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 
-    use crate::documents::file_characteristics;
-    use crate::documents::tests::library;
+    use crate::model_files::file_characteristics;
+    use crate::test_support::library;
     use crate::{samples, wind_tunnel};
 
     const MODE: CalculationMode = CalculationMode::Modern;
