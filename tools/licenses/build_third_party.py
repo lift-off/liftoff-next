@@ -1,6 +1,6 @@
-"""Collects the licenses of all Rust crates in the desktop app.
+"""Collects the licenses of all Rust crates in the apps.
 
-Writes apps/desktop/src-tauri/THIRD-PARTY.txt. Run it after every change of the dependencies:
+Writes one THIRD-PARTY.txt per app. Run it after every change of the dependencies:
 
     python3 tools/licenses/build_third_party.py
 """
@@ -12,8 +12,11 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET = ROOT / "apps/desktop/src-tauri/THIRD-PARTY.txt"
-PLATFORMS = ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
+APPS = [
+    ("liftoff-desktop", ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"],
+     ROOT / "apps/desktop/src-tauri/THIRD-PARTY.txt"),
+    ("liftoff-mobile", ["aarch64-apple-ios"], ROOT / "apps/ios/Liftoff/THIRD-PARTY.txt"),
+]
 LICENSE_FILE = re.compile(r"(licen[sc]e|copying|copyright|unlicense)", re.IGNORECASE)
 RULE = "=" * 78
 MIT = """\
@@ -40,11 +43,11 @@ def run(*command):
     return subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
-def shipped_crates():
+def shipped_crates(package, platforms):
     """Name and version of every crate that ends up in the app. Build tools are not in it."""
     crates = set()
-    for platform in PLATFORMS:
-        tree = run("cargo", "tree", "--locked", "-p", "liftoff-desktop", "-e", "normal",
+    for platform in platforms:
+        tree = run("cargo", "tree", "--locked", "-p", package, "-e", "normal",
                    "--target", platform, "--prefix", "none", "--format", "{p}")
         crates |= {tuple(line.split()[:2]) for line in tree.splitlines() if line}
     return crates
@@ -61,9 +64,8 @@ def text_of(path):
     return "\n".join(line.rstrip() for line in lines).strip()
 
 
-def main():
-    metadata = json.loads(run("cargo", "metadata", "--locked", "--format-version", "1"))
-    shipped = shipped_crates()
+def write_licenses(metadata, app, platforms, target):
+    shipped = shipped_crates(app, platforms)
     under_apache, by_text, notices, missing = [], defaultdict(list), [], []
     apache_text = text_of(ROOT / "LICENSE")
     for package in sorted(metadata["packages"], key=lambda p: (p["name"], p["version"])):
@@ -99,8 +101,14 @@ def main():
     if missing:
         parts.append("These libraries name their license but do not contain its text. The texts of the\n"
                      "other licenses are above, this is the MIT License:\n\n" + "\n".join(missing) + "\n\n" + MIT)
-    TARGET.write_text(f"\n\n{RULE}\n\n".join(parts) + "\n", encoding="utf-8")
-    print(f"{len(under_apache)} under Apache, {len(by_text)} other texts, {len(notices)} notices, no text: {missing}")
+    target.write_text(f"\n\n{RULE}\n\n".join(parts) + "\n", encoding="utf-8")
+    print(f"{app}: {len(under_apache)} under Apache, {len(by_text)} other texts, {len(notices)} notices, no text: {missing}")
+
+
+def main():
+    metadata = json.loads(run("cargo", "metadata", "--locked", "--format-version", "1"))
+    for app, platforms, target in APPS:
+        write_licenses(metadata, app, platforms, target)
 
 
 main()

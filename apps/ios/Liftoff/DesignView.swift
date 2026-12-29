@@ -1,0 +1,179 @@
+import SwiftUI
+
+/// The inputs of the model with the most important results.
+struct DesignView: View {
+    let model: ModelContext
+
+    @State private var sheet: Sheet?
+
+    private enum Sheet: Identifiable, Hashable {
+        case wingAirfoil, section(Int), tail
+
+        var id: Self { self }
+    }
+
+    private var design: DesignInputs { model.variant.design }
+    private var complete: Variant { model.results.complete }
+
+    var body: some View {
+        DrawingAndValues {
+            TurnableModel(solid: model.results.solid)
+        } values: {
+            Form {
+                if let problem = model.result.problem {
+                    ProblemRow(problem)
+                }
+                if !model.results.missingAirfoils.isEmpty {
+                    ProblemRow(text: String(localized: "These airfoils are missing: \(model.results.missingAirfoils.formatted()). Replace them with others."))
+                }
+                results
+                size
+                wing
+                tail
+                more
+            }
+        }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .wingAirfoil:
+                AirfoilPicker(model: model, selected: model.variant.airfoilNames.first) { name in
+                    let thickness = model.file.airfoilThicknessPercent(name: name)
+                    model.variant.useAirfoil(name, thicknessPercent: thickness?.rounded(toDecimals: 1))
+                }
+            case .section(let index): SectionView(model: model, index: index)
+            case .tail: TailView(model: model)
+            }
+        }
+    }
+
+    private var results: some View {
+        Section {
+            let overview = model.result.overview
+            ResultRow(term: .mass, value: overview?.massG.text(unit: "g") ?? "–")
+            ResultRow(term: .area, value: overview?.areaDm2.text(1, unit: "dm²") ?? "–")
+            ResultRow(term: .bestGlideRatio, value: bestGlideRatio)
+        }
+    }
+
+    private var bestGlideRatio: String {
+        guard let best = model.result.overview?.bestGlideRatio else { return "–" }
+        return best.isUncertain ? String(localized: "at least \(best.value.text(1))") : best.value.text(1)
+    }
+
+    private var size: some View {
+        Section("Size and weight") {
+            NumberRow(term: .wingspan, unit: "mm", step: 50, range: Limits.wingspanMm, value: wingspanMm(variant: model.variant)) {
+                model.variant = withWingspan(variant: model.variant, wingspanMm: $0)
+            }
+            NumberRow(term: .aspectRatio, step: 0.5, decimals: 1, range: Limits.aspectRatio, value: model.variant.aspectRatio) {
+                model.variant = withAspectRatio(variant: model.variant, aspectRatio: $0)
+            }
+            NumberRow(term: .massWithoutWing, unit: "g", step: 50, range: Limits.massWithoutWingG, value: massWithoutWingG) {
+                model.variant.enterMassWithoutWing($0)
+            }
+            NumberRow(
+                term: .wingLoading, unit: "g/dm²", decimals: 1, range: Limits.wingLoadingGPerDm2, value: complete.design.wingLoadingGPerDm2,
+                suggestion: .init(isUsed: design.wingLoadingGPerDm2 == nil) {
+                    model.variant.enterMassWithoutWing(max(Limits.massWithoutWingG.lowerBound, massWithoutWingG ?? 0))
+                }
+            ) {
+                model.variant.enterWingLoading($0)
+            }
+        }
+    }
+
+    /// Follows from the wing loading if the user entered that one.
+    private var massWithoutWingG: Double? {
+        design.wingLoadingGPerDm2 == nil ? design.massWithoutWingG : model.result.overview?.massWithoutWingG?.rounded()
+    }
+
+    private var wing: some View {
+        Section {
+            Button {
+                sheet = .wingAirfoil
+            } label: {
+                OpenRow(title: Term.airfoil.name, value: airfoilText)
+            }
+            let sections = complete.wing.sections
+            ForEach(sections.indices, id: \.self) { index in
+                Button {
+                    sheet = .section(index)
+                } label: {
+                    OpenRow(title: sectionName(index, of: sections.count), value: sectionText(sections[index], index: index))
+                }
+            }
+            Button("Insert Break", systemImage: "plus") { model.variant = withPanelBreak(variant: model.variant) }
+        } header: {
+            Text("Wing")
+        }
+    }
+
+    private var airfoilText: String {
+        let names = model.variant.airfoilNames
+        return names.isEmpty ? String(localized: "Choose…") : names.joined(separator: " / ")
+    }
+
+    private func sectionText(_ section: WingSection, index: Int) -> String {
+        let chord = section.chordMm.text(unit: "mm")
+        return index == 0 ? chord : String(localized: "\(chord) at \(section.positionMm.text())")
+    }
+
+    private var tail: some View {
+        Section {
+            Button {
+                sheet = .tail
+            } label: {
+                OpenRow(title: String(localized: "Horizontal tail"), value: tailText)
+            }
+        } footer: {
+            if model.variant.horizontalTail == nil {
+                Text("Suggestion. The tail follows the other values. As soon as you change it, it stays as it is.")
+            }
+        }
+    }
+
+    private var tailText: String {
+        guard let sections = complete.horizontalTail?.sections, let root = sections.first, let tip = sections.last else { return "–" }
+        return "\((2 * tip.positionMm).text()) × \(root.chordMm.text(unit: "mm"))"
+    }
+
+    private var more: some View {
+        Section("More values") {
+            NumberRow(
+                term: .staticMargin, unit: "%", decimals: 1, range: Limits.staticMarginPercent, value: complete.design.staticMarginPercent,
+                suggestion: .init(isUsed: design.staticMarginPercent == nil) { model.variant.design.staticMarginPercent = nil }
+            ) {
+                model.variant.design.staticMarginPercent = $0
+            }
+            NumberRow(term: .liftCoefficient, step: 0.1, decimals: 2, range: Limits.liftCoefficient, value: design.liftCoefficient) {
+                model.variant.design.liftCoefficient = $0
+            }
+            // The arm only sets the place and size of the suggested tail.
+            if model.variant.horizontalTail == nil {
+                NumberRow(
+                    term: .tailArm, unit: "mm", step: 10, range: Limits.tailArmMm,
+                    value: design.tailArmMm ?? model.result.details?.tailArmMm.rounded(),
+                    suggestion: .init(isUsed: design.tailArmMm == nil) { model.variant.design.tailArmMm = nil }
+                ) {
+                    model.variant.design.tailArmMm = $0
+                }
+            }
+        }
+    }
+}
+
+/// A row that opens more values.
+struct OpenRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title).foregroundStyle(Color.primary)
+            Spacer()
+            Text(value).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .contentShape(.rect)
+    }
+}

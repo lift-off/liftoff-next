@@ -4,7 +4,7 @@
 
 Design software for model gliders. Enter the wing and tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner. In a test flight on the screen you see whether center of gravity and decalage fit. It saves the plan in full size: as PDF for a plotter, a copy shop or A4 sheets, as airfoil templates, and as DXF for CAD programs, laser cutters and mills.
 
-This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS and Linux. iOS and Android come later. It works offline, needs no account and is free.
+This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS and Linux. Apps for iOS and Android are not released yet. It works offline, needs no account and is free.
 
 **Status:** beta. The downloads are under [Releases](https://github.com/lift-off/liftoff-next/releases). The [old version](https://github.com/lift-off/liftoff) still works on Windows.
 
@@ -24,7 +24,9 @@ Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md
 | [`adapters`](adapters) | File formats and airfoil library |
 | [`use-cases`](use-cases) | What the apps and the command line share |
 | [`cli`](cli) | Command line, so far only for airfoils |
+| [`mobile`](mobile) | Connects the Rust code with the apps on phones and tablets |
 | [`apps/desktop`](apps/desktop) | Desktop app |
+| [`apps/ios`](apps/ios) | App for iPhone and iPad, not released yet |
 | [`help`](help) | Help texts of the app, in German and English |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
 | [`tools`](tools) | Scripts for airfoils, licenses, releases and the website |
@@ -38,6 +40,10 @@ It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer
 ```sh
 npm start --prefix apps/desktop
 ```
+
+## Start the iOS app from the source
+
+It needs a Mac with Xcode 27 and [Rust](https://rustup.rs). Open `apps/ios/Liftoff.xcodeproj` and run the scheme Liftoff in a simulator. The first build takes a few minutes, because it also builds the Rust code. For a real device, choose your own team under Signing & Capabilities.
 
 No experienced model builder has checked all results yet. Compare them with a proven model before you build.
 

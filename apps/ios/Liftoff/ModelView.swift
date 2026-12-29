@@ -1,0 +1,167 @@
+import SwiftUI
+
+/// What Liftoff calculates for the shown variant.
+struct Results {
+    let calculation: Calculation
+    let solid: Solid
+    let missingAirfoils: [String]
+
+    var result: DesignResult { calculation.result }
+    /// With all suggestions filled in.
+    var complete: Variant { calculation.complete }
+}
+
+/// What the tabs of a model share.
+struct ModelContext {
+    let file: OpenModel
+    @Binding var variant: Variant
+    @Binding var level: StabilityLevel
+    let mode: CalculationMode
+    let results: Results
+
+    var result: DesignResult { results.result }
+}
+
+struct ModelView: View {
+    @Binding var document: ModelDocument
+
+    @Environment(\.undoManager) private var undoManager
+    @State private var variantId: String?
+    @State private var level = StabilityLevel.safe
+    @State private var results: Results?
+    @State private var tab = ModelTab.design
+    @State private var sheet: Sheet?
+    @State private var importNotes: [ImportNote] = []
+
+    private enum Sheet: Identifiable {
+        case details, about
+
+        var id: Self { self }
+    }
+
+    private struct Question: Equatable {
+        let variant: Variant
+        let mode: CalculationMode
+    }
+
+    private var mode: CalculationMode { document.inputs.calculationMode ?? .modern }
+
+    private var variantIndex: Int {
+        document.inputs.variants.firstIndex { $0.id == variantId } ?? 0
+    }
+
+    var body: some View {
+        content
+            .task(id: Question(variant: document.inputs.variants[variantIndex], mode: mode)) {
+                let calculated = await Self.calculate(document.file, document.inputs.variants[variantIndex], mode)
+                if !Task.isCancelled { results = calculated }
+            }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) { menu }
+            }
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case .details: ModelDetailsView(inputs: $document.inputs, variantId: $variantId)
+                case .about: AboutView()
+                }
+            }
+            .alert("Please check the imported model", isPresented: .init { !importNotes.isEmpty } set: { if !$0 { importNotes = [] } }) {
+            } message: {
+                Text(importNotes.map(\.text).joined(separator: "\n\n"))
+            }
+            .onAppear {
+                importNotes = ImportNotes.unread
+                ImportNotes.unread = []
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+                (note.object as? UITextField)?.selectAll(nil)
+            }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let results {
+            let context = ModelContext(
+                file: document.file,
+                variant: $document.inputs.variants[variantIndex],
+                level: $level,
+                mode: mode,
+                results: results
+            )
+            TabView(selection: $tab) {
+                Tab("Design", systemImage: "ruler", value: .design) { DesignView(model: context) }
+                Tab("Balance", systemImage: "scalemass", value: .balance) { BalanceView(model: context) }
+                Tab("Performance", systemImage: "chart.xyaxis.line", value: .performance) { PerformanceView(model: context) }
+                Tab("Test Flight", systemImage: "paperplane", value: .testFlight) {
+                    TestFlightView(model: context, isShown: tab == .testFlight)
+                }
+                Tab("Spar", systemImage: "square.split.1x2", value: .spar) { SparView(model: context) }
+            }
+        } else {
+            ProgressView()
+        }
+    }
+
+    private var menu: some View {
+        Menu("Model", systemImage: "ellipsis.circle") {
+            Picker("Variant", selection: Binding { document.inputs.variants[variantIndex].id } set: { variantId = $0 }) {
+                ForEach(document.inputs.variants, id: \.id) { Text($0.name).tag($0.id) }
+            }
+            Button("Model and Variants…", systemImage: "square.stack") { sheet = .details }
+            Divider()
+            Button("Undo", systemImage: "arrow.uturn.backward") { undoManager?.undo() }
+            Button("Redo", systemImage: "arrow.uturn.forward") { undoManager?.redo() }
+            Divider()
+            Button("About Liftoff", systemImage: "info.circle") { sheet = .about }
+        }
+    }
+
+    nonisolated private static func calculate(_ file: OpenModel, _ variant: Variant, _ mode: CalculationMode) async -> Results {
+        let calculation = file.calculate(variant: variant, mode: mode)
+        return Results(
+            calculation: calculation,
+            solid: solidOf(variant: calculation.complete),
+            missingAirfoils: file.missingAirfoils(variants: [variant])
+        )
+    }
+}
+
+enum ModelTab {
+    case design, balance, performance, testFlight, spar
+}
+
+/// A drawing with its values: above them on a phone, beside them where there is room.
+struct DrawingAndValues<Drawing: View, Values: View>: View {
+    @ViewBuilder let drawing: Drawing
+    @ViewBuilder let values: Values
+
+    var body: some View {
+        GeometryReader { area in
+            let isWide = area.size.width > area.size.height || area.size.width > 700
+            let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+            layout {
+                drawing
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(height: isWide ? nil : area.size.height * 0.36)
+                    .background(Color(.paper))
+                values.frame(width: isWide ? min(420, area.size.width * 0.5) : nil)
+            }
+        }
+    }
+}
+
+/// Why Liftoff cannot calculate something.
+struct ProblemRow: View {
+    let text: String
+
+    init(_ problem: Problem) {
+        text = problem.text
+    }
+
+    init(text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+    }
+}
