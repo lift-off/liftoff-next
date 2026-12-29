@@ -59,6 +59,7 @@ Proposed. One repository for everything.
 | `adapters` | File formats, airfoil library, export |
 | `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
 | `cli` | Command line, and the MCP server for assistants |
+| `skills` | Design knowledge for assistants, ships inside the desktop app |
 | `apps/desktop` | User interface for the desktop. `apps/ios` and `apps/android` come later |
 | `help` | Help texts in German and English |
 | `data/airfoils` | Airfoil library, each source in its own folder with a README about its rights |
@@ -130,7 +131,8 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 |---|---|
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
-| `serde_json` | Settings file. The file formats use it anyway |
+| `serde_json` | Settings file and the configuration of assistants, in the same order as before. The file formats use it anyway |
+| `toml` | Reads the configuration of ChatGPT and Codex. Tauri needs it anyway |
 | `trash` | Moves a file to the trash of each system. This needs system calls that our own code must not make, because it forbids `unsafe`. It brings one more small package, on Linux only |
 | `tauri-plugin-updater` | Checks the signature of an update and installs it on each system. Part of Tauri. It brings an HTTP client, but no TLS of its own |
 
@@ -283,6 +285,19 @@ Decided: the command line ships inside the desktop app, and `liftoff mcp` makes 
 - The protocol is written by hand. The server only needs a few messages, and a library would bring an async runtime.
 - Paths must be absolute, because an assistant does not know the folder in which the server runs.
 - The schema of the inputs comes from `docs/file-format/liftoff-model.schema.json`. Unknown fields are an error, so that a typing mistake of an assistant does not get lost.
+
+### Connecting assistants
+
+Decided: the settings connect Claude, Claude Code, ChatGPT and Gemini CLI with one click and install a skill if the user wants it. Proposed is how. The code is in `apps/desktop/src-tauri/src/assistants.rs`.
+
+- Nothing changes in another program without a click.
+- Liftoff adds one entry to the configuration of the assistant. Everything else in the file stays. If Liftoff does not understand the file, it changes nothing.
+- Claude Code writes to its own file all the time, so Liftoff runs `claude mcp add` instead. ChatGPT and Codex share `~/.codex/config.toml`.
+- The entry names the command line inside the app and the folder for own airfoils. If one of them changes, the settings show the connection as outdated.
+- An app that runs from the disk image cannot be connected, because its path is only temporary.
+- The skill is in `skills/liftoff-design`. It tells how to design a model, the MCP server tells how to use the tools. One text serves all assistants: `~/.claude/skills` for Claude Code, `~/.agents/skills` for ChatGPT, Codex and Gemini CLI.
+- After an update with another skill, Liftoff asks once whether to replace the installed one.
+- Uninstalling Liftoff leaves the entries and the skill. The user removes them in the settings before.
 
 ## Storage and sync
 

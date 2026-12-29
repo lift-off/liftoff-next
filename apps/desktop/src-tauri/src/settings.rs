@@ -23,6 +23,8 @@ pub struct Settings {
     /// Airfoils that the user imported. `None` means: in the data folder of the app.
     pub airfoil_folder: Option<PathBuf>,
     pub updates: UpdateSettings,
+    /// The last skill for assistants that Liftoff offered as an update.
+    pub offered_skill: Option<String>,
     /// The user has left the welcome page.
     pub is_welcomed: bool,
 }
@@ -140,6 +142,7 @@ mod tests {
                 automatic: false,
                 skipped_version: Some("0.2.0".to_owned()),
             },
+            offered_skill: Some("1".to_owned()),
             is_welcomed: true,
         };
         store.change(settings.clone()).unwrap();

@@ -30,7 +30,7 @@ impl SmallWindow {
     fn size(self) -> (f64, f64) {
         match self {
             Self::About => (440.0, 750.0),
-            Self::Settings => (560.0, 460.0),
+            Self::Settings => (560.0, 540.0),
             Self::Help => (440.0, 720.0),
         }
     }

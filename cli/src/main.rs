@@ -179,7 +179,13 @@ fn run(given: Vec<String>) -> Result<Answer> {
         }
         ["mcp"] => {
             allow(&["--airfoils"])?;
-            mcp::serve(library()?)?;
+            // An own folder can be missing for a while, for example in a cloud.
+            let (own, missing): (Vec<_>, Vec<_>) =
+                own_folders(&arguments).partition(|folder| folder.is_dir());
+            for folder in missing {
+                eprintln!("There is no folder {}", folder.display());
+            }
+            mcp::serve(library::open(&own)?)?;
             Ok(String::new().into())
         }
         [] => Err(UsageError("A command is missing".to_owned()).into()),
@@ -193,8 +199,11 @@ struct Saved<'a> {
 }
 
 fn open_library(arguments: &Arguments) -> Result<AirfoilLibrary> {
-    let own: Vec<PathBuf> = arguments.values("--airfoils").map(PathBuf::from).collect();
-    library::open(&own)
+    library::open(&own_folders(arguments).collect::<Vec<_>>())
+}
+
+fn own_folders(arguments: &Arguments) -> impl Iterator<Item = PathBuf> {
+    arguments.values("--airfoils").map(PathBuf::from)
 }
 
 fn save(

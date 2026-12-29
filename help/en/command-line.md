@@ -40,7 +40,23 @@ Instead of Model.liftoff you can also give an old .mdl file.
 
 Claude and other assistants that support MCP can use Liftoff as a tool. For example, you describe a model in words, and the assistant creates it, lets Liftoff calculate and saves the file. Then you open it in the app. It can also compare airfoils in the wind tunnel, design an airfoil and use it in the model.
 
-In the Claude app on the computer:
+This is how you connect an assistant:
+
+1. Open the settings in Liftoff and go to "Assistants".
+2. Click "Connect" next to your assistant. This works with Claude, Claude Code, ChatGPT on the computer together with Codex, and Gemini CLI.
+3. Quit the assistant completely and start it again.
+
+The assistant then also knows your own airfoils. If you moved Liftoff or changed the folder for your airfoils, it says "Connection is outdated". Then "Renew" helps. ChatGPT and Claude in the browser cannot use Liftoff on your computer.
+
+<a id="skill"></a>
+## Design knowledge
+
+"Design knowledge" is a set of instructions for the assistant, a so-called skill. It shows the way from the purpose over airfoil, wing, tail and center of gravity to the spar. You install it in the settings under "Assistants", for Claude Code, ChatGPT and Gemini CLI. If an update brings a new version, Liftoff asks once whether it should replace yours.
+
+<a id="by-hand"></a>
+## Connect by hand
+
+You only need this if "Connect" does not work or if you use another assistant. In the Claude app on the computer:
 
 1. Open the settings, then "Developer" and "Edit Config".
 2. Add Liftoff to the file: `{"mcpServers": {"liftoff": {"command": "/Applications/Liftoff.app/Contents/MacOS/liftoff", "args": ["mcp"]}}}`
@@ -48,9 +64,14 @@ In the Claude app on the computer:
 
 If the file already has other entries, add only the part with "liftoff". On Windows, write out the path with double backslashes: `C:\\Users\\YourName\\AppData\\Local\\Liftoff\\liftoff.exe`
 
-In Claude Code one command is enough: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+In Claude Code this is enough: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
 In the ChatGPT app on the computer, open "MCP servers" in the settings and add a server of the type STDIO, with the path of the program and the argument `mcp`. In Gemini CLI one command is enough: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+
+Add your own airfoils with `--airfoils` and the folder after `mcp`.
+
+<a id="careful"></a>
+## What to watch out for
 
 > The assistant can read and save models in every place that you can access. It replaces existing files only if it asks for that explicitly. So read what it wants to do before you agree.
 
