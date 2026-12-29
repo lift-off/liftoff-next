@@ -17,9 +17,9 @@ struct DesignView: View {
 
     var body: some View {
         DrawingAndValues {
-            TurnableModel(solid: model.results.solid)
+            TurnableModel(solid: model.results.solid).background { GridPaper() }
         } values: {
-            Form {
+            ColoredForm {
                 if let chooseStart = model.chooseStart {
                     Button("Start from a Sample or an Old Model…", systemImage: "square.and.arrow.down", action: chooseStart)
                 }

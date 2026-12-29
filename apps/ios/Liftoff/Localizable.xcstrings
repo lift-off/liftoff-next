@@ -157,6 +157,26 @@
         }
       }
     },
+    "Appearance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch"
+          }
+        }
+      }
+    },
     "Balance": {
       "localizations": {
         "de": {
@@ -333,6 +353,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schnitt bei %@ mm"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkel"
           }
         }
       }
@@ -629,6 +659,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liftoff kann diese Datei nicht lesen. Sie enthält etwas anderes oder ist beschädigt."
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hell"
           }
         }
       }

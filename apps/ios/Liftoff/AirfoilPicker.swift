@@ -19,7 +19,7 @@ struct AirfoilPicker: View {
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
                 .padding(.horizontal, 20)
-            List {
+            ColoredForm {
                 if text.isEmpty, !model.variant.airfoilNames.isEmpty {
                     Section("In the model") {
                         ForEach(model.variant.airfoilNames, id: \.self) { row(name: $0, details: nil) }

@@ -47,7 +47,7 @@ struct TestFlightView: View {
             )
             .overlay { if settings != nil && flown == nil { ProgressView() } }
         } values: {
-            Form {
+            ColoredForm {
                 if let result = flown?.result { verdict(result) }
                 if let settings {
                     trial(settings)

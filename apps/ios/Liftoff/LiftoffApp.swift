@@ -10,6 +10,7 @@ struct LiftoffApp: App {
             NewDocumentButton("New Model")
         } background: {
             LinearGradient(colors: [Color(.surface), Color(.paper)], startPoint: .top, endPoint: .bottom)
+                .showsAppearance()
         }
     }
 }

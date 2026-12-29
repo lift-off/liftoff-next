@@ -25,7 +25,7 @@ struct SheetStack<Content: View>: View {
                 header
                 content
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color(.page))
             .toolbar(.hidden, for: .navigationBar)
         }
     }

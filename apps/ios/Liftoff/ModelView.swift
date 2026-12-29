@@ -27,6 +27,7 @@ struct ModelContext {
 struct ModelView: View {
     @Binding var document: ModelDocument
 
+    @AppStorage(Appearance.key) private var appearance = Appearance.automatic
     @Environment(\.undoManager) private var undoManager
     @State private var variantId: String?
     @State private var level = StabilityLevel.safe
@@ -60,6 +61,7 @@ struct ModelView: View {
                 let calculated = await Self.calculate(document.file, document.inputs.variants[variantIndex], mode)
                 if !Task.isCancelled { results = calculated }
             }
+            .showsAppearance()
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { menu }
             }
@@ -120,6 +122,10 @@ struct ModelView: View {
             Button("Undo", systemImage: "arrow.uturn.backward") { undoManager?.undo() }
             Button("Redo", systemImage: "arrow.uturn.forward") { undoManager?.redo() }
             Divider()
+            Picker("Appearance", systemImage: "circle.lefthalf.filled", selection: $appearance) {
+                ForEach(Appearance.allCases, id: \.self) { Text($0.name) }
+            }
+            .pickerStyle(.menu)
             Button("About Liftoff", systemImage: "info.circle") { sheet = .about }
         }
     }
