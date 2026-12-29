@@ -22,7 +22,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 
 | Platform | Package | Channel |
 |---|---|---|
-| iOS, iPadOS | App Store build | TestFlight in preparation, App Store planned |
+| iOS, iPadOS | App Store build | TestFlight for internal testers, App Store planned |
 | macOS | Signed and notarized app for Apple and Intel processors, as DMG | Download |
 | Windows | Installer | Download |
 | Linux | `.deb` and `.rpm`, for x86_64 | Download |
@@ -52,7 +52,7 @@ Decided: the desktop app is public as a beta. Proposed is how:
 
 ### TestFlight
 
-Proposed. The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.idev.liftoff.mobile` are decided and registered at Apple. The name in the store is "Liftoff Modellsegler" and "Liftoff Model Gliders". Nothing is uploaded yet.
+Proposed. The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.idev.liftoff.mobile` are decided and registered at Apple. The name in the store is "Liftoff Modellsegler" and "Liftoff Model Gliders". The first build for internal testers is from 29 December 2026.
 
 - Proposed: the iOS app has its own version, `MARKETING_VERSION` in the Xcode project, because not every release changes all apps. The desktop app keeps the version in `Cargo.toml`. Each has its own skill: `/deploy-release-desktop`, `/deploy-testflight` and `/deploy-release-ios`.
 - `tools/release/build_ios.sh` builds the app, signs it for the store and checks it, and sends no build. With `UPLOAD=1` it sends the build to App Store Connect. The build number is the time in UTC.
