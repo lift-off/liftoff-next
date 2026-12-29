@@ -546,16 +546,6 @@
         }
       }
     },
-    "Credits": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mitwirkende"
-          }
-        }
-      }
-    },
     "Cut at %@ mm": {
       "localizations": {
         "de": {
@@ -642,16 +632,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auslegung"
-          }
-        }
-      }
-    },
-    "Design, calculate, build and fly model gliders.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modellsegler entwerfen, rechnen, bauen und fliegen."
           }
         }
       }
@@ -1705,16 +1685,6 @@
         }
       }
     },
-    "People and airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menschen und Profile"
-          }
-        }
-      }
-    },
     "Performance": {
       "localizations": {
         "de": {
@@ -1971,16 +1941,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rovings pro Gurt, alle 100 mm ab Mitte"
-          }
-        }
-      }
-    },
-    "Rust libraries": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rust-Bibliotheken"
           }
         }
       }
@@ -2291,16 +2251,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probeflug: fliegen vor dem Bauen"
-          }
-        }
-      }
-    },
-    "The airfoils of the old Liftoff are not under the license of Liftoff. The rights stay with their authors. The JX airfoils by Jochen Guenzel are under CC BY-SA 4.0. Liftoff changed their file format and added polars.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Profile des alten Liftoff stehen nicht unter der Lizenz von Liftoff. Die Rechte bleiben bei ihren Autoren. Die JX-Profile von Jochen Guenzel stehen unter CC BY-SA 4.0. Liftoff hat ihr Dateiformat gewechselt und Polaren ergänzt."
           }
         }
       }
@@ -2851,36 +2801,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Varianten"
-          }
-        }
-      }
-    },
-    "Various licenses": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschiedene Lizenzen"
-          }
-        }
-      }
-    },
-    "Version": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        }
-      }
-    },
-    "Website": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Webseite"
           }
         }
       }

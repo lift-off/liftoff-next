@@ -33,3 +33,9 @@ export const touchTexts: Record<Language, WelcomeTexts> = {
     },
   },
 };
+
+/** The app has no Tauri. */
+export const touchAbout: Record<Language, { libraries: string }> = {
+  de: { libraries: "UniFFI als Brücke zu Swift und viele Helfer" },
+  en: { libraries: "UniFFI as the bridge to Swift and many helpers" },
+};

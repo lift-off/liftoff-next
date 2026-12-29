@@ -31,6 +31,16 @@ struct WelcomeTests {
         while try await page.view.evaluateJavaScript(count) as? Int ?? 0 == 0 { try await Task.sleep(for: .milliseconds(100)) }
     }
 
+    @Test(.timeLimit(.minutes(1))) func theAboutPageShowsTheVersionAndTheLicenses() async throws {
+        let page = WebPage(.about)
+        page.onQuestion = { _ in AboutView.content }
+        page.show(.init())
+        while try await page.view.evaluateJavaScript("document.querySelectorAll('.card').length") as? Int != 4 { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(try await page.view.evaluateJavaScript("document.querySelector('.version').textContent") as? String == AboutView.version)
+        let libraries = "document.querySelectorAll('.card')[3].open = true; document.querySelectorAll('.library').length"
+        while try await page.view.evaluateJavaScript(libraries) as? Int ?? 0 == 0 { try await Task.sleep(for: .milliseconds(100)) }
+    }
+
     @Test func feedbackKeepsTheBuild() {
         let feedback = Feedback(version: "1.0", system: "iOS 18.2, iPhone")
         #expect(feedback.issueLink(.bug).absoluteString == "https://github.com/lift-off/liftoff-next/issues/new?template=1-bug.yml&version=Liftoff%201.0,%20iOS%2018.2,%20iPhone")
