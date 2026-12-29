@@ -4,7 +4,9 @@ import SwiftUI
 struct DesignView: View {
     let model: ModelContext
 
+    @AppStorage("isModelIn3D") private var isIn3D = true
     @State private var sheet: Sheet?
+    @State private var selection: PlanSelection? = PlanSelection(surface: .wing, index: 0)
 
     private enum Sheet: Identifiable, Hashable {
         case wingAirfoil, section(Int), tail
@@ -17,13 +19,25 @@ struct DesignView: View {
 
     var body: some View {
         DrawingAndValues {
-            TurnableModel(solid: model.results.solid)
-                .background { GridPaper() }
-                .overlay(alignment: .bottomTrailing) {
-                    if RealSizeButton.isAvailable {
-                        RealSizeButton(solid: model.results.solid, name: model.variant.name).padding(10)
-                    }
+            Group {
+                if isIn3D {
+                    TurnableModel(solid: model.results.solid)
+                        .background { GridPaper() }
+                        .overlay(alignment: .bottomTrailing) {
+                            if RealSizeButton.isAvailable {
+                                RealSizeButton(solid: model.results.solid, name: model.variant.name).padding(10)
+                            }
+                        }
+                } else {
+                    PlanDrawing(model: model, content: .shape(insertsBreaks: false), selection: $selection)
                 }
+            }
+            .overlay(alignment: .topTrailing) {
+                Segments(name: "Display", selection: $isIn3D, options: [(false, "Plan"), (true, "3D")])
+                    .font(.footnote)
+                    .frame(width: 120)
+                    .padding(10)
+            }
         } values: {
             Cards {
                 if let chooseStart = model.chooseStart {

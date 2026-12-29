@@ -11,8 +11,8 @@ mod remote;
 pub use airfoils::{AirfoilHit, AirfoilSearch, Airfoils, OutlinePoint};
 pub use model::{
     Calculation, Corner, FileError, ModelInputs, OpenModel, Solid, SolidFace, SolidPart,
-    sample_models, solid_of, wingspan_mm, with_aspect_ratio, with_chord, with_panel_break,
-    with_position, with_sweep_offset, with_wingspan, without_panel_break,
+    inserted_break, sample_models, solid_of, wingspan_mm, with_aspect_ratio, with_chord,
+    with_panel_break, with_position, with_sweep_offset, with_wingspan, without_panel_break,
 };
 
 uniffi::setup_scaffolding!();

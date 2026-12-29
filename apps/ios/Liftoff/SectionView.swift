@@ -6,23 +6,33 @@ struct SectionView: View {
     let index: Int
 
     @Environment(\.dismiss) private var dismiss
+
+    private var sections: [WingSection] { model.variant.wing.sections }
+
+    var body: some View {
+        SheetStack(Text(sectionName(index, of: sections.count))) {
+            // The section can disappear while the sheet closes.
+            if sections.indices.contains(index) {
+                Cards { WingSectionCards(model: model, index: index, onRemove: { dismiss() }) }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// The cards with the values of one section of the wing.
+struct WingSectionCards: View {
+    let model: ModelContext
+    let index: Int
+    var onRemove: () -> Void = {}
+
     @State private var isChoosingAirfoil = false
 
     private var sections: [WingSection] { model.variant.wing.sections }
     private var isBreak: Bool { model.variant.isPanelBreak(index) }
 
     var body: some View {
-        SheetStack(Text(sectionName(index, of: sections.count))) {
-            // The section can disappear while the sheet closes.
-            if sections.indices.contains(index) {
-                form
-            }
-        }
-        .presentationDetents([.medium, .large])
-    }
-
-    private var form: some View {
-        Cards {
+        Group {
             Section {
                 if index > 0 {
                     NumberRow(term: .position, unit: "mm", step: 10, decimals: 1, range: Limits.positionMm(of: index, in: sections), value: sections[index].positionMm) {
@@ -56,7 +66,7 @@ struct SectionView: View {
             }
             if isBreak {
                 Button("Remove Break", role: .destructive) {
-                    dismiss()
+                    onRemove()
                     model.variant = withoutPanelBreak(variant: model.variant, section: UInt32(index))
                 }
                 .wideButton()
@@ -75,34 +85,42 @@ struct SectionView: View {
     }
 }
 
-/// The horizontal tail. The first change turns the suggestion into a tail of the user.
 struct TailView: View {
+    let model: ModelContext
+
+    var body: some View {
+        SheetStack(Text("Horizontal tail")) {
+            Cards { TailCards(model: model) }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// The horizontal tail. The first change turns the suggestion into a tail of the user.
+struct TailCards: View {
     let model: ModelContext
 
     private var tail: HorizontalTail? { model.variant.horizontalTail ?? model.results.complete.horizontalTail }
 
     var body: some View {
-        SheetStack(Text("Horizontal tail")) {
-            Cards {
-                if let tail {
-                    NumberRow(term: .distanceFromWing, unit: "mm", step: 10, range: Limits.tailDistanceMm, value: tail.distanceFromWingMm) { value in
-                        change { $0.distanceFromWingMm = value }
-                    }
-                    ForEach(tail.sections.indices, id: \.self) { index in
-                        section(index, of: tail.sections)
-                    }
-                    if model.variant.horizontalTail != nil {
-                        Button("Suggest the Tail Again", systemImage: "arrow.counterclockwise") {
-                            model.variant.horizontalTail = nil
-                        }
-                        .wideButton()
-                    }
-                } else {
-                    Text("Liftoff can suggest a tail as soon as the other values are complete.")
+        if let tail {
+            Section {
+                NumberRow(term: .distanceFromWing, unit: "mm", step: 10, range: Limits.tailDistanceMm, value: tail.distanceFromWingMm) { value in
+                    change { $0.distanceFromWingMm = value }
                 }
             }
+            ForEach(tail.sections.indices, id: \.self) { index in
+                section(index, of: tail.sections)
+            }
+            if model.variant.horizontalTail != nil {
+                Button("Suggest the Tail Again", systemImage: "arrow.counterclockwise") {
+                    model.variant.horizontalTail = nil
+                }
+                .wideButton()
+            }
+        } else {
+            Text("Liftoff can suggest a tail as soon as the other values are complete.")
         }
-        .presentationDetents([.medium, .large])
     }
 
     private func section(_ index: Int, of sections: [WingSection]) -> some View {
@@ -119,6 +137,9 @@ struct TailView: View {
                 NumberRow(term: .sweepOffset, unit: "mm", decimals: 1, range: Limits.sweepOffsetMm, value: sweepOffsetMm(index)) { value in
                     change { $0.sections[index].sweepOffsetMm = value }
                 }
+            }
+            if index > 0 && index < sections.count - 1 {
+                Button("Remove Break", role: .destructive) { change { $0.sections.remove(at: index) } }.wideButton()
             }
         }
     }

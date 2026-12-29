@@ -9,7 +9,7 @@ struct LiftoffApp: App {
         DocumentGroupLaunchScene("Liftoff") {
             NewDocumentButton("New Model")
         } background: {
-            GridPaper().showsAppearance()
+            GridPaper().onAppear { Appearance.showBlueprint() }
         } overlayAccessoryView: { geometry in
             StartScreen(geometry: geometry)
         }

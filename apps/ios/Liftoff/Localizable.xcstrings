@@ -67,6 +67,9 @@
         }
       }
     },
+    "3D": {
+      "shouldTranslate": false
+    },
     "A decalage of %@ fits this center of gravity.": {
       "localizations": {
         "de": {
@@ -213,6 +216,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übergang"
+          }
+        }
+      }
+    },
+    "CG %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SP %@"
           }
         }
       }
@@ -417,6 +430,16 @@
         }
       }
     },
+    "Display": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darstellung"
+          }
+        }
+      }
+    },
     "Dives into the ground": {
       "localizations": {
         "de": {
@@ -560,6 +583,16 @@
         }
       }
     },
+    "Grid %@ mm": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raster %@ mm"
+          }
+        }
+      }
+    },
     "Height of the pine caps in mm, every 100 mm from the center": {
       "localizations": {
         "de": {
@@ -616,6 +649,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Knick einfügen"
+          }
+        }
+      }
+    },
+    "Joiner": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steckung"
           }
         }
       }
@@ -1006,6 +1049,16 @@
         }
       }
     },
+    "Plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        }
+      }
+    },
     "Please check the imported model": {
       "localizations": {
         "de": {
@@ -1326,6 +1379,16 @@
         }
       }
     },
+    "Surface": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fläche"
+          }
+        }
+      }
+    },
     "Test Flight": {
       "localizations": {
         "de": {
@@ -1492,6 +1555,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Stabilitätsmass ist klein. Für den Erstflug gehört der Schwerpunkt weiter nach vorn."
+          }
+        }
+      }
+    },
+    "The values beside the plan change it too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Werte neben dem Plan ändern ihn auch."
           }
         }
       }
@@ -1732,6 +1805,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "Views": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ansichten"
           }
         }
       }

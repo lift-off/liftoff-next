@@ -15,6 +15,8 @@ struct Results {
 struct ModelContext {
     let file: OpenModel
     @Binding var variant: Variant
+    /// Shown while a finger still drags. It becomes the variant at the end, as one step to undo.
+    @Binding var draft: Variant?
     @Binding var level: StabilityLevel
     let mode: CalculationMode
     let results: Results
@@ -32,7 +34,8 @@ struct ModelView: View {
     @State private var variantId: String?
     @State private var level = StabilityLevel.safe
     @State private var results: Results?
-    @State private var tab = ModelTab.design
+    @State private var draft: Variant?
+    @State private var page = ModelPage.design
     @State private var sheet: Sheet?
     /// They wait here until the sheet is gone.
     @State private var importedNotes: [ImportNote] = []
@@ -55,16 +58,25 @@ struct ModelView: View {
         document.inputs.variants.firstIndex { $0.id == variantId } ?? 0
     }
 
+    private var variant: Variant { draft ?? document.inputs.variants[variantIndex] }
+
     var body: some View {
         content
-            .task(id: Question(variant: document.inputs.variants[variantIndex], mode: mode)) {
-                let calculated = await Self.calculate(document.file, document.inputs.variants[variantIndex], mode)
+            .task(id: Question(variant: variant, mode: mode)) {
+                let calculated = await Self.calculate(document.file, variant, mode)
                 if !Task.isCancelled { results = calculated }
             }
             .showsAppearance()
             .toolbar {
-                ToolbarItem(placement: .primaryAction) { menu }
+                if #available(iOS 26, *) {
+                    ToolbarItem(placement: .primaryAction) { menu }.sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .primaryAction) { menu }
+                }
             }
+            .toolbarBackground(Color(.rail), for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .sheet(item: $sheet) {
                 importNotes = importedNotes
                 importedNotes = []
@@ -92,26 +104,17 @@ struct ModelView: View {
         if let results {
             let context = ModelContext(
                 file: document.file,
-                variant: $document.inputs.variants[variantIndex],
+                variant: Binding { variant } set: {
+                    draft = nil
+                    document.inputs.variants[variantIndex] = $0
+                },
+                draft: $draft,
                 level: $level,
                 mode: mode,
                 results: results,
                 chooseStart: document.isUntouched ? { sheet = .start } : nil
             )
-            GeometryReader { area in
-                TabView(selection: $tab) {
-                    Tab("Design", image: "IconDesign", value: .design) { DesignView(model: context) }
-                    Tab("Balance", image: "IconBalance", value: .balance) { BalanceView(model: context) }
-                    Tab("Performance", image: "IconPerformance", value: .performance) { PerformanceView(model: context) }
-                    Tab("Test Flight", image: "IconTestFlight", value: .testFlight) {
-                        TestFlightView(model: context, isShown: tab == .testFlight)
-                    }
-                    Tab("Spar", image: "IconSpar", value: .spar) { SparView(model: context) }
-                }
-                .tabViewStyle(.sidebarAdaptable)
-                // Upright, the sidebar would cover the drawing.
-                .defaultAdaptableTabBarPlacement(area.size.width > area.size.height ? .sidebar : .tabBar)
-            }
+            ModelPages(model: context, page: $page)
         } else {
             ProgressView()
         }
@@ -145,10 +148,6 @@ struct ModelView: View {
     }
 }
 
-enum ModelTab {
-    case design, balance, performance, testFlight, spar
-}
-
 /// A drawing with its values: above them on a phone, beside them where there is room.
 struct DrawingAndValues<Drawing: View, Values: View>: View {
     @ViewBuilder let drawing: Drawing
@@ -156,12 +155,12 @@ struct DrawingAndValues<Drawing: View, Values: View>: View {
 
     var body: some View {
         GeometryReader { area in
-            let isWide = area.size.width > area.size.height || area.size.width > 700
+            let isWide = area.size.width > area.size.height
             let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
                 drawing
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .frame(height: isWide ? nil : area.size.height * 0.36)
+                    .frame(height: isWide ? nil : area.size.height * (area.size.width > 600 ? 0.45 : 0.36))
                     .background(Color(.paper))
                 Rectangle().fill(Color(.border)).frame(width: isWide ? 1 : nil, height: isWide ? nil : 1)
                 values.frame(width: isWide ? min(380, area.size.width * 0.5) : nil)
