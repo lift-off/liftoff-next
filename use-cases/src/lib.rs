@@ -12,3 +12,4 @@ pub mod test_flight;
 #[cfg(test)]
 mod test_support;
 pub mod wind_tunnel;
+pub mod wing_shape;
