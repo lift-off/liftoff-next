@@ -13,6 +13,10 @@ use crate::updates::UpdateSettings;
 /// for airfoils, and the same choice on two devices gives the same folder.
 const AIRFOIL_FOLDER_NAME: &str = "Liftoff airfoils";
 
+/// Below the home folder of a Mac. macOS makes this name from the container
+/// `iCloud.ch.idev.liftoff.mobile`.
+const MOBILE_FOLDER: &str = "Library/Mobile Documents/iCloud~ch~idev~liftoff~mobile/Documents";
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
@@ -58,6 +62,7 @@ pub struct SettingsStore {
     path: PathBuf,
     default_airfoil_folder: PathBuf,
     default_model_folder: PathBuf,
+    mobile_folder: Option<PathBuf>,
     settings: Settings,
 }
 
@@ -74,7 +79,22 @@ impl SettingsStore {
             path,
             default_airfoil_folder,
             default_model_folder,
+            mobile_folder: None,
         }
+    }
+
+    /// `home` is the home folder of the user.
+    pub fn with_mobile_folder_in(self, home: &Path) -> Self {
+        Self {
+            mobile_folder: Some(home.join(MOBILE_FOLDER)),
+            ..self
+        }
+    }
+
+    /// The folder of the app for iPhone and iPad in iCloud Drive. It is there as soon as the app
+    /// has used it.
+    pub fn mobile_folder(&self) -> Option<&Path> {
+        self.mobile_folder.as_deref().filter(|f| f.is_dir())
     }
 
     pub fn settings(&self) -> &Settings {
@@ -184,6 +204,17 @@ mod tests {
         assert_eq!(settings.preferences.language, Some(Language::En));
         assert_eq!(settings.model_folder, Some(PathBuf::from("models")));
         assert_eq!(settings.updates, UpdateSettings::default());
+    }
+
+    #[test]
+    fn the_folder_of_the_mobile_app_counts_only_if_it_is_there() {
+        let home = TestFolder::new();
+        let store = SettingsStore::open(PathBuf::new(), PathBuf::new(), PathBuf::new())
+            .with_mobile_folder_in(&home.file(""));
+        assert_eq!(store.mobile_folder(), None);
+        let folder = home.file(MOBILE_FOLDER);
+        fs::create_dir_all(&folder).unwrap();
+        assert_eq!(store.mobile_folder(), Some(folder.as_path()));
     }
 
     #[test]

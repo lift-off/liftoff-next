@@ -578,6 +578,9 @@ const de = {
     },
     modeNote:
       "Gilt für alle Modelle ohne eigenen Rechenmodus. Einen eigenen wählst du beim Modell unter «Modell und Varianten». Vor allem Gleitzahl und Sinken unterscheiden sich. Achtung: «Klassisch» kann bei mehreren Knicken einen zu schwachen Holm ergeben.",
+    mobile: "iPhone und iPad",
+    mobileNote: "Legt Modelle und eigene Profile in den Ordner der iPhone-App in iCloud Drive. Dann haben alle Geräte den gleichen Stand. Deine bisherigen Modelle bleiben im alten Ordner. Zieh sie im Finder hinüber, wenn du sie überall willst.",
+    share: "Ablage teilen",
     models: "Modelle",
     noModelFolder: "Kein fester Ordner",
     modelsNote: "Hier beginnt Liftoff beim Öffnen und beim ersten Sichern.",
@@ -1316,6 +1319,9 @@ const en: Texts = {
     },
     modeNote:
       "Applies to all models without a calculation mode of their own. You choose that in the model under \"Model and variants\". Mostly glide ratio and sink rate differ. Caution: with several panel breaks, \"Classic\" can give a spar that is too weak.",
+    mobile: "iPhone and iPad",
+    mobileNote: "Keeps models and your airfoils in the folder of the iPhone app in iCloud Drive. Then all devices have the same state. Your present models stay in the old folder. Drag them over in the Finder if you want them everywhere.",
+    share: "Share Storage",
     models: "Models",
     noModelFolder: "No fixed folder",
     modelsNote: "Liftoff starts here when you open a model or save it for the first time.",
