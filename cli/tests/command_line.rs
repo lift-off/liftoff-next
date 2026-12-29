@@ -1,0 +1,237 @@
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+use serde_json::{Value, json};
+
+const REPOSITORY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+
+struct TestFolder(PathBuf);
+
+impl TestFolder {
+    fn new() -> Self {
+        let path = std::env::temp_dir().join(format!("liftoff-cli-{}", uuid::Uuid::new_v4()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+
+    fn file(&self, name: &str) -> String {
+        self.0.join(name).to_str().unwrap().to_owned()
+    }
+}
+
+impl Drop for TestFolder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn old_model(name: &str) -> String {
+    format!("{REPOSITORY}/adapters/tests/legacy_models/{name}.mdl")
+}
+
+fn command(arguments: &[&str]) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_liftoff"));
+    let airfoils = Path::new(REPOSITORY).join("data/airfoils");
+    command.args(arguments).arg("--airfoils").arg(airfoils);
+    command
+}
+
+fn run(arguments: &[&str]) -> Output {
+    command(arguments).output().unwrap()
+}
+
+fn json_of(arguments: &[&str]) -> Value {
+    let output = run(arguments);
+    assert!(output.status.success(), "{output:?}");
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+/// Sends the messages in one session and returns the answers.
+fn session(messages: &[Value]) -> Vec<Value> {
+    let mut server = command(&["mcp"]);
+    let server = server.stdin(Stdio::piped()).stdout(Stdio::piped());
+    let mut server = server.spawn().unwrap();
+    let mut input = server.stdin.take().unwrap();
+    for message in messages {
+        writeln!(input, "{message}").unwrap();
+    }
+    drop(input);
+    let output = server.wait_with_output().unwrap();
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    text.lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect()
+}
+
+fn call(tool: &str, arguments: Value) -> Value {
+    json!({ "jsonrpc": "2.0", "id": tool, "method": "tools/call",
+        "params": { "name": tool, "arguments": arguments } })
+}
+
+/// The JSON that a tool gave. Fails if the tool reports an error.
+fn content(answer: &Value) -> Value {
+    assert_eq!(answer["result"]["isError"], false, "{answer}");
+    let text = answer["result"]["content"][0]["text"].as_str().unwrap();
+    serde_json::from_str(text).unwrap()
+}
+
+fn safe_center_mm(calculation: &Value) -> f64 {
+    let stability = &calculation["variants"][0]["stability"];
+    stability["centersOfGravityMm"]["safe"].as_f64().unwrap()
+}
+
+#[test]
+fn an_old_model_gives_the_same_results_as_in_the_app() {
+    let folder = TestFolder::new();
+    let path = folder.file("ASK 13.liftoff");
+    let imported = json_of(&["models", "import", &old_model("ASK 13"), &path, "--json"]);
+    assert_eq!(imported["name"], "ASK 13");
+    for (mode, expected) in [("classic", 50.3), ("modern", 45.3)] {
+        let result = json_of(&["models", "calculate", &path, "--mode", mode, "--json"]);
+        let center = safe_center_mm(&result);
+        assert!((center - expected).abs() < 0.1, "{mode}: {center}");
+    }
+}
+
+#[test]
+fn an_existing_file_is_replaced_only_on_request() {
+    let folder = TestFolder::new();
+    let path = folder.file("New.liftoff");
+    assert!(run(&["models", "create", "First", &path]).status.success());
+    let before = fs::read(&path).unwrap();
+    assert_eq!(
+        run(&["models", "create", "Second", &path]).status.code(),
+        Some(1)
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let output = run(&["models", "create", "Second", &path, "--overwrite"]);
+    assert!(output.status.success());
+    assert_ne!(fs::read(&path).unwrap(), before);
+}
+
+#[test]
+fn a_check_names_problems_and_fails() {
+    let output = run(&["models", "check", &old_model("Quasar_backup"), "--json"]);
+    assert_eq!(output.status.code(), Some(1));
+    let check: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(check["missingAirfoils"], json!(["rg 15"]));
+    assert_eq!(check["variants"][0]["problem"]["kind"], "unknownAirfoil");
+    assert!(
+        run(&["models", "check", &old_model("ASK 13")])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn the_name_of_the_file_decides_about_pdf_or_dxf() {
+    let folder = TestFolder::new();
+    let model = old_model("ASW 15B");
+    for (name, start) in [("Plan.pdf", "%PDF-"), ("Plan.dxf", "")] {
+        let path = folder.file(name);
+        // With two variants, the user has to choose.
+        assert_eq!(
+            run(&["models", "plan", &model, &path]).status.code(),
+            Some(1)
+        );
+        let output = run(&["models", "plan", &model, &path, "--variant", "1"]);
+        assert!(output.status.success(), "{output:?}");
+        assert!(fs::read(&path).unwrap().starts_with(start.as_bytes()));
+    }
+    let path = folder.file("Wrong.pdf");
+    let output = run(&[
+        "models",
+        "plan",
+        &model,
+        &path,
+        "--variant",
+        "1",
+        "--format",
+        "dxf",
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+}
+
+#[test]
+fn a_wrong_command_shows_the_usage() {
+    let output = run(&["models", "fly"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8(output.stderr).unwrap().contains("Usage:"));
+}
+
+#[test]
+fn an_assistant_with_the_handshake_designs_and_saves_a_model() {
+    let folder = TestFolder::new();
+    let path = folder.file("Glider.liftoff");
+    let model = |chord: f64| {
+        json!({ "name": "Glider", "variants": [{
+            "wing": { "sections": [
+                { "positionMm": 0, "chordMm": chord, "airfoil": "JX-GT3-100" },
+                { "positionMm": 1000, "chordMm": 120, "airfoil": "JX-GT3-100" } ] },
+            "design": { "massWithoutWingG": 800, "liftCoefficient": 0.5, "wingLoading": 30 } }] })
+    };
+    let answers = session(&[
+        json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": { "protocolVersion": "2025-06-18", "capabilities": {} } }),
+        json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
+        json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }),
+        call("calculate_model", json!({ "model": model(200.0) })),
+        call("save_model", json!({ "path": path, "model": model(200.0) })),
+        call("save_model", json!({ "path": path, "model": model(210.0) })),
+        call(
+            "save_model",
+            json!({ "path": path, "model": model(210.0), "overwrite": true }),
+        ),
+        call("read_model", json!({ "path": path })),
+        call("read_model", json!({ "path": "Glider.liftoff" })),
+        call("fly_model", json!({})),
+    ]);
+    assert_eq!(answers.len(), 9);
+    assert_eq!(answers[0]["result"]["protocolVersion"], "2025-06-18");
+    assert_eq!(answers[1]["result"]["tools"].as_array().unwrap().len(), 7);
+    let calculation = content(&answers[2]);
+    assert!(safe_center_mm(&calculation) > 0.0);
+    assert_eq!(
+        calculation["unknownFields"],
+        json!(["variants[0].design.wingLoading"])
+    );
+    assert_eq!(content(&answers[3])["isOk"], true);
+    assert_eq!(answers[4]["result"]["isError"], true);
+    assert_eq!(content(&answers[5])["isOk"], true);
+    let saved = content(&answers[6]);
+    assert_eq!(
+        saved["variants"][0]["wing"]["sections"][0]["chordMm"],
+        210.0
+    );
+    assert_eq!(answers[7]["result"]["isError"], true);
+    assert_eq!(answers[8]["error"]["code"], -32602);
+}
+
+#[test]
+fn an_assistant_without_the_handshake_names_the_version_in_each_request() {
+    let request = |id: &str, method: &str, version: &str| {
+        json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": { "_meta": {
+            "io.modelcontextprotocol/protocolVersion": version,
+            "io.modelcontextprotocol/clientCapabilities": {} } } })
+    };
+    let answers = session(&[
+        request("a", "server/discover", "2026-07-28"),
+        request("b", "tools/list", "2026-07-28"),
+        request("c", "server/discover", "2030-01-01"),
+        json!({ "jsonrpc": "2.0", "id": "d", "method": "server/discover" }),
+        json!({ "jsonrpc": "2.0", "id": "e", "method": "resources/list" }),
+    ]);
+    assert_eq!(
+        answers[0]["result"]["supportedVersions"],
+        json!(["2026-07-28"])
+    );
+    for answer in &answers[..2] {
+        assert_eq!(answer["result"]["resultType"], "complete");
+        assert_eq!(answer["result"]["cacheScope"], "public");
+    }
+    let codes = answers[2..].iter().map(|a| a["error"]["code"].as_i64());
+    assert!(codes.eq([-32022, -32602, -32601].map(Some)));
+}
