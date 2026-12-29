@@ -5,6 +5,8 @@ enum TourTarget: Hashable {
     case results, wingspan
     /// Everything beside the drawing.
     case values
+    /// In the sidebar. On a phone, the name is in the bar of the system.
+    case name
     /// In the bar with the pages.
     case button(ModelPage)
 }
@@ -21,8 +23,8 @@ final class Tour {
     }
 
     static let steps: [Step] = [
-        .init(page: .design, target: .button(.design), title: "This is the design", text: "It is the first step for every model. You only set the rough sizes, Liftoff suggests the rest. Then you refine everything on the other pages in the blue bar."),
-        .init(page: .design, title: "Give your model a name", text: "Tap the name at the very top and choose “Rename”. You can change it at any time."),
+        .init(page: .design, target: .button(.design), title: "This is the design", text: "It is the first step for every model. You only set the rough sizes, Liftoff suggests the rest. Then you refine everything on the other pages."),
+        .init(page: .design, target: .name, title: "Give your model a name", text: "Tap the name to change it. You can do this at any time."),
         .init(page: .design, target: .wingspan, title: "Change the wingspan", text: "For example, type 3000 and tap “Done”. The model grows with it."),
         .init(page: .design, target: .results, title: "The results are here", text: "They follow every change. Measure the center of gravity from the leading edge at the wing root."),
         .init(page: .form, target: .values, title: "Shape: wing and tail", text: "Drag the points in the drawing or type the sizes here. This is where breaks and sweep come in."),
@@ -31,19 +33,14 @@ final class Tour {
         .init(page: .testFlight, target: .values, title: "Test flight: fly before you build", text: "Move the center of gravity, the decalage and the weight and see what happens. Your model does not change. It may even crash."),
         .init(page: .spar, target: .values, title: "Spar: what carries the wing", text: "Enter the spar width for each section and choose the material. Liftoff calculates how much of it the spar needs."),
         .init(page: .wingJoiner, target: .values, title: "Joiner: if the wing comes apart", text: "A rod connects the wing halves. Choose round or rectangular, Liftoff calculates the size it needs."),
-        .init(target: .button(.reports), title: "Reports", text: "“Reports” prints the plan and the numbers for your workshop."),
-        .init(target: .button(.airfoils), title: "Airfoils", text: "“Airfoils” lets you search and compare airfoils. The first screen has them too, without a model."),
-        .init(target: .button(.help), title: "If something is new to you", text: "“i” next to a number explains it. “Help” opens the page about what you see. You can start this tour again in the menu “…”."),
+        .init(page: .reports, target: .button(.reports), title: "Reports", text: "“Reports” prints the plan and the numbers for your workshop."),
+        .init(page: .airfoils, target: .button(.airfoils), title: "Airfoils", text: "“Airfoils” lets you search and compare airfoils. The first screen has them too, without a model."),
+        .init(title: "If something is new to you", text: "“i” next to a number explains it. “?” at the top opens the help about what you see. You can start this tour again in the menu “…”."),
     ]
 
     private(set) var index: Int?
 
     var step: Step? { index.map { Self.steps[$0] } }
-
-    /// The hint points to this button of the bar.
-    var shownButton: ModelPage? {
-        if case .button(let page) = step?.target { page } else { nil }
-    }
 
     func start() {
         index = 0
@@ -61,7 +58,7 @@ final class Tour {
     /// Goes along when the user opens another page.
     func follow(to page: ModelPage) {
         guard let step, step.page != nil, step.page != page else { return }
-        if let next = Self.steps.firstIndex(where: { $0.page == page || $0.target == .button(page) }) { index = next }
+        if let next = Self.steps.firstIndex(where: { $0.page == page }) { index = next }
     }
 
     /// The user did what the hint asks for.
@@ -142,9 +139,12 @@ struct TourHint: View {
         .animation(reducesMotion ? nil : .snappy, value: tour.index)
     }
 
-    /// The bar is as blue as the ring.
+    /// The bars are as blue as the ring.
     private func ringColor(of step: Tour.Step) -> Color {
-        if case .button = step.target { .white } else { .accentColor }
+        switch step.target {
+        case .button, .name: .white
+        default: .accentColor
+        }
     }
 
     private func card(_ step: Tour.Step, index: Int) -> some View {

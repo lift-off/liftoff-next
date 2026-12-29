@@ -2,8 +2,8 @@
 
 1. Open a sample on the first screen, for example the Quasar E. Liftoff makes a copy that is yours.
 2. Change the wingspan in the design. The drawing and the values change at once.
-3. Switch the view in the blue bar: Design, Shape, Balance, Performance, Test Flight, Spar and Joiner always show the same wing.
-4. "Undo" in the menu "…" takes you back at any time.
+3. Switch the view: Design, Shape, Balance, Performance, Test Flight, Spar and Joiner always show the same wing. On an iPhone, choose the area at the bottom (Draft, Flight, Build, Output) and the view at the top. On an iPad, all views are in the sidebar.
+4. "Undo" takes you back at any time. It is in the menu "…" on an iPhone and at the top right on an iPad.
 5. The arrow at the top left takes you back to all models.
 
 There is no button to calculate. Every change calculates everything again.
@@ -26,7 +26,7 @@ You can also begin with a sample that is similar to your model. The sample itsel
 
 ## Help
 
-The small button "i" explains a value in short. "Help" in the blue bar opens the page for the view that you are using.
+The small button "i" explains a value in short. The question mark at the top right opens the page for the view that you are using.
 
 Is something missing, or is a result wrong? Both menus "…" have "Give Feedback…".
 

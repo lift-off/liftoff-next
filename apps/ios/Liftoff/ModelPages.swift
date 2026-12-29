@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The views of a model, in the order of the desktop app.
 enum ModelPage: CaseIterable {
-    case design, form, balance, performance, testFlight, airfoils, spar, wingJoiner, comparison, reports, help
+    case design, form, balance, performance, testFlight, airfoils, spar, wingJoiner, comparison, reports
 
     var name: LocalizedStringKey {
         switch self {
@@ -16,7 +16,6 @@ enum ModelPage: CaseIterable {
         case .wingJoiner: "Joiner"
         case .comparison: "Compare"
         case .reports: "Reports"
-        case .help: "Help"
         }
     }
 
@@ -32,7 +31,6 @@ enum ModelPage: CaseIterable {
         case .wingJoiner: .iconWingJoiner
         case .comparison: .iconComparison
         case .reports: .iconReports
-        case .help: .iconHelp
         }
     }
 
@@ -49,19 +47,45 @@ enum ModelPage: CaseIterable {
         case .wingJoiner: "wing-joiner"
         case .comparison: "files#compare"
         case .reports: "reports"
-        case .help: "first-steps"
         }
     }
+
+    /// The first page of the help, for everything outside a model.
+    static let firstHelpSubject = "first-steps"
 
     /// These keep their state while the user looks at another page.
     fileprivate static let lasting: [ModelPage] = [.design, .testFlight]
 }
 
-/// The pages with a bar in the blue of a blueprint. The bar of the system would be made of glass.
+/// Where the user changes the page.
+enum PageNavigation {
+    /// The areas in a bar below, the pages of the area above. For a phone.
+    case tabs
+    /// The same with the areas at the side. For a phone on its side.
+    case tabsBeside
+    /// The sidebar of the desktop app.
+    case sidebar
+
+    init(for size: CGSize) {
+        self = size.width <= min(700, size.height) ? .tabs : size.height < 500 ? .tabsBeside : .sidebar
+    }
+
+    var barWidth: CGFloat {
+        switch self {
+        case .tabs: 0
+        case .tabsBeside: 96
+        case .sidebar: 200
+        }
+    }
+}
+
+/// The pages with their bars in the blue of a blueprint. The bars of the system would be made of glass.
 struct ModelPages: View {
     let model: ModelContext
     @Binding var page: ModelPage
+    @Binding var navigation: PageNavigation
     let tour: Tour
+    let sidebar: SidebarActions
 
     @State private var isKeyboardShown = false
     /// On an iPad, digits come from a small window that is not a keyboard to the system.
@@ -69,44 +93,50 @@ struct ModelPages: View {
     /// Without a keyboard, so that typing does not move the pages.
     @State private var wholeSize: CGSize?
     @State private var visited: Set<ModelPage> = []
-    @State private var helpSubject = ModelPage.help.helpSubject
 
     var body: some View {
         GeometryReader { area in
             let size = wholeSize ?? area.size
-            let isBeside = size.width > min(700, size.height)
-            let barStyle = !isBeside ? PageBar.Style.bottom : size.width > 1000 ? .wide : .narrow
-            let layout = isBeside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+            let navigation = PageNavigation(for: size)
+            let layout = navigation == .tabs ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
             layout {
-                if isBeside {
-                    PageBar(page: $page, style: barStyle, shown: tour.shownButton)
-                    edge.frame(width: 1)
+                switch navigation {
+                case .tabs: EmptyView()
+                case .tabsBeside: AreaBar(page: $page, isBeside: true).frame(width: navigation.barWidth)
+                case .sidebar: ModelSidebar(model: model, page: $page, actions: sidebar).frame(width: navigation.barWidth).ignoresSafeArea(.keyboard)
                 }
-                pages
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .environment(\.isDrawingBeside, size.width - (barStyle.width ?? 0) > size.height)
-                if !isBeside {
+                if navigation != .tabs { edge.frame(width: 1) }
+                VStack(spacing: 0) {
+                    if navigation != .sidebar { PagePicker(page: $page) }
+                    pages.frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .environment(\.isDrawingBeside, size.width - navigation.barWidth > size.height)
+                if navigation == .tabs {
                     edge.frame(height: 1)
-                    PageBar(page: $page, style: barStyle, shown: tour.shownButton)
+                    AreaBar(page: $page, isBeside: false)
                 }
             }
+            .onChange(of: navigation, initial: true) { self.navigation = navigation }
         }
         .environment(\.shownTourTarget, tour.step?.target)
         .overlayPreferenceValue(TourTargets.self) { TourHint(tour: tour, targets: $0, isHidden: isKeyboardShown || isTyping) { page = .design } }
-        .onGeometryChange(for: CGSize.self, of: \.size) { if !isKeyboardShown || $0.width != wholeSize?.width { wholeSize = $0 } }
+        .onGeometryChange(for: CGSize.self, of: \.size) { size in
+            // The keyboard takes its room before the system says that it is there.
+            let isForKeyboard = (isTyping || isKeyboardShown) && size.width == wholeSize?.width && size.height < wholeSize?.height ?? 0
+            if !isForKeyboard { wholeSize = size }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isKeyboardShown = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isKeyboardShown = false }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in isTyping = true }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidEndEditingNotification)) { _ in isTyping = false }
         .onChange(of: tour.step?.page) { if let page = tour.step?.page { self.page = page } }
-        .onChange(of: page, initial: true) { before, _ in
+        .onChange(of: page, initial: true) {
             visited.insert(page)
             tour.follow(to: page)
-            if page == .help, before != .help { helpSubject = before.helpSubject }
         }
     }
 
-    /// In the dark, the drawing is as blue as the bar.
+    /// In the dark, the drawing is as blue as the bars.
     private var edge: some View {
         Color.white.opacity(0.18).background(Color(.rail))
     }
@@ -136,64 +166,6 @@ struct ModelPages: View {
         case .wingJoiner: WingJoinerView(model: model)
         case .comparison: ComparisonView(model: model)
         case .reports: ReportsView(model: model)
-        case .help: HelpView(subject: helpSubject)
         }
-    }
-}
-
-private struct PageBar: View {
-    enum Style {
-        case bottom, narrow, wide
-
-        var width: CGFloat? {
-            switch self {
-            case .bottom: nil
-            case .narrow: 96
-            case .wide: 200
-            }
-        }
-    }
-
-    @Binding var page: ModelPage
-    let style: Style
-    /// The bar scrolls to this button.
-    let shown: ModelPage?
-
-    var body: some View {
-        ScrollViewReader { scroll in
-            ScrollView(style == .bottom ? .horizontal : .vertical, showsIndicators: false) {
-                let layout = style == .bottom ? AnyLayout(HStackLayout(spacing: 2)) : AnyLayout(VStackLayout(spacing: 4))
-                layout {
-                    ForEach(ModelPage.allCases, id: \.self) { button($0).tourTarget(.button($0)).id($0) }
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, style == .bottom ? 6 : 14)
-            }
-            .onChange(of: page) { withAnimation { scroll.scrollTo(page) } }
-            .onChange(of: shown) { if let shown { withAnimation { scroll.scrollTo(shown) } } }
-        }
-        .frame(width: style.width)
-        .frame(maxHeight: style == .bottom ? 62 : .infinity)
-        .background { Color(.rail).ignoresSafeArea() }
-    }
-
-    private func button(_ shown: ModelPage) -> some View {
-        let isSelected = shown == page
-        let layout = style == .wide ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 3))
-        return Button {
-            page = shown
-        } label: {
-            layout {
-                Image(shown.icon)
-                Text(shown.name).font(style == .wide ? .subheadline : .caption2).fontWeight(isSelected ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.75)
-            }
-            .foregroundStyle(.white.opacity(isSelected ? 1 : 0.82))
-            .padding(.horizontal, style == .wide ? 12 : 6)
-            .frame(minWidth: style == .bottom ? 70 : nil, maxWidth: style == .bottom ? nil : .infinity, minHeight: style == .wide ? 44 : 50, alignment: style == .wide ? .leading : .center)
-            .background(.white.opacity(isSelected ? 0.2 : 0), in: .rect(cornerRadius: 8))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -46,9 +46,9 @@ struct TourTests {
         tour.follow(to: .spar)
         #expect(tour.step?.page == .spar)
         tour.follow(to: .reports)
-        #expect(tour.shownButton == .reports)
-        tour.follow(to: .design)
-        #expect(tour.shownButton == .reports)
+        #expect(tour.step?.target == .button(.reports))
+        tour.follow(to: .comparison)
+        #expect(tour.step?.page == .reports)
         tour.move(by: Tour.steps.count)
         #expect(tour.index == nil)
     }

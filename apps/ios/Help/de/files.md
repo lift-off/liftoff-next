@@ -19,7 +19,7 @@ Du kannst auch ohne Internet arbeiten. Die Änderungen erscheinen auf den andere
 ## Sichern
 
 - Liftoff sichert jede Änderung von selbst.
-- Den Namen des Modells änderst du oben mit dem kleinen Pfeil neben dem Namen. Die Datei heisst immer gleich wie das Modell.
+- Den Namen des Modells änderst du oben mit dem kleinen Pfeil neben dem Namen, auf dem iPad direkt in der Seitenleiste. Die Datei heisst immer gleich wie das Modell.
 - Beispiele bleiben immer, wie sie sind. Beim Öffnen entsteht ein eigenes Modell.
 
 ## Alte Modelle übernehmen
@@ -36,9 +36,9 @@ Die Ergebnisse können vom alten Liftoff abweichen, weil mehrere alte Fehler beh
 
 ## Varianten
 
-Eine Variante ist eine Auslegung desselben Modells, zum Beispiel mit anderem Profil. Du wechselst sie im Menü «…» oben rechts. Der [Vergleich](files.md#compare) stellt sie nebeneinander.
+Eine Variante ist eine Auslegung desselben Modells, zum Beispiel mit anderem Profil. Du wechselst sie auf dem iPhone im Menü «…» oben rechts, auf dem iPad in der Seitenleiste unter dem Namen. Der [Vergleich](files.md#compare) stellt sie nebeneinander.
 
-Im gleichen Menü öffnest du «Modell und Varianten». Hier kannst du:
+Im gleichen Menü öffnest du «Modell und Varianten», auf dem iPad mit «…» neben der Variante. Hier kannst du:
 
 - eine neue Variante anlegen oder eine vorhandene kopieren
 - Varianten umbenennen und löschen
@@ -46,7 +46,7 @@ Im gleichen Menü öffnest du «Modell und Varianten». Hier kannst du:
 
 ## Varianten vergleichen
 
-«Vergleich» in der blauen Leiste zeigt die Varianten des Modells nebeneinander: eine Spalte pro Variante, mit deinen Eingaben und den gerechneten Werten.
+«Vergleich» zeigt die Varianten des Modells nebeneinander: eine Spalte pro Variante, mit deinen Eingaben und den gerechneten Werten.
 
 - Oben wählst du, welche Varianten du vergleichst.
 - «Identische Werte ausblenden» lässt nur Zeilen stehen, die sich unterscheiden. Dabei zählen die Werte, wie sie in der Tabelle stehen, also gerundet.

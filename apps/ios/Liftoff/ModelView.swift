@@ -34,6 +34,7 @@ struct ModelView: View {
     /// What the user should know after an import.
     var notes: [ImportNote] = []
     let undoManager: UndoManager
+    let rename: (String) -> Void
     let close: () -> Void
 
     @AppStorage(Appearance.key) private var appearance = Appearance.automatic
@@ -44,6 +45,7 @@ struct ModelView: View {
     @State private var results: Results?
     @State private var draft: Variant?
     @State private var page = ModelPage.design
+    @State private var navigation = PageNavigation.tabs
     @State private var tour = Tour()
     @State private var sheet: Sheet?
     /// They wait here until the sheet is gone.
@@ -51,7 +53,7 @@ struct ModelView: View {
     @State private var importNotes: [ImportNote] = []
 
     private enum Sheet: Identifiable {
-        case details, about, start, feedback
+        case details, about, start, feedback, help
 
         var id: Self { self }
     }
@@ -77,17 +79,20 @@ struct ModelView: View {
                 let calculated = await Self.calculate(document.file, variant, mode)
                 if !Task.isCancelled { results = calculated }
             }
-            .showsAppearance()
             .onAppear { importNotes = notes }
             .toolbar {
-                if #available(iOS 26, *) {
-                    ToolbarItem(placement: .topBarLeading) { back }.sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .primaryAction) { menu }.sharedBackgroundVisibility(.hidden)
+                if navigation == .sidebar {
+                    BarItem(placement: .topBarLeading) { pageTitle }
+                    BarItem(placement: .primaryAction) { undoButton.buttonStyle(BarIconStyle()) }
+                    BarItem(placement: .primaryAction) { redoButton.buttonStyle(BarIconStyle()) }
                 } else {
-                    ToolbarItem(placement: .topBarLeading) { back }
-                    ToolbarItem(placement: .primaryAction) { menu }
+                    BarItem(placement: .topBarLeading) { back }
                 }
+                BarItem(placement: .primaryAction) { helpButton }
+                BarItem(placement: .primaryAction) { menu }
             }
+            // The name is in the sidebar.
+            .toolbar(removing: navigation == .sidebar ? .title : nil)
             .toolbarBackground(Color(.rail), for: .navigationBar)
             .toolbarBackgroundVisibility(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
@@ -99,6 +104,7 @@ struct ModelView: View {
                 case .details: ModelDetailsView(inputs: $document.inputs, variantId: $variantId)
                 case .about: AboutView()
                 case .feedback: FeedbackView()
+                case .help: SheetStack(Text("Help")) { HelpView(subject: page.helpSubject) }.presentationSizing(.page)
                 case .start:
                     StartPicker { start in
                         document = start
@@ -131,7 +137,10 @@ struct ModelView: View {
                 chooseStart: document.isUntouched ? { sheet = .start } : nil,
                 editVariants: { sheet = .details }
             )
-            ModelPages(model: context, page: $page, tour: tour)
+            ModelPages(
+                model: context, page: $page, navigation: $navigation, tour: tour,
+                sidebar: SidebarActions(showModels: close, rename: rename) { variantId = $0 }
+            )
                 .onAppear { if Tour.takeRequest() { tour.start() } }
                 .onChange(of: wingspanMm(variant: document.inputs.variants[variantIndex])) { tour.wingspanChanged() }
         } else {
@@ -143,16 +152,27 @@ struct ModelView: View {
         Button(action: close) { Label("Models", systemImage: "chevron.left").labelStyle(.titleAndIcon) }
     }
 
+    /// Above the page, not above the sidebar.
+    private var pageTitle: some View {
+        Text(page.name).font(.headline).foregroundStyle(.white).fixedSize().padding(.leading, navigation.barWidth)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var undoButton: some View {
+        Button("Undo", systemImage: "arrow.uturn.backward") { undoManager.undo() }.disabled(!undoManager.canUndo)
+    }
+
+    private var redoButton: some View {
+        Button("Redo", systemImage: "arrow.uturn.forward") { undoManager.redo() }.disabled(!undoManager.canRedo)
+    }
+
+    private var helpButton: some View {
+        Button("Help", systemImage: "questionmark.circle") { sheet = .help }
+    }
+
     private var menu: some View {
         Menu("Model", systemImage: "ellipsis.circle") {
-            Picker("Variant", selection: Binding { document.inputs.variants[variantIndex].id } set: { variantId = $0 }) {
-                ForEach(document.inputs.variants, id: \.id) { Text($0.name).tag($0.id) }
-            }
-            Button("Model and Variants…", systemImage: "square.stack") { sheet = .details }
-            Divider()
-            Button("Undo", systemImage: "arrow.uturn.backward") { undoManager.undo() }
-            Button("Redo", systemImage: "arrow.uturn.forward") { undoManager.redo() }
-            Divider()
+            if navigation != .sidebar { modelMenu }
             Picker("Appearance", systemImage: "circle.lefthalf.filled", selection: $appearance) {
                 ForEach(Appearance.allCases, id: \.self) { Text($0.name) }
             }
@@ -169,6 +189,18 @@ struct ModelView: View {
         }
     }
 
+    /// In the sidebar, where there is one.
+    @ViewBuilder private var modelMenu: some View {
+        Picker("Variant", selection: Binding { document.inputs.variants[variantIndex].id } set: { variantId = $0 }) {
+            ForEach(document.inputs.variants, id: \.id) { Text(document.inputs.label(of: $0)).tag($0.id) }
+        }
+        Button("Model and Variants…", systemImage: "square.stack") { sheet = .details }
+        Divider()
+        undoButton
+        redoButton
+        Divider()
+    }
+
     nonisolated private static func calculate(_ file: OpenModel, _ variant: Variant, _ mode: CalculationMode) async -> Results {
         let calculation = file.calculate(variant: variant, mode: mode)
         return Results(
@@ -176,6 +208,41 @@ struct ModelView: View {
             solid: solidOf(variant: calculation.complete),
             missingAirfoils: file.missingAirfoils(variants: [variant])
         )
+    }
+}
+
+/// The system paints disabled buttons of the bar in its own blue.
+private struct BarIconStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .labelStyle(.iconOnly)
+            .foregroundStyle(.white.opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.6 : 1))
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
+    }
+}
+
+/// An item of the bar without the glass of the system.
+private struct BarItem<Content: View>: ToolbarContent {
+    let placement: ToolbarItemPlacement
+    @ViewBuilder let content: Content
+
+    var body: some ToolbarContent {
+        if #available(iOS 26, *) {
+            ToolbarItem(placement: placement) { content }.sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: placement) { content }
+        }
+    }
+}
+
+extension ModelInputs {
+    /// A new model has a variant without a name.
+    func label(of variant: Variant) -> String {
+        let number = (variants.firstIndex { $0.id == variant.id } ?? 0) + 1
+        return variant.name.isEmpty ? String(localized: "Variant \(number)") : variant.name
     }
 }
 
