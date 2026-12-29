@@ -6,6 +6,9 @@
 #
 # An uploaded build reaches the internal testers only. A person adds it to a group of external testers on the website.
 #
+# An upload may register the bundle id and the iCloud container in the Apple account, and creates missing profiles.
+# Without an upload, a profile of the app with iCloud must already be on the Mac.
+#
 # Once per Mac: sign in to Xcode with the Apple account of the team (Xcode > Settings > Apple Accounts).
 # Once per app: create the app with this bundle id in App Store Connect.
 set -euo pipefail
@@ -28,9 +31,13 @@ BUILD="$(date -u +%Y%m%d%H%M)"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
+PROVISIONING=()
+[[ "${UPLOAD:-0}" != "1" ]] || PROVISIONING=(-allowProvisioningUpdates)
+
 echo "▸ Building $VERSION ($BUILD)…"
 xcodebuild -quiet -project apps/ios/Liftoff.xcodeproj -scheme Liftoff -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" \
+  ${PROVISIONING[@]+"${PROVISIONING[@]}"} \
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" archive
 
 codesign --verify --deep --strict "$APP"
