@@ -15,7 +15,7 @@ use liftoff_use_cases::model_files::{
     read_old_model,
 };
 use liftoff_use_cases::suggestions::renew_suggestions;
-use liftoff_use_cases::sweep::fill_missing_offsets;
+use liftoff_use_cases::sweep::enter_missing_offsets;
 use liftoff_use_cases::test_flight::{Settings, TestFlightResult, fly};
 use liftoff_use_cases::{samples, solid, wind_tunnel, wing_shape};
 
@@ -35,7 +35,8 @@ pub struct ModelInputs {
 #[derive(Debug, uniffi::Record)]
 pub struct Calculation {
     pub result: DesignResult,
-    /// The variant with all suggestions and sweep offsets filled in, for drawings. Never save it.
+    /// The variant with all suggestions and sweep offsets filled in, for drawings and
+    /// as a start if the user changes the suggested tail.
     pub complete: Variant,
 }
 
@@ -154,7 +155,7 @@ impl OpenModel {
         let result = design_model(&variant, &characteristics, mode.into());
         let mut complete = variant;
         renew_suggestions(&mut complete, &characteristics, mode.into());
-        fill_missing_offsets(&mut complete);
+        enter_missing_offsets(&mut complete);
         Calculation { result, complete }
     }
 
@@ -272,6 +273,29 @@ pub fn with_aspect_ratio(variant: Variant, aspect_ratio: f64) -> Variant {
 #[uniffi::export]
 pub fn with_chord(variant: Variant, section: u32, chord_mm: f64) -> Variant {
     wing_shape::with_chord(variant, section as usize, chord_mm)
+}
+
+/// The other sections keep their leading edges if the wing has an entered sweep.
+#[uniffi::export]
+pub fn with_position(variant: Variant, section: u32, position_mm: f64) -> Variant {
+    wing_shape::with_position(variant, section as usize, position_mm)
+}
+
+#[uniffi::export]
+pub fn with_sweep_offset(variant: Variant, section: u32, offset_mm: f64) -> Variant {
+    wing_shape::with_sweep_offset(variant, section as usize, offset_mm)
+}
+
+/// Adds a panel break in the middle of the widest panel.
+#[uniffi::export]
+pub fn with_panel_break(variant: Variant) -> Variant {
+    wing_shape::with_panel_break(variant)
+}
+
+/// Root and tip always stay.
+#[uniffi::export]
+pub fn without_panel_break(variant: Variant, section: u32) -> Variant {
+    wing_shape::without_panel_break(variant, section as usize)
 }
 
 impl OpenModel {
