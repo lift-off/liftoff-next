@@ -17,6 +17,7 @@ export const HELP_PAGES = [
   "wing-joiner",
   "reports",
   "files",
+  "command-line",
   "calculation",
 ] as const;
 

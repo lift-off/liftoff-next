@@ -7,3 +7,4 @@ node_modules
 __pycache__
 /apps/ios/Generated
 xcuserdata
+/apps/desktop/src-tauri/binaries

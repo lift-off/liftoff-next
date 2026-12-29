@@ -117,6 +117,14 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Abwind | downwash | `downwash` | Der Flügel lenkt die Luft nach unten, das ändert den Anstellwinkel am Leitwerk | fehlt |
 | Bodenkontakt, Absturz | ground contact, crash | `GroundContact`, `isCrash` | Absturz heisst: hart oder steil in den Boden | fehlt |
 
+### Assistants
+
+| German | English | In code | Meaning (German) | Old name |
+|---|---|---|---|---|
+| Assistent | assistant | `Assistant` | KI-Programm, das Liftoff als Werkzeug benutzt, z.B. Claude | fehlt |
+| Verbindung | connection | `Connection` | Eintrag beim Assistenten, damit er Liftoff findet | fehlt |
+| Auslegungswissen | design knowledge | `Skill` | Anleitung für Assistenten, wie man ein Modell auslegt | fehlt |
+
 ### Airfoil
 
 | German | English | In code | Meaning (German) | Old name |

@@ -76,13 +76,18 @@ mkdir -p "$OUT" "$WORK"
 
 echo "▸ Building…"
 (cd apps/desktop && npm ci --no-audit --no-fund && npm run build)
+tools/release/build_cli.sh "$TARGET"
 # With Apple credentials in the environment, Tauri would notarize on its own.
 (
   unset APPLE_ID APPLE_PASSWORD APPLE_API_KEY APPLE_API_ISSUER
   cd apps/desktop
-  APPLE_SIGNING_IDENTITY="$IDENTITY" "$TAURI" build --ci --target "$TARGET" --bundles app "$@"
+  APPLE_SIGNING_IDENTITY="$IDENTITY" "$TAURI" build --ci --target "$TARGET" --bundles app --config src-tauri/tauri.cli.conf.json "$@"
 )
 codesign --verify --deep --strict "$APP"
+"$APP/Contents/MacOS/liftoff" airfoils search "JX-GT3-100" | grep -q "JX-GT3-100" || {
+  echo "The command line does not find the airfoils of the app." >&2
+  exit 1
+}
 # The Finder writes accents in another form. For macOS the installed app is then damaged.
 if LC_ALL=C find "$APP" -print | LC_ALL=C grep '[^ -~]'; then
   echo "These file names must be plain ASCII." >&2

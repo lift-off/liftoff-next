@@ -17,8 +17,8 @@ Status: 29 December 2026. The core, the airfoil analysis and the desktop app exi
 | Polar calculation | NeuralFoil, ported to Rust in its own crate `airfoil-analysis` | Decided |
 | File format | New, clean, English names, documented. Formats are adapters outside the core | Decided |
 | File format details | JSON, `.liftoff`, airfoils embedded | Decided |
-| Command line | Yes, for tests, agents and own workflows. So far only for airfoils | Decided |
-| MCP | Optional, on top of the command line | Open |
+| Command line | Yes, for tests, agents and own workflows. Works with models and airfoils, see [Command line and MCP](#command-line-and-mcp) | Decided |
+| MCP | A thin layer in the command line, started with `liftoff mcp` | Decided |
 | Bindings | UniFFI for Swift and Kotlin | Decided |
 
 ## Overview
@@ -59,7 +59,8 @@ Proposed. One repository for everything.
 | `adapters` | File formats, airfoil library, export |
 | `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
 | `mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) |
-| `cli` | Command line |
+| `cli` | Command line, and the MCP server for assistants |
+| `skills` | Design knowledge for assistants, ships inside the desktop app |
 | `apps/desktop` | User interface for the desktop |
 | `apps/ios` | App for iPhone and iPad. `apps/android` comes later |
 | `help` | Help texts in German and English |
@@ -132,7 +133,8 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 |---|---|
 | `tauri-plugin-dialog` | Native dialogs for files and folders. Part of Tauri |
 | `uuid` | Random ids for models. Small and widely used |
-| `serde_json` | Settings file. The file formats use it anyway |
+| `serde_json` | Settings file and the configuration of assistants, in the same order as before. The file formats use it anyway |
+| `toml` | Reads the configuration of ChatGPT and Codex. Tauri needs it anyway |
 | `trash` | Moves a file to the trash of each system. This needs system calls that our own code must not make, because it forbids `unsafe`. It brings one more small package, on Linux only |
 | `tauri-plugin-updater` | Checks the signature of an update and installs it on each system. Part of Tauri. It brings an HTTP client, but no TLS of its own |
 
@@ -269,6 +271,36 @@ As a test, the 22 model files of the old repository were converted to the new fo
 | XFLR5 and flow5, SVG, CSV, JSON | Export | Planned |
 | STEP, 3MF | Export | Later |
 
+## Command line and MCP
+
+Decided: the command line ships inside the desktop app, and `liftoff mcp` makes it a tool for assistants such as Claude. Proposed is how:
+
+- `liftoff models` creates, imports, checks and calculates models and writes the plan. `liftoff airfoils` searches, imports and analyzes airfoils. `--json` gives every result as JSON, except for the import of airfoils.
+- An existing file is replaced only with `--overwrite`.
+- Text and errors are in English. Only the plan has a language.
+- It finds the shipped airfoils next to itself, like the app. `--airfoils` adds folders. It does not read the settings of the app, so it does not know the folder for own airfoils.
+- The wind tunnel gives more than in the app: moment, transition, and other conditions such as Ncrit and a turbulator. The polars in a file always have the usual conditions.
+- An assistant can design an airfoil and use it in a model. The airfoil is only in that model, not in the library.
+- The tools of the MCP server do the same as the commands. The code is in `cli/src/mcp`. There is no logic of its own, so app, command line and assistants give the same results.
+- The server talks over standard input and output. It opens no port and has no network access.
+- It speaks MCP 2026-07-28 and the older versions with a handshake, back to 2024-11-05, because many programs still use them.
+- The protocol is written by hand. The server only needs a few messages, and a library would bring an async runtime.
+- Paths must be absolute, because an assistant does not know the folder in which the server runs.
+- The schema of the inputs comes from `docs/file-format/liftoff-model.schema.json`. Unknown fields are an error, so that a typing mistake of an assistant does not get lost.
+
+### Connecting assistants
+
+Decided: the settings connect Claude, Claude Code, ChatGPT and Gemini CLI with one click and install a skill if the user wants it. Proposed is how. The code is in `apps/desktop/src-tauri/src/assistants.rs`.
+
+- Nothing changes in another program without a click.
+- Liftoff adds one entry to the configuration of the assistant. Everything else in the file stays. If Liftoff does not understand the file, it changes nothing.
+- Claude Code writes to its own file all the time, so Liftoff runs `claude mcp add` instead. ChatGPT and Codex share `~/.codex/config.toml`.
+- The entry names the command line inside the app and the folder for own airfoils. If one of them changes, the settings show the connection as outdated.
+- An app that runs from the disk image cannot be connected, because its path is only temporary.
+- The skill is in `skills/liftoff-design`. It tells how to design a model, the MCP server tells how to use the tools. One text serves all assistants: `~/.claude/skills` for Claude Code, `~/.agents/skills` for ChatGPT, Codex and Gemini CLI.
+- After an update with another skill, Liftoff asks once whether to replace the installed one.
+- Uninstalling Liftoff leaves the entries and the skill. The user removes them in the settings before.
+
 ## Storage and sync
 
 Decided: no Liftoff server. Users sync over storage of their choice, such as iCloud, Google Drive, OneDrive or Dropbox. iCloud is the default on Apple devices. The beta has no sync of its own, but the folders for models and own airfoils can be in such a storage.
@@ -296,7 +328,7 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Shared pages.** Airfoils, reports, comparison and help are the pages of the desktop app in a web view, so that both apps always show the same. `apps/ios/Web` holds only the frame. `apps/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
 - **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `apps/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder for application data on the device. Open: how they sync.
 - **Changed airfoils.** An open model never changes in Rust. If the user changes an airfoil of the model, Rust returns a new one and the document takes it. A deleted airfoil stays available for the open models until the app ends.
-- **Help.** The app uses the pages in `help`. `apps/ios/Help` has only the parts that differ on a touch screen. `apps/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it.
+- **Help.** The app uses the pages in `help`. `apps/ios/Help` has only the parts that differ on a touch screen. `apps/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it. The page about the command line is only in the desktop app.
 - **Print.** A PDF has A4 sheets in real size. A test checks the pages.
 - **Plan in full size.** The same PDF and DXF files as in the desktop app, from `use-cases/src/plan.rs`.
 - **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `apps/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.

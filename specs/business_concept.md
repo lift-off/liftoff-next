@@ -51,7 +51,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 | Glide and sink polars | Show and print | |
 | Airfoils | Create, copy, delete, edit coordinates and polars, import KOO, PEF and PLR | Modern airfoils, built-in polar calculation, `.dat` import |
 | Graphics and reports | Model drawing with zoom, 6 reports with preview | 3D view, PDF, plan in full size, airfoil templates |
-| Interfaces | STEP-FOUR Wing Designer, KOO export | DXF, command line |
+| Interfaces | STEP-FOUR Wing Designer, KOO export | DXF, command line, MCP for assistants such as Claude |
 | Other | German and English, own translations, manual, update check | Help in the app, sync over the user's own storage |
 
 ### User interface
@@ -84,7 +84,6 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - Sync between devices. Until then, a folder in the user's own cloud works on the desktop
 - The help pages on the web
 - Turns, wind and steering in the test flight, and an export for flight simulators
-- Models on the command line. It can only import and search airfoils
 - More formats, see [architecture.md](architecture.md#packages-for-file-formats)
 
 ## Proposed
@@ -93,7 +92,6 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - Find three to five testers for the beta in model building forums.
 - Overlay variants in one drawing and in one polar chart.
 - Export STEP and 3MF later.
-- Offer MCP on top of the command line.
 
 ## Open
 

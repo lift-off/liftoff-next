@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod assistants;
 mod commands;
 mod documents;
 mod menu;
@@ -102,6 +103,12 @@ fn main() {
             commands::choose_folder,
             commands::reset_folder,
             commands::show_airfoil_folder,
+            commands::assistants,
+            commands::connect_assistant,
+            commands::disconnect_assistant,
+            commands::install_skill,
+            commands::remove_skill,
+            commands::should_offer_skill,
             commands::show_window,
             commands::show_help,
             commands::follow_in_help,
