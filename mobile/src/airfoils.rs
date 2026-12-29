@@ -1,15 +1,14 @@
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary};
 use liftoff_adapters::liftoff_file::Airfoil;
 
-use crate::model::FileError;
-
-/// The airfoils that the app ships.
+/// The airfoils that the app ships. Their names are read when they are needed for the first time.
 #[derive(Debug, Default, uniffi::Object)]
 pub struct Airfoils {
-    pub(crate) library: AirfoilLibrary,
+    folder: String,
+    library: OnceLock<AirfoilLibrary>,
 }
 
 #[derive(Debug, uniffi::Record)]
@@ -39,20 +38,25 @@ pub struct OutlinePoint {
 
 #[uniffi::export]
 impl Airfoils {
-    /// Reads the names in a folder and its subfolders. This takes a moment.
     #[uniffi::constructor]
-    pub fn open(folder: &str) -> Result<Arc<Self>, FileError> {
-        let library = AirfoilLibrary::open(&[Path::new(folder)]);
-        let library = library.map_err(|_| FileError::Inaccessible)?;
-        Ok(Arc::new(Self { library }))
+    pub fn new(folder: String) -> Arc<Self> {
+        Arc::new(Self {
+            folder,
+            library: OnceLock::new(),
+        })
+    }
+
+    /// Reads all names now. This takes a moment, so call it in the background.
+    pub fn load(&self) {
+        self.library();
     }
 
     /// Ignores spaces, punctuation, upper and lower case.
     pub fn search(&self, text: &str, max_hits: u32) -> AirfoilSearch {
-        let mut found = self.library.search(text);
+        let mut found = self.library().search(text);
         let is_similar = found.is_empty();
         if is_similar {
-            found = self.library.similar(text);
+            found = self.library().similar(text);
         }
         let hits = found.iter().take(max_hits as usize);
         AirfoilSearch {
@@ -63,7 +67,15 @@ impl Airfoils {
     }
 
     pub fn outline(&self, name: &str) -> Option<Vec<OutlinePoint>> {
-        Some(outline(&self.library.load(name).ok()?))
+        Some(outline(&self.library().load(name).ok()?))
+    }
+}
+
+impl Airfoils {
+    /// Empty if the folder cannot be read. Models with their own airfoils still work then.
+    pub(crate) fn library(&self) -> &AirfoilLibrary {
+        self.library
+            .get_or_init(|| AirfoilLibrary::open(&[Path::new(&self.folder)]).unwrap_or_default())
     }
 }
 

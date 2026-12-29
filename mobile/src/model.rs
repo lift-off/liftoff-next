@@ -17,7 +17,7 @@ use liftoff_use_cases::model_files::{
 use liftoff_use_cases::suggestions::renew_suggestions;
 use liftoff_use_cases::sweep::fill_missing_offsets;
 use liftoff_use_cases::test_flight::{Settings, TestFlightResult, fly};
-use liftoff_use_cases::{samples, wind_tunnel, wing_shape};
+use liftoff_use_cases::{samples, solid, wind_tunnel, wing_shape};
 
 use crate::airfoils::{Airfoils, OutlinePoint, outline};
 
@@ -41,8 +41,6 @@ pub struct Calculation {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Error)]
 pub enum FileError {
-    /// The file or folder cannot be read.
-    Inaccessible,
     /// Not a model, or damaged.
     Unreadable,
     /// An old model without a complete wing.
@@ -100,7 +98,7 @@ impl OpenModel {
         airfoils: Arc<Airfoils>,
     ) -> Result<Arc<Self>, FileError> {
         let path = Path::new(file_name);
-        let old = read_old_model(path, content, &OldAirfoils::default(), &airfoils.library);
+        let old = read_old_model(path, content, &OldAirfoils::default(), airfoils.library());
         let old = old.map_err(|error| match error {
             liftoff_adapters::legacy::ImportError::NoUsableVariant => FileError::NoWing,
             _ => FileError::Unreadable,
@@ -142,7 +140,7 @@ impl OpenModel {
             variants: inputs.variants,
             ..self.file.clone()
         };
-        add_used_library_airfoils(&mut file, &self.airfoils.library);
+        add_used_library_airfoils(&mut file, self.airfoils.library());
         let content = liftoff_file::write_model(&file).map_err(|error| match error {
             WriteError::NewerVersion(_) => FileError::NewerVersion,
             WriteError::Invalid(_) => FileError::Invalid,
@@ -178,7 +176,7 @@ impl OpenModel {
             variants,
             ..self.file.clone()
         };
-        missing_airfoils(&file, &self.airfoils.library)
+        missing_airfoils(&file, self.airfoils.library())
     }
 
     /// From the model or, if the model does not have the airfoil, from the library.
@@ -189,6 +187,57 @@ impl OpenModel {
     pub fn airfoil_thickness_percent(&self, name: &str) -> Option<f64> {
         let thickness = self.airfoil(name)?.to_domain().thickness_percent();
         thickness.map(|percent| percent.0)
+    }
+}
+
+/// The shape of the whole model. Fuselage, vertical tail and dihedral are assumed.
+#[derive(Debug, uniffi::Record)]
+pub struct Solid {
+    /// Closed parts.
+    pub parts: Vec<SolidPart>,
+    pub nose_mm: f64,
+    pub end_mm: f64,
+}
+
+#[derive(Debug, uniffi::Record)]
+pub struct SolidPart {
+    pub faces: Vec<SolidFace>,
+}
+
+/// The corners run around the face so that the normal by Newell's method points out.
+#[derive(Debug, uniffi::Record)]
+pub struct SolidFace {
+    pub corners: Vec<Corner>,
+    pub is_canopy: bool,
+}
+
+/// From the leading edge of the wing root.
+#[derive(Debug, uniffi::Record)]
+pub struct Corner {
+    pub right_mm: f64,
+    pub back_mm: f64,
+    pub up_mm: f64,
+}
+
+#[uniffi::export]
+pub fn solid_of(variant: &Variant) -> Solid {
+    let solid = solid::solid(variant);
+    let corner = |[right_mm, back_mm, up_mm]: solid::Vector| Corner {
+        right_mm,
+        back_mm,
+        up_mm,
+    };
+    let face = |face: solid::Face| SolidFace {
+        corners: face.corners.into_iter().map(corner).collect(),
+        is_canopy: face.is_canopy,
+    };
+    let part = |faces: Vec<solid::Face>| SolidPart {
+        faces: faces.into_iter().map(face).collect(),
+    };
+    Solid {
+        parts: solid.parts.into_iter().map(part).collect(),
+        nose_mm: solid.nose_mm,
+        end_mm: solid.end_mm,
     }
 }
 
@@ -236,7 +285,7 @@ impl OpenModel {
     }
 
     fn airfoil(&self, name: &str) -> Option<Airfoil> {
-        find_airfoil(&self.file, &self.airfoils.library, name)
+        find_airfoil(&self.file, self.airfoils.library(), name)
     }
 
     fn prepared(&self) -> MutexGuard<'_, PreparedAirfoils> {

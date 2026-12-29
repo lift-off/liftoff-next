@@ -6,6 +6,7 @@ pub mod model_files;
 pub mod panel_break;
 pub mod plan;
 pub mod samples;
+pub mod solid;
 pub mod suggestions;
 pub mod sweep;
 pub mod test_flight;
