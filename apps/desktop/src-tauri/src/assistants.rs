@@ -22,12 +22,20 @@ pub enum Assistant {
     ClaudeCode,
     /// The app for the desktop shares its configuration with Codex.
     ChatGpt,
-    /// Gemini CLI.
-    Gemini,
+    /// The app, its command line and its editor share one configuration.
+    Antigravity,
+    /// Google replaced it with Antigravity for private users. Companies still use it.
+    GeminiCli,
 }
 
 impl Assistant {
-    const ALL: [Self; 4] = [Self::Claude, Self::ClaudeCode, Self::ChatGpt, Self::Gemini];
+    const ALL: [Self; 5] = [
+        Self::Claude,
+        Self::ClaudeCode,
+        Self::ChatGpt,
+        Self::Antigravity,
+        Self::GeminiCli,
+    ];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -115,7 +123,10 @@ impl Assistants {
             Assistant::Claude => self.claude_folder.is_dir(),
             Assistant::ClaudeCode => self.claude_code.is_some(),
             Assistant::ChatGpt => self.home.join(".codex").is_dir(),
-            Assistant::Gemini => self.home.join(".gemini").is_dir(),
+            Assistant::Antigravity => ["config", "antigravity", "antigravity-cli"]
+                .iter()
+                .any(|folder| self.home.join(".gemini").join(folder).is_dir()),
+            Assistant::GeminiCli => self.configuration_file(assistant).is_file(),
         };
         // An unreadable file is reported when the user connects.
         match self.connected_server(assistant).unwrap_or_default() {
@@ -146,7 +157,8 @@ impl Assistants {
             Assistant::Claude => self.claude_folder.join("claude_desktop_config.json"),
             Assistant::ClaudeCode => self.home.join(".claude.json"),
             Assistant::ChatGpt => self.home.join(".codex/config.toml"),
-            Assistant::Gemini => self.home.join(".gemini/settings.json"),
+            Assistant::Antigravity => self.home.join(".gemini/config/mcp_config.json"),
+            Assistant::GeminiCli => self.home.join(".gemini/settings.json"),
         }
     }
 
@@ -478,7 +490,8 @@ mod tests {
         let toml = "# My settings\nmodel = \"x\" # fast\n\n[mcp_servers.other]\ncommand = \"y\"\n";
         for (assistant, before) in [
             (Assistant::Claude, json),
-            (Assistant::Gemini, json),
+            (Assistant::Antigravity, json),
+            (Assistant::GeminiCli, json),
             (Assistant::ChatGpt, toml),
         ] {
             let folder = TestFolder::new();
@@ -510,7 +523,11 @@ mod tests {
 
     #[test]
     fn an_assistant_without_a_file_gets_one() {
-        for assistant in [Assistant::Claude, Assistant::Gemini, Assistant::ChatGpt] {
+        for assistant in [
+            Assistant::Claude,
+            Assistant::Antigravity,
+            Assistant::ChatGpt,
+        ] {
             let folder = TestFolder::new();
             let assistants = assistants(&folder);
             assistants.connect(assistant).unwrap();
@@ -521,7 +538,7 @@ mod tests {
     #[test]
     fn a_file_that_liftoff_does_not_understand_stays() {
         for (assistant, content) in [
-            (Assistant::Gemini, "{ // a comment\n}"),
+            (Assistant::GeminiCli, "{ // a comment\n}"),
             (Assistant::Claude, "[]"),
             (Assistant::Claude, "{ \"mcpServers\": 1 }"),
             (Assistant::ChatGpt, "model = "),
@@ -555,13 +572,13 @@ mod tests {
         let assistants = assistants(&folder);
         let (real, path) = (
             folder.file("real.json"),
-            assistants.configuration_file(Assistant::Gemini),
+            assistants.configuration_file(Assistant::GeminiCli),
         );
         write(&real, "{}");
         fs::set_permissions(&real, fs::Permissions::from_mode(0o600)).unwrap();
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         symlink(&real, &path).unwrap();
-        assistants.connect(Assistant::Gemini).unwrap();
+        assistants.connect(Assistant::GeminiCli).unwrap();
         assert!(path.is_symlink());
         assert!(fs::read_to_string(&real).unwrap().contains("--airfoils"));
         assert_eq!(real.metadata().unwrap().permissions().mode() & 0o777, 0o600);

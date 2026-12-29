@@ -42,16 +42,29 @@ Claude und andere Assistenten, die MCP unterstützen, können Liftoff als Werkze
 
 So verbindest du einen Assistenten:
 
-1. Öffne in Liftoff die Einstellungen und dort «Assistenten».
-2. Klicke bei deinem Assistenten auf «Verbinden». Das geht mit Claude, Claude Code, ChatGPT auf dem Computer samt Codex und Gemini CLI.
+1. Öffne in Liftoff die Einstellungen und dort «KI».
+2. Klicke bei deinem Assistenten auf «Verbinden». Das geht mit Claude, Claude Code, ChatGPT auf dem Computer samt Codex und Google Antigravity. Hast du noch Gemini CLI, erscheint es auch.
 3. Beende den Assistenten ganz und starte ihn neu.
 
 Der Assistent kennt dann auch deine eigenen Profile. Hast du Liftoff verschoben oder den Ordner für deine Profile gewechselt, steht dort «Verbindung ist veraltet». Dann hilft «Erneuern». ChatGPT und Claude im Browser können Liftoff auf deinem Computer nicht benutzen.
 
 <a id="skill"></a>
-## Auslegungswissen
+## Skill: Modelle auslegen
 
-«Auslegungswissen» ist eine Anleitung für den Assistenten, ein sogenannter Skill. Sie zeigt ihm den Weg vom Einsatzzweck über Profil, Flügel, Leitwerk und Schwerpunkt bis zum Holm. Du installierst sie in den Einstellungen unter «Assistenten», für Claude Code, ChatGPT und Gemini CLI. Bringt ein Update eine neue Fassung mit, fragt Liftoff einmal, ob es sie ersetzen soll.
+Der Skill ist eine Anleitung für den Assistenten. Sie zeigt ihm den Weg vom Einsatzzweck über Profil, Flügel, Leitwerk und Schwerpunkt bis zum Holm. Du installierst ihn in den Einstellungen unter «KI», für Claude Code, ChatGPT und Antigravity. Verbinde den Assistenten auch, denn rechnen kann er nur mit Liftoff.
+
+Danach schreibst du einfach, was du willst, zum Beispiel:
+
+- «Entwirf mir mit Liftoff einen Hangsegler mit 2 m Spannweite.»
+- «Prüfe mein Modell und schlage ein besseres Profil vor.»
+
+Meistens nimmt der Assistent den Skill dann von selbst. Sonst wählst du «liftoff-design» gezielt aus:
+
+- **Claude Code und Antigravity**: `/liftoff-design`
+- **ChatGPT**: `@` tippen und den Skill auswählen
+- **Codex**: `$liftoff-design`
+
+Bringt ein Update eine neue Fassung mit, fragt Liftoff einmal, ob sie die installierte ersetzen soll.
 
 <a id="by-hand"></a>
 ## Von Hand verbinden
@@ -66,7 +79,7 @@ Stehen in der Datei schon andere Einträge, ergänze nur den Teil mit «liftoff�
 
 In Claude Code genügt: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
-In ChatGPT auf dem Computer fügst du in den Einstellungen unter «MCP-Server» einen Server vom Typ STDIO hinzu, mit dem Pfad des Programms und dem Argument `mcp`. In Gemini CLI genügt: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+In ChatGPT auf dem Computer fügst du in den Einstellungen unter «MCP-Server» einen Server vom Typ STDIO hinzu, mit dem Pfad des Programms und dem Argument `mcp`. In der Befehlszeile von Antigravity genügt: `agy mcp add liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
 Eigene Profile kommen mit `--airfoils` und dem Ordner nach `mcp` dazu.
 
