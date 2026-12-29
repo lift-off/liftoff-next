@@ -28,7 +28,7 @@ test("reads headings with anchors, lists, tables and tips", () => {
     { kind: "table", rows: [["p", "q"], ["1", "2"]] },
     { kind: "tip", text: "Tip" },
   ]);
-  assert.equal(plainText("**a** and [b](c.md#d)"), "a and b");
+  assert.equal(plainText("**a**, `b` and [c](d.md#e)"), "a, b and c");
 });
 
 for (const language of ["de", "en"]) {

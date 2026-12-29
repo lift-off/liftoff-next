@@ -23,6 +23,7 @@ const LATEST = "/lift-off/liftoff-next/releases/latest/download";
 
 const program = join(process.env.LOCALAPPDATA, "Liftoff");
 const app = join(program, "liftoff-desktop.exe");
+const commandLine = join(program, "liftoff.exe");
 const data = join(process.env.APPDATA, "ch.idev.liftoff");
 const oldModels = join(process.env.APPDATA, "LiftOff", "Models");
 const documents = powershell("[Environment]::GetFolderPath('MyDocuments')");
@@ -255,6 +256,8 @@ function install() {
   check("The app is installed", existsSync(app));
   const count = countFiles(join(program, "airfoils"));
   check("All airfoils are installed", count === SHIPPED_AIRFOILS, `${count}`);
+  const found = spawnSync(commandLine, ["airfoils", "search", "JX-GT3-100"], { encoding: "utf8" });
+  check("The command line finds the airfoils", found.status === 0 && found.stdout.includes("JX-GT3-100"), found.stderr ?? "");
 }
 
 mkdirSync(pictures, { recursive: true });
@@ -340,10 +343,16 @@ await step("Test flight and plan in full size", () =>
   }),
 );
 
-await step("Install again over the app", () => {
+await step("Install again over the app", async () => {
   mkdirSync(join(data, "airfoils"), { recursive: true });
   cpSync(ownModel, ownAirfoil);
+  // An assistant can still run the old command line.
+  const assistant = spawn(commandLine, ["mcp"], { stdio: ["pipe", "ignore", "ignore"] });
+  await sleep(2000);
+  check("The server for assistants runs", assistant.exitCode === null);
   install();
+  assistant.kill();
+  await sleep(1000);
   check("Own files stay", existsSync(ownModel) && existsSync(ownAirfoil));
 });
 

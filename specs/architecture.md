@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die Apps für iOS und Android gibt es noch nicht.
 
-Status: 28 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The apps for iOS and Android, their bindings and the sync do not exist yet.
+Status: 29 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The apps for iOS and Android, their bindings and the sync do not exist yet.
 
 ## Decisions
 
@@ -17,8 +17,8 @@ Status: 28 December 2026. The core, the airfoil analysis and the desktop app exi
 | Polar calculation | NeuralFoil, ported to Rust in its own crate `airfoil-analysis` | Decided |
 | File format | New, clean, English names, documented. Formats are adapters outside the core | Decided |
 | File format details | JSON, `.liftoff`, airfoils embedded | Decided |
-| Command line | Yes, for tests, agents and own workflows. So far only for airfoils | Decided |
-| MCP | Optional, on top of the command line | Open |
+| Command line | Yes, for tests, agents and own workflows. Works with models and airfoils, see [Command line and MCP](#command-line-and-mcp) | Decided |
+| MCP | A thin layer in the command line, started with `liftoff mcp` | Decided |
 | Bindings | UniFFI for Swift and Kotlin | Decided |
 
 ## Overview
@@ -58,7 +58,7 @@ Proposed. One repository for everything.
 | `airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
 | `adapters` | File formats, airfoil library, export |
 | `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
-| `cli` | Command line |
+| `cli` | Command line, and the MCP server for assistants |
 | `apps/desktop` | User interface for the desktop. `apps/ios` and `apps/android` come later |
 | `help` | Help texts in German and English |
 | `data/airfoils` | Airfoil library, each source in its own folder with a README about its rights |
@@ -266,6 +266,21 @@ As a test, the 22 model files of the old repository were converted to the new fo
 | DXF | Export | Done, see [Plan in full size](#plan-in-full-size) |
 | XFLR5 and flow5, SVG, CSV, JSON | Export | Planned |
 | STEP, 3MF | Export | Later |
+
+## Command line and MCP
+
+Decided: the command line ships inside the desktop app, and `liftoff mcp` makes it a tool for assistants such as Claude. Proposed is how:
+
+- `liftoff models` creates, imports, checks and calculates models and writes the plan. `liftoff airfoils` searches and imports airfoils. `--json` gives every result as JSON, except for the import of airfoils.
+- An existing file is replaced only with `--overwrite`.
+- Text and errors are in English. Only the plan has a language.
+- It finds the shipped airfoils next to itself, like the app. `--airfoils` adds folders. It does not read the settings of the app, so it does not know the folder for own airfoils.
+- The tools of the MCP server do the same as the commands. The code is in `cli/src/mcp`. There is no logic of its own, so app, command line and assistants give the same results.
+- The server talks over standard input and output. It opens no port and has no network access.
+- It speaks MCP 2026-07-28 and the older versions with a handshake, back to 2024-11-05, because many programs still use them.
+- The protocol is written by hand. The server only needs a few messages, and a library would bring an async runtime.
+- Paths must be absolute, because an assistant does not know the folder in which the server runs.
+- The schema of the inputs comes from `docs/file-format/liftoff-model.schema.json`. Unknown fields are an error, so that a typing mistake of an assistant does not get lost.
 
 ## Storage and sync
 

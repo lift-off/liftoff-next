@@ -37,9 +37,9 @@ export function parseMarkdown(markdown: string): Block[] {
   });
 }
 
-/** The text without the marks for bold and links. */
+/** The text without the marks for bold, code and links. */
 export function plainText(text: string): string {
-  return text.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  return text.replace(/\*\*|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 }
 
 /** `follow` gets the target of a clicked link. */
@@ -72,7 +72,8 @@ export function markdownElements(blocks: Block[], follow: (target: string) => vo
 }
 
 function inlineNodes(text: string, follow: (target: string) => void): (Node | string)[] {
-  return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/).map((part) => {
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/).map((part) => {
+    if (part.startsWith("`")) return element("code", { textContent: part.slice(1, -1) });
     if (part.startsWith("**")) return element("b", { textContent: part.slice(2, -2) });
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (!link) return part;
