@@ -269,3 +269,124 @@ body {
     animation: none;
   }
 }
+
+/* The button of the app is above the page. */
+.about .page {
+  padding: 62px 20px calc(24px + env(safe-area-inset-bottom));
+  font-size: 15px;
+  mask-image: linear-gradient(transparent 38px, #000 60px);
+  -webkit-mask-image: linear-gradient(transparent 38px, #000 60px);
+}
+
+/* White on the solid blue, like the first screen. */
+[data-theme="blueprint"] .about {
+  --surface: #ffffff1a;
+  --control: #ffffff24;
+  --control-hover: #ffffff38;
+  --raised: #ffffff40;
+  --border: #ffffff2e;
+  --muted: #ffffffb8;
+  --background: #00000033;
+}
+
+[data-theme="blueprint"] .about .actions .primary {
+  background: #fff;
+  color: var(--paper);
+}
+
+.about .page > * {
+  max-width: 520px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.about img {
+  width: 128px;
+  height: 128px;
+  border-radius: 29px;
+}
+
+.about h1 {
+  font-size: 42px;
+}
+
+.about .slogan {
+  font-size: 17px;
+  text-wrap: balance;
+}
+
+.about .caption {
+  font-size: 11px;
+}
+
+.about .version {
+  font-size: 38px;
+}
+
+.about .chip {
+  font-size: 13px;
+}
+
+.about header .chip {
+  margin-top: 6px;
+}
+
+.about .actions {
+  margin-top: 20px;
+  margin-bottom: 26px;
+}
+
+.about .actions button {
+  min-height: 44px;
+  padding: 0 26px;
+  border-radius: 22px;
+}
+
+.about .page > .segments {
+  border-radius: 20px;
+}
+
+.about .segments button {
+  min-height: 36px;
+  padding: 0 20px;
+  border-radius: 18px;
+}
+
+.about .lead,
+.about dd,
+.about .link,
+.about .card :is(p, small),
+.about footer {
+  font-size: 14px;
+}
+
+.about .card > summary {
+  min-height: 60px;
+  padding: 10px 14px;
+}
+
+.about .library > summary {
+  min-height: 44px;
+}
+
+.about .card .link {
+  min-height: 32px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.about dt {
+  padding-top: 14px;
+  font-size: 16px;
+}
+
+/* The system enlarges the page if the text of an input is smaller. */
+.about .card input {
+  height: 40px;
+  font-size: 16px;
+}
+
+/* A list that scrolls inside the page would catch the finger. */
+.about .library-list {
+  max-height: none;
+}

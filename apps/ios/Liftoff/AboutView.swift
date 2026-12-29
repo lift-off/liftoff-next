@@ -1,54 +1,53 @@
 import SwiftUI
 
+/// The page of the about window in the desktop app.
 struct AboutView: View {
     static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
-    var body: some View {
-        SheetStack(Text("About Liftoff")) {
-            Cards {
-                Section {
-                    LabeledContent("Version", value: Self.version)
-                    Link("Website", destination: URL(string: "https://github.com/lift-off/liftoff-next")!)
-                } footer: {
-                    Text("Design, calculate, build and fly model gliders.")
-                }
-                Section {
-                    license("Liftoff", "Apache License 2.0", file: "LICENSE")
-                    license(String(localized: "Credits"), String(localized: "People and airfoils"), file: "NOTICE")
-                    license("NeuralFoil", "Peter Sharpe, MIT", file: "LICENSE-NeuralFoil.txt")
-                    license(String(localized: "Rust libraries"), String(localized: "Various licenses"), file: "THIRD-PARTY.txt")
-                } footer: {
-                    Text("The airfoils of the old Liftoff are not under the license of Liftoff. The rights stay with their authors. The JX airfoils by Jochen Guenzel are under CC BY-SA 4.0. Liftoff changed their file format and added polars.")
-                }
-            }
-        }
-    }
-
-    private func license(_ title: String, _ details: String, file: String) -> some View {
-        NavigationLink {
-            LicenseText(file: file).navigationTitle(title)
-        } label: {
-            OpenRow(title: title, value: details)
-        }
-    }
-}
-
-private struct LicenseText: View {
-    /// A long text in one piece would take seconds to lay out.
-    private let paragraphs: [String]
-
-    init(file: String) {
-        let text = Bundle.main.url(forResource: file, withExtension: nil).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-        paragraphs = text?.components(separatedBy: "\n\n") ?? []
-    }
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var page = WebPage(.about)
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                ForEach(paragraphs.indices, id: \.self) { Text(paragraphs[$0]) }
+        WebPageView(page: page, content: .init())
+            .ignoresSafeArea(edges: .bottom)
+            .background(Color(.paper))
+            .overlay(alignment: .topTrailing) {
+                Button("Done") { dismiss() }
+                    .bold()
+                    .padding(.horizontal, 20)
+                    .padding(.top, 22)
             }
-            .font(.footnote)
-            .padding()
+            .liftoffText()
+            .onAppear { page.onQuestion = answer }
+    }
+
+    private func answer(_ json: String) async -> String {
+        guard let question = PageQuestion(json) else { return PageQuestion.canceled }
+        if question.command == "about" { return Self.content }
+        if question.command == "open_link", let link: String = question["url"], let url = URL(string: link) { openURL(url) }
+        return PageQuestion.canceled
+    }
+
+    /// The answer for `loadAbout` in `backend.ts`.
+    static var content: String {
+        struct Answer: Encodable {
+            let value: About
         }
+        struct About: Encodable {
+            let version: String
+            let isBeta: Bool
+            let system: String
+            let neuralFoilLicense: String
+            let libraries: String
+        }
+        let about = About(
+            version: version, isBeta: version.hasPrefix("0."), system: "ios", neuralFoilLicense: text(of: "LICENSE-NeuralFoil.txt"), libraries: text(of: "THIRD-PARTY.txt")
+        )
+        return (try? JSONEncoder().encode(Answer(value: about))).map { String(decoding: $0, as: UTF8.self) } ?? PageQuestion.canceled
+    }
+
+    private static func text(of file: String) -> String {
+        Bundle.main.url(forResource: file, withExtension: nil).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
     }
 }

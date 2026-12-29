@@ -5,7 +5,7 @@ import WebKit
 /// A page that the app shares with the desktop app. It comes from the app, never from the network.
 @MainActor
 final class WebPage: NSObject {
-    enum Name: String { case airfoils, reports, comparison, help, welcome, crash }
+    enum Name: String { case airfoils, reports, comparison, help, welcome, crash, about }
 
     struct Content: Equatable {
         var modelName = ""
@@ -141,7 +141,7 @@ private final class QuestionReceiver: NSObject, WKScriptMessageHandlerWithReply 
 private final class PageFiles: NSObject, WKURLSchemeHandler {
     static let scheme = "liftoff-page"
 
-    private static let types = ["html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/markdown"]
+    private static let types = ["html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/markdown", "svg": "image/svg+xml"]
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url, let folder = Bundle.main.resourceURL?.appending(path: "Pages"),
