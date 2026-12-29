@@ -35,7 +35,8 @@ right half from the root to the tip. Leave out what the user has not decided: Li
 wing loading, a static margin and a horizontal tail, and names them in `suggestions`.
 
 Usual way: create_model or read_model, change the variants, calculate_model until the results fit, \
-then save_model. Take airfoil names from search_airfoils. Look at `problem`, `sparProblem`, \
+then save_model. Take airfoil names from search_airfoils. analyze_airfoils is a wind tunnel: it \
+compares airfoils and tests a new outline, which then goes into `airfoils` of the model. Look at `problem`, `sparProblem`, \
 `missingAirfoils` and `unknownFields` in each result.
 
 The center of gravity is in `stability.centersOfGravityMm`: safe for the first flights, glide and \

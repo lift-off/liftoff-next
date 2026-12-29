@@ -16,11 +16,15 @@ impl fmt::Display for UsageError {
 impl Error for UsageError {}
 
 /// Options with a value, such as `--variant Light`.
-const WITH_VALUE: [&str; 6] = [
+const WITH_VALUE: [&str; 10] = [
     "--airfoils",
+    "--forced-transition-lower",
+    "--forced-transition-upper",
     "--format",
     "--language",
     "--mode",
+    "--ncrit",
+    "--reynolds",
     "--sheeting-mm",
     "--variant",
 ];

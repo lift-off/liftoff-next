@@ -10,12 +10,13 @@ use liftoff_use_cases::plan::{PlanFormat, PlanLanguage};
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
-use crate::airfoils;
+use crate::airfoils::{self, Conditions, OutlineInput};
 use crate::models::{Model, ModelInput, PlanOptions, Result};
 
 const MODEL_SCHEMA: &str = include_str!("../../../docs/file-format/liftoff-model.schema.json");
 /// The library has thousands of airfoils.
 const MAX_AIRFOILS: usize = 50;
+const MAX_ANALYZED: usize = 10;
 
 pub fn list() -> Value {
     let path = json!({
@@ -113,6 +114,36 @@ pub fn list() -> Value {
                 &["text"],
             ),
         },
+        {
+            "name": "analyze_airfoils",
+            "title": "Analyze airfoils in the wind tunnel",
+            "description": "Calculates lift, drag, moment and transition of airfoils with NeuralFoil and compares them at the same conditions. Works for airfoils of the library, for files and for a new outline. It is a calculation, not a measurement. Do not trust results with isUncertain. Saves nothing: to use a new outline, give it to calculate_model or save_model in model.airfoils.",
+            "inputSchema": schema(
+                json!({
+                    "airfoils": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": MAX_ANALYZED,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": { "type": "string", "description": "Name from search_airfoils, or any name for a file or for coordinates." },
+                                "path": outline_path(),
+                                "coordinates": coordinates(),
+                            },
+                            "required": ["name"],
+                            "additionalProperties": false,
+                        },
+                    },
+                    "reynolds": { "type": "array", "items": { "type": "number" }, "description": "Missing means 100000, 200000 and 400000. Reynolds number = 70 * speed in m/s * chord in mm." },
+                    "criticalAmplification": { "type": "number", "minimum": 0, "maximum": 20, "description": "Ncrit. Missing means 9, higher is calmer air." },
+                    "forcedTransitionUpper": { "type": "number", "minimum": 0, "maximum": 1, "description": "Position of a turbulator on the upper side as a fraction of the chord. Missing means none." },
+                    "forcedTransitionLower": { "type": "number", "minimum": 0, "maximum": 1, "description": "The same for the lower side." },
+                    "withPoints": { "type": "boolean", "description": "Also gives every point of the polars. Missing means only the highest lift, the lowest drag and the best glide." },
+                }),
+                &["airfoils"],
+            ),
+        },
     ]);
     for tool in tools.as_array_mut().into_iter().flatten() {
         let name = tool["name"].as_str().unwrap_or_default();
@@ -135,6 +166,18 @@ fn schema(properties: Value, required: &[&str]) -> Value {
     })
 }
 
+fn outline_path() -> Value {
+    json!({ "type": "string", "description": "Absolute path of a .dat, .koo or .airfoil file with the outline." })
+}
+
+fn coordinates() -> Value {
+    json!({
+        "type": "array",
+        "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "description": "[x, y] as fractions of the chord: from the trailing edge over the upper side to the leading edge and back on the lower side. Use at least 40 points, closer together at the leading edge.",
+    })
+}
+
 /// Takes the description of a variant from the schema of the file format.
 fn model_schema(properties: Value, required: &[&str]) -> Value {
     let format: Value = serde_json::from_str(MODEL_SCHEMA).expect("the schema is valid JSON");
@@ -146,13 +189,22 @@ fn model_schema(properties: Value, required: &[&str]) -> Value {
     definitions["variant"]["properties"]["id"]["description"] =
         "Keep it when you change a variant. A new variant needs none.".into();
     definitions["section"]["properties"]["airfoil"]["description"] =
-        "Name from search_airfoils. Missing means: blended between the neighbours.".into();
+        "Name from search_airfoils or from airfoils of this model. Missing means: blended between the neighbours.".into();
     definitions["model"] = json!({
         "type": "object",
         "properties": {
             "name": { "type": "string" },
             "description": { "type": "string" },
             "calculationMode": format["properties"]["calculationMode"],
+            "airfoils": {
+                "type": "object",
+                "description": "Only for airfoils that are not in the library, by name. Give each a path or coordinates. The wind tunnel calculates their polars.",
+                "additionalProperties": {
+                    "type": "object",
+                    "properties": { "path": outline_path(), "coordinates": coordinates() },
+                    "additionalProperties": false,
+                },
+            },
             "variants": format["properties"]["variants"],
         },
         "required": ["variants"],
@@ -224,6 +276,27 @@ struct Search {
     max_thickness_percent: Option<f64>,
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Analyze {
+    airfoils: Vec<AirfoilInput>,
+    #[serde(default)]
+    reynolds: Vec<f64>,
+    critical_amplification: Option<f64>,
+    forced_transition_upper: Option<f64>,
+    forced_transition_lower: Option<f64>,
+    #[serde(default)]
+    with_points: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct AirfoilInput {
+    name: String,
+    path: Option<PathBuf>,
+    coordinates: Option<Vec<[f64; 2]>>,
+}
+
 /// `None` if there is no such tool.
 pub fn call(name: &str, arguments: &Value, library: &AirfoilLibrary) -> Option<Result<Value>> {
     let tool = match name {
@@ -234,6 +307,7 @@ pub fn call(name: &str, arguments: &Value, library: &AirfoilLibrary) -> Option<R
         "save_model" => save,
         "save_plan" => save_plan,
         "search_airfoils" => search,
+        "analyze_airfoils" => analyze,
         _ => return None,
     };
     // One strange model must not end the server.
@@ -268,6 +342,7 @@ fn calculate(arguments: &Value, library: &AirfoilLibrary) -> Result<Value> {
         (None, None) => return Err("Give a path or a model".into()),
     };
     if let Some(change) = input.model {
+        absolute_outlines(&change)?;
         model.change(change)?;
     }
     let variant = input.variant.as_deref();
@@ -298,6 +373,7 @@ fn save(arguments: &Value, library: &AirfoilLibrary) -> Result<Value> {
     } else {
         Model::new(&stem(path))
     };
+    absolute_outlines(&input.model)?;
     model.change(input.model)?;
     model.save(path, library, input.overwrite)?;
     Ok(serde_json::to_value(model.check(library))?)
@@ -333,6 +409,51 @@ fn search(arguments: &Value, library: &AirfoilLibrary) -> Result<Value> {
     let count = found.len();
     found.truncate(MAX_AIRFOILS);
     Ok(json!({ "hasMatch": has_match, "count": count, "airfoils": found }))
+}
+
+fn analyze(arguments: &Value, library: &AirfoilLibrary) -> Result<Value> {
+    let input: Analyze = parse(arguments)?;
+    if !(1..=MAX_ANALYZED).contains(&input.airfoils.len()) {
+        return Err(format!("Give 1 to {MAX_ANALYZED} airfoils").into());
+    }
+    let read = |airfoil: AirfoilInput| {
+        let AirfoilInput {
+            name,
+            path,
+            coordinates,
+        } = airfoil;
+        if path.is_none() && coordinates.is_none() {
+            let airfoil = airfoils::from_library(&name, library)?;
+            return Ok((name, airfoil));
+        }
+        path.as_deref().map(absolute).transpose()?;
+        let airfoil = OutlineInput { path, coordinates }.read()?;
+        Ok((name, airfoil))
+    };
+    let airfoils = input.airfoils.into_iter().map(read);
+    let conditions = Conditions {
+        reynolds: input.reynolds,
+        critical_amplification: input.critical_amplification,
+        forced_transition_upper: input.forced_transition_upper,
+        forced_transition_lower: input.forced_transition_lower,
+    };
+    let analysis = airfoils::analyze(airfoils.collect::<Result<_>>()?, conditions)?;
+    let mut result = serde_json::to_value(analysis)?;
+    if !input.with_points {
+        let airfoils = result["airfoils"].as_array_mut().into_iter().flatten();
+        let polars = airfoils
+            .filter_map(|a| a["polars"].as_array_mut())
+            .flatten();
+        for polar in polars.filter_map(Value::as_object_mut) {
+            polar.remove("points");
+        }
+    }
+    Ok(result)
+}
+
+fn absolute_outlines(model: &ModelInput) -> Result<()> {
+    let paths = model.airfoils.values().filter_map(|a| a.path.as_deref());
+    paths.map(absolute).try_for_each(|path| path.map(drop))
 }
 
 fn parse<T: DeserializeOwned>(arguments: &Value) -> Result<T> {

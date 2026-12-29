@@ -26,17 +26,19 @@ Instead of Model.liftoff you can also give an old .mdl file.
 | `liftoff models calculate Model.liftoff` | calculates center of gravity, performance, spar and wing joiner |
 | `liftoff models plan Model.liftoff Plan.pdf` | writes the plan in full size, with the ending .dxf for CAD |
 | `liftoff airfoils search MH32` | finds airfoils |
+| `liftoff airfoils analyze "MH 32" Own.dat` | calculates airfoils in the wind tunnel and compares them |
 | `liftoff --help` | shows all commands and options |
 
 - With `--json` the result comes in a form that other programs can read.
+- For the wind tunnel, choose the Reynolds numbers with `--reynolds 100000,200000`, how calm the air is with `--ncrit`, and a turbulator on the upper side with `--forced-transition-upper 0.6`, so at 60 % of the chord. See [Wind tunnel](airfoils.md#wind-tunnel).
 - If a model has several variants, choose one for the plan with `--variant` and its name.
 - The program finds your own airfoils in the model itself. Give more with `--airfoils` and the folder.
 - An existing file stays as it is, unless you add `--overwrite`.
 
 <a id="assistants"></a>
-## Work on models with Claude
+## Work on models with an assistant
 
-Claude and other assistants that support MCP can use Liftoff as a tool. For example, you describe a model in words, and the assistant creates it, lets Liftoff calculate and saves the file. Then you open it in the app.
+Claude and other assistants that support MCP can use Liftoff as a tool. For example, you describe a model in words, and the assistant creates it, lets Liftoff calculate and saves the file. Then you open it in the app. It can also compare airfoils in the wind tunnel, design an airfoil and use it in the model.
 
 In the Claude app on the computer:
 
@@ -47,6 +49,8 @@ In the Claude app on the computer:
 If the file already has other entries, add only the part with "liftoff". On Windows, write out the path with double backslashes: `C:\\Users\\YourName\\AppData\\Local\\Liftoff\\liftoff.exe`
 
 In Claude Code one command is enough: `claude mcp add --scope user liftoff -- /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
+
+In the ChatGPT app on the computer, open "MCP servers" in the settings and add a server of the type STDIO, with the path of the program and the argument `mcp`. In Gemini CLI one command is enough: `gemini mcp add --scope user liftoff /Applications/Liftoff.app/Contents/MacOS/liftoff mcp`
 
 > The assistant can read and save models in every place that you can access. It replaces existing files only if it asks for that explicitly. So read what it wants to do before you agree.
 
