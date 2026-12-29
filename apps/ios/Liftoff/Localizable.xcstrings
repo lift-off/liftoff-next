@@ -53,6 +53,16 @@
         }
       }
     },
+    "%lld variants": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Varianten"
+          }
+        }
+      }
+    },
     "3D": {
       "shouldTranslate": false
     },
@@ -72,6 +82,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein Stab verbindet die Flügelhälften. Wähle rund oder rechteckig, Liftoff rechnet die nötige Grösse."
+          }
+        }
+      }
+    },
+    "A tap opens a copy that belongs to you.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tipp öffnet eine Kopie, die dir gehört."
           }
         }
       }
@@ -192,6 +212,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein Profil des Flügels fehlt. Prüfe Wurzel, Knicke und Randbogen: Liftoff braucht mindestens ein Profil und muss jedes gewählte kennen."
+          }
+        }
+      }
+    },
+    "Another Folder…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderer Ordner…"
           }
         }
       }
@@ -396,6 +426,16 @@
         }
       }
     },
+    "Changed on two devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf zwei Geräten geändert"
+          }
+        }
+      }
+    },
     "Choose a level here. “Safe” is good-natured, “Speed” is for experienced pilots.": {
       "localizations": {
         "de": {
@@ -442,6 +482,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weiter"
+          }
+        }
+      }
+    },
+    "Continue with “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter mit «%@»"
           }
         }
       }
@@ -512,6 +562,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Löschen"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» löschen?"
           }
         }
       }
@@ -636,6 +696,16 @@
         }
       }
     },
+    "Everything also works without the internet. Liftoff itself never sends your models anywhere. Not every storage app lets Liftoff choose a folder. Then it is gray in the selection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles geht auch ohne Internet. Liftoff selbst schickt deine Modelle nirgendwohin. Nicht jede Speicher-App lässt Liftoff einen Ordner wählen. Dann ist sie in der Auswahl grau."
+          }
+        }
+      }
+    },
     "Explains this value": {
       "localizations": {
         "de": {
@@ -705,6 +775,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fliegt zu langsam und pumpt"
+          }
+        }
+      }
+    },
+    "Folder “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner «%@»"
+          }
+        }
+      }
+    },
+    "For example in OneDrive or Dropbox": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel in OneDrive oder Dropbox"
           }
         }
       }
@@ -899,12 +989,52 @@
         }
       }
     },
+    "In Liftoff on the Mac, open Settings and Storage. With iCloud Drive, choose “Share Storage” there. With another folder, choose the same folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in Liftoff auf dem Mac die Einstellungen und dort «Ablage». Bei iCloud Drive wählst du «Ablage teilen», sonst den gleichen Ordner wie hier."
+          }
+        }
+      }
+    },
     "In Real Size": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "In echter Grösse"
+          }
+        }
+      }
+    },
+    "In iCloud Drive, on all your devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In iCloud Drive, auf allen deinen Geräten"
+          }
+        }
+      }
+    },
+    "In the Files app under “On My iPhone” or “On My iPad”, in the folder “Liftoff”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der App «Dateien» unter «Auf meinem iPhone» oder «Auf meinem iPad», im Ordner «Liftoff»"
+          }
+        }
+      }
+    },
+    "In the folder that you chose": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Ordner deiner Wahl"
           }
         }
       }
@@ -959,6 +1089,16 @@
         }
       }
     },
+    "Leave Them There": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort lassen"
+          }
+        }
+      }
+    },
     "Less": {
       "localizations": {
         "de": {
@@ -982,12 +1122,52 @@
         }
       }
     },
+    "Liftoff cannot open this file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftoff kann diese Datei nicht öffnen."
+          }
+        }
+      }
+    },
+    "Liftoff cannot reach the chosen storage. Until it is back, new models stay on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftoff erreicht die gewählte Ablage nicht. Bis sie wieder da ist, bleiben neue Modelle auf diesem Gerät."
+          }
+        }
+      }
+    },
     "Liftoff cannot read this file. It contains something else or is damaged.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Liftoff kann diese Datei nicht lesen. Sie enthält etwas anderes oder ist beschädigt."
+          }
+        }
+      }
+    },
+    "Liftoff cannot read this file. It is damaged or comes from a newer version of Liftoff.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftoff kann diese Datei nicht lesen. Sie ist beschädigt oder stammt aus einem neueren Liftoff."
+          }
+        }
+      }
+    },
+    "Liftoff cannot write there. Please choose another place.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftoff kann dort nicht schreiben. Bitte wähle einen anderen Ort."
           }
         }
       }
@@ -1072,6 +1252,16 @@
         }
       }
     },
+    "Models": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelle"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "de": {
@@ -1082,12 +1272,32 @@
         }
       }
     },
+    "More about “%@”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr zu «%@»"
+          }
+        }
+      }
+    },
     "More values": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Weitere Werte"
+          }
+        }
+      }
+    },
+    "Move": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitnehmen"
           }
         }
       }
@@ -1108,6 +1318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verschiebe Schwerpunkt, EWD und Fluggewicht und schau, was passiert. Dein Modell ändert sich dabei nicht. Es darf auch abstürzen."
+          }
+        }
+      }
+    },
+    "My Models": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Modelle"
           }
         }
       }
@@ -1191,6 +1411,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anstechen"
+          }
+        }
+      }
+    },
+    "Not available. Turn on iCloud Drive in the settings of the system.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verfügbar. Schalte iCloud Drive in den Einstellungen des Geräts ein."
           }
         }
       }
@@ -1301,6 +1531,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht berechenbar: Flächenbelastung fehlt"
+          }
+        }
+      }
+    },
+    "Not readable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht lesbar"
+          }
+        }
+      }
+    },
+    "On the Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Mac"
+          }
+        }
+      }
+    },
+    "Only This Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur dieses Gerät"
+          }
+        }
+      }
+    },
+    "Only on this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur auf diesem Gerät"
+          }
+        }
+      }
+    },
+    "Open…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen…"
           }
         }
       }
@@ -1535,6 +1815,36 @@
         }
       }
     },
+    "Rename": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
+        }
+      }
+    },
+    "Rename Model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell umbenennen"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen…"
+          }
+        }
+      }
+    },
     "Replace %@…": {
       "localizations": {
         "de": {
@@ -1685,6 +1995,16 @@
         }
       }
     },
+    "Share…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen…"
+          }
+        }
+      }
+    },
     "Size and weight": {
       "localizations": {
         "de": {
@@ -1785,6 +2105,36 @@
         }
       }
     },
+    "Still in the cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch in der Cloud"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablage"
+          }
+        }
+      }
+    },
+    "Storage…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablage…"
+          }
+        }
+      }
+    },
     "Suggest the Tail Again": {
       "localizations": {
         "de": {
@@ -1821,6 +2171,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fläche"
+          }
+        }
+      }
+    },
+    "Take your models along?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelle mitnehmen?"
           }
         }
       }
@@ -1935,6 +2295,16 @@
         }
       }
     },
+    "The model also disappears from your other devices with the same storage.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell verschwindet auch auf deinen anderen Geräten mit der gleichen Ablage."
+          }
+        }
+      }
+    },
     "The model climbs, gets too slow and loses its lift.": {
       "localizations": {
         "de": {
@@ -1995,16 +2365,6 @@
         }
       }
     },
-    "The model is now in the folder of Liftoff. Open it from there.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Modell liegt jetzt im Ordner von Liftoff. Öffne es von dort."
-          }
-        }
-      }
-    },
     "The results are here": {
       "localizations": {
         "de": {
@@ -2021,6 +2381,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechte Hälfte in echter Grösse, zum Bauen."
+          }
+        }
+      }
+    },
+    "The same models on your iPhone, iPad and Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die gleichen Modelle auf iPhone, iPad und Mac"
           }
         }
       }
@@ -2051,6 +2421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Stabilitätsmass ist klein. Für den Erstflug gehört der Schwerpunkt weiter nach vorn."
+          }
+        }
+      }
+    },
+    "The storage cannot be reached": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Ablage ist nicht erreichbar"
           }
         }
       }
@@ -2095,12 +2475,32 @@
         }
       }
     },
+    "There are models in the old place: %lld. If you leave them there, they no longer appear in the list.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am alten Ort liegen noch Modelle (%lld). Wenn du sie dort lässt, erscheinen sie nicht mehr in der Liste."
+          }
+        }
+      }
+    },
     "There are no polars for these airfoils.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Für diese Profile gibt es keine Polaren."
+          }
+        }
+      }
+    },
+    "There is already a model with the name “%@”.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt schon ein Modell mit dem Namen «%@»."
           }
         }
       }
@@ -2145,6 +2545,16 @@
         }
       }
     },
+    "These models stayed in the old place: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Modelle sind am alten Ort geblieben: %@"
+          }
+        }
+      }
+    },
     "They follow every change. Measure the center of gravity from the leading edge at the wing root.": {
       "localizations": {
         "de": {
@@ -2175,6 +2585,16 @@
         }
       }
     },
+    "This model is still in the cloud. It appears as soon as it is on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Modell ist noch in der Cloud. Es erscheint, sobald es auf diesem Gerät ist."
+          }
+        }
+      }
+    },
     "Tip": {
       "localizations": {
         "de": {
@@ -2201,6 +2621,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausprobieren ändert dein Modell nicht. Erst «Ins Modell übernehmen» schreibt Schwerpunkt, EWD und Fluggewicht hinein. «Widerrufen» macht es rückgängig."
+          }
+        }
+      }
+    },
+    "Two devices changed the same model: %@. Both versions are in the list. The name of the second one also has the name of the device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Geräte haben das gleiche Modell geändert: %@. Beide Fassungen sind in der Liste. Die zweite trägt auch den Namen des Geräts."
           }
         }
       }
@@ -2405,6 +2835,16 @@
         }
       }
     },
+    "Where are your models and airfoils?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo liegen deine Modelle und Profile?"
+          }
+        }
+      }
+    },
     "Wing": {
       "localizations": {
         "de": {
@@ -2438,6 +2878,16 @@
         }
       }
     },
+    "Your models appear here. Liftoff saves them by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier erscheinen deine Modelle. Liftoff sichert sie von selbst."
+          }
+        }
+      }
+    },
     "at least %@": {
       "localizations": {
         "de": {
@@ -2467,6 +2917,9 @@
           }
         }
       }
+    },
+    "iCloud Drive": {
+      "shouldTranslate": false
     },
     "level.glide": {
       "localizations": {
@@ -2505,6 +2958,16 @@
     },
     "mm": {
       "shouldTranslate": false
+    },
+    "other device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "anderes Gerät"
+          }
+        }
+      }
     },
     "own": {
       "localizations": {
@@ -4183,6 +4646,16 @@
     },
     "–": {
       "shouldTranslate": false
+    },
+    "“%@” is deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ist gelöscht."
+          }
+        }
+      }
     },
     "“Airfoils” lets you search and compare airfoils. The first screen has them too, without a model.": {
       "localizations": {

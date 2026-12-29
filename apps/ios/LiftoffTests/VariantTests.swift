@@ -9,7 +9,7 @@ struct DocumentTests {
     @Test func aModelSurvivesSaving() throws {
         var document = model
         document.inputs.variants[0].design.liftCoefficient = 0.7
-        let again = try ModelDocument(content: document.content(fileName: nil))
+        let again = try ModelDocument(content: document.content(fileName: "\(document.inputs.name).liftoff"))
         #expect(again.inputs == document.inputs)
     }
 

@@ -362,6 +362,23 @@ pub fn reload_models(state: State<AppState>, ids: Vec<DocumentId>) -> Vec<OpenMo
         .collect()
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OutsideChanges {
+    models: Vec<OpenModel>,
+    is_library_changed: bool,
+}
+
+/// What other devices or programs changed. `ids` are open models without unsaved changes.
+#[tauri::command(async)]
+pub fn read_outside_changes(state: State<AppState>, ids: Vec<DocumentId>) -> OutsideChanges {
+    let mut documents = state.documents();
+    OutsideChanges {
+        is_library_changed: documents.read_changed_library(),
+        models: documents.read_changed(&ids),
+    }
+}
+
 /// What the about window shows about this build. The app has to show the licenses.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -849,6 +866,7 @@ pub struct SettingsView {
     model_target: PathBuf,
     airfoil_folder: PathBuf,
     is_default_airfoil_folder: bool,
+    can_share_with_mobile: bool,
     automatic_updates: bool,
     is_welcomed: bool,
 }
@@ -862,6 +880,10 @@ impl SettingsView {
             model_target: store.model_folder().to_owned(),
             airfoil_folder: store.airfoil_folder().to_owned(),
             is_default_airfoil_folder: settings.airfoil_folder.is_none(),
+            can_share_with_mobile: store.mobile_folder().is_some_and(|folder| {
+                store.model_folder() != folder
+                    || store.airfoil_folder() != airfoil_folder_in(folder)
+            }),
             automatic_updates: settings.updates.automatic,
             is_welcomed: settings.is_welcomed,
         }
@@ -913,6 +935,15 @@ pub fn reset_folder(
     folder: Folder,
 ) -> Result<(), FileProblem> {
     change_folder(&app, &state, folder, None)
+}
+
+/// Keeps models and airfoils where the app for iPhone and iPad keeps them.
+#[tauri::command(async)]
+pub fn share_with_mobile(app: AppHandle, state: State<AppState>) -> Result<(), FileProblem> {
+    let folder = state.settings().mobile_folder().map(Path::to_owned);
+    let folder = folder.ok_or(FileProblem::Inaccessible)?;
+    change_folder(&app, &state, Folder::Airfoils, Some(folder.clone()))?;
+    change_folder(&app, &state, Folder::Models, Some(folder))
 }
 
 fn change_folder(

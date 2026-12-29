@@ -36,7 +36,8 @@ fn main() {
                 .or_else(|_| app.path().home_dir())?;
             let models = documents.join("Liftoff");
             let settings =
-                SettingsStore::open(data.join("settings.json"), data.join("airfoils"), models);
+                SettingsStore::open(data.join("settings.json"), data.join("airfoils"), models)
+                    .with_mobile_folder_in(&app.path().home_dir()?);
             let mut documents = Documents::new(AirfoilFolders {
                 shipped: airfoils,
                 own: settings.airfoil_folder().to_owned(),
@@ -72,6 +73,7 @@ fn main() {
             commands::import_airfoils,
             commands::compute_polars,
             commands::reload_models,
+            commands::read_outside_changes,
             commands::about,
             commands::open_files,
             commands::open_requested,
@@ -102,6 +104,7 @@ fn main() {
             commands::change_preferences,
             commands::choose_folder,
             commands::reset_folder,
+            commands::share_with_mobile,
             commands::show_airfoil_folder,
             commands::assistants,
             commands::connect_assistant,

@@ -119,6 +119,19 @@ export class ModelDocument {
     };
   }
 
+  /** Shows what another device saved. The steps to undo are gone, because they belong to the old state. */
+  takeOver(model: OpenModel): void {
+    const shown = this.history.variant.id;
+    this.#model = model;
+    this.#name = this.#savedName = model.name;
+    this.#description = model.description ?? "";
+    this.#calculationMode = model.calculationMode;
+    this.#isAirfoilChanged = false;
+    this.histories = model.variants.map((variant) => new VariantHistory(variant));
+    this.history = this.histories.find(({ variant }) => variant.id === shown) ?? this.histories[0]!;
+    this.#saved = this.#state();
+  }
+
   /** Renames, describes, adds and deletes variants. Shows a new variant, if there is one. */
   rearrange(description: string, drafts: VariantDraft[]): void {
     const before = this.histories;

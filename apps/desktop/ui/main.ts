@@ -38,6 +38,7 @@ import {
   openRequested,
   openSamples,
   ownModels,
+  readOutsideChanges,
   reloadModels,
   saveModel,
   savePlan,
@@ -100,6 +101,9 @@ const RESULTS: { term: Term; unit: string; decimals: number; value(result: Desig
   { term: "aspectRatio", unit: "", decimals: 1, value: (r) => r.overview?.aspectRatio },
   { term: "bestGlideRatio", unit: "", decimals: 1, value: (r) => r.overview?.bestGlideRatio?.value },
 ];
+
+/** A cloud changes files without telling the app. */
+const OUTSIDE_CHANGES_INTERVAL_MS = 15_000;
 
 let settings = await loadSettings();
 /** In the order of the models page. The samples come first here and are never removed. */
@@ -720,6 +724,22 @@ async function updateOwnFiles(): Promise<void> {
   if (modelsPage.isOpen) renderFrame();
 }
 
+/** Shows what other devices or programs saved. Unsaved changes stay. */
+async function showOutsideChanges(): Promise<void> {
+  if (isBusy || document.activeElement instanceof HTMLInputElement) return;
+  const saved = documents.filter((doc) => doc.origin === "file" && !doc.isUnsaved);
+  const { models, isLibraryChanged } = await readOutsideChanges(saved.map(({ id }) => id));
+  for (const model of models) saved.find(({ id }) => id === model.id)?.takeOver(model);
+  if (isLibraryChanged) await showChangedLibrary();
+  else if (models.length > 0) update();
+  if (models.length > 0) renderFrame();
+  if (!modelsPage.isOpen) return;
+  const files = await ownModels();
+  if (JSON.stringify(files) === JSON.stringify(ownFiles)) return;
+  ownFiles = files;
+  renderFrame();
+}
+
 let isBusy = false;
 
 /** Runs one file action at a time, so that dialogs never pile up. */
@@ -1330,6 +1350,11 @@ void onOpenRequested(() => {
   hasOpenRequest = true;
   void openRequestedFiles();
 });
+
+window.addEventListener("focus", () => void showOutsideChanges());
+window.setInterval(() => {
+  if (document.visibilityState === "visible") void showOutsideChanges();
+}, OUTSIDE_CHANGES_INTERVAL_MS);
 
 welcome.update(language, settings);
 if (settings.isWelcomed) showModels();
