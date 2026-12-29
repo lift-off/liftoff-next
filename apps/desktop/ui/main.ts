@@ -12,7 +12,6 @@ import {
   closeWindow,
   copyOldLiftoff,
   createModel,
-  deleteAirfoil,
   deleteModel,
   deleteOwnModel,
   describeModel,
@@ -24,12 +23,9 @@ import {
   findOldAirfoils,
   findOldLiftoff,
   followInHelp,
-  importAirfoils,
   importFromWingDesigner,
   insertPanelBreak,
   loadAbout,
-  loadAirfoil,
-  newAirfoil,
   loadSettings,
   onCloseRequested,
   onMenu,
@@ -50,8 +46,7 @@ import {
   undoDelete,
   showWindow,
 } from "./backend.ts";
-import type { Airfoil, AirfoilImport, CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, PlanFormat, Settings } from "./backend.ts";
-import { editAirfoil } from "./airfoileditor.ts";
+import type { CalculationMode, CopiedFiles, DesignResult, FailedFile, FileProblem, OpenedFiles, OwnModel, PlanFormat, Settings } from "./backend.ts";
 import { ModelDocument, replaceAirfoil } from "./document.ts";
 import { askModelDetails } from "./modeldetails.ts";
 import { ask, askText, byId, element } from "./dom.ts";
@@ -79,6 +74,7 @@ import type { Selection, StabilityLevel, Surface, Variant, View } from "./model.
 import { ModelsPage } from "./models.ts";
 import type { ModelTarget } from "./models.ts";
 import { ModelView, lookButtons, newLook } from "./modelview.ts";
+import { OwnAirfoils } from "./ownairfoils.ts";
 import { Panel } from "./panel.ts";
 import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
 import { QuickDesign } from "./quickdesign.ts";
@@ -92,7 +88,6 @@ import { Welcome } from "./welcome.ts";
 import { TestFlightView } from "./testflight.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
-const MAX_LISTED_NAMES = 8;
 const WEBSITE = "https://www.idev.ch";
 
 const RESULTS: { term: Term; unit: string; decimals: number; value(result: DesignResult): number | undefined }[] = [
@@ -152,17 +147,25 @@ const airfoilPage = new AirfoilPage(byId("airfoils"), {
     if (airfoilPage.isLibrary) showModels();
     else closeAirfoils();
   },
-  create: () => void exclusively(async () => openAirfoilEditor("", true, await newAirfoil())),
-  edit: (name, isCopy) =>
-    void exclusively(async () => {
-      const airfoil = await loadAirfoil(airfoilOwner(), name);
-      if (airfoil) await openAirfoilEditor(isCopy ? texts[language].modelDetails.copyOf(name) : name, isCopy, airfoil);
-    }),
+  create: () => void exclusively(() => ownAirfoils.create()),
+  edit: (name, isCopy) => void exclusively(() => ownAirfoils.edit(name, isCopy)),
   export: (name) =>
     void exclusively(() => exportAirfoil(airfoilOwner(), name).catch((error: unknown) => tell(problemOf(error)))),
-  delete: (name) => void exclusively(() => deleteOwnAirfoil(name)),
-  importAirfoils: (fromFolder) => void exclusively(() => importOwnAirfoils(fromFolder)),
+  delete: (name) => void exclusively(() => ownAirfoils.delete(name)),
+  importAirfoils: (fromFolder) => void exclusively(() => ownAirfoils.import(fromFolder)),
   polarsAdded: update,
+});
+const ownAirfoils = new OwnAirfoils(airfoilPage, {
+  model: airfoilOwner,
+  look: () => ({ t: texts[language], format }),
+  usersOf: (airfoil) => documents.filter((doc) => doc.variants.some(({ wing }) => wing.sections.some((section) => section.airfoil === airfoil))).map(({ id }) => id),
+  async changed(isInModel) {
+    if (isInModel) current.markAirfoilChanged();
+    outlines.clear();
+    await reloadAirfoils();
+    update();
+  },
+  deleted: (airfoil) => undoNotice.show(airfoil, texts[language]),
 });
 let missingToReplace: string | undefined;
 
@@ -784,34 +787,6 @@ function problemOf(error: unknown): string {
   return texts[language].fileProblems[error as FileProblem] ?? String(error);
 }
 
-async function openAirfoilEditor(name: string, isNew: boolean, airfoil: Airfoil): Promise<void> {
-  const saved = await editAirfoil({ documentId: airfoilOwner(), name, isNew, airfoil, t: texts[language], format });
-  if (!saved) return;
-  if (saved.isInModel) current.markAirfoilChanged();
-  outlines.clear();
-  await reloadAirfoils();
-  if (isNew) airfoilPage.showNew(saved.name);
-  else void airfoilPage.reload();
-  // Without polars there is no glide ratio, so Liftoff computes them.
-  airfoilPage.computePolars([saved.name]);
-  update();
-}
-
-async function deleteOwnAirfoil(name: string): Promise<void> {
-  const t = texts[language];
-  if ((await ask(t.airfoilEditor.askDelete(name), [t.cancel, t.airfoilEditor.delete])) !== 1) return;
-  const users = documents.filter((doc) => doc.variants.some(({ wing }) => wing.sections.some(({ airfoil }) => airfoil === name)));
-  let canUndo: boolean;
-  try {
-    canUndo = await deleteAirfoil(name, users.map(({ id }) => id));
-  } catch (error) {
-    await tell(problemOf(error));
-    return;
-  }
-  await showChangedLibrary();
-  if (canUndo) undoNotice.show(name, t);
-}
-
 async function showChangedLibrary(): Promise<void> {
   outlines.clear();
   await reloadAirfoils();
@@ -830,37 +805,6 @@ async function bringBackDeleted(): Promise<void> {
   }
   await showChangedLibrary();
   await updateOwnFiles();
-}
-
-/** Imports airfoils into the library. The airfoil analysis then computes missing polars. */
-async function importOwnAirfoils(fromFolder: boolean): Promise<void> {
-  const t = texts[language];
-  let report: AirfoilImport | null;
-  try {
-    report = await importAirfoils(fromFolder);
-  } catch (error) {
-    await tell(t.fileProblems[error as FileProblem] ?? String(error));
-    return;
-  }
-  if (!report) return;
-  await reloadAirfoils();
-  const { imported, alreadyThere, nameTaken, outlineUnclear, failed } = report;
-  const shown = imported[0] ?? alreadyThere[0];
-  if (shown !== undefined) airfoilPage.showNew(shown);
-  airfoilPage.computePolars(imported);
-  const lines = [
-    t.imported(imported.length),
-    alreadyThere.length > 0 ? t.alreadyThere(alreadyThere.length) : "",
-    nameTaken.length > 0 ? t.nameTaken(shortList(nameTaken)) : "",
-    outlineUnclear.length > 0 ? t.checkOutlines(shortList(outlineUnclear)) : "",
-    failed.length > 0 ? t.notImported(shortList(failed)) : "",
-  ];
-  await tell(lines.filter(Boolean).join("\n"));
-}
-
-function shortList(names: string[]): string {
-  const rest = names.length - MAX_LISTED_NAMES;
-  return names.slice(0, MAX_LISTED_NAMES).join(", ") + (rest > 0 ? ` ${texts[language].more(rest)}` : "");
 }
 
 /** Gives false if the model is still not saved. */

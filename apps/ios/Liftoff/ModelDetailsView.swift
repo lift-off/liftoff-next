@@ -13,11 +13,11 @@ struct ModelDetailsView: View {
                 }
                 Section {
                     ChoiceRow(
-                        name: "Calculation mode", selection: Binding { inputs.calculationMode ?? .modern } set: { inputs.calculationMode = $0 },
-                        options: [(.modern, "New"), (.classic, "Classic")]
+                        name: "Calculation mode", selection: $inputs.calculationMode,
+                        options: [(nil, "As in the App"), (.modern, "New"), (.classic, "Classic")]
                     )
                 } footer: {
-                    Text("Counts for all variants. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it.")
+                    Text("Counts for all variants. The menu of the model has the mode of the app. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it.")
                 }
                 Section("Variants") {
                     ForEach($inputs.variants, id: \.id) { $variant in

@@ -3,8 +3,11 @@ import { texts } from "../../desktop/ui/texts.ts";
 import type { Language, Texts } from "../../desktop/ui/texts.ts";
 
 declare global {
+  interface MessageHandlers {
+    liftoff: { postMessage(message: string): void };
+  }
   interface Window {
-    webkit: { messageHandlers: { liftoff: { postMessage(message: string): void } } };
+    webkit: { messageHandlers: MessageHandlers };
     /** The app calls this for every change. */
     show(options: Options, results: string): void;
   }

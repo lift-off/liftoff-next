@@ -1,32 +1,19 @@
-use std::path::Path;
-use std::sync::{Arc, OnceLock};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::{fs, io};
 
-use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary};
+use liftoff_adapters::airfoil_library::{AirfoilLibrary, ImportFailure};
 use liftoff_adapters::liftoff_file::Airfoil;
 
-/// The airfoils that the app ships. Their names are read when they are needed for the first time.
+/// The airfoils that the app ships and the ones of the user. Their names are read when they are
+/// needed for the first time.
 #[derive(Debug, Default, uniffi::Object)]
 pub struct Airfoils {
-    folder: String,
-    library: OnceLock<AirfoilLibrary>,
-}
-
-#[derive(Debug, uniffi::Record)]
-pub struct AirfoilSearch {
-    /// Including the ones that are not in `hits`.
-    pub total: u32,
-    /// Nothing matches the text. The hits only begin alike.
-    pub is_similar: bool,
-    pub hits: Vec<AirfoilHit>,
-}
-
-#[derive(Debug, uniffi::Record)]
-pub struct AirfoilHit {
-    pub name: String,
-    pub description: Option<String>,
-    pub thickness_percent: Option<f64>,
-    /// The outline is probably damaged.
-    pub is_outline_unclear: bool,
+    shipped_folder: PathBuf,
+    own_folder: PathBuf,
+    library: Mutex<Option<Arc<AirfoilLibrary>>>,
+    /// Since the start of the app. Open models can still use them.
+    deleted: Mutex<Vec<(String, Airfoil)>>,
 }
 
 /// As a fraction of the chord.
@@ -38,11 +25,13 @@ pub struct OutlinePoint {
 
 #[uniffi::export]
 impl Airfoils {
+    /// The folder of the user does not need to exist.
     #[uniffi::constructor]
-    pub fn new(folder: String) -> Arc<Self> {
+    pub fn new(shipped_folder: String, own_folder: String) -> Arc<Self> {
         Arc::new(Self {
-            folder,
-            library: OnceLock::new(),
+            shipped_folder: shipped_folder.into(),
+            own_folder: own_folder.into(),
+            ..Self::default()
         })
     }
 
@@ -50,45 +39,70 @@ impl Airfoils {
     pub fn load(&self) {
         self.library();
     }
-
-    /// Ignores spaces, punctuation, upper and lower case.
-    pub fn search(&self, text: &str, max_hits: u32) -> AirfoilSearch {
-        let mut found = self.library().search(text);
-        let is_similar = found.is_empty();
-        if is_similar {
-            found = self.library().similar(text);
-        }
-        let hits = found.iter().take(max_hits as usize);
-        AirfoilSearch {
-            total: found.len() as u32,
-            is_similar,
-            hits: hits.map(|entry| hit(entry)).collect(),
-        }
-    }
-
-    pub fn outline(&self, name: &str) -> Option<Vec<OutlinePoint>> {
-        Some(outline(&self.library().load(name).ok()?))
-    }
 }
 
 impl Airfoils {
-    /// Empty if the folder cannot be read. Models with their own airfoils still work then.
-    pub(crate) fn library(&self) -> &AirfoilLibrary {
-        self.library
-            .get_or_init(|| AirfoilLibrary::open(&[Path::new(&self.folder)]).unwrap_or_default())
+    /// Empty if the folders cannot be read. Models with their own airfoils still work then.
+    pub(crate) fn library(&self) -> Arc<AirfoilLibrary> {
+        let mut library = lock(&self.library);
+        let library = library.get_or_insert_with(|| Arc::new(self.open().unwrap_or_default()));
+        Arc::clone(library)
     }
+
+    fn open(&self) -> io::Result<AirfoilLibrary> {
+        AirfoilLibrary::open(&[&self.shipped_folder, &self.own_folder])
+    }
+
+    pub(crate) fn own_folder(&self) -> &PathBuf {
+        &self.own_folder
+    }
+
+    /// After new files in the folder of the user.
+    pub(crate) fn reload(&self) -> io::Result<()> {
+        let library = self.open()?;
+        *lock(&self.library) = Some(Arc::new(library));
+        Ok(())
+    }
+
+    pub(crate) fn is_own(&self, name: &str) -> bool {
+        self.library().path_in(&self.own_folder, name).is_some()
+    }
+
+    pub(crate) fn save(&self, name: &str, airfoil: Airfoil) -> Result<(), ImportFailure> {
+        self.library();
+        let mut library = lock(&self.library);
+        let library = library.get_or_insert_default();
+        Arc::make_mut(library).save(&self.own_folder, name, airfoil)
+    }
+
+    pub(crate) fn delete(&self, name: &str) -> io::Result<()> {
+        let library = self.library();
+        let path = library.path_in(&self.own_folder, name);
+        let path = path.ok_or(io::ErrorKind::NotFound)?;
+        if let Ok(airfoil) = library.load(name) {
+            lock(&self.deleted).push((name.to_owned(), airfoil));
+        }
+        fs::remove_file(path)?;
+        self.reload()
+    }
+
+    pub(crate) fn last_deleted(&self) -> Option<(String, Airfoil)> {
+        lock(&self.deleted).last().cloned()
+    }
+
+    pub(crate) fn deleted(&self, name: &str) -> Option<Airfoil> {
+        let deleted = lock(&self.deleted);
+        let (_, airfoil) = deleted.iter().rev().find(|(other, _)| other == name)?;
+        Some(airfoil.clone())
+    }
+}
+
+/// Every change is complete, so the value stays usable after a panic.
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 pub(crate) fn outline(airfoil: &Airfoil) -> Vec<OutlinePoint> {
     let points = airfoil.coordinates.iter();
     points.map(|&[x, y]| OutlinePoint { x, y }).collect()
-}
-
-fn hit(entry: &AirfoilEntry) -> AirfoilHit {
-    AirfoilHit {
-        name: entry.name.clone(),
-        description: entry.description.clone(),
-        thickness_percent: entry.thickness_percent,
-        is_outline_unclear: entry.outline_unclear,
-    }
 }

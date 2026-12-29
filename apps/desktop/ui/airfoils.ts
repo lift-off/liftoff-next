@@ -311,12 +311,14 @@ export class AirfoilPage {
     const blend = button(t.blendedAirfoil, () => this.#events.choose(undefined, place));
     blend.title = t.blendHint;
     blend.hidden = !place.canBlend || place.missing !== undefined;
+    const back = button(t.backTo(model.name), () => this.#events.close());
+    back.classList.add("back");
     this.#toolbar.replaceChildren(
       title,
       element("span", { className: "spacer" }),
       blend,
       choose,
-      button(t.backTo(model.name), () => this.#events.close()),
+      back,
       helpButton(t, "airfoils"),
     );
   }

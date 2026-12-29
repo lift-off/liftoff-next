@@ -7,14 +7,18 @@ extension UTType {
 }
 
 extension Airfoils {
-    static let shipped = Airfoils(folder: Bundle.main.url(forResource: "airfoils", withExtension: nil)?.path ?? "")
+    /// The shipped airfoils and the ones of the user.
+    static let library = Airfoils(
+        shippedFolder: Bundle.main.url(forResource: "airfoils", withExtension: nil)?.path ?? "",
+        ownFolder: URL.applicationSupportDirectory.appending(path: "Airfoils").path
+    )
 }
 
 struct ModelDocument: FileDocument {
     static let readableContentTypes = [UTType.liftoffModel]
 
-    /// The file as it was read. Everything the user changes is in `inputs`.
-    let file: OpenModel
+    /// The file as it was read. Everything the user changes is in `inputs`, except for airfoils.
+    var file: OpenModel
     var inputs: ModelInputs
 
     private init(_ file: OpenModel) {
@@ -24,7 +28,7 @@ struct ModelDocument: FileDocument {
 
     init(content: Data) throws {
         do {
-            self.init(try OpenModel.read(content: content, airfoils: .shipped))
+            self.init(try OpenModel.read(content: content, airfoils: .library))
         } catch let error as FileError {
             throw ReadProblem(error: error)
         }
@@ -35,17 +39,17 @@ struct ModelDocument: FileDocument {
     }
 
     static func new() -> ModelDocument {
-        ModelDocument(OpenModel.newModel(name: String(localized: "New Model"), airfoils: .shipped))
+        ModelDocument(OpenModel.newModel(name: String(localized: "New Model"), airfoils: .library))
     }
 
-    static let samples = sampleModels(airfoils: .shipped).map { ModelDocument($0) }
+    static let samples = sampleModels(airfoils: .library).map { ModelDocument($0) }
 
     static func imported(from url: URL) throws -> ModelDocument {
         let isScoped = url.startAccessingSecurityScopedResource()
         defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let content = try Data(contentsOf: url)
-            let model = try OpenModel.importOld(content: content, fileName: url.lastPathComponent, airfoils: .shipped)
+            let model = try OpenModel.importOld(content: content, fileName: url.lastPathComponent, airfoils: .library)
             return ModelDocument(model)
         } catch let error as FileError {
             throw ReadProblem(error: error)

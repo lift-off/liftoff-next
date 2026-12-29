@@ -1,6 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod airfoils;
 mod commands;
 mod documents;
 mod menu;
@@ -11,7 +10,6 @@ mod settings;
 mod trash_can;
 mod updates;
 mod windows;
-mod wing_designer;
 
 use std::path::PathBuf;
 

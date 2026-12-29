@@ -1,0 +1,29 @@
+## Try it
+
+1. Open a sample on the first screen, for example the Quasar E. Liftoff makes a copy that is yours.
+2. Change the wingspan in the design. The drawing and the values change at once.
+3. Switch the view in the blue bar: Design, Shape, Balance, Performance, Test Flight, Spar and Joiner always show the same wing.
+4. "Undo" in the menu "…" takes you back at any time.
+5. The arrow at the top left takes you back to all models.
+
+There is no button to calculate. Every change calculates everything again.
+
+## Your own model
+
+1. Tap "New Model" on the first screen, or [import an old model](files.md#old-models).
+2. Enter wingspan, weight and airfoil in the [design](quick-design.md). Liftoff suggests the rest.
+3. Refine the [shape](shape.md): chords, panel breaks and sweep.
+4. Adjust the [horizontal tail](shape.md#tail) if needed.
+5. Read the [center of gravity](center-of-gravity.md) and choose the level "Safe" for the first flight.
+6. Design the [spar](spar.md) and the [joiner](wing-joiner.md).
+7. Print the [reports](reports.md) for the workshop.
+
+You can also begin with a sample that is similar to your model. The sample itself stays as it is.
+
+## Updates
+
+## Help
+
+The small button "i" explains a value in short. "Help" in the blue bar opens the page for the view that you are using.
+
+> Liftoff does not replace experience in building and test flying. What the calculation assumes is listed under [How Liftoff calculates](calculation.md).

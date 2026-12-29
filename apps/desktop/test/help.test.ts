@@ -5,6 +5,7 @@ import { HELP_PAGES, TERM_HELP, VIEW_HELP, findSections, parseTarget } from "../
 import type { HelpPageName, HelpTarget } from "../ui/help.ts";
 import { parseMarkdown, plainText } from "../ui/markdown.ts";
 import type { Block } from "../ui/markdown.ts";
+import { LANGUAGES, helpPages } from "../../ios/help.mjs";
 
 const folder = (language: string) => new URL(`../../../help/${language}/`, import.meta.url);
 const read = (language: string, page: string) => readFileSync(new URL(`${page}.md`, folder(language)), "utf8");
@@ -41,6 +42,21 @@ for (const language of ["de", "en"]) {
         assert.match(link!, /^[a-z-]+\.md(#[a-z-]+)?$/);
         assertExists(pages, link!.replace(".md", ""), page);
       }
+    }
+  });
+}
+
+/** The help in the app for iPhone and iPad. */
+const mobilePages = (language: string) => new Map<string, string>(helpPages(language));
+
+for (const language of LANGUAGES) {
+  test(`every link in the help for iPhone and iPad exists (${language})`, () => {
+    const texts = mobilePages(language);
+    const pages = new Map(HELP_PAGES.map((page) => [page, parseMarkdown(texts.get(`${page}.md`)!)] as const));
+    for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP)]) assertExists(pages, target, "app");
+    for (const [name, text] of texts) {
+      for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) assertExists(pages, link!.replace(".md", ""), name);
+      assert.doesNotMatch(text, /klick|\bclick|Papierkorb|\btrash|Ablage|menu "File"/i, name);
     }
   });
 }

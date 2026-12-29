@@ -11,7 +11,7 @@ struct SampleTests {
         let sample = try #require(ModelDocument.samples.first)
 
         let first = try sample.ownCopy(in: folder)
-        let sampleOfNextStart = try #require(sampleModels(airfoils: .shipped).first)
+        let sampleOfNextStart = try #require(sampleModels(airfoils: .library).first)
         #expect(try ModelDocument(content: sampleOfNextStart.write(inputs: sampleOfNextStart.inputs())).ownCopy(in: folder) == first)
 
         var changed = try ModelDocument(content: Data(contentsOf: first))

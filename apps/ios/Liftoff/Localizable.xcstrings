@@ -34,38 +34,8 @@
     "%@ × %@": {
       "shouldTranslate": false
     },
-    "%@%% thick": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ %% dick"
-          }
-        }
-      }
-    },
     "%@: %@ m/s": {
       "shouldTranslate": false
-    },
-    "%lld airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Profile"
-          }
-        }
-      }
-    },
-    "%lld of %lld airfoils. Keep typing to shorten the list.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld von %lld Profilen. Tippe weiter, um die Liste zu kürzen."
-          }
-        }
-      }
     },
     "3D": {
       "shouldTranslate": false
@@ -210,6 +180,16 @@
         }
       }
     },
+    "As in the App": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie in der App"
+          }
+        }
+      }
+    },
     "Automatic": {
       "localizations": {
         "de": {
@@ -340,16 +320,6 @@
         }
       }
     },
-    "Check outline": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kontur prüfen"
-          }
-        }
-      }
-    },
     "Choose…": {
       "localizations": {
         "de": {
@@ -390,12 +360,12 @@
         }
       }
     },
-    "Counts for all variants. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it.": {
+    "Counts for all variants. The menu of the model has the mode of the app. “Classic” calculates like the old Liftoff, including its mistakes. With several panel breaks, the spar can become too weak with it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gilt für alle Varianten. «Klassisch» rechnet wie das alte Liftoff, samt seinen Fehlern. Bei mehreren Knicken kann der Holm damit zu schwach werden."
+            "value": "Gilt für alle Varianten. Den Modus der App wählst du im Menü des Modells. «Klassisch» rechnet wie das alte Liftoff, samt seinen Fehlern. Bei mehreren Knicken kann der Holm damit zu schwach werden."
           }
         }
       }
@@ -546,6 +516,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erklärt diesen Wert"
+          }
+        }
+      }
+    },
+    "Export Shape…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form exportieren…"
           }
         }
       }
@@ -703,6 +683,16 @@
         }
       }
     },
+    "Import Shape…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form importieren…"
+          }
+        }
+      }
+    },
     "Import from the Old Liftoff…": {
       "localizations": {
         "de": {
@@ -719,16 +709,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "In echter Grösse"
-          }
-        }
-      }
-    },
-    "In the model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Modell"
           }
         }
       }
@@ -792,6 +772,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liftoff kann diese Datei nicht lesen. Sie enthält etwas anderes oder ist beschädigt."
+          }
+        }
+      }
+    },
+    "Liftoff does not know the airfoil in the file: %@. The present airfoil stays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftoff kennt das Profil aus der Datei nicht: %@. Das bisherige Profil bleibt."
           }
         }
       }
@@ -955,16 +945,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch kein Schwerpunkt"
-          }
-        }
-      }
-    },
-    "No exact match. Similar names:": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein genauer Treffer. Ähnliche Namen:"
           }
         }
       }
@@ -1309,6 +1289,16 @@
         }
       }
     },
+    "Replace %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ersetzen…"
+          }
+        }
+      }
+    },
     "Report": {
       "localizations": {
         "de": {
@@ -1395,16 +1385,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beispiele"
-          }
-        }
-      }
-    },
-    "Search airfoils": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profil suchen"
           }
         }
       }
@@ -1769,6 +1749,16 @@
         }
       }
     },
+    "The tail is imported. The file does not have its distance from the wing. Check it here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Leitwerk ist übernommen. Der Abstand zum Flügel steht nicht in der Datei. Prüfe ihn hier."
+          }
+        }
+      }
+    },
     "The values beside the plan change it too.": {
       "localizations": {
         "de": {
@@ -2048,6 +2038,9 @@
           }
         }
       }
+    },
+    "Wing Designer (.s4w)": {
+      "shouldTranslate": false
     },
     "at least %@": {
       "localizations": {

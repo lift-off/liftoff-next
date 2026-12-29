@@ -227,3 +227,16 @@ struct ValueTable: View {
         Text(text).padding(.horizontal, 8).padding(.vertical, 5).frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
+
+/// The chord fills the width. The chord line lies in the middle.
+private struct AirfoilShape: Shape {
+    let outline: [OutlinePoint]
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        guard !outline.isEmpty else { return path }
+        path.addLines(outline.map { CGPoint(x: rect.minX + $0.x * rect.width, y: rect.midY - $0.y * rect.width) })
+        path.closeSubpath()
+        return path
+    }
+}

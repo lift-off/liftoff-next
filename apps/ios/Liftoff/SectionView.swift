@@ -73,9 +73,7 @@ struct WingSectionCards: View {
             }
         }
         .sheet(isPresented: $isChoosingAirfoil) {
-            AirfoilPicker(model: model, selected: sections[index].airfoil) { name in
-                model.variant.wing.sections[index].airfoil = name
-            }
+            AirfoilSheet(model: model, place: .section(index, of: model.variant))
         }
     }
 

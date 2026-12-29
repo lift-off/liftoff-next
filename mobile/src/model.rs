@@ -8,6 +8,7 @@ use liftoff_adapters::liftoff_file::{
     self, Airfoil, CalculationMode, FORMAT_VERSION, LiftoffFile, ModelFile, ReadError, Section,
     Variant, WriteError,
 };
+use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
 use liftoff_core::test_flight::CoefficientTable;
 use liftoff_use_cases::calculation::{DesignResult, design_model};
@@ -19,6 +20,7 @@ use liftoff_use_cases::plan::{PlanFormat, PlanLanguage, PlanRequest};
 use liftoff_use_cases::suggestions::renew_suggestions;
 use liftoff_use_cases::sweep::enter_missing_offsets;
 use liftoff_use_cases::test_flight::{Settings, TestFlightResult, fly};
+use liftoff_use_cases::wing_designer::{self, Surface};
 use liftoff_use_cases::{panel_break, samples, solid, wind_tunnel, wing_shape};
 use serde_json::json;
 
@@ -102,7 +104,7 @@ impl OpenModel {
         airfoils: Arc<Airfoils>,
     ) -> Result<Arc<Self>, FileError> {
         let path = Path::new(file_name);
-        let old = read_old_model(path, content, &OldAirfoils::default(), airfoils.library());
+        let old = read_old_model(path, content, &OldAirfoils::default(), &airfoils.library());
         let old = old.map_err(|error| match error {
             liftoff_adapters::legacy::ImportError::NoUsableVariant => FileError::NoWing,
             _ => FileError::Unreadable,
@@ -144,7 +146,12 @@ impl OpenModel {
             variants: inputs.variants,
             ..self.file.clone()
         };
-        add_used_library_airfoils(&mut file, self.airfoils.library());
+        add_used_library_airfoils(&mut file, &self.airfoils.library());
+        for name in missing_airfoils(&file, &self.airfoils.library()) {
+            if let Some(airfoil) = self.airfoils.deleted(&name) {
+                file.airfoils.insert(name, airfoil);
+            }
+        }
         let content = liftoff_file::write_model(&file).map_err(|error| match error {
             WriteError::NewerVersion(_) => FileError::NewerVersion,
             WriteError::Invalid(_) => FileError::Invalid,
@@ -180,7 +187,9 @@ impl OpenModel {
             variants,
             ..self.file.clone()
         };
-        missing_airfoils(&file, self.airfoils.library())
+        let mut missing = missing_airfoils(&file, &self.airfoils.library());
+        missing.retain(|name| self.airfoils.deleted(name).is_none());
+        missing
     }
 
     /// JSON for the pages that the app shares with the desktop app: every variant with its result,
@@ -223,6 +232,22 @@ impl OpenModel {
         request.content(variant, |name| Some(self.airfoil(name)?.coordinates))
     }
 
+    /// Takes the shape from a file of the Wing Designer.
+    pub fn import_shape(
+        &self,
+        mut variant: Variant,
+        surface: Surface,
+        content: &[u8],
+    ) -> Result<ImportedShape, FileError> {
+        let sections = import_wing_designer(content).map_err(|_| FileError::Unreadable)?;
+        let is_known = |name: &str| self.airfoil(name).is_some();
+        let unknown_airfoils = wing_designer::replace(&mut variant, surface, sections, is_known);
+        Ok(ImportedShape {
+            variant,
+            unknown_airfoils,
+        })
+    }
+
     /// From the model or, if the model does not have the airfoil, from the library.
     pub fn airfoil_outline(&self, name: &str) -> Option<Vec<OutlinePoint>> {
         Some(outline(&self.airfoil(name)?))
@@ -232,6 +257,20 @@ impl OpenModel {
         let thickness = self.airfoil(name)?.to_domain().thickness_percent();
         thickness.map(|percent| percent.0)
     }
+}
+
+#[derive(Debug, uniffi::Record)]
+pub struct ImportedShape {
+    pub variant: Variant,
+    /// Not taken over.
+    pub unknown_airfoils: Vec<String>,
+}
+
+/// A file for the Wing Designer. `None` without an entered tail.
+#[uniffi::export]
+pub fn exported_shape(variant: &Variant, surface: Surface) -> Option<Vec<u8>> {
+    let sections = wing_designer::sections(variant, surface)?;
+    Some(export_wing_designer(&variant.name, sections))
 }
 
 /// The shape of the whole model. Fuselage, vertical tail and dihedral are assumed.
@@ -358,8 +397,30 @@ impl OpenModel {
         })
     }
 
-    fn airfoil(&self, name: &str) -> Option<Airfoil> {
-        find_airfoil(&self.file, self.airfoils.library(), name)
+    pub(crate) fn airfoils(&self) -> &Airfoils {
+        &self.airfoils
+    }
+
+    /// The ones that the file has.
+    pub(crate) fn own_airfoils(&self) -> &BTreeMap<String, Airfoil> {
+        &self.file.airfoils
+    }
+
+    /// In the file or in the library.
+    pub(crate) fn has_airfoil(&self, name: &str) -> bool {
+        find_airfoil(&self.file, &self.airfoils.library(), name).is_some()
+    }
+
+    /// Also one that the user deleted since the start of the app.
+    pub(crate) fn airfoil(&self, name: &str) -> Option<Airfoil> {
+        let found = find_airfoil(&self.file, &self.airfoils.library(), name);
+        found.or_else(|| self.airfoils.deleted(name))
+    }
+
+    pub(crate) fn with_airfoil(&self, name: &str, airfoil: Airfoil) -> Arc<Self> {
+        let mut file = self.file.clone();
+        file.airfoils.insert(name.to_owned(), airfoil);
+        Self::new(file, self.notes.clone(), Arc::clone(&self.airfoils))
     }
 
     fn prepared(&self) -> MutexGuard<'_, PreparedAirfoils> {

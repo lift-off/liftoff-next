@@ -1,0 +1,15 @@
+## In der Zeichnung arbeiten
+
+- **Punkt an der Nase ziehen:** verschiebt den Schnitt nach aussen, nach innen, nach vorn oder nach hinten.
+- **Punkt an der Endkante ziehen:** ändert die Tiefe.
+- **Plus-Knopf:** fügt einen Knick ein.
+
+Alle Masse kannst du auch eintippen. Sie stehen unter oder neben der Zeichnung.
+
+## Zoom und 3D
+
+- Zwei Finger vergrössern die Zeichnung.
+- Ist die Zeichnung vergrössert, verschiebst du sie, indem du an einer leeren Stelle ziehst.
+- «3D» in der Auslegung zeigt das ganze Modell. Ein Finger dreht es.
+
+Rumpf, Seitenleitwerk und V-Form sind in der Zeichnung angenommen. Die Rechnung braucht sie nicht.

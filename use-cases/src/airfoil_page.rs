@@ -3,15 +3,17 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary, name_matches};
+use liftoff_adapters::airfoil_library::{AirfoilEntry, AirfoilLibrary, ImportReport, name_matches};
+use liftoff_adapters::dat::goes_around;
 use liftoff_adapters::liftoff_file::Airfoil;
 use liftoff_core::airfoil::Airfoil as DomainAirfoil;
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::model::CalculationMode;
 use liftoff_core::performance::speed_at_reynolds;
 use liftoff_core::units::Millimeters;
-use liftoff_use_cases::wind_tunnel::LOW_CONFIDENCE;
 use serde::{Deserialize, Serialize};
+
+use crate::wind_tunnel::LOW_CONFIDENCE;
 
 /// More would be slow to load and nobody reads them.
 const MAX_HITS: usize = 50;
@@ -99,6 +101,35 @@ struct PolarCurve {
     points: Vec<[f64; 2]>,
 }
 
+/// What the page tells after an import.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AirfoilImport {
+    imported: Vec<String>,
+    already_there: Vec<String>,
+    /// The library has another airfoil with this name.
+    name_taken: Vec<String>,
+    outline_unclear: Vec<String>,
+    /// File names.
+    failed: Vec<String>,
+}
+
+impl From<ImportReport> for AirfoilImport {
+    fn from(report: ImportReport) -> Self {
+        let failed = report
+            .failed
+            .iter()
+            .filter_map(|(path, _)| path.file_name());
+        Self {
+            failed: failed.map(|n| n.to_string_lossy().into_owned()).collect(),
+            imported: report.imported,
+            already_there: report.already_there,
+            name_taken: report.name_taken,
+            outline_unclear: report.outline_unclear,
+        }
+    }
+}
+
 impl Shape {
     fn new(airfoil: &Airfoil) -> Self {
         Self {
@@ -117,6 +148,14 @@ pub fn new_airfoil() -> Airfoil {
         coordinates: outline.iter().map(|p| [round(p.x), round(p.y)]).collect(),
         ..Airfoil::default()
     }
+}
+
+/// Looks at the outline again if the user changed it.
+pub fn with_checked_outline(mut airfoil: Airfoil, before: Option<&Airfoil>) -> Airfoil {
+    if before.is_none_or(|before| before.coordinates != airfoil.coordinates) {
+        airfoil.outline_unclear = !goes_around(&airfoil.coordinates);
+    }
+    airfoil
 }
 
 /// Shows the airfoils of the model first, then the ones of the user and then the other ones of the
@@ -202,22 +241,18 @@ pub fn details(
 
 #[cfg(test)]
 mod tests {
-    use liftoff_use_cases::samples;
-
     use super::*;
-    use crate::documents::tests::test_documents;
+    use crate::test_support::library;
 
     #[test]
     fn the_airfoils_of_the_model_come_first() {
-        let mut documents = test_documents();
-        let model = documents.open_unsaved(samples::files().swap_remove(0));
-        let search_range = |text, thickness| {
-            let found = documents.search_airfoils(model.id, &model.variants, text, thickness);
-            found.unwrap()
-        };
+        let name = "JX-GT3-100";
+        let in_model = BTreeMap::from([(name.to_owned(), library().load(name).unwrap())]);
+        let own_folder = Path::new("no own airfoils");
+        let search_range = |text, range| search(&in_model, library(), own_folder, text, range);
         let search = |text| search_range(text, ThicknessRange::default());
         let all = search("");
-        assert_eq!(all.hits[0].name, "JX-GT3-100");
+        assert_eq!(all.hits[0].name, name);
         assert!(all.hits[0].is_in_model);
         assert_eq!(all.hits.len(), MAX_HITS);
         assert!(all.total > 2000);
@@ -242,16 +277,9 @@ mod tests {
 
     #[test]
     fn details_have_the_speed_for_the_chord() {
-        let mut documents = test_documents();
-        let id = documents.open_unsaved(samples::files().swap_remove(0)).id;
-        let airfoil = documents.airfoil(id, "MH 32").unwrap();
-        let details = details(
-            "MH 32",
-            &airfoil,
-            Millimeters(200.0),
-            documents.default_mode(),
-            false,
-        );
+        let airfoil = library().load("MH 32").unwrap();
+        let chord = Millimeters(200.0);
+        let details = details("MH 32", &airfoil, chord, CalculationMode::Modern, false);
         assert!((details.shape.thickness_percent.unwrap() - 8.7).abs() < 0.05);
         assert!(!details.is_unusable);
         let polar = details.polars.iter().find(|p| p.reynolds == 100_000.0);

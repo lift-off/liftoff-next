@@ -26,6 +26,7 @@ struct FormView: View {
                 } else {
                     TailCards(model: model)
                 }
+                ShapeFiles(model: model, surface: surface)
             }
         }
     }

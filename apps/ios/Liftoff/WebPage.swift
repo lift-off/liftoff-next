@@ -5,7 +5,7 @@ import WebKit
 /// A page that the app shares with the desktop app. It comes from the app, never from the network.
 @MainActor
 final class WebPage: NSObject {
-    enum Name: String { case reports, comparison, help }
+    enum Name: String { case airfoils, reports, comparison, help }
 
     struct Content: Equatable {
         var modelName = ""
@@ -14,7 +14,7 @@ final class WebPage: NSObject {
         var subject = ""
         var isIn3D = false
         var isBlueprint = false
-        /// From `resultsForPages`.
+        /// From `resultsForPages`, or an `AirfoilPlace`.
         var results = "{}"
     }
 
@@ -23,6 +23,9 @@ final class WebPage: NSObject {
     let view: WKWebView
     /// "shown" after every change, or what the user asked for in the page.
     var onMessage: (String) -> Void = { _ in }
+
+    /// Answers a question of the page. Both are JSON.
+    var onQuestion: (String) async -> String = { _ in "{}" }
 
     private var content: Content?
     private var isLoaded = false
@@ -36,6 +39,7 @@ final class WebPage: NSObject {
         view = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         configuration.userContentController.add(MessageReceiver(page: self), name: "liftoff")
+        configuration.userContentController.addScriptMessageHandler(QuestionReceiver(page: self), contentWorld: .page, name: "question")
         view.navigationDelegate = self
         view.isOpaque = false
         view.backgroundColor = .clear
@@ -117,6 +121,19 @@ private final class MessageReceiver: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let text = message.body as? String else { return }
         if text == "ready" { page?.start() } else { page?.onMessage(text) }
+    }
+}
+
+private final class QuestionReceiver: NSObject, WKScriptMessageHandlerWithReply {
+    weak var page: WebPage?
+
+    init(page: WebPage) {
+        self.page = page
+    }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) async -> (Any?, String?) {
+        guard let question = message.body as? String, let page else { return (nil, "no page") }
+        return (await page.onQuestion(question), nil)
     }
 }
 

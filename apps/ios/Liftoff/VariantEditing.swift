@@ -52,7 +52,7 @@ enum Usual {
 
 extension Variant {
     static func new() -> Variant {
-        let model = OpenModel.newModel(name: "", airfoils: .shipped)
+        let model = OpenModel.newModel(name: "", airfoils: .library)
         return model.inputs().variants[0].copy(named: String(localized: "New Variant"))
     }
 

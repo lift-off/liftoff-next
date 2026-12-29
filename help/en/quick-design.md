@@ -36,7 +36,7 @@ This is everything but the wing: fuselage, tail, battery and electronics. Liftof
 <a id="steps"></a>
 ## The next steps
 
-The cards below the results show what is still rough, what you have decided and what is missing. A click leads to the matching view.
+The cards below the results show what is still rough, what you have decided and what is missing. Each card leads to the matching view.
 
 - **Shape:** [breaks and sweep](shape.md)
 - **Horizontal tail:** [size and distance](shape.md#tail)
