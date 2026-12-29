@@ -5,6 +5,8 @@ struct FlightDrawing: View {
     let solid: Solid
     let centerOfGravityMm: Double
     let result: TestFlightResult?
+    /// From `resultsForPages`, after a crash.
+    let crashedModel: String?
     /// Every new number starts the flight again.
     let flightNumber: Int
     let isShown: Bool
@@ -12,6 +14,12 @@ struct FlightDrawing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var begin = Date.distantPast
     @State private var hasLanded = true
+    /// A new flight starts a moment after its number changed.
+    @State private var landedFlight = 0
+    /// Made only once. A default value would make a web view for every change of this view.
+    @State private var crashPage: WebPage?
+    /// The page then shows the model, too.
+    @State private var isCrashShown = false
 
     /// Nobody wants to wait for a real glide.
     private static let speedUp = 2.0
@@ -29,7 +37,7 @@ struct FlightDrawing: View {
                 Canvas { context, fullSize in
                     let size = CGSize(width: fullSize.width, height: fullSize.height - topInset)
                     context.translateBy(x: 0, y: topInset)
-                    let scale = FlightScale(size: size, points: points + (result?.fitting?.points ?? []))
+                    let scale = scale(for: size)
                     drawGround(in: context, scale, above: topInset)
                     drawPaths(in: context, scale)
                     guard let first = points.first, let last = points.last else { return }
@@ -39,27 +47,54 @@ struct FlightDrawing: View {
                         next += Self.ghostEveryS
                     }
                     let time = hasLanded ? last.timeS : timeline.date.timeIntervalSince(begin) * Self.speedUp
-                    draw(glider, at: points.position(atS: time), in: context, scale, opacity: 1)
+                    if !isCrashShown { draw(glider, at: points.position(atS: time), in: context, scale, opacity: 1) }
                 }
             }
             .ignoresSafeArea(edges: .top)
+            if let crashPage {
+                WebPageView(page: crashPage, content: crash(in: area.size)).allowsHitTesting(false)
+            }
         }
         .overlay(alignment: .topTrailing) { legend }
         .task(id: flightNumber) { await fly() }
+        .onAppear {
+            guard crashPage == nil else { return }
+            let page = WebPage(.crash)
+            page.onMessage = { if $0 == "crash" { isCrashShown = hasLanded } }
+            crashPage = page
+        }
         .accessibilityElement()
         .accessibilityLabel("Test flight from the side")
         .accessibilityValue(result?.flight?.verdict.name ?? "")
     }
 
+    private func scale(for size: CGSize) -> FlightScale {
+        FlightScale(size: size, points: points + (result?.fitting?.points ?? []))
+    }
+
+    private func crash(in size: CGSize) -> WebPage.Content {
+        guard hasLanded, landedFlight == flightNumber, let crashedModel, let last = points.last else { return .init() }
+        let scale = scale(for: size)
+        let place = scale.point(last.distanceM, 0)
+        let landing = Landing(
+            flight: flightNumber, x: place.x, groundY: place.y, startX: scale.point(0, 0).x, distanceM: last.distanceM, gliderLength: scale.gliderLength
+        )
+        return .init(subject: landing.json, results: crashedModel)
+    }
+
     private func fly() async {
+        isCrashShown = false
         guard let last = points.last, !reduceMotion else {
             hasLanded = true
+            landedFlight = flightNumber
             return
         }
         begin = .now
         hasLanded = false
         try? await Task.sleep(for: .seconds(last.timeS / Self.speedUp))
-        if !Task.isCancelled { hasLanded = true }
+        if Task.isCancelled { return }
+        hasLanded = true
+        landedFlight = flightNumber
     }
 
     private var isFitting: Bool {
@@ -143,6 +178,18 @@ struct FlightDrawing: View {
             .translatedBy(x: -center.x, y: -center.y)
         glider.draw(in: context, placement)
     }
+}
+
+/// The same as in `crashpage.ts`.
+struct Landing: Encodable {
+    let flight: Int
+    let x: Double
+    let groundY: Double
+    let startX: Double
+    let distanceM: Double
+    let gliderLength: Double
+
+    var json: String { (try? JSONEncoder().encode(self)).map { String(decoding: $0, as: UTF8.self) } ?? "" }
 }
 
 extension [FlightPoint] {

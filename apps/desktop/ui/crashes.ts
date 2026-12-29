@@ -1,13 +1,27 @@
 import { cowBody, cowHead, hedgehogBall, hedgehogBody, hedgehogHead, moleBody, molePaws, sheepBody, sheepEar, sheepHead, snail, swallow } from "./animals.ts";
 import { ball, drawForms, limb, lump, mirrored } from "./forms.ts";
 import type { Form, Joint, View } from "./forms.ts";
-import { airfoil, fillOf, normalOf } from "./solid.ts";
-import type { Vector } from "./solid.ts";
+import type { Variant } from "./model.ts";
+import { airfoil, drawModel, fillOf, normalOf, solidOf } from "./solid.ts";
+import type { Camera, Vector } from "./solid.ts";
 
 /** What happens after a crash. Nobody gets hurt. */
 export const CRASHES = ["stuck", "kit", "mole", "stars", "cow", "parachute", "glue", "cloud", "hedgehog", "snail", "windsock", "tape", "sheep", "paperPlane"] as const;
 
 export type Crash = (typeof CRASHES)[number];
+
+/** The scenes are drawn for a model of this length. */
+export const GLIDER_LENGTH_PX = 92;
+
+/** From the other quarter than in flight, so that no wing reaches deep into the ground. */
+const CAMERA: Camera = { turn: Math.PI / 2 + 0.3, tilt: 0.22, isPerspective: false };
+
+/** The model for a `CrashScene`. */
+export function wreckOf(variant: Variant): string {
+  const solid = solidOf(variant);
+  const pxPerMm = GLIDER_LENGTH_PX / (solid.endMm - solid.noseMm);
+  return drawModel(solid, CAMERA, { x: solid.noseMm * pxPerMm * Math.sin(CAMERA.turn), y: 0, pxPerMm });
+}
 
 /**
  * Chooses the next one. All come once before the first repeats, and never the same twice in a row.

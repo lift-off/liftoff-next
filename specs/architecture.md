@@ -341,6 +341,7 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `apps/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder `Liftoff airfoils` of the storage.
 - **Changed airfoils.** An open model never changes in Rust. If the user changes an airfoil of the model, Rust returns a new one and the document takes it. A deleted airfoil stays available for the open models until the app ends.
 - **Help.** The app uses the pages in `help`. `apps/ios/Help` has only the parts that differ on a touch screen. `apps/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it. The page about the command line is only in the desktop app.
+- **Crash.** The scenes come from `crashes.ts` of the desktop app. A clear web page lies over the flight and shows them where the model hit the ground. On a phone the flying model is small, so the scene comes closer.
 - **Print.** A PDF has A4 sheets in real size. A test checks the pages.
 - **Plan in full size.** The same PDF and DXF files as in the desktop app, from `use-cases/src/plan.rs`.
 - **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `apps/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.

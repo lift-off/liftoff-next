@@ -5,12 +5,12 @@ import WebKit
 /// A page that the app shares with the desktop app. It comes from the app, never from the network.
 @MainActor
 final class WebPage: NSObject {
-    enum Name: String { case airfoils, reports, comparison, help, welcome }
+    enum Name: String { case airfoils, reports, comparison, help, welcome, crash }
 
     struct Content: Equatable {
         var modelName = ""
         var calculationMode = CalculationMode.modern
-        /// The name of the report or the page of the help.
+        /// The name of the report, the page of the help, or a `Landing`.
         var subject = ""
         var isIn3D = false
         var isBlueprint = false

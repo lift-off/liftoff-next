@@ -247,3 +247,25 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+/* It lies over the flight, which the app draws. */
+.crash-page,
+.crash-page #flight {
+  background: none;
+}
+
+.crash-page .closer {
+  animation: closer 0.5s ease-out;
+}
+
+@keyframes closer {
+  from {
+    transform: scale(var(--flown));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crash-page .closer {
+    animation: none;
+  }
+}
