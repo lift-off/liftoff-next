@@ -1,0 +1,109 @@
+/* The pages in the app for iPhone and iPad. The other styles come from the desktop app. */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The whole page scrolls, so that two fingers can enlarge a sheet. */
+.reports {
+  display: block;
+  height: auto;
+  overflow: visible;
+  background: var(--background);
+}
+
+.reports .sheets {
+  overflow: visible;
+  padding: 16px;
+}
+
+.reports .sheet {
+  margin-bottom: 16px;
+}
+
+.reports .turnable {
+  touch-action: pan-y;
+}
+
+.comparison,
+.help {
+  font-size: 15px;
+}
+
+.comparison #comparison {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.comparison .toolbar {
+  display: none;
+}
+
+.comparison-choice {
+  padding: 14px 16px;
+}
+
+.comparison-choice label {
+  min-height: 34px;
+}
+
+.comparison-choice input {
+  width: 20px;
+  height: 20px;
+}
+
+.comparison-table {
+  padding: 0 16px 28px;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 9px 12px;
+}
+
+@media (max-width: 600px) {
+  .comparison-table tr > :first-child {
+    min-width: 150px;
+    max-width: 150px;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    min-width: 96px;
+  }
+}
+
+.help-body {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: 16px;
+}
+
+.help .toolbar button,
+.comparison-hint button {
+  min-height: 38px;
+  padding: 0 14px;
+}
+
+.help-body input {
+  height: 40px;
+  font-size: 16px;
+}
+
+@media print {
+  .reports .sheets {
+    padding: 0;
+  }
+
+  .reports .sheet {
+    margin: 0;
+  }
+}

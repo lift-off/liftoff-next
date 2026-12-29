@@ -1,8 +1,8 @@
 //! Mirrors the types of the other crates, so that these need not know UniFFI. The compiler reports a
 //! difference. Meaning and units are documented there.
 
-use liftoff_adapters::liftoff_file;
-use liftoff_use_cases::{calculation, model_files, suggestions, test_flight};
+use liftoff_adapters::{full_size_plan, liftoff_file};
+use liftoff_use_cases::{calculation, model_files, plan, suggestions, test_flight};
 
 type UnknownFields = liftoff_file::UnknownFields;
 
@@ -44,6 +44,9 @@ type Trim = test_flight::TrimResult;
 type FlightPoint = test_flight::PointResult;
 type Verdict = test_flight::VerdictResult;
 type ImportNote = model_files::Note;
+type PlanFormat = plan::PlanFormat;
+type PlanLanguage = plan::PlanLanguage;
+type PlanError = full_size_plan::PlanError;
 
 uniffi::custom_type!(UnknownFields, String, {
     remote,
@@ -407,4 +410,25 @@ pub enum ImportNote {
     PanelBreakOutOfOrder { variant: String },
     TailSkipped { variant: String },
     AirfoilUnclear { airfoil: String },
+}
+
+#[uniffi::remote(Enum)]
+pub enum PlanFormat {
+    Page,
+    Sheets,
+    AirfoilTemplates,
+    Dxf,
+}
+
+#[uniffi::remote(Enum)]
+pub enum PlanLanguage {
+    German,
+    English,
+}
+
+#[uniffi::remote(Error)]
+pub enum PlanError {
+    MissingAirfoil,
+    SheetingTooThick,
+    TooLarge,
 }

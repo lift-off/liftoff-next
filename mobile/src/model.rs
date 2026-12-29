@@ -3,6 +3,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use liftoff_adapters::full_size_plan::PlanError;
 use liftoff_adapters::liftoff_file::{
     self, Airfoil, CalculationMode, FORMAT_VERSION, LiftoffFile, ModelFile, ReadError, Section,
     Variant, WriteError,
@@ -14,10 +15,12 @@ use liftoff_use_cases::model_files::{
     Note, OldAirfoils, add_used_library_airfoils, airfoil_names, find_airfoil, missing_airfoils,
     read_old_model,
 };
+use liftoff_use_cases::plan::{PlanFormat, PlanLanguage, PlanRequest};
 use liftoff_use_cases::suggestions::renew_suggestions;
 use liftoff_use_cases::sweep::enter_missing_offsets;
 use liftoff_use_cases::test_flight::{Settings, TestFlightResult, fly};
 use liftoff_use_cases::{panel_break, samples, solid, wind_tunnel, wing_shape};
+use serde_json::json;
 
 use crate::airfoils::{Airfoils, OutlinePoint, outline};
 
@@ -178,6 +181,46 @@ impl OpenModel {
             ..self.file.clone()
         };
         missing_airfoils(&file, self.airfoils.library())
+    }
+
+    /// JSON for the pages that the app shares with the desktop app: every variant with its result,
+    /// and the airfoil of the wing root of the shown one.
+    pub fn results_for_pages(
+        &self,
+        variants: Vec<Variant>,
+        shown: u32,
+        mode: CalculationMode,
+    ) -> String {
+        let root = variants
+            .get(shown as usize)
+            .and_then(|variant| variant.wing.sections.first()?.airfoil.as_deref());
+        let outline = root.and_then(|name| Some(self.airfoil(name)?.coordinates));
+        let variants: Vec<_> = variants
+            .into_iter()
+            .map(|variant| {
+                let Calculation { result, complete } = self.calculate(variant, mode);
+                json!({ "variant": complete, "result": result })
+            })
+            .collect();
+        json!({ "variants": variants, "shown": shown, "rootOutline": outline }).to_string()
+    }
+
+    /// A PDF or DXF file with the right half in full size. The ribs get smaller by the sheeting.
+    pub fn full_size_plan(
+        &self,
+        variant: Variant,
+        format: PlanFormat,
+        sheeting_mm: f64,
+        language: PlanLanguage,
+        model_name: String,
+    ) -> Result<Vec<u8>, PlanError> {
+        let request = PlanRequest {
+            format,
+            sheeting_mm,
+            language,
+            model_name,
+        };
+        request.content(variant, |name| Some(self.airfoil(name)?.coordinates))
     }
 
     /// From the model or, if the model does not have the airfoil, from the library.

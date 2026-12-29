@@ -34,19 +34,9 @@ struct FormView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(sections.indices, id: \.self) { shown in
-                    let isSelected = shown == index
-                    Button {
+                    ChoiceChip(Text(sectionName(shown, of: sections.count)), isSelected: shown == index) {
                         selection = PlanSelection(surface: .wing, index: shown)
-                    } label: {
-                        Text(sectionName(shown, of: sections.count))
-                            .fontWeight(isSelected ? .semibold : .regular)
-                            .foregroundStyle(isSelected ? Color(.row) : Color(.text))
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 36)
-                            .background(isSelected ? Color.accentColor : Color(.control), in: .rect(cornerRadius: 7))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
         }

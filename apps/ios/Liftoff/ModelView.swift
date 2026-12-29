@@ -14,6 +14,8 @@ struct Results {
 /// What the tabs of a model share.
 struct ModelContext {
     let file: OpenModel
+    /// With all variants, as they are in the document.
+    let inputs: ModelInputs
     @Binding var variant: Variant
     /// Shown while a finger still drags. It becomes the variant at the end, as one step to undo.
     @Binding var draft: Variant?
@@ -22,6 +24,7 @@ struct ModelContext {
     let results: Results
     /// Only for a new model that nobody has changed yet.
     let chooseStart: (() -> Void)?
+    let editVariants: () -> Void
 
     var result: DesignResult { results.result }
 }
@@ -104,6 +107,7 @@ struct ModelView: View {
         if let results {
             let context = ModelContext(
                 file: document.file,
+                inputs: document.inputs,
                 variant: Binding { variant } set: {
                     draft = nil
                     document.inputs.variants[variantIndex] = $0
@@ -112,7 +116,8 @@ struct ModelView: View {
                 level: $level,
                 mode: mode,
                 results: results,
-                chooseStart: document.isUntouched ? { sheet = .start } : nil
+                chooseStart: document.isUntouched ? { sheet = .start } : nil,
+                editVariants: { sheet = .details }
             )
             ModelPages(model: context, page: $page)
         } else {

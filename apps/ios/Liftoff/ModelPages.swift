@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The views of a model, in the order of the desktop app.
 enum ModelPage: CaseIterable {
-    case design, form, balance, performance, testFlight, spar, wingJoiner
+    case design, form, balance, performance, testFlight, spar, wingJoiner, comparison, reports, help
 
     var name: LocalizedStringKey {
         switch self {
@@ -13,6 +13,9 @@ enum ModelPage: CaseIterable {
         case .testFlight: "Test Flight"
         case .spar: "Spar"
         case .wingJoiner: "Joiner"
+        case .comparison: "Compare"
+        case .reports: "Reports"
+        case .help: "Help"
         }
     }
 
@@ -25,6 +28,25 @@ enum ModelPage: CaseIterable {
         case .testFlight: .iconTestFlight
         case .spar: .iconSpar
         case .wingJoiner: .iconWingJoiner
+        case .comparison: .iconComparison
+        case .reports: .iconReports
+        case .help: .iconHelp
+        }
+    }
+
+    /// Its page in the help.
+    var helpSubject: String {
+        switch self {
+        case .design: "quick-design"
+        case .form: "shape"
+        case .balance: "center-of-gravity"
+        case .performance: "performance"
+        case .testFlight: "test-flight"
+        case .spar: "spar"
+        case .wingJoiner: "wing-joiner"
+        case .comparison: "files#compare"
+        case .reports: "reports"
+        case .help: "first-steps"
         }
     }
 
@@ -38,6 +60,7 @@ struct ModelPages: View {
     @Binding var page: ModelPage
 
     @State private var visited: Set<ModelPage> = []
+    @State private var helpSubject = ModelPage.help.helpSubject
 
     var body: some View {
         GeometryReader { area in
@@ -55,7 +78,10 @@ struct ModelPages: View {
                 }
             }
         }
-        .onChange(of: page, initial: true) { visited.insert(page) }
+        .onChange(of: page, initial: true) { before, _ in
+            visited.insert(page)
+            if page == .help, before != .help { helpSubject = before.helpSubject }
+        }
     }
 
     /// In the dark, the drawing is as blue as the bar.
@@ -84,6 +110,9 @@ struct ModelPages: View {
         case .testFlight: TestFlightView(model: model, isShown: self.page == .testFlight)
         case .spar: SparView(model: model)
         case .wingJoiner: WingJoinerView(model: model)
+        case .comparison: ComparisonView(model: model)
+        case .reports: ReportsView(model: model)
+        case .help: HelpView(subject: helpSubject)
         }
     }
 }
@@ -109,8 +138,6 @@ private struct PageBar: View {
         .frame(width: style == .wide ? 200 : style == .narrow ? 96 : nil)
         .frame(maxHeight: style == .bottom ? 62 : .infinity)
         .background { Color(.rail).ignoresSafeArea() }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Views")
     }
 
     private func button(_ shown: ModelPage) -> some View {
@@ -121,7 +148,7 @@ private struct PageBar: View {
         } label: {
             layout {
                 Image(shown.icon)
-                Text(shown.name).font(style == .wide ? .subheadline : .caption2).fontWeight(isSelected ? .semibold : .regular).lineLimit(1)
+                Text(shown.name).font(style == .wide ? .subheadline : .caption2).fontWeight(isSelected ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.75)
             }
             .foregroundStyle(.white.opacity(isSelected ? 1 : 0.82))
             .padding(.horizontal, style == .wide ? 12 : 6)
