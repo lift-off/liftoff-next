@@ -56,7 +56,7 @@ for (const language of LANGUAGES) {
     for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP)]) assertExists(pages, target, "app");
     for (const [name, text] of texts) {
       for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) assertExists(pages, link!.replace(".md", ""), name);
-      assert.doesNotMatch(text, /klick|\bclick|Papierkorb|\btrash|Ablage|menu "File"/i, name);
+      assert.doesNotMatch(text, /klick|\bclick|Papierkorb|\btrash|Menü «Ablage»|menu "File"/i, name);
     }
   });
 }

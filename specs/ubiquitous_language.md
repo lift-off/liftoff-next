@@ -29,6 +29,7 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Auslegung | design calculation | `designModel` | Rechnet Schwerpunkt, Leitwerke und Leistung aus den Eingaben | AuslegungBerechnen |
 | Schnelle Auslegung, im UI «Auslegung» | quick design | `QuickDesign` | Erste Ansicht eines Modells. Wenige Eingaben ergeben ein grobes Modell | Basisdaten |
 | Vorschlag | suggestion | `Suggestions` | Wert, den der Nutzer noch nicht festgelegt hat. Er folgt den anderen Eingaben und steht nicht in der Datei | fehlt |
+| Ablage | storage | `Storage` | Ordner mit den Modellen und eigenen Profilen des Nutzers, auf dem Gerät oder in seiner Cloud | fehlt |
 
 ### Wing and geometry
 

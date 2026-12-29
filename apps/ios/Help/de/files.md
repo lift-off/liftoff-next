@@ -4,9 +4,17 @@ Ein Modell ist eine Datei mit der Endung .liftoff. Sie enthält alle Varianten u
 
 ## Ordner
 
-Deine Modelle liegen in der App «Dateien», auf dem Gerät oder in iCloud Drive. Liegen sie in iCloud Drive, hast du sie auf allen deinen Geräten.
+Auf dem Startbildschirm steht unter «Meine Modelle», wo deine Modelle liegen. Tippe darauf, um die Ablage zu wählen. Du findest sie auch im Menü «…».
 
-Profile, die du importierst oder zeichnest, bleiben auf diesem Gerät. Ein Modell enthält aber immer die Profile, die es benutzt.
+- **iCloud Drive:** Alle deine Geräte mit dem gleichen Apple Account zeigen die gleichen Modelle und eigenen Profile. Das ist die Vorgabe, wenn iCloud Drive eingeschaltet ist.
+- **Nur dieses Gerät:** Die Modelle liegen in der App «Dateien», im Ordner «Liftoff».
+- **Anderer Ordner:** zum Beispiel in OneDrive oder Dropbox. Ist eine Speicher-App in der Auswahl grau, lässt sie Liftoff keinen Ordner wählen.
+
+Beim Wechsel kopiert Liftoff deine eigenen Profile und fragt, ob die Modelle mitkommen.
+
+Du kannst auch ohne Internet arbeiten. Die Änderungen erscheinen auf den anderen Geräten, sobald beide wieder verbunden sind. Hast du ein Modell auf zwei Geräten gleichzeitig geändert, behält Liftoff beide Fassungen als eigene Modelle.
+
+**Mac:** Öffne in Liftoff die Einstellungen und dort «Ablage». Bei iCloud Drive wählst du «Ablage teilen». Der Knopf erscheint, sobald der Ordner der iPhone-App auf dem Mac angekommen ist. Bei einem anderen Ordner wählst du auf dem Mac den gleichen, für Modelle und für eigene Profile.
 
 ## Sichern
 
@@ -20,7 +28,7 @@ Kopiere die Dateien des alten Liftoff zuerst in die App «Dateien», zum Beispie
 
 Liftoff kopiert nur. Die alten Dateien bleiben unverändert, und das alte Liftoff kannst du weiter benutzen. Beispiele und mitgelieferte Profile bleiben dort. Hast du ein mitgeliefertes Profil geändert, kommt es als «eigene Version» dazu, und deine Modelle verwenden sie.
 
-Für eine einzelne .mdl-Datei beginnst du ein neues Modell und tippst auf «Mit Beispiel oder altem Modell beginnen…».
+Eine einzelne .mdl-Datei öffnest du auf dem Startbildschirm mit «Öffnen…». Liftoff legt daraus ein eigenes Modell an.
 
 Sind in der alten Datei Angaben unvollständig oder widersprüchlich, zeigt Liftoff einen Hinweis. Prüfe dann die Form. Fehlt ein Profil, hilft [Fehlende Profile](airfoils.md#missing).
 
@@ -48,11 +56,13 @@ Knicke vergleicht Liftoff der Reihe nach, von der Wurzel aus.
 
 ## Umbenennen, kopieren, verschicken und löschen
 
-Halte auf dem Startbildschirm den Finger auf ein Modell. Dann kannst du es umbenennen, kopieren, teilen oder löschen. Wer es bekommt, braucht nur Liftoff, denn die Profile sind dabei.
+Auf dem Startbildschirm hat jedes Modell einen Knopf «…». Damit benennst du es um, kopierst, teilst oder löschst es. Du kannst auch den Finger auf das Modell halten. Wer es bekommt, braucht nur Liftoff, denn die Profile sind dabei.
+
+Mit «Öffnen…» öffnest du ein Modell, das nicht in deiner Ablage liegt. Es bleibt an seinem Ort.
 
 ## Gelöschtes zurückholen
 
-- **Modell:** In der App «Dateien» liegt es noch eine Weile unter «Zuletzt gelöscht».
+- **Modell:** Nach dem Löschen erscheint unten eine Meldung mit «Widerrufen». Später findest du es in der App «Dateien» unter «Zuletzt gelöscht», solange die Ablage das anbietet.
 - **Eigenes Profil:** Nach dem Löschen erscheint unten eine Meldung mit «Rückgängig». Später geht es nicht mehr. Modelle, die das Profil benutzen, behalten es.
 
 ## Wing Designer
