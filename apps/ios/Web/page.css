@@ -200,3 +200,50 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+.welcome #welcome:not([hidden]) {
+  flex: 1;
+  min-height: 0;
+  padding: 44px 24px 32px;
+}
+
+.welcome button:not(.link) {
+  min-height: 44px;
+}
+
+/* The app has only one folder for models. */
+.welcome .target .link {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .welcome .choices,
+  .welcome .modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome .old-models {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Without the picture, the text would start far down. */
+.welcome .welcome-box {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .welcome .compare-table table {
+    font-size: 13px;
+  }
+
+  .welcome .compare-table :is(th, td) {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  .welcome .compare-table td:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

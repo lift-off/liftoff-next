@@ -118,9 +118,9 @@ const de = {
   },
 };
 
-type Texts = typeof de;
+export type WelcomeTexts = typeof de;
 
-const en: Texts = {
+const en: WelcomeTexts = {
   step: (n, count) => `Step ${n} of ${count}`,
   searching: "Liftoff is looking for models of the old version…",
   ownVersion: "own version",
@@ -237,4 +237,4 @@ const en: Texts = {
   },
 };
 
-export const welcomeTexts: Record<Language, Texts> = { de, en };
+export const welcomeTexts: Record<Language, WelcomeTexts> = { de, en };

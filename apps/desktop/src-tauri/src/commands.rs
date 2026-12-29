@@ -20,6 +20,7 @@ use liftoff_use_cases::airfoil_page::{
 };
 use liftoff_use_cases::calculation::{self, DesignResult};
 use liftoff_use_cases::model_files::{MODEL_EXTENSION, OLD_MODEL_EXTENSION, write_file};
+use liftoff_use_cases::old_liftoff::{Files, OldLiftoff, OldLiftoffView, OwnAirfoilView, files_in};
 use liftoff_use_cases::plan::PlanRequest;
 use liftoff_use_cases::test_flight::{self, TestFlightResult};
 use liftoff_use_cases::wing_designer::{self, Surface};
@@ -33,7 +34,7 @@ use crate::documents::{
     AirfoilSource, DocumentId, Documents, FailedFile, FileProblem, KnownTables, OpenModel,
 };
 use crate::menu;
-use crate::old_liftoff::{self, OldLiftoff, OldLiftoffView, OwnAirfoilView};
+use crate::old_liftoff;
 use crate::own_models::{self, OwnModel};
 use crate::recent::RecentModels;
 use crate::settings::{Preferences, Settings, SettingsStore, airfoil_folder_in};
@@ -432,14 +433,11 @@ pub fn find_old_liftoff(state: State<AppState>) -> Option<OldLiftoffView> {
 #[tauri::command(async)]
 pub fn choose_old_liftoff(app: AppHandle, state: State<AppState>) -> Option<OldLiftoffView> {
     let folder = to_path(app.dialog().file().blocking_pick_folder()?)?;
-    look_at(&state, || Some(old_liftoff::files_in(&folder)))
+    look_at(&state, || Some(files_in(&folder)))
 }
 
 /// `None` if there are no files or a newer look began meanwhile.
-fn look_at(
-    state: &AppState,
-    files: impl FnOnce() -> Option<old_liftoff::Files>,
-) -> Option<OldLiftoffView> {
+fn look_at(state: &AppState, files: impl FnOnce() -> Option<Files>) -> Option<OldLiftoffView> {
     let look = state.old_liftoff_looks.fetch_add(1, Ordering::SeqCst) + 1;
     // Without the locks, so that the rest of the app stays usable.
     let library = state.documents().library().clone();

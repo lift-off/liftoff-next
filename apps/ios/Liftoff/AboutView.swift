@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AboutView: View {
-    private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
     var body: some View {
         SheetStack(Text("About Liftoff")) {

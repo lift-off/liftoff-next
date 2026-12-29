@@ -29,7 +29,7 @@ for (const name of readdirSync(pages)) {
   if (name.endsWith(".ts")) build(join(pages, name));
   else if (/\.(html|css)$/.test(name)) copyFileSync(join(pages, name), join(output, name));
 }
-copyFileSync(join(root, "../desktop/ui/styles.css"), join(output, "styles.css"));
+for (const name of ["styles.css", "welcome.css"]) copyFileSync(join(root, "../desktop/ui", name), join(output, name));
 for (const language of LANGUAGES) {
   mkdirSync(join(output, "help", language), { recursive: true });
   for (const [name, text] of helpPages(language)) writeFileSync(join(output, "help", language, name), text);

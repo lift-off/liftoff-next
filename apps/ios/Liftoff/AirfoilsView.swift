@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Where the chosen airfoil goes.
 struct AirfoilPlace: Encodable {
@@ -44,12 +43,12 @@ struct AirfoilPlace: Encodable {
 
 /// Search, polars, wind tunnel and the airfoils of the user, as in the desktop app.
 struct AirfoilsView: View {
-    let model: ModelContext
-    @State var place: AirfoilPlace
-    let onChoose: () -> Void
+    /// Without a model, the page shows only the library.
+    private let use: Use?
 
+    @AppStorage(CalculationMode.classicKey) private var isClassicMode = false
     @State private var page = WebPage(.airfoils)
-    @State private var picking: FilePicking?
+    @State private var picker = FilePicker()
     @State private var shared: SharedFile?
     @State private var help: HelpSubject?
 
@@ -57,80 +56,70 @@ struct AirfoilsView: View {
         let id: String
     }
 
-    /// The page waits for the files. Without any, the user canceled.
-    private struct FilePicking {
-        let isFolder: Bool
-        let allowsSeveral: Bool
-        let answer: CheckedContinuation<[URL], Never>
+    private struct Use {
+        let model: ModelContext
+        let place: AirfoilPlace
+        let onChoose: () -> Void
+    }
+
+    init() {
+        use = nil
+    }
+
+    init(model: ModelContext, place: AirfoilPlace, onChoose: @escaping () -> Void) {
+        use = Use(model: model, place: place, onChoose: onChoose)
     }
 
     var body: some View {
-        WebPageView(page: page, content: .init(modelName: model.inputs.name, results: place.json))
+        WebPageView(page: page, content: .init(modelName: use?.model.inputs.name ?? "", results: use?.place.json ?? "null"))
             .background(Color(.row))
             .onAppear {
                 page.onMessage = receive
                 page.onQuestion = answer
             }
-            .fileImporter(
-                isPresented: .init { picking != nil } set: { _ in },
-                allowedContentTypes: picking?.isFolder == true ? [.folder] : [.data],
-                allowsMultipleSelection: picking?.allowsSeveral == true
-            ) { result in
-                finishPicking((try? result.get()) ?? [])
-            } onCancellation: {
-                finishPicking([])
-            }
+            .filePicker(picker)
             .sheet(item: $shared) { ShareSheet(file: $0) }
             .sheet(item: $help) { help in
                 SheetStack(Text("Help")) { HelpView(subject: help.id) }
             }
     }
 
-    private func finishPicking(_ urls: [URL]) {
-        picking?.answer.resume(returning: urls)
-        picking = nil
-    }
-
     private func receive(_ message: String) {
         let parts = message.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         guard parts.count == 2 else { return }
         if parts[0] == "help" { help = .init(id: parts[1]) }
-        if parts[0] == "choose" {
-            model.choose(parts[1].isEmpty ? nil : parts[1], for: place)
-            onChoose()
+        if parts[0] == "choose", let use {
+            use.model.choose(parts[1].isEmpty ? nil : parts[1], for: use.place)
+            use.onChoose()
         }
     }
 
-    private func answer(_ question: String) async -> String {
-        guard var values = (try? JSONSerialization.jsonObject(with: Data(question.utf8))) as? [String: Any] else { return Self.canceled }
-        var files: [URL] = []
-        switch values["command"] as? String {
+    private func answer(_ json: String) async -> String {
+        guard let question = PageQuestion(json) else { return PageQuestion.canceled }
+        let files: [URL]
+        switch question.command {
         case "export_airfoil":
-            guard let name = values["name"] as? String, let type = values["extension"] as? String,
-                let content = model.file.airfoilFile(name: name, extension: type)
+            guard let name: String = question["name"], let type: String = question["extension"], let content = airfoilFile(name, type)
             else { return #"{"problem":"inaccessible"}"# }
             shared = SharedFile(content: content, name: name, type: type)
-            return Self.canceled
-        case "read_airfoil_file": files = await pickFiles(isFolder: false, allowsSeveral: false)
-        case "import_airfoils": files = await pickFiles(isFolder: values["fromFolder"] as? Bool == true, allowsSeveral: true)
-        default: return await ask(question)
+            return PageQuestion.canceled
+        case "read_airfoil_file": files = await picker.pick()
+        case "import_airfoils": files = await picker.pick(isFolder: question["fromFolder"] == true, allowsSeveral: true)
+        default: return await ask(json)
         }
-        if files.isEmpty { return Self.canceled }
+        if files.isEmpty { return PageQuestion.canceled }
         let opened = files.filter { $0.startAccessingSecurityScopedResource() }
         defer { opened.forEach { $0.stopAccessingSecurityScopedResource() } }
-        values["paths"] = files.map { $0.path(percentEncoded: false) }
-        guard let data = try? JSONSerialization.data(withJSONObject: values) else { return Self.canceled }
-        return await ask(String(decoding: data, as: UTF8.self))
+        return await ask(question.json(with: files))
     }
 
-    private static let canceled = #"{"value":null}"#
-
-    private func pickFiles(isFolder: Bool, allowsSeveral: Bool) async -> [URL] {
-        guard picking == nil else { return [] }
-        return await withCheckedContinuation { picking = .init(isFolder: isFolder, allowsSeveral: allowsSeveral && !isFolder, answer: $0) }
+    private func airfoilFile(_ name: String, _ type: String) -> Data? {
+        guard let use else { return Airfoils.library.file(name: name, extension: type) }
+        return use.model.file.airfoilFile(name: name, extension: type)
     }
 
     private func ask(_ question: String) async -> String {
+        guard let model = use?.model else { return await Self.answer(question, CalculationMode(isClassic: isClassicMode)) }
         let answer = await Self.answer(model.file, question, model.inputs.variants, model.mode)
         if let changed = answer.model { model.file = changed }
         return answer.json
@@ -139,6 +128,10 @@ struct AirfoilsView: View {
     /// Not on the main thread, because the wind tunnel takes a while.
     @concurrent private static func answer(_ file: OpenModel, _ question: String, _ variants: [Variant], _ mode: CalculationMode) async -> PageAnswer {
         file.answerAirfoilPage(question: question, variants: variants, mode: mode)
+    }
+
+    @concurrent private static func answer(_ question: String, _ mode: CalculationMode) async -> String {
+        Airfoils.library.answerPage(question: question, mode: mode)
     }
 }
 

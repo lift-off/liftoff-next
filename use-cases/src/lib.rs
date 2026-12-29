@@ -4,6 +4,7 @@
 pub mod airfoil_page;
 pub mod calculation;
 pub mod model_files;
+pub mod old_liftoff;
 pub mod panel_break;
 pub mod plan;
 pub mod samples;

@@ -312,7 +312,7 @@ export interface OpenedFiles {
 /** What the user can copy from the old Liftoff. */
 export interface OldLiftoff {
   models: OldModel[];
-  failed: FailedFile[];
+  failed: Pick<FailedFile, "fileName">[];
   /** Shipped or own ones, see `findOldAirfoils`. */
   hasAirfoils: boolean;
 }

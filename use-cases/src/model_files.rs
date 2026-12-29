@@ -6,7 +6,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
-use liftoff_adapters::airfoil_library::AirfoilLibrary;
+use liftoff_adapters::airfoil_library::{AirfoilLibrary, Renamed};
 use liftoff_adapters::legacy::{
     AirfoilNameMatch, ImportError, ImportNote, find_airfoil_name, import_airfoil, import_model,
 };
@@ -237,4 +237,53 @@ pub fn has_extension(path: &Path, extension: &str) -> bool {
 pub fn stem(path: &Path) -> String {
     let stem = path.file_stem().unwrap_or_default().to_string_lossy();
     stem.trim().to_owned()
+}
+
+/// Where the copy of an old model goes if nothing is in the way.
+pub fn place_in(folder: &Path, name: &str) -> PathBuf {
+    folder.join(file_name_for(name))
+}
+
+/// Without the characters that Windows does not allow in file names.
+pub fn file_name_for(name: &str) -> String {
+    let name = name.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-");
+    format!("{name}.{MODEL_EXTENSION}")
+}
+
+/// Like [`place_in`], with a number if a file is in the way.
+pub fn free_place(folder: &Path, name: &str) -> PathBuf {
+    let numbered = (2..).map(|number| place_in(folder, &format!("{name} {number}")));
+    std::iter::once(place_in(folder, name))
+        .chain(numbered)
+        .find(|place| !place.exists())
+        .expect("there is always another number")
+}
+
+pub fn file_name(path: &Path) -> String {
+    let name = path.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
+}
+
+/// So that the model uses the same airfoils as before, after some got another name in the library.
+pub fn rename_airfoils(file: &mut ModelFile, renamed: &[Renamed]) {
+    for name in airfoil_names(&file.variants) {
+        let to = renamed.iter().find(|renamed| {
+            matches!(
+                find_airfoil_name(&name, &[&renamed.from]),
+                AirfoilNameMatch::Found(_)
+            )
+        });
+        let Some(Renamed { to, .. }) = to else {
+            continue;
+        };
+        if let Some(airfoil) = file.airfoils.remove(&name) {
+            file.airfoils.insert(to.clone(), airfoil);
+        }
+        let sections = file.variants.iter_mut().flat_map(|v| &mut v.wing.sections);
+        for section in sections {
+            if section.airfoil.as_ref() == Some(&name) {
+                section.airfoil = Some(to.clone());
+            }
+        }
+    }
 }

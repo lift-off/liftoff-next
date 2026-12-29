@@ -16,7 +16,11 @@ Airfoils that you import or draw stay on this device. But a model always holds t
 
 ## Import old models
 
-Begin a new model and tap "Start from a Sample or an Old Model…". There you choose an .mdl file. The old file stays as it is.
+First copy the files of the old Liftoff to the app "Files", for example to iCloud Drive. Then tap "Bring Over Old Models…" in the menu "…" on the first screen and choose the folder. This brings over models and your own airfoils together.
+
+Liftoff only copies. The old files stay as they are, and you can keep using the old Liftoff. Samples and included airfoils stay there. If you changed an included airfoil, it comes as your "own version", and your models use it.
+
+For a single .mdl file, begin a new model and tap "Start from a Sample or an Old Model…".
 
 If something in the old file is incomplete or contradicts itself, Liftoff shows a note. Check the shape then. If an airfoil is missing, see [Missing airfoils](airfoils.md#missing).
 

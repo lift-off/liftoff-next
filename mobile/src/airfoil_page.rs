@@ -8,6 +8,7 @@ use std::sync::Arc;
 use liftoff_adapters::airfoil_library::{
     ImportFailure, export_airfoil, import_files, import_folder, read_airfoil_file,
 };
+use liftoff_adapters::legacy::ImportError;
 use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Variant};
 use liftoff_core::units::Millimeters;
 use liftoff_use_cases::airfoil_page::{self, AirfoilImport, ThicknessRange};
@@ -65,9 +66,10 @@ enum Question {
 /// The names are those of `FileProblem` in the desktop app.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-enum PageProblem {
+pub(crate) enum PageProblem {
     Inaccessible,
     Unreadable,
+    NoWing,
     Invalid,
     NameTaken,
 }
@@ -86,6 +88,24 @@ impl From<ImportFailure> for PageProblem {
             ImportFailure::Write(_) => Self::Invalid,
         }
     }
+}
+
+impl From<ImportError> for PageProblem {
+    fn from(error: ImportError) -> Self {
+        match error {
+            ImportError::NoUsableVariant => Self::NoWing,
+            _ => Self::Unreadable,
+        }
+    }
+}
+
+/// The JSON for a page.
+pub(crate) fn page_answer(answer: Result<Value, PageProblem>) -> String {
+    let json = match answer {
+        Ok(value) => json!({ "value": value }),
+        Err(problem) => json!({ "problem": problem }),
+    };
+    json.to_string()
 }
 
 #[derive(uniffi::Record)]
@@ -115,12 +135,9 @@ impl OpenModel {
         let answer = serde_json::from_str(question)
             .map_err(|_| PageProblem::Unreadable)
             .and_then(|question| page.answer(question));
-        let (value, model) = match answer {
-            Ok((value, model)) => (json!({ "value": value }), model),
-            Err(problem) => (json!({ "problem": problem }), None),
-        };
+        let (value, model) = answer.map_or_else(|p| (Err(p), None), |(v, model)| (Ok(v), model));
         PageAnswer {
-            json: value.to_string(),
+            json: page_answer(value),
             model,
         }
     }
@@ -129,6 +146,21 @@ impl OpenModel {
     pub fn airfoil_file(&self, name: &str, extension: &str) -> Option<Vec<u8>> {
         let path = Path::new("airfoil").with_extension(extension);
         Some(export_airfoil(&path, name, &self.airfoil(name)?))
+    }
+}
+
+#[uniffi::export]
+impl Airfoils {
+    /// Answers a question of the airfoil page without a model. See
+    /// [`OpenModel::answer_airfoil_page`].
+    pub fn answer_page(self: Arc<Self>, question: &str, mode: CalculationMode) -> String {
+        let nothing = OpenModel::without_airfoils(self);
+        nothing.answer_airfoil_page(question, Vec::new(), mode).json
+    }
+
+    /// The outline as a `.dat` or `.koo` file for other programs.
+    pub fn file(self: Arc<Self>, name: &str, extension: &str) -> Option<Vec<u8>> {
+        OpenModel::without_airfoils(self).airfoil_file(name, extension)
     }
 }
 
