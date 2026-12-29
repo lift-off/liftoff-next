@@ -1,6 +1,6 @@
 import { testFlight } from "./backend.ts";
 import type { DesignResult, Flight, FlightPoint, StartMode, TestFlightResult, TestFlightSettings } from "./backend.ts";
-import { crashScene, nextCrash } from "./crashes.ts";
+import { crashScene, GLIDER_LENGTH_PX, nextCrash, wreckOf } from "./crashes.ts";
 import type { Crash } from "./crashes.ts";
 import { element } from "./dom.ts";
 import { infoButton } from "./help.ts";
@@ -39,7 +39,6 @@ const USUAL_HEIGHT_M = 44;
 const MARGIN_PX = { left: 104, right: 40, top: 30, bottom: 34 };
 const SMALLEST_STAGE_PX = 150;
 const GRID_STEP_M = 2;
-const GLIDER_LENGTH_PX = 92;
 const GHOST_EVERY_S = 3;
 /** Nobody wants to wait for a real glide. */
 const SPEED_UP = 2;
@@ -47,8 +46,6 @@ const SPEED_UP = 2;
 const REST_MS = 250;
 /** Nearly from the side, so that the wing stays visible. */
 const CAMERA: Camera = { turn: Math.PI / 2 - 0.3, tilt: 0.22, isPerspective: false };
-/** From the other quarter, so that no wing reaches deep into the ground. */
-const CRASH_CAMERA: Camera = { turn: Math.PI / 2 + 0.3, tilt: 0.22, isPerspective: false };
 /** What the crashed model needs to each side. */
 const WRECK_REACH_PX = 60;
 const STARTS: StartMode[] = ["glide", "noseDown"];
@@ -305,7 +302,7 @@ export class TestFlightView {
     drawing.innerHTML = `
       <defs>
         ${gridPattern("flight-minor", scale, GRID_STEP_M)}${gridPattern("flight-major", scale, GRID_STEP_M * 5)}
-        <g id="flight-glider">${glider.markup}</g>
+        <g id="flight-glider">${glider}</g>
       </defs>
       <rect class="grid" width="${width}" height="${height}" fill="url(#flight-minor)"/><rect class="grid" width="${width}" height="${height}" fill="url(#flight-major)"/>
       ${axes(scale)}
@@ -327,7 +324,7 @@ export class TestFlightView {
     this.#place(model, points[0]!);
     const land = () => {
       this.#place(model, points.at(-1)!);
-      if (flight.isCrash) this.#crash(model, points.at(-1)!, glider.noseMarkup);
+      if (flight.isCrash) this.#crash(model, points.at(-1)!, wreckOf(variant));
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) land();
     else this.#rest = setTimeout(() => this.#animate(model, points, land), restMs);
@@ -357,7 +354,7 @@ export class TestFlightView {
     model.setAttribute("transform", placed(point, this.#scale!));
   }
 
-  #crash(model: SVGUseElement, { distanceM }: FlightPoint, noseMarkup: string): void {
+  #crash(model: SVGUseElement, { distanceM }: FlightPoint, glider: string): void {
     const crash = nextCrash(this.#crashes, Math.random);
     this.#crashes.push(crash);
     model.remove();
@@ -367,7 +364,7 @@ export class TestFlightView {
     const scene = this.#elements.drawing.querySelector(".scene")!;
     scene.setAttribute("transform", `translate(${round(at)} ${round(y(0))})`);
     scene.innerHTML = crashScene(crash, {
-      glider: noseMarkup,
+      glider,
       side: at > width / 2 ? -1 : 1,
       labels: t.testFlight.crash,
       startX: round(x(0) - at),
@@ -428,12 +425,11 @@ function placed({ distanceM, heightM, pitchDegrees }: FlightPoint, { x, y }: Sca
   return `translate(${round(x(distanceM))} ${round(y(heightM))}) rotate(${round(-pitchDegrees)})`;
 }
 
-/** The model from the side, with its center of gravity at the origin, and once more with its nose there. */
-function gliderOf(variant: Variant, centerOfGravityMm: number): { markup: string; noseMarkup: string } {
+/** The model from the side, with its center of gravity at the origin. */
+function gliderOf(variant: Variant, centerOfGravityMm: number): string {
   const solid = solidOf(variant);
   const pxPerMm = GLIDER_LENGTH_PX / (solid.endMm - solid.noseMm);
-  const at = (mm: number, camera: Camera) => drawModel(solid, camera, { x: mm * pxPerMm * Math.sin(camera.turn), y: 0, pxPerMm });
-  return { markup: at(centerOfGravityMm, CAMERA), noseMarkup: at(solid.noseMm, CRASH_CAMERA) };
+  return drawModel(solid, CAMERA, { x: centerOfGravityMm * pxPerMm * Math.sin(CAMERA.turn), y: 0, pxPerMm });
 }
 
 function round(value: number): number {

@@ -14,6 +14,8 @@ struct TestFlightView: View {
     private struct Flown {
         let question: Question
         let result: TestFlightResult
+        /// From `resultsForPages`, if the model crashed.
+        let crashedModel: String?
     }
 
     private struct Question: Equatable {
@@ -42,6 +44,7 @@ struct TestFlightView: View {
                 solid: model.results.solid,
                 centerOfGravityMm: settings?.centerOfGravityMm ?? 0,
                 result: flown?.result,
+                crashedModel: flown?.crashedModel,
                 flightNumber: flightNumber,
                 isShown: isShown
             )
@@ -69,18 +72,20 @@ struct TestFlightView: View {
         if flown != nil { try? await Task.sleep(for: .milliseconds(120)) }
         if Task.isCancelled { return }
         var asked = question
-        let result = await Self.fly(model.file, model.variant, model.mode, settings)
+        let (result, crashedModel) = await Self.fly(model.file, model.variant, model.mode, settings)
         if Task.isCancelled { return }
         if let flight = result.flight {
             asked.settings?.decalageDegrees = flight.decalageDegrees
             self.settings = asked.settings
         }
-        flown = Flown(question: asked, result: result)
+        flown = Flown(question: asked, result: result, crashedModel: crashedModel)
         flightNumber += 1
     }
 
-    nonisolated private static func fly(_ file: OpenModel, _ variant: Variant, _ mode: CalculationMode, _ settings: FlightSettings) async -> TestFlightResult {
-        file.fly(variant: variant, mode: mode, settings: settings)
+    nonisolated private static func fly(_ file: OpenModel, _ variant: Variant, _ mode: CalculationMode, _ settings: FlightSettings) async -> (TestFlightResult, crashedModel: String?) {
+        let result = file.fly(variant: variant, mode: mode, settings: settings)
+        let hasCrashed = result.flight?.isCrash == true
+        return (result, hasCrashed ? file.resultsForPages(variants: [variant], shown: 0, mode: mode) : nil)
     }
 
     @ViewBuilder private func verdict(_ result: TestFlightResult) -> some View {
