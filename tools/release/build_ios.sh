@@ -11,6 +11,8 @@
 #
 # Once per Mac: sign in to Xcode with the Apple account of the team (Xcode > Settings > Apple Accounts).
 # Once per app: create the app with this bundle id in App Store Connect.
+#
+# The skill /deploy-testflight leads through all steps.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
