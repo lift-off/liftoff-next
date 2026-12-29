@@ -56,6 +56,7 @@ Proposed. Nothing is uploaded yet.
 
 - `tools/release/build_ios.sh` builds the app for real devices and uploads nothing. With `UPLOAD=1` it sends the build to App Store Connect. It takes the version from `Cargo.toml`, and the time in UTC as the build number.
 - First the maintainer tests as an internal tester. Then a group of external testers gets a public link. Apple reviews the first build for external testers. Only the maintainer decides when the link opens.
+- The skill `/deploy-testflight` in `.claude/skills/deploy-testflight` leads through all steps in Claude Code. External testers and the public link need an extra yes from Marc.
 - The texts for testers and for the review are in `docs/testflight`.
 - `apps/ios/Liftoff/PrivacyInfo.xcprivacy` tells Apple that the app collects nothing and why it reads settings and file dates. A new system interface can need a new entry.
 
@@ -71,7 +72,7 @@ Once, already done for this repository:
 4. `rustup target add x86_64-apple-darwin`
 5. Put the password of the update key into the keychain of the Mac, see the top of `tools/release/build_macos.sh`. macOS asks before it hands it out, so no tool reads it unnoticed.
 
-The skill `/release` in `.claude/skills/release` leads through all steps in Claude Code. It publishes only after Marc has tested the draft and says yes.
+The skill `/deploy-release` in `.claude/skills/deploy-release` leads through all steps in Claude Code. It publishes only after Marc has tested the draft and says yes.
 
 For each version:
 
