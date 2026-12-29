@@ -60,7 +60,7 @@ Proposed. One repository for everything.
 | `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
 | `mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) |
 | `cli` | Command line, and the MCP server for assistants |
-| `skills` | Design knowledge for assistants, ships inside the desktop app |
+| `skills` | Skill that tells assistants how to design a model, ships inside the desktop app |
 | `apps/desktop` | User interface for the desktop |
 | `apps/ios` | App for iPhone and iPad. `apps/android` comes later |
 | `help` | Help texts in German and English |
@@ -290,14 +290,16 @@ Decided: the command line ships inside the desktop app, and `liftoff mcp` makes 
 
 ### Connecting assistants
 
-Decided: the settings connect Claude, Claude Code, ChatGPT and Gemini CLI with one click and install a skill if the user wants it. Proposed is how. The code is in `apps/desktop/src-tauri/src/assistants.rs`.
+Decided: the page AI of the settings connects Claude, Claude Code, ChatGPT and Google Antigravity with one click and installs a skill if the user wants it. Proposed is how. The code is in `apps/desktop/src-tauri/src/assistants.rs`.
 
 - Nothing changes in another program without a click.
 - Liftoff adds one entry to the configuration of the assistant. Everything else in the file stays. If Liftoff does not understand the file, it changes nothing.
 - Claude Code writes to its own file all the time, so Liftoff runs `claude mcp add` instead. ChatGPT and Codex share `~/.codex/config.toml`.
+- [Antigravity replaced Gemini CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) for private users in June 2026. Companies and API keys still work with it, so Liftoff shows it only if it is there. Both have a file of their own in `~/.gemini`.
+- Open: the Gemini app for macOS. It has local MCP servers too, but keeps them in a database of its own.
 - The entry names the command line inside the app and the folder for own airfoils. If one of them changes, the settings show the connection as outdated.
 - An app that runs from the disk image cannot be connected, because its path is only temporary.
-- The skill is in `skills/liftoff-design`. It tells how to design a model, the MCP server tells how to use the tools. One text serves all assistants: `~/.claude/skills` for Claude Code, `~/.agents/skills` for ChatGPT, Codex and Gemini CLI.
+- The skill is in `skills/liftoff-design`. It tells how to design a model, the MCP server tells how to use the tools. One text serves all assistants: `~/.claude/skills` for Claude Code, `~/.agents/skills` for ChatGPT, Codex and Antigravity.
 - After an update with another skill, Liftoff asks once whether to replace the installed one.
 - Uninstalling Liftoff leaves the entries and the skill. The user removes them in the settings before.
 

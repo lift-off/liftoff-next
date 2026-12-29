@@ -22,7 +22,7 @@ const ICONS: Record<Tab, string> = {
   general: "M3 6H9M15 6H19M3 16H7M13 16H19M9 6A3 3 0 0 0 15 6A3 3 0 0 0 9 6M7 16A3 3 0 0 0 13 16A3 3 0 0 0 7 16",
   calculation: "M5 2.5H17V19.5H5ZM8 6H14M8 10.5H8.01M11 10.5H11.01M14 10.5H14.01M8 15H8.01M11 15H11.01M14 15H14.01",
   storage: "M2.5 17.5V4.5H8.5L10.5 7H19.5V17.5Z",
-  assistants: "M3 4H19V15H11L6.5 18.5V15H3ZM7.5 9.5H7.51M11 9.5H11.01M14.5 9.5H14.51",
+  assistants: "M9 4C9.6 8.6 11.4 10.4 16 11C11.4 11.6 9.6 13.4 9 18C8.4 13.4 6.6 11.6 2 11C6.6 10.4 8.4 8.6 9 4ZM17 2.5V7.5M14.5 5H19.5M17 15V19M15 17H19",
 };
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -160,7 +160,9 @@ function assistants(): HTMLElement[] {
   const { canConnect, skill } = assistantsView;
   const row = (name: string, state: string, buttons: HTMLElement[]) =>
     element("div", { className: "setting assistant" }, element("span", {}, element("b", { textContent: name }), element("small", { textContent: state })), element("div", {}, ...buttons));
-  const rows = assistantsView.assistants.map(({ assistant, connection }) => {
+  // Few people still have it, and nobody should install it because of Liftoff.
+  const shown = assistantsView.assistants.filter(({ assistant, connection }) => assistant !== "geminiCli" || connection !== "notFound");
+  const rows = shown.map(({ assistant, connection }) => {
     const connect = (label: string) => button(label, () => changeAssistants(() => connectAssistant(assistant)));
     const isConnected = connection === "connected" || connection === "outdated";
     return row(s.names[assistant], s.connections[connection], [
@@ -175,7 +177,7 @@ function assistants(): HTMLElement[] {
     ...(skill === "outdated" ? [install(s.renew)] : []),
     ...(skill === "installed" || skill === "outdated" ? [button(s.remove, () => changeAssistants(removeSkill))] : []),
   ]);
-  return [group(...rows), footnote(canConnect ? s.note : s.notInstalled), group(skillRow), footnote(s.skillNote)];
+  return [group(...rows), footnote(canConnect ? s.note : s.notInstalled), group(skillRow), footnote(s.skillNote), footnote(s.skillUse)];
 }
 
 const PAGES: Record<Tab, () => HTMLElement[]> = { general, calculation, storage, assistants };
