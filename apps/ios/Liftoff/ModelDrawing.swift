@@ -54,6 +54,14 @@ struct ModelDrawing {
         bounds = parts.reduce(CGRect.null) { $0.union($1.outline.boundingRect) }
     }
 
+    /// As large as fits.
+    func placement(in size: CGSize, marginPoints: Double) -> CGAffineTransform {
+        let scale = min((size.width - 2 * marginPoints) / bounds.width, (size.height - 2 * marginPoints) / bounds.height)
+        return CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
+            .scaledBy(x: scale, y: scale)
+            .translatedBy(x: -bounds.midX, y: -bounds.midY)
+    }
+
     /// Where a point on the axis of the fuselage appears.
     func point(behindRootMm: Double) -> CGPoint {
         let point = Self.turned(Corner(rightMm: 0, backMm: behindRootMm, upMm: 0), by: camera)

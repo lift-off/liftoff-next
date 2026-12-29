@@ -289,6 +289,7 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Documents.** The app uses the document system of iOS (`DocumentGroup`) and has no model list of its own. Users open, rename, move and share models as in the Files app, from the device, iCloud Drive or another storage. iOS saves by itself. The name of a model follows the name of its file.
 - **Samples and old models.** A new model offers them as long as nobody has changed it. They do not start on the first screen, because `NewDocumentButton` ignores its template on iOS 27.2.
 - **Appearance.** Automatic, light or dark, with the colors of the desktop app: paper when light, blueprint when dark. The drawings lie on grid paper.
+- **Samples.** The first screen shows the samples as drawings. A tap puts a copy into the folder of the app and opens it, so the sample itself never changes. An unchanged copy serves again.
 - **Model in 3D.** The drawing starts as a plan from above with the wingspan, then the model rises from the paper. It swings on after a finger lets go, and new values change its shape softly. With "Reduce Motion", nothing of this moves by itself.
 - **Real size.** The app writes the assumed solid as a USDZ file in meters, and the viewer of iOS puts it in the room. The app needs no access to the camera. The button is missing in the simulator, which has no AR.
 - **Controls.** Cards, gray input boxes, result grid, buttons and line icons look like the ones of the desktop app. `Cards` replaces the form of the system. On a wide iPad, the views are in a sidebar.
