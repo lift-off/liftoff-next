@@ -98,14 +98,19 @@ struct ModelView: View {
                 results: results,
                 chooseStart: document.isUntouched ? { sheet = .start } : nil
             )
-            TabView(selection: $tab) {
-                Tab("Design", systemImage: "ruler", value: .design) { DesignView(model: context) }
-                Tab("Balance", systemImage: "scalemass", value: .balance) { BalanceView(model: context) }
-                Tab("Performance", systemImage: "chart.xyaxis.line", value: .performance) { PerformanceView(model: context) }
-                Tab("Test Flight", systemImage: "paperplane", value: .testFlight) {
-                    TestFlightView(model: context, isShown: tab == .testFlight)
+            GeometryReader { area in
+                TabView(selection: $tab) {
+                    Tab("Design", image: "IconDesign", value: .design) { DesignView(model: context) }
+                    Tab("Balance", image: "IconBalance", value: .balance) { BalanceView(model: context) }
+                    Tab("Performance", image: "IconPerformance", value: .performance) { PerformanceView(model: context) }
+                    Tab("Test Flight", image: "IconTestFlight", value: .testFlight) {
+                        TestFlightView(model: context, isShown: tab == .testFlight)
+                    }
+                    Tab("Spar", image: "IconSpar", value: .spar) { SparView(model: context) }
                 }
-                Tab("Spar", systemImage: "square.split.1x2", value: .spar) { SparView(model: context) }
+                .tabViewStyle(.sidebarAdaptable)
+                // Upright, the sidebar would cover the drawing.
+                .defaultAdaptableTabBarPlacement(area.size.width > area.size.height ? .sidebar : .tabBar)
             }
         } else {
             ProgressView()
@@ -158,7 +163,8 @@ struct DrawingAndValues<Drawing: View, Values: View>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .frame(height: isWide ? nil : area.size.height * 0.36)
                     .background(Color(.paper))
-                values.frame(width: isWide ? min(420, area.size.width * 0.5) : nil)
+                Rectangle().fill(Color(.border)).frame(width: isWide ? 1 : nil, height: isWide ? nil : 1)
+                values.frame(width: isWide ? min(380, area.size.width * 0.5) : nil)
             }
         }
     }
@@ -177,7 +183,7 @@ struct ProblemRow: View {
     }
 
     var body: some View {
-        Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+        Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(Color(.problem))
     }
 }
 

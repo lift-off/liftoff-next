@@ -14,12 +14,12 @@ struct AirfoilPicker: View {
     var body: some View {
         SheetStack(Text("Airfoils"), closing: .cancel) {
             TextField("Search airfoils", text: $text)
-                .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
-                .padding(.horizontal, 20)
-            ColoredForm {
+                .controlBox()
+                .padding(.horizontal, 14)
+            Cards {
                 if text.isEmpty, !model.variant.airfoilNames.isEmpty {
                     Section("In the model") {
                         ForEach(model.variant.airfoilNames, id: \.self) { row(name: $0, details: nil) }
@@ -69,8 +69,8 @@ struct AirfoilPicker: View {
         } label: {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(name).foregroundStyle(Color.primary)
-                    if let details { Text(details).font(.footnote).foregroundStyle(Color.secondary) }
+                    Text(name).foregroundStyle(Color(.text))
+                    if let details { Text(details).font(.footnote).foregroundStyle(Color(.muted)) }
                 }
                 Spacer()
                 OutlinePreview(file: model.file, name: name).frame(width: 110, height: 24)
@@ -96,7 +96,7 @@ private struct OutlinePreview: View {
     var body: some View {
         AirfoilShape(outline: outline)
             .fill(Color(.surface))
-            .stroke(Color(.outline), lineWidth: 1)
+            .stroke(Color(.ink), lineWidth: 1)
             .accessibilityHidden(true)
             .task(id: name) { outline = await Self.read(file, name) }
     }

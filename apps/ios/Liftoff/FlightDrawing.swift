@@ -23,20 +23,26 @@ struct FlightDrawing: View {
 
     var body: some View {
         let glider = ModelDrawing(solid, camera: Self.camera)
-        TimelineView(.animation(paused: hasLanded || !isShown)) { timeline in
-            Canvas { context, size in
-                let scale = FlightScale(size: size, points: points + (result?.fitting?.points ?? []))
-                drawGround(in: context, scale)
-                drawPaths(in: context, scale)
-                guard let first = points.first, let last = points.last else { return }
-                var next = first.timeS
-                for point in points where point.timeS >= next {
-                    draw(glider, at: point, in: context, scale, opacity: 0.25)
-                    next += Self.ghostEveryS
+        GeometryReader { area in
+            let topInset = area.safeAreaInsets.top
+            TimelineView(.animation(paused: hasLanded || !isShown)) { timeline in
+                Canvas { context, fullSize in
+                    let size = CGSize(width: fullSize.width, height: fullSize.height - topInset)
+                    context.translateBy(x: 0, y: topInset)
+                    let scale = FlightScale(size: size, points: points + (result?.fitting?.points ?? []))
+                    drawGround(in: context, scale, above: topInset)
+                    drawPaths(in: context, scale)
+                    guard let first = points.first, let last = points.last else { return }
+                    var next = first.timeS
+                    for point in points where point.timeS >= next {
+                        draw(glider, at: point, in: context, scale, opacity: 0.22)
+                        next += Self.ghostEveryS
+                    }
+                    let time = hasLanded ? last.timeS : timeline.date.timeIntervalSince(begin) * Self.speedUp
+                    draw(glider, at: points.position(atS: time), in: context, scale, opacity: 1)
                 }
-                let time = hasLanded ? last.timeS : timeline.date.timeIntervalSince(begin) * Self.speedUp
-                draw(glider, at: points.position(atS: time), in: context, scale, opacity: 1)
             }
+            .ignoresSafeArea(edges: .top)
         }
         .overlay(alignment: .topTrailing) { legend }
         .task(id: flightNumber) { await fly() }
@@ -63,29 +69,43 @@ struct FlightDrawing: View {
     private var legend: some View {
         VStack(alignment: .trailing, spacing: 2) {
             if let fitting = result?.fitting, !isFitting {
-                Label("with fitting decalage \(fitting.decalageDegrees.text(1, unit: "°"))", systemImage: "line.diagonal").foregroundStyle(.green)
+                legendRow(Text("with fitting decalage \(fitting.decalageDegrees.text(1, unit: "°"))"), Color(.mutedInk), .init(lineWidth: 1.4, dash: [6, 5]))
             }
             if points.contains(where: \.isStalled) {
-                Label("stalled", systemImage: "line.diagonal").foregroundStyle(.red)
+                legendRow(Text("stalled"), Color(.mark), .init(lineWidth: 3))
             }
         }
         .font(.caption)
         .padding(8)
     }
 
-    private func drawGround(in context: GraphicsContext, _ scale: FlightScale) {
+    private func legendRow(_ name: Text, _ color: Color, _ style: StrokeStyle) -> some View {
+        HStack(spacing: 6) {
+            name.foregroundStyle(Color(.ink))
+            Path { $0.addLines([CGPoint(x: 0, y: 2), CGPoint(x: 28, y: 2)]) }.stroke(color, style: style).frame(width: 28, height: 4)
+        }
+    }
+
+    private func drawGround(in context: GraphicsContext, _ scale: FlightScale, above topInset: Double) {
         let ground = scale.point(0, 0).y
+        let top = -topInset
+        for isMajor in [false, true] {
+            for step in -20...80 where step.isMultiple(of: 5) == isMajor {
+                let (x, y) = (scale.point(5 * Double(step), 0).x, scale.point(0, 5 * Double(step)).y)
+                let color = isMajor ? Color(.grid) : Color(.gridMinor)
+                line(in: context, CGPoint(x: x, y: top), CGPoint(x: x, y: ground), color)
+                if step > 0 { line(in: context, CGPoint(x: 0, y: y), CGPoint(x: scale.size.width, y: y), color) }
+            }
+        }
         for meters in stride(from: 10.0, through: 40, by: 10) {
             let y = scale.point(0, meters).y
-            line(in: context, CGPoint(x: 0, y: y), CGPoint(x: scale.size.width, y: y), Color(.grid))
             context.draw(label(meters), at: CGPoint(x: 6, y: y - 7), anchor: .leading)
         }
         for meters in stride(from: 0.0, through: 150, by: 50) {
             let x = scale.point(meters, 0).x
-            line(in: context, CGPoint(x: x, y: 0), CGPoint(x: x, y: ground), Color(.grid))
             context.draw(label(meters), at: CGPoint(x: x, y: ground + 11))
         }
-        line(in: context, CGPoint(x: 0, y: ground), CGPoint(x: scale.size.width, y: ground), Color(.mutedInk), width: 1.5)
+        line(in: context, CGPoint(x: 0, y: ground), CGPoint(x: scale.size.width, y: ground), Color(.ink), width: 1.6)
     }
 
     private func label(_ meters: Double) -> Text {
@@ -98,11 +118,11 @@ struct FlightDrawing: View {
 
     private func drawPaths(in context: GraphicsContext, _ scale: FlightScale) {
         if let fitting = result?.fitting, !isFitting {
-            context.stroke(path(fitting.points, scale), with: .color(.green), style: .init(lineWidth: 1.5, dash: [5, 4]))
+            context.stroke(path(fitting.points, scale), with: .color(Color(.mutedInk)), style: .init(lineWidth: 1.4, dash: [6, 5]))
         }
-        context.stroke(path(points, scale), with: .color(.accentColor), lineWidth: 2)
+        context.stroke(path(points, scale), with: .color(Color(.ink)), lineWidth: 1.8)
         for (from, to) in zip(points, points.dropFirst()) where from.isStalled || to.isStalled {
-            context.stroke(path([from, to], scale), with: .color(.red), lineWidth: 3)
+            context.stroke(path([from, to], scale), with: .color(Color(.mark)), lineWidth: 3)
         }
     }
 

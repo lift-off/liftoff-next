@@ -22,7 +22,7 @@ struct SectionView: View {
     }
 
     private var form: some View {
-        ColoredForm {
+        Cards {
             Section {
                 if index > 0 {
                     NumberRow(term: .position, unit: "mm", step: 10, decimals: 1, range: Limits.positionMm(of: index, in: sections), value: sections[index].positionMm) {
@@ -45,7 +45,7 @@ struct SectionView: View {
                     OpenRow(title: Term.airfoil.name, value: sections[index].airfoil ?? String(localized: "Blended"))
                 }
                 if isBreak && sections[index].airfoil != nil {
-                    Button("Blend Between the Neighbors") { model.variant.wing.sections[index].airfoil = nil }
+                    Button("Blend Between the Neighbors") { model.variant.wing.sections[index].airfoil = nil }.wideButton()
                 }
                 NumberRow(term: .thickness, unit: "%", step: 0.5, decimals: 1, range: Limits.thicknessPercent, value: sections[index].thicknessPercent) {
                     model.variant.wing.sections[index].thicknessPercent = $0
@@ -59,6 +59,7 @@ struct SectionView: View {
                     dismiss()
                     model.variant = withoutPanelBreak(variant: model.variant, section: UInt32(index))
                 }
+                .wideButton()
             }
         }
         .sheet(isPresented: $isChoosingAirfoil) {
@@ -82,7 +83,7 @@ struct TailView: View {
 
     var body: some View {
         SheetStack(Text("Horizontal tail")) {
-            ColoredForm {
+            Cards {
                 if let tail {
                     NumberRow(term: .distanceFromWing, unit: "mm", step: 10, range: Limits.tailDistanceMm, value: tail.distanceFromWingMm) { value in
                         change { $0.distanceFromWingMm = value }
@@ -94,6 +95,7 @@ struct TailView: View {
                         Button("Suggest the Tail Again", systemImage: "arrow.counterclockwise") {
                             model.variant.horizontalTail = nil
                         }
+                        .wideButton()
                     }
                 } else {
                     Text("Liftoff can suggest a tail as soon as the other values are complete.")

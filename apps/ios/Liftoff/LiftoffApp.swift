@@ -9,8 +9,30 @@ struct LiftoffApp: App {
         DocumentGroupLaunchScene("Liftoff") {
             NewDocumentButton("New Model")
         } background: {
-            LinearGradient(colors: [Color(.surface), Color(.paper)], startPoint: .top, endPoint: .bottom)
-                .showsAppearance()
+            GridPaper().showsAppearance()
+        } overlayAccessoryView: { geometry in
+            // The title and the button stand in the middle of their frame.
+            let title = geometry.titleViewFrame
+            StartDrawing()
+                .frame(width: min(title.width, 520), height: title.height * 0.36)
+                .position(x: title.midX, y: title.minY + title.height * 0.18)
+                .ignoresSafeArea()
+        }
+    }
+}
+
+/// A sample above the title of the first screen.
+private struct StartDrawing: View {
+    @State private var solid: Solid?
+
+    var body: some View {
+        ZStack {
+            if let solid { TurnableModel(solid: solid) }
+        }
+        .accessibilityHidden(true)
+        .task {
+            guard let sample = ModelDocument.samples.first, let variant = sample.inputs.variants.first else { return }
+            solid = solidOf(variant: sample.file.calculate(variant: variant, mode: .modern).complete)
         }
     }
 }

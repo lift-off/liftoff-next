@@ -11,7 +11,7 @@ struct PerformanceView: View {
         if let performance = model.result.performance, !performance.points.isEmpty {
             let points = performance.points
             let selected = selectedIndex(in: points)
-            ColoredForm {
+            Cards {
                 Section {
                     chart(.glideRatio, points, selected, decimals: 1, value: \.glideRatio)
                     chart(.sinkRate, points, selected, decimals: 2, value: \.sinkRateMPerS)
@@ -30,7 +30,7 @@ struct PerformanceView: View {
                 }
             }
         } else {
-            ColoredForm {
+            Cards {
                 if let problem = model.result.problem {
                     ProblemRow(problem)
                 } else {
@@ -53,9 +53,9 @@ struct PerformanceView: View {
         let point = points[selected]
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                TermLabel(term: term).font(.headline)
+                TermLabel(term: term).fontWeight(.semibold)
                 Spacer()
-                Text("\(point[keyPath: value].text(decimals)) at \(point.speedMPerS.text(1)) m/s").monospacedDigit().foregroundStyle(.secondary)
+                Text("\(point[keyPath: value].text(decimals)) at \(point.speedMPerS.text(1)) m/s").monospacedDigit().foregroundStyle(Color(.muted))
             }
             Chart {
                 ForEach(lines(points), id: \.name) { line in

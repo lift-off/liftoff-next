@@ -19,9 +19,9 @@ struct DesignView: View {
         DrawingAndValues {
             TurnableModel(solid: model.results.solid).background { GridPaper() }
         } values: {
-            ColoredForm {
+            Cards {
                 if let chooseStart = model.chooseStart {
-                    Button("Start from a Sample or an Old Model…", systemImage: "square.and.arrow.down", action: chooseStart)
+                    Button("Start from a Sample or an Old Model…", systemImage: "square.and.arrow.down", action: chooseStart).wideButton()
                 }
                 if let problem = model.result.problem {
                     ProblemRow(problem)
@@ -52,9 +52,15 @@ struct DesignView: View {
     private var results: some View {
         Section {
             let overview = model.result.overview
-            ResultRow(term: .mass, value: overview?.massG.text(unit: "g") ?? "–")
-            ResultRow(term: .area, value: overview?.areaDm2.text(1, unit: "dm²") ?? "–")
-            ResultRow(term: .bestGlideRatio, value: bestGlideRatio)
+            let stability = model.result.stability
+            ResultGrid(results: [
+                (.centerOfGravity, (stability?.centersOfGravityMm[model.level]).text(unit: "mm")),
+                (.neutralPoint, (stability?.neutralPointMm).text(unit: "mm")),
+                (.mass, (overview?.massG).text(unit: "g")),
+                (.area, (overview?.areaDm2).text(1, unit: "dm²")),
+                (.aspectRatio, model.variant.aspectRatio.text(1)),
+                (.bestGlideRatio, bestGlideRatio),
+            ])
         }
     }
 
@@ -105,7 +111,7 @@ struct DesignView: View {
                     OpenRow(title: sectionName(index, of: sections.count), value: sectionText(sections[index], index: index))
                 }
             }
-            Button("Insert Break", systemImage: "plus") { model.variant = withPanelBreak(variant: model.variant) }
+            Button("Insert Break", systemImage: "plus") { model.variant = withPanelBreak(variant: model.variant) }.wideButton()
         } header: {
             Text("Wing")
         }
@@ -172,10 +178,14 @@ struct OpenRow: View {
 
     var body: some View {
         HStack {
-            Text(title).foregroundStyle(Color.primary)
+            Text(title).foregroundStyle(Color(.text))
             Spacer()
-            Text(value).foregroundStyle(Color.secondary).multilineTextAlignment(.trailing)
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Color(.tertiaryLabel))
+            HStack(spacing: 6) {
+                Text(value).multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.forward").font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(Color(.text))
+            .controlBox()
         }
         .contentShape(.rect)
     }
