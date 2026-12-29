@@ -27,7 +27,7 @@ private struct StartDrawing: View {
 
     var body: some View {
         ZStack {
-            if let solid { TurnableModel(solid: solid) }
+            if let solid { TurnableModel(solid: solid, hasShadow: false) }
         }
         .accessibilityHidden(true)
         .task {

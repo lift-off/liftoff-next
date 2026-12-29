@@ -6,6 +6,11 @@ struct Camera: Equatable {
     var tilt: Double
 
     static let usual = Camera(turn: 2.55, tilt: 0.5)
+    static let fromAbove = Camera(turn: 0, tilt: .pi / 2)
+
+    func moved(to other: Camera, by share: Double) -> Camera {
+        Camera(turn: turn + (other.turn - turn) * share, tilt: tilt + (other.tilt - tilt) * share)
+    }
 }
 
 /// The model as shaded faces in millimeters. The leading edge of the wing root is at the origin.
@@ -19,11 +24,12 @@ struct ModelDrawing {
 
     private static let light = Vector(-0.45, -0.5, 0.74)
     private static let ambientLight = 0.3
-    private static let shadeCount = 12
+    private static let shadeCount = 24
 
     private let parts: [Part]
     private let camera: Camera
     private let axis: Path
+    private let shadow: Path
     let bounds: CGRect
 
     init(_ solid: Solid, camera: Camera) {
@@ -43,6 +49,7 @@ struct ModelDrawing {
                 return CGPoint(x: end.x, y: end.y)
             })
         }
+        shadow = Self.shadow(of: solid, camera: camera)
         parts = turned.map { (faces: $0, depth: depth($0)) }.sorted { $0.depth < $1.depth }.map { Self.part($0.faces) }
         bounds = parts.reduce(CGRect.null) { $0.union($1.outline.boundingRect) }
     }
@@ -55,6 +62,21 @@ struct ModelDrawing {
 
     func drawAxis(in context: GraphicsContext, _ placement: CGAffineTransform) {
         context.stroke(axis.applying(placement), with: .color(Color(.mark)), style: .init(lineWidth: 1, dash: [14, 5, 3, 5]))
+    }
+
+    /// The shadow on a table below the model.
+    func drawShadow(in context: GraphicsContext, _ placement: CGAffineTransform, opacity: Double) {
+        var context = context
+        context.addFilter(.blur(radius: 7))
+        context.fill(shadow.applying(placement), with: .color(Color(.outline).opacity(opacity)))
+    }
+
+    /// All edges as thin lines, of which only the first share is drawn yet.
+    func drawEdges(in context: GraphicsContext, _ placement: CGAffineTransform, share: Double, opacity: Double) {
+        for part in parts {
+            let edges = part.outline.applying(placement)
+            context.stroke(share < 1 ? edges.trimmedPath(from: 0, to: share) : edges, with: .color(Color(.ink).opacity(opacity)), lineWidth: 0.7)
+        }
     }
 
     func draw(in context: GraphicsContext, _ placement: CGAffineTransform) {
@@ -77,6 +99,20 @@ struct ModelDrawing {
             depth * sin(camera.tilt) - corner.upMm * cos(camera.tilt),
             depth * cos(camera.tilt) + corner.upMm * sin(camera.tilt)
         )
+    }
+
+    private static func shadow(of solid: Solid, camera: Camera) -> Path {
+        let corners = solid.parts.flatMap(\.faces).flatMap(\.corners)
+        let depthMm = (corners.map(\.rightMm).max() ?? 0) * 0.3
+        return Path { path in
+            for face in solid.parts.flatMap(\.faces) {
+                let flat = face.corners.map { turned(Corner(rightMm: $0.rightMm, backMm: $0.backMm, upMm: -depthMm), by: camera) }
+                // One side is enough. Both together would cancel out.
+                guard normal(of: flat).z > 0 else { continue }
+                path.addLines(flat.map { CGPoint(x: $0.x, y: $0.y) })
+                path.closeSubpath()
+            }
+        }
     }
 
     private static func part(_ faces: [(corners: [Vector], isCanopy: Bool)]) -> Part {
@@ -107,46 +143,5 @@ struct ModelDrawing {
             let (a, b) = edge
             sum += Vector((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y))
         }
-    }
-}
-
-/// The model in 3D. A finger turns it.
-struct TurnableModel: View {
-    let solid: Solid
-
-    @State private var camera = Camera.usual
-    @State private var start: Camera?
-
-    private static let marginPoints = 24.0
-    private static let radiansPerPoint = 0.01
-
-    var body: some View {
-        Canvas { context, size in
-            let drawing = ModelDrawing(solid, camera: camera)
-            let bounds = drawing.bounds
-            let margin = 2 * Self.marginPoints
-            let scale = min((size.width - margin) / bounds.width, (size.height - margin) / bounds.height)
-            guard scale > 0 else { return }
-            let placement = CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
-                .scaledBy(x: scale, y: scale)
-                .translatedBy(x: -bounds.midX, y: -bounds.midY)
-            drawing.draw(in: context, placement)
-            drawing.drawAxis(in: context, placement)
-        }
-        .contentShape(.rect)
-        .gesture(
-            DragGesture()
-                .onChanged { drag in
-                    let from = start ?? camera
-                    start = from
-                    camera.turn = from.turn - drag.translation.width * Self.radiansPerPoint
-                    camera.tilt = min(1.5, max(-0.3, from.tilt + drag.translation.height * Self.radiansPerPoint))
-                }
-                .onEnded { _ in start = nil }
-        )
-        .onTapGesture(count: 2) { withAnimation { camera = .usual } }
-        .accessibilityElement()
-        .accessibilityLabel("Model in 3D")
-        .accessibilityHint("Fuselage, vertical tail and dihedral are assumed. The calculation does not use them.")
     }
 }
