@@ -550,16 +550,6 @@
         }
       }
     },
-    "Import from the Old Liftoff": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus dem alten Liftoff übernehmen"
-          }
-        }
-      }
-    },
     "Import from the Old Liftoff…": {
       "localizations": {
         "de": {
@@ -916,16 +906,6 @@
         }
       }
     },
-    "OK": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
-          }
-        }
-      }
-    },
     "Pale rows and dashed lines are uncertain: the airfoil data does not reach that far.": {
       "localizations": {
         "de": {
@@ -1126,12 +1106,12 @@
         }
       }
     },
-    "Sample or Old Model…": {
+    "Sample or Old Model": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beispiel oder altes Modell…"
+            "value": "Beispiel oder altes Modell"
           }
         }
       }
@@ -1252,6 +1232,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nochmals starten"
+          }
+        }
+      }
+    },
+    "Start from a Sample or an Old Model…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Beispiel oder altem Modell beginnen…"
           }
         }
       }

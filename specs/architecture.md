@@ -287,6 +287,8 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **State.** The app holds the inputs of a model as plain Swift values. `OpenModel` keeps the file as it was read, with polars and unknown fields, and never changes. Each change calls `calculate` in the background, with the whole variant in and all results out.
 - **Suggestions.** A missing input stays missing in the variant. The app shows the suggested value from the result. So a suggestion can never reach a file.
 - **Documents.** The app uses the document system of iOS (`DocumentGroup`) and has no model list of its own. Users open, rename, move and share models as in the Files app, from the device, iCloud Drive or another storage. iOS saves by itself. The name of a model follows the name of its file.
+- **Samples and old models.** A new model offers them as long as nobody has changed it. They do not start on the first screen, because `NewDocumentButton` ignores its template on iOS 27.2.
+- **Sheets.** They have a header of their own. In the bar of the system, iOS shows the buttons of the document in every sheet.
 - **Texts.** Texts are in a string catalog with English as the key and German as the translation. The terms with their explanations have the same words as in the desktop app. A change there needs the same change here.
 - **Build.** The Xcode project builds the Rust code itself with `apps/ios/build-core.sh` and writes the Swift interface to `apps/ios/Generated`, which is not in Git. The Rust code is always optimized.
 - **Scope.** The first version opens models, shows results, changes values and flies the test flight. It also imports `.mdl` files. The shape cannot be edited in the drawing yet. Reports, plans, comparison, own airfoils and the help pages are missing.

@@ -5,10 +5,8 @@ struct ModelDetailsView: View {
     @Binding var inputs: ModelInputs
     @Binding var variantId: String?
 
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
-        NavigationStack {
+        SheetStack(Text("Model and Variants")) {
             Form {
                 Section("Description of the model") {
                     TextField("Description", text: $inputs.description.orEmpty, axis: .vertical)
@@ -33,11 +31,6 @@ struct ModelDetailsView: View {
                     }
                     Button("New Variant", systemImage: "plus") { add(.new()) }
                 }
-            }
-            .navigationTitle("Model and Variants")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
     }

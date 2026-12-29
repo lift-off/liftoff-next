@@ -12,14 +12,10 @@ struct SectionView: View {
     private var isBreak: Bool { model.variant.isPanelBreak(index) }
 
     var body: some View {
-        NavigationStack {
+        SheetStack(Text(sectionName(index, of: sections.count))) {
             // The section can disappear while the sheet closes.
             if sections.indices.contains(index) {
-                form.navigationTitle(sectionName(index, of: sections.count))
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-                    }
+                form
             }
         }
         .presentationDetents([.medium, .large])
@@ -82,12 +78,10 @@ struct SectionView: View {
 struct TailView: View {
     let model: ModelContext
 
-    @Environment(\.dismiss) private var dismiss
-
     private var tail: HorizontalTail? { model.variant.horizontalTail ?? model.results.complete.horizontalTail }
 
     var body: some View {
-        NavigationStack {
+        SheetStack(Text("Horizontal tail")) {
             Form {
                 if let tail {
                     NumberRow(term: .distanceFromWing, unit: "mm", step: 10, range: Limits.tailDistanceMm, value: tail.distanceFromWingMm) { value in
@@ -104,11 +98,6 @@ struct TailView: View {
                 } else {
                     Text("Liftoff can suggest a tail as soon as the other values are complete.")
                 }
-            }
-            .navigationTitle("Horizontal tail")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])

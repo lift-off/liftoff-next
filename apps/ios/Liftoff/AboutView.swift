@@ -1,12 +1,10 @@
 import SwiftUI
 
 struct AboutView: View {
-    @Environment(\.dismiss) private var dismiss
-
     private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
     var body: some View {
-        NavigationStack {
+        SheetStack(Text("About Liftoff")) {
             List {
                 Section {
                     LabeledContent("Version", value: Self.version)
@@ -22,11 +20,6 @@ struct AboutView: View {
                 } footer: {
                     Text("The airfoils of the old Liftoff are not under the license of Liftoff. The rights stay with their authors. The JX airfoils by Jochen Guenzel are under CC BY-SA 4.0. Liftoff changed their file format and added polars.")
                 }
-            }
-            .navigationTitle("About Liftoff")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
     }

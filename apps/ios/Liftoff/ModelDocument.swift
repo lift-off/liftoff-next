@@ -40,14 +40,12 @@ struct ModelDocument: FileDocument {
 
     static let samples = sampleModels(airfoils: .shipped).map { ModelDocument($0) }
 
-    @MainActor
     static func imported(from url: URL) throws -> ModelDocument {
         let isScoped = url.startAccessingSecurityScopedResource()
         defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
         do {
             let content = try Data(contentsOf: url)
             let model = try OpenModel.importOld(content: content, fileName: url.lastPathComponent, airfoils: .shipped)
-            ImportNotes.unread = model.notes()
             return ModelDocument(model)
         } catch let error as FileError {
             throw ReadProblem(error: error)
@@ -70,12 +68,16 @@ struct ModelDocument: FileDocument {
             throw ReadProblem(error: error)
         }
     }
-}
 
-/// The system saves an imported model and opens it again, so the notes wait here for the user.
-@MainActor
-enum ImportNotes {
-    static var unread: [ImportNote] = []
+    /// Still as `new()` made it. Then a sample can take its place without loss.
+    var isUntouched: Bool {
+        guard inputs.variants.count == 1, inputs.description == nil, var fresh = Self.fresh else { return false }
+        fresh.id = inputs.variants[0].id
+        fresh.name = inputs.variants[0].name
+        return inputs.variants[0] == fresh
+    }
+
+    private static let fresh = new().inputs.variants.first
 }
 
 struct ReadProblem: LocalizedError {

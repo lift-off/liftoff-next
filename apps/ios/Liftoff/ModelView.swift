@@ -18,6 +18,8 @@ struct ModelContext {
     @Binding var level: StabilityLevel
     let mode: CalculationMode
     let results: Results
+    /// Only for a new model that nobody has changed yet.
+    let chooseStart: (() -> Void)?
 
     var result: DesignResult { results.result }
 }
@@ -31,10 +33,12 @@ struct ModelView: View {
     @State private var results: Results?
     @State private var tab = ModelTab.design
     @State private var sheet: Sheet?
+    /// They wait here until the sheet is gone.
+    @State private var importedNotes: [ImportNote] = []
     @State private var importNotes: [ImportNote] = []
 
     private enum Sheet: Identifiable {
-        case details, about
+        case details, about, start
 
         var id: Self { self }
     }
@@ -59,22 +63,26 @@ struct ModelView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { menu }
             }
-            .sheet(item: $sheet) { sheet in
+            .sheet(item: $sheet) {
+                importNotes = importedNotes
+                importedNotes = []
+            } content: { sheet in
                 switch sheet {
                 case .details: ModelDetailsView(inputs: $document.inputs, variantId: $variantId)
                 case .about: AboutView()
+                case .start:
+                    StartPicker { start in
+                        document = start
+                        importedNotes = start.file.notes()
+                    }
                 }
             }
             .alert("Please check the imported model", isPresented: .init { !importNotes.isEmpty } set: { if !$0 { importNotes = [] } }) {
             } message: {
                 Text(importNotes.map(\.text).joined(separator: "\n\n"))
             }
-            .onAppear {
-                importNotes = ImportNotes.unread
-                ImportNotes.unread = []
-            }
             .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
-                (note.object as? UITextField)?.selectAll(nil)
+                (note.object as? UITextField)?.prepareForTyping()
             }
     }
 
@@ -85,7 +93,8 @@ struct ModelView: View {
                 variant: $document.inputs.variants[variantIndex],
                 level: $level,
                 mode: mode,
-                results: results
+                results: results,
+                chooseStart: document.isUntouched ? { sheet = .start } : nil
             )
             TabView(selection: $tab) {
                 Tab("Design", systemImage: "ruler", value: .design) { DesignView(model: context) }
@@ -163,5 +172,19 @@ struct ProblemRow: View {
 
     var body: some View {
         Label(text, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+    }
+}
+
+private extension UITextField {
+    /// The system selects before the cursor is set and leaves the row behind the buttons above the keyboard.
+    func prepareForTyping() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(50))
+            selectAll(nil)
+            try? await Task.sleep(for: .milliseconds(450))
+            guard isEditing, let scrollView = sequence(first: superview, next: { $0?.superview }).lazy.compactMap({ $0 as? UIScrollView }).first else { return }
+            let buttonsHeight = 70.0
+            scrollView.scrollRectToVisible(convert(bounds, to: scrollView).insetBy(dx: 0, dy: -buttonsHeight), animated: true)
+        }
     }
 }
