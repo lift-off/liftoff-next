@@ -10,7 +10,7 @@ const MODE: CalculationMode = CalculationMode::Modern;
 fn airfoils() -> Arc<Airfoils> {
     static AIRFOILS: LazyLock<Arc<Airfoils>> = LazyLock::new(|| {
         let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/airfoils");
-        Airfoils::open(folder.to_str().unwrap()).unwrap()
+        Airfoils::new(folder.to_str().unwrap().to_owned())
     });
     Arc::clone(&AIRFOILS)
 }
