@@ -12,7 +12,9 @@ In the settings under "Storage" you choose:
 - **Models:** the folder where Liftoff starts when you open a model or save it for the first time.
 - **Your airfoils:** the place for airfoils that you import. Liftoff makes a folder "Liftoff airfoils" there and copies your airfoils to it. The old folder stays as it is.
 
-If both folders are in your cloud, you have everything on several computers. New airfoils from another computer appear after the next start.
+If both folders are in your cloud, you have everything on several computers. If another device changes a model that you have open without unsaved changes, Liftoff shows the new version by itself. New airfoils appear by themselves too.
+
+**iPhone and iPad:** If you use Liftoff there with iCloud Drive, choose "Share Storage" on the Mac. Then all devices have the same state. Your present models stay in the old folder. Drag them over in the Finder if you want them everywhere.
 
 <a id="save"></a>
 ## Save

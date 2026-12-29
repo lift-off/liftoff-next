@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Eine erste App für iPhone und iPad lässt sich bauen, ist aber noch nicht veröffentlicht. Die App für Android gibt es noch nicht.
 
-Status: 29 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. A first app for iOS with its bindings exists in the source, but is not released. The app for Android and the sync do not exist yet.
+Status: 29 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. A first app for iOS with its bindings exists in the source, but is not released. The app for Android does not exist yet.
 
 ## Decisions
 
@@ -305,12 +305,21 @@ Decided: the page AI of the settings connects Claude, Claude Code, ChatGPT and G
 
 ## Storage and sync
 
-Decided: no Liftoff server. Users sync over storage of their choice, such as iCloud, Google Drive, OneDrive or Dropbox. iCloud is the default on Apple devices. The beta has no sync of its own, but the folders for models and own airfoils can be in such a storage.
+Decided: no Liftoff server. Users sync over storage of their choice, such as iCloud, Google Drive, OneDrive or Dropbox. iCloud is the default on Apple devices. Everything works offline.
 
-Proposed:
+Proposed, and in use:
 
-- Each device keeps a complete local copy and syncs with a folder, one file per model.
-- If two devices changed the same model, both versions stay and the user decides. Conflicts are found by content, not by clock.
+- The storage is a plain folder with one file per model and the folder `Liftoff airfoils`. The system or the app of the provider copies the files between the devices. Liftoff has no network code for it.
+- **iPhone and iPad.** The user chooses iCloud Drive, only this device, or another folder. With iCloud Drive, the models are in the container `iCloud.ch.idev.liftoff.mobile`, which the user sees as the folder "Liftoff".
+- **Mac.** The desktop app is not in the App Store and has no container of its own. "Share Storage" sets its folders for models and own airfoils to `~/Library/Mobile Documents/iCloud~ch~idev~liftoff~mobile/Documents`. The button is only there if this folder exists.
+- **Changes from other devices.** The iOS app watches the folder. The desktop app looks when its window comes to the front and every 15 seconds. It takes over a changed model only if there are no unsaved changes. Otherwise it asks before it overwrites, as before.
+- **Conflicts.** If two devices changed the same model, iCloud reports it, and the iOS app keeps each version as a model of its own. Other providers make a second file themselves.
+- A file that is only in the cloud appears in the list, and the app asks the system for it.
+
+Open:
+
+- The sync itself is not tested on real devices yet: iCloud between iPhone, iPad and Mac, and conflicts.
+- Some storage apps do not let other apps choose a folder. Then they are gray in the selection of iOS. Check Google Drive, OneDrive and Dropbox on a real device.
 - On Android, Google Drive may need its own adapter. Check this on a real device.
 
 ## iOS app
@@ -320,15 +329,16 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Bindings.** The crate `mobile` is the only one that knows UniFFI. `mobile/src/remote.rs` mirrors the types of `use-cases` and `adapters`, and the compiler reports every difference. The same crate can serve Android. A section is called `WingSection` in Swift, because SwiftUI has its own `Section`.
 - **State.** The app holds the inputs of a model as plain Swift values. `OpenModel` keeps the file as it was read, with polars and unknown fields, and never changes. Each change calls `calculate` in the background, with the whole variant in and all results out.
 - **Suggestions.** A missing input stays missing in the variant. The app shows the suggested value from the result. So a suggestion can never reach a file.
-- **Documents.** The app uses the document system of iOS (`DocumentGroup`) and has no model list of its own. Users open, rename, move and share models as in the Files app, from the device, iCloud Drive or another storage. iOS saves by itself. The name of a model follows the name of its file.
-- **Samples and old models.** The first screen shows the samples. A tap opens a copy that belongs to the user. A new model also offers them and the import of `.mdl` files, as long as nobody has changed it.
+- **Models.** Decided: the app has its own first screen with a list of drawn models, not the file browser of iOS. `ModelFolder` does all file access, coordinated with other devices. `OpenFile` holds a `UIDocument`, which saves by itself. The name of a model follows the name of its file. "Open…" opens a file from any other place and leaves it there.
+- **Delete.** A deleted model goes to the trash if the storage has one, and "Undo" writes it back. `trashItem` coordinates the access itself. Inside another coordination it waits forever.
+- **Old models.** "Open…" also takes a `.mdl` file and makes a model of the user from it. A new model offers the samples and the import, as long as nobody has changed it.
 - **Appearance.** Automatic, light or dark, with the colors of the desktop app: paper when light, blueprint when dark. The drawings lie on grid paper.
-- **Samples.** The first screen shows the samples as drawings. A tap puts a copy into the folder of the app and opens it, so the sample itself never changes. An unchanged copy serves again.
+- **Samples.** The first screen shows the samples as drawings. A tap puts a copy into the storage of the user and opens it, so the sample itself never changes. An unchanged copy serves again.
 - **Model in 3D.** The drawing starts as a plan from above with the wingspan, then the model rises from the paper. It swings on after a finger lets go, and new values change its shape softly. With "Reduce Motion", nothing of this moves by itself.
 - **Real size.** The app writes the assumed solid as a USDZ file in meters, and the viewer of iOS puts it in the room. The app needs no access to the camera. The button is missing in the simulator, which has no AR.
 - **Navigation.** A bar in the solid blue of the blueprint, beside the page on wide screens and below it on a phone. It is our own, because the bar of the system is made of glass. The first screen is always a blueprint, in the light appearance too.
 - **Shared pages.** Airfoils, reports, comparison and help are the pages of the desktop app in a web view, so that both apps always show the same. `apps/ios/Web` holds only the frame. `apps/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
-- **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `apps/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder for application data on the device. Open: how they sync.
+- **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `apps/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder `Liftoff airfoils` of the storage.
 - **Changed airfoils.** An open model never changes in Rust. If the user changes an airfoil of the model, Rust returns a new one and the document takes it. A deleted airfoil stays available for the open models until the app ends.
 - **Help.** The app uses the pages in `help`. `apps/ios/Help` has only the parts that differ on a touch screen. `apps/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it. The page about the command line is only in the desktop app.
 - **Print.** A PDF has A4 sheets in real size. A test checks the pages.

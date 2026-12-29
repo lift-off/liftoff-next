@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::SystemTime;
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
@@ -19,9 +20,9 @@ use liftoff_core::model::CalculationMode;
 use liftoff_core::test_flight::CoefficientTable;
 use liftoff_use_cases::airfoil_page::{self, AirfoilSearch, ThicknessRange};
 use liftoff_use_cases::model_files::{
-    Note, OLD_MODEL_EXTENSION, OldAirfoils, add_used_library_airfoils, airfoil_names, file_name,
-    file_name_for, free_place, has_extension, missing_airfoils, place_in, read_old_model,
-    rename_airfoils, stem, unclear_outline, usual_airfoil_folders, write_file,
+    Note, OLD_MODEL_EXTENSION, OldAirfoils, add_used_library_airfoils, airfoil_names, copy_of,
+    file_name, file_name_for, free_place, has_extension, missing_airfoils, place_in,
+    read_old_model, rename_airfoils, stem, unclear_outline, usual_airfoil_folders, write_file,
 };
 use liftoff_use_cases::suggestions::remove_suggestions;
 use liftoff_use_cases::sweep::{fill_missing_offsets, remove_filled_offsets};
@@ -34,6 +35,8 @@ pub type DocumentId = u32;
 pub struct Documents {
     library: AirfoilLibrary,
     airfoil_folders: AirfoilFolders,
+    /// As they were when `read_changed_library` last looked.
+    own_airfoil_files: BTreeMap<PathBuf, SystemTime>,
     /// For models without a mode of their own.
     default_mode: CalculationMode,
     open: BTreeMap<DocumentId, Document>,
@@ -187,6 +190,7 @@ impl Documents {
 
     fn with_library(library: AirfoilLibrary, airfoil_folders: AirfoilFolders) -> Self {
         Self {
+            own_airfoil_files: own_airfoil_files(&airfoil_folders.own),
             library,
             airfoil_folders,
             default_mode: CalculationMode::Modern,
@@ -269,10 +273,9 @@ impl Documents {
         folder: &Path,
     ) -> Result<OpenModel, FileProblem> {
         let document = self.open.get(&id).ok_or(FileProblem::Inaccessible)?;
-        let mut file = document.file.clone();
-        file.id = uuid::Uuid::new_v4().to_string();
+        let copy = copy_of(&document.file);
         fs::create_dir_all(folder)?;
-        let copy = self.open_unsaved(file);
+        let copy = self.open_unsaved(copy);
         let saved = self.save(copy.id, variants, &free_place(folder, name), false);
         if saved.is_err() {
             self.close(copy.id);
@@ -379,6 +382,49 @@ impl Documents {
             content: content.into_bytes(),
         });
         self.view(id).ok_or(FileProblem::Inaccessible)
+    }
+
+    /// Reads the models again whose files another device or program changed. Gives only these.
+    /// Leaves out files that are missing or that Liftoff cannot read at the moment.
+    pub fn read_changed(&mut self, ids: &[DocumentId]) -> Vec<OpenModel> {
+        let ids = ids.iter().filter(|id| self.read_if_changed(**id).is_some());
+        let changed: Vec<_> = ids.copied().collect();
+        changed.into_iter().filter_map(|id| self.view(id)).collect()
+    }
+
+    fn read_if_changed(&mut self, id: DocumentId) -> Option<()> {
+        let document = self.open.get_mut(&id)?;
+        let stored = document.stored.as_mut()?;
+        let content = fs::read(&stored.path).ok()?;
+        if content == stored.content {
+            return None;
+        }
+        let Ok(LiftoffFile::Model(file)) = liftoff_file::read(&content) else {
+            return None;
+        };
+        stored.content = content;
+        document.file = *file;
+        document.characteristics.clear();
+        document.coefficient_tables.clear();
+        Some(())
+    }
+
+    /// Reads the airfoils of the user again if another device added or deleted some. True if so.
+    pub fn read_changed_library(&mut self) -> bool {
+        let files = own_airfoil_files(&self.airfoil_folders.own);
+        if files == self.own_airfoil_files {
+            return false;
+        }
+        let Ok(library) = open_library(&self.airfoil_folders) else {
+            return false;
+        };
+        self.library = library;
+        self.own_airfoil_files = files;
+        for document in self.open.values_mut() {
+            document.characteristics.clear();
+            document.coefficient_tables.clear();
+        }
+        true
     }
 
     /// Adds the missing airfoils that are in `folder` as old `.airfoil` files.
@@ -696,6 +742,16 @@ impl Documents {
 
 fn open_library(folders: &AirfoilFolders) -> io::Result<AirfoilLibrary> {
     AirfoilLibrary::open(&[&folders.shipped, &folders.own])
+}
+
+/// With the time of the last change. Empty if there is no folder.
+fn own_airfoil_files(folder: &Path) -> BTreeMap<PathBuf, SystemTime> {
+    let entries = fs::read_dir(folder).into_iter().flatten().flatten();
+    let files = entries.filter_map(|entry| {
+        let changed = entry.metadata().ok()?.modified().ok()?;
+        Some((entry.path(), changed))
+    });
+    files.collect()
 }
 
 fn view(id: DocumentId, document: &Document, library: &AirfoilLibrary) -> OpenModel {
@@ -1173,6 +1229,32 @@ pub mod tests {
         documents
             .save(saved.id, saved.variants, &path, true)
             .unwrap();
+    }
+
+    #[test]
+    fn a_model_changed_on_another_device_is_read_again() {
+        let folder = TestFolder::new();
+        let path = folder.file("a.liftoff");
+        let mut documents = test_documents();
+        let model = sample(&mut documents);
+        let saved = documents
+            .save(model.id, model.variants, &path, false)
+            .unwrap();
+        assert!(documents.read_changed(&[saved.id]).is_empty());
+
+        let mut other = test_documents();
+        let there = other.open(&path, &[]).unwrap();
+        other.describe(there.id, "From the other device");
+        other.save(there.id, there.variants, &path, false).unwrap();
+
+        let changed = documents.read_changed(&[saved.id]);
+        let description = changed[0].description.as_deref();
+        assert_eq!(description, Some("From the other device"));
+        let variants = saved.variants;
+        documents.save(saved.id, variants, &path, false).unwrap();
+
+        fs::write(&path, "half a file").unwrap();
+        assert!(documents.read_changed(&[saved.id]).is_empty());
     }
 
     #[cfg(unix)]

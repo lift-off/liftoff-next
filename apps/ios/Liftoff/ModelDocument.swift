@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 import UniformTypeIdentifiers
 
 extension UTType {
@@ -7,16 +7,14 @@ extension UTType {
 }
 
 extension Airfoils {
-    /// The shipped airfoils and the ones of the user.
+    /// The shipped airfoils and the ones of the user. `Storage` changes their folder.
     static let library = Airfoils(
         shippedFolder: Bundle.main.url(forResource: "airfoils", withExtension: nil)?.path ?? "",
-        ownFolder: URL.applicationSupportDirectory.appending(path: "Airfoils").path
+        ownFolder: ModelFolder(url: .documentsDirectory).airfoilFolder.path(percentEncoded: false)
     )
 }
 
-struct ModelDocument: FileDocument {
-    static let readableContentTypes = [UTType.liftoffModel]
-
+struct ModelDocument: Sendable {
     /// The file as it was read. Everything the user changes is in `inputs`, except for airfoils.
     var file: OpenModel
     var inputs: ModelInputs
@@ -32,10 +30,6 @@ struct ModelDocument: FileDocument {
         } catch let error as FileError {
             throw ReadProblem(error: error)
         }
-    }
-
-    init(configuration: ReadConfiguration) throws {
-        try self.init(content: configuration.file.regularFileContents ?? Data())
     }
 
     static func new() -> ModelDocument {
@@ -56,21 +50,38 @@ struct ModelDocument: FileDocument {
         }
     }
 
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: try content(fileName: configuration.existingFile?.filename))
-    }
-
     /// In Files, the user renames the file and not the model. So the model follows its file.
-    func content(fileName: String?) throws -> Data {
+    func content(fileName: String) throws -> Data {
         var inputs = inputs
-        if let name = fileName.map({ ($0 as NSString).deletingPathExtension }), !name.isEmpty {
-            inputs.name = name
-        }
+        inputs.name = (fileName as NSString).deletingPathExtension
         do {
             return try file.write(inputs: inputs)
         } catch let error as FileError {
             throw ReadProblem(error: error)
         }
+    }
+
+    /// The same content as a model of its own.
+    func duplicate() -> ModelDocument {
+        var copy = self
+        copy.file = file.duplicate()
+        return copy
+    }
+
+    /// A file that the user can change. An unchanged copy serves again.
+    func ownCopy(in folder: URL) throws -> URL {
+        for number in 1... {
+            let url = folder.appending(path: ModelFolder.fileName(for: number == 1 ? inputs.name : "\(inputs.name) \(number)"))
+            guard let present = try? Data(contentsOf: url) else { return try ModelFolder(url: folder).add(duplicate()) }
+            if let copy = try? ModelDocument(content: present), hasSameValues(as: copy) { return url }
+        }
+        fatalError("There is always a free number.")
+    }
+
+    private func hasSameValues(as other: ModelDocument) -> Bool {
+        var inputs = other.inputs
+        inputs.name = self.inputs.name
+        return inputs == self.inputs
     }
 
     /// Still as `new()` made it. Then a sample can take its place without loss.

@@ -194,3 +194,15 @@ fn a_shape_survives_the_wing_designer() {
     let damaged = model.import_shape(variant, Surface::Wing, b"nothing");
     assert_eq!(damaged.err(), Some(FileError::Unreadable));
 }
+
+#[test]
+fn a_duplicate_is_a_model_of_its_own() {
+    let model = OpenModel::new_model("Glider".to_owned(), airfoils());
+    let content = |model: &OpenModel| {
+        let content = model.write(model.inputs()).unwrap();
+        serde_json::from_slice::<serde_json::Value>(&content).unwrap()
+    };
+    let (original, copy) = (content(&model), content(&model.duplicate()));
+    assert_ne!(original["id"], copy["id"]);
+    assert_eq!(original["variants"], copy["variants"]);
+}

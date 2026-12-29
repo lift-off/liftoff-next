@@ -10,7 +10,7 @@ struct WelcomeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var page = WebPage(.welcome)
     @State private var picker = FilePicker()
-    @State private var oldLiftoff = OldLiftoffImport(airfoils: .library, targetFolder: URL.documentsDirectory.path(percentEncoded: false))
+    @State private var oldLiftoff = OldLiftoffImport(airfoils: .library, targetFolder: (Storage.shared.folder?.url ?? .documentsDirectory).path(percentEncoded: false))
     /// Stays accessible until the user has chosen what to copy.
     @State private var folder: URL?
 

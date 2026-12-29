@@ -153,6 +153,6 @@ Signing keys and store credentials belong in GitHub secrets or in the keychain o
 ## Open
 
 - May the airfoils of the old Liftoff ship in an app of the App Store? Their rights are unclear.
-- Proposed: the iOS app has the bundle identifier `ch.idev.liftoff.mobile`. It cannot change after the first release.
+- Proposed: the iOS app has the bundle identifier `ch.idev.liftoff.mobile`. It cannot change after the first release. The same holds for its iCloud container `iCloud.ch.idev.liftoff.mobile`, which must exist in the developer account before a build for real devices. iOS reads changes to the container settings in `Info.plist` only with a higher build number.
 - How do we test on a real Android device?
 - When does the update check of the old Liftoff point to the new version?

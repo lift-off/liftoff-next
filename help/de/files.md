@@ -12,7 +12,9 @@ In den Einstellungen unter «Ablage» legst du fest:
 - **Modelle:** der Ordner, in dem Liftoff beim Öffnen und beim ersten Sichern beginnt.
 - **Eigene Profile:** der Ort für Profile, die du importierst. Liftoff legt dort den Ordner «Liftoff airfoils» an und kopiert deine Profile hinein. Der alte Ordner bleibt, wie er ist.
 
-Liegen beide Ordner in deiner Cloud, hast du alles auf mehreren Computern. Neue Profile von einem anderen Computer erscheinen nach dem nächsten Start.
+Liegen beide Ordner in deiner Cloud, hast du alles auf mehreren Computern. Ändert ein anderes Gerät ein Modell, das bei dir ohne ungesicherte Änderungen offen ist, zeigt Liftoff die neue Fassung von selbst. Auch neue Profile erscheinen von selbst.
+
+**iPhone und iPad:** Benutzt du Liftoff dort mit iCloud Drive, wählst du auf dem Mac «Ablage teilen». Dann haben alle Geräte den gleichen Stand. Deine bisherigen Modelle bleiben im alten Ordner. Ziehe sie im Finder hinüber, wenn du sie überall willst.
 
 <a id="save"></a>
 ## Sichern

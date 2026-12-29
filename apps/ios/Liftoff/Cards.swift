@@ -196,7 +196,7 @@ struct ResultGrid: View {
             ForEach(results, id: \.term) { result in
                 VStack(alignment: .leading, spacing: 1) {
                     TermLabel(term: result.term).font(.caption).foregroundStyle(Color(.muted))
-                    Text(result.value).font(.title3.weight(.semibold)).monospacedDigit().minimumScaleFactor(0.7).lineLimit(1)
+                    Text(result.value).font(.title3.weight(.semibold)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
                 }
                 .accessibilityElement(children: .combine)
             }
