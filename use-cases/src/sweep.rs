@@ -20,6 +20,16 @@ pub fn remove_filled_offsets(variant: &mut Variant) {
     });
 }
 
+/// Like [`fill_missing_offsets`], but the offsets stay as if the user had entered them.
+pub fn enter_missing_offsets(variant: &mut Variant) {
+    fill_missing_offsets(variant);
+    for_each_surface(variant, |sections| {
+        for section in sections {
+            section.unknown.shift_remove(DERIVED_MARK);
+        }
+    });
+}
+
 fn for_each_surface(variant: &mut Variant, change: impl Fn(&mut [Section])) {
     change(&mut variant.wing.sections);
     if let Some(tail) = &mut variant.horizontal_tail {
