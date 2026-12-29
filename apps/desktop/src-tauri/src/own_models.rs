@@ -6,11 +6,12 @@ use std::path::{Path, PathBuf};
 
 use liftoff_adapters::liftoff_file::{self, LiftoffFile, ModelFile, Variant};
 use liftoff_core::model::CalculationMode;
+use liftoff_use_cases::model_files::{MODEL_EXTENSION, file_characteristics, has_extension};
+use liftoff_use_cases::suggestions::{Suggestions, renew_suggestions};
+use liftoff_use_cases::sweep::fill_missing_offsets;
 use serde::Serialize;
 
-use crate::documents::{DocumentId, MODEL_EXTENSION, file_characteristics, has_extension};
-use crate::suggestions::{Suggestions, renew_suggestions};
-use crate::sweep::fill_missing_offsets;
+use crate::documents::DocumentId;
 
 /// Keeps the search short if the user chooses a large folder.
 const MAX_DEPTH: u32 = 3;
@@ -106,9 +107,10 @@ impl Preview {
 
 #[cfg(test)]
 mod tests {
+    use liftoff_use_cases::samples;
+
     use super::*;
     use crate::documents::tests::{TestFolder, test_documents};
-    use crate::samples;
 
     #[test]
     fn recent_models_come_first_and_other_folders_are_named() {

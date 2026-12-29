@@ -10,12 +10,9 @@ use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
 use liftoff_core::model::CalculationMode;
 use liftoff_core::performance::speed_at_reynolds;
 use liftoff_core::units::Millimeters;
+use liftoff_use_cases::wind_tunnel::LOW_CONFIDENCE;
 use serde::{Deserialize, Serialize};
 
-/// Below this median, the airfoil analysis is not reliable. Of the JX airfoils, none is below 0.96.
-/// Of 370 other airfoils, one in eight is below this at Re 100,000, mostly old thin and strongly
-/// curved ones.
-pub const LOW_CONFIDENCE: f64 = 0.8;
 /// More would be slow to load and nobody reads them.
 const MAX_HITS: usize = 50;
 
@@ -205,9 +202,10 @@ pub fn details(
 
 #[cfg(test)]
 mod tests {
+    use liftoff_use_cases::samples;
+
     use super::*;
     use crate::documents::tests::test_documents;
-    use crate::samples;
 
     #[test]
     fn the_airfoils_of_the_model_come_first() {

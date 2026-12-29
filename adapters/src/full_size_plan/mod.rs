@@ -13,8 +13,6 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::fmt;
 
-use serde::Deserialize;
-
 use crate::liftoff_file::{HorizontalTail, Section, Variant};
 use airfoil_shape::{blended, height_at, sides_at, thickest_place, without_sheeting};
 use drawing::{Drawing, Layer, Point};
@@ -28,8 +26,7 @@ const PAGE_MARGIN_MM: f64 = 10.0;
 const LABEL_GAP_MM: f64 = 3.0;
 
 /// All texts of the plan in the language of the user.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, Default)]
 pub struct PlanLabels {
     /// Names the model and the variant.
     pub title: String,

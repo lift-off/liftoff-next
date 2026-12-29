@@ -69,8 +69,9 @@ pub fn replace(
 
 #[cfg(test)]
 mod tests {
+    use liftoff_use_cases::samples;
+
     use super::*;
-    use crate::samples;
 
     fn section(position_mm: f64, airfoil: Option<&str>) -> Section {
         Section {

@@ -79,8 +79,8 @@ fn tail_of_file(tail: &DomainTail) -> HorizontalTail {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::documents::tests::test_documents;
     use crate::samples;
+    use crate::test_support::first_variant;
 
     /// As the UI does it.
     fn mark(variant: &mut Variant, suggestions: &Suggestions) {
@@ -99,10 +99,8 @@ mod tests {
 
     #[test]
     fn suggestions_follow_the_inputs_and_never_reach_a_file() {
-        let mut documents = test_documents();
-        let model = documents.open_unsaved(samples::new_model("New".to_owned()));
-        let entered = &model.variants[0];
-        let airfoils = documents.characteristics(model.id, entered).unwrap();
+        let new_model = samples::new_model("New".to_owned());
+        let (entered, airfoils) = &first_variant(new_model, CalculationMode::Modern);
         let mut variant = entered.clone();
         let renew = |variant: &mut Variant| {
             let suggestions = renew_suggestions(variant, airfoils, CalculationMode::Modern);
@@ -124,10 +122,8 @@ mod tests {
 
     #[test]
     fn entered_values_stay() {
-        let mut documents = test_documents();
-        let model = documents.open_unsaved(samples::files().swap_remove(0));
-        let entered = &model.variants[0];
-        let airfoils = documents.characteristics(model.id, entered).unwrap();
+        let sample = samples::files().swap_remove(0);
+        let (entered, airfoils) = &first_variant(sample, CalculationMode::Modern);
         let mut variant = entered.clone();
         let suggestions = renew_suggestions(&mut variant, airfoils, CalculationMode::Modern);
         assert_eq!(suggestions, Suggestions::default());

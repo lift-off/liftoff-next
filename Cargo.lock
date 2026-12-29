@@ -1635,6 +1635,7 @@ dependencies = [
  "liftoff-adapters",
  "liftoff-airfoil-analysis",
  "liftoff-core",
+ "liftoff-use-cases",
  "serde",
  "serde_json",
  "tauri",
@@ -1642,6 +1643,18 @@ dependencies = [
  "tauri-plugin-dialog",
  "tauri-plugin-updater",
  "trash",
+ "uuid",
+]
+
+[[package]]
+name = "liftoff-use-cases"
+version = "0.10.0"
+dependencies = [
+ "liftoff-adapters",
+ "liftoff-airfoil-analysis",
+ "liftoff-core",
+ "serde",
+ "serde_json",
  "uuid",
 ]
 

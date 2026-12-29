@@ -15,6 +15,11 @@ const REYNOLDS_THOUSANDS: [u32; 24] = [
 /// Shorter polars say nothing about flying. The network then found almost no solution.
 const MIN_POINTS: usize = 5;
 
+/// Below this median, the airfoil analysis is not reliable. Of the JX airfoils, none is below 0.96.
+/// Of 370 other airfoils, one in eight is below this at Re 100,000, mostly old thin and strongly
+/// curved ones.
+pub const LOW_CONFIDENCE: f64 = 0.8;
+
 /// Leaves out the Reynolds numbers without a useful result. Takes about half a second.
 pub fn polars(coordinates: &[[f64; 2]]) -> Vec<Polar> {
     let Ok(analysis) = AirfoilAnalysis::new(coordinates) else {
@@ -81,8 +86,7 @@ fn round(value: f64, decimals: i32) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::airfoils::LOW_CONFIDENCE;
-    use crate::documents::tests::library;
+    use crate::test_support::library;
 
     #[test]
     fn a_glider_airfoil_gets_reliable_polars() {
