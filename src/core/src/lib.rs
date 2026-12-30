@@ -17,3 +17,4 @@ pub mod spar_build;
 pub mod suggestion;
 pub mod test_flight;
 pub mod units;
+pub mod v_tail;

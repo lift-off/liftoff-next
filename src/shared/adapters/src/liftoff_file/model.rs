@@ -60,6 +60,10 @@ pub struct Variant {
     /// `None` means: Liftoff suggests one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub horizontal_tail: Option<HorizontalTail>,
+    /// Between the two halves of a V-tail, seen from behind. `horizontal_tail` then holds its real
+    /// size along the halves. `None` means that the model has a horizontal tail.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub v_tail_opening_angle_degrees: Option<f64>,
     pub design: Design,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neutral_point: Option<NeutralPointRange>,

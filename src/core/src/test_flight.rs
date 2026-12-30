@@ -16,6 +16,7 @@ use crate::neutral_point::neutral_point;
 use crate::performance::{REYNOLDS_FACTOR, fuselage_drag, induced_drag, tail_drag};
 use crate::planform::{Planform, interpolate};
 use crate::units::{Degrees, Grams, Meters, MetersPerSecond, Millimeters, Percent, Seconds};
+use crate::v_tail::TailDihedral;
 
 pub const START_HEIGHT: Meters = Meters(40.0);
 /// The flight ends here, if it does not reach the ground before.
@@ -148,6 +149,7 @@ pub enum Start {
 pub struct TestFlightSettings {
     /// Behind the leading edge of the wing root.
     pub center_of_gravity_mm: Millimeters,
+    /// In the plane of symmetry, also for a V-tail.
     pub decalage_degrees: Degrees,
     pub mass_g: Grams,
     pub start: Start,
@@ -217,7 +219,12 @@ pub struct TestGlider {
     neutral_point: f64,
     zero_lift_moment: f64,
     tail_arm: f64,
+    /// The part that works as a horizontal tail.
     tail_area_ratio: f64,
+    real_tail_area_ratio: f64,
+    /// Of `tail_lift`. A V-tail meets the air at a smaller angle, so it stalls later.
+    tail_stall_lift: f64,
+    stalled_tail_lift: f64,
     tail_chord_mm: f64,
     tail_lift_slope: f64,
     /// Radians per lift coefficient.
@@ -255,7 +262,9 @@ impl TestGlider {
         let wing_center = stability.wing_aerodynamic_center_mm.0 / 1000.0;
         let neutral_point = stability.neutral_point_mm.0 / 1000.0;
         let tail_arm = stability.tail_arm_mm.0 / 1000.0;
-        let tail_area_ratio = stability.tail_area_dm2.0 * MM2_PER_DM2 / planform.area();
+        let dihedral = TailDihedral::of(variant)?;
+        let real_tail_area_ratio = stability.tail_area_dm2.0 * MM2_PER_DM2 / planform.area();
+        let tail_area_ratio = real_tail_area_ratio * dihedral.horizontal_share();
 
         // Horseshoe vortex of the wing. Perseke, volume 3, p. 125, uses the same downwash.
         let half_span = planform.wingspan() / 2000.0;
@@ -277,6 +286,9 @@ impl TestGlider {
             zero_lift_moment,
             tail_arm,
             tail_area_ratio,
+            real_tail_area_ratio,
+            tail_stall_lift: TAIL_STALL_LIFT / dihedral.cos(),
+            stalled_tail_lift: STALLED_TAIL_LIFT / dihedral.cos(),
             tail_chord_mm: stability.tail_mean_aerodynamic_chord_mm.0,
             tail_lift_slope,
             downwash_slope,
@@ -292,7 +304,7 @@ impl TestGlider {
         let lift = self.steady_wing(angle, &loading)?.1.lift_coefficient;
         let tail_lift = (lift * loading.lever + self.zero_lift_moment * self.chord)
             / (self.tail_area_ratio * loading.tail_lever);
-        let is_possible = tail_lift.abs() < TAIL_STALL_LIFT;
+        let is_possible = tail_lift.abs() < self.tail_stall_lift;
         let tail_angle = tail_lift / self.tail_lift_slope;
         let decalage = angle - self.downwash_slope * lift - tail_angle;
         is_possible.then(|| Degrees(decalage.to_degrees()))
@@ -438,17 +450,19 @@ impl TestGlider {
         wing.drag_coefficient
             + induced_drag(&self.planform, lift).max(elliptical)
             + fuselage_drag(lift).max(LEAST_FUSELAGE_DRAG)
-            + tail_drag(reynolds, self.tail_area_ratio)
+            + tail_drag(reynolds, self.real_tail_area_ratio)
     }
 
+    /// Upwards, per part of the area that works as a horizontal tail. `angle` is in the plane of
+    /// symmetry.
     fn tail_lift(&self, angle: f64) -> f64 {
         let linear = self.tail_lift_slope * angle;
-        if linear.abs() <= TAIL_STALL_LIFT {
+        if linear.abs() <= self.tail_stall_lift {
             return linear;
         }
-        let stall_angle = TAIL_STALL_LIFT / self.tail_lift_slope.abs();
-        let stalled = TAIL_STALL_LIFT + STALLED_TAIL_SLOPE * (angle.abs() - stall_angle);
-        stalled.max(STALLED_TAIL_LIFT).copysign(linear)
+        let stall_angle = self.tail_stall_lift / self.tail_lift_slope.abs();
+        let stalled = self.tail_stall_lift + STALLED_TAIL_SLOPE * (angle.abs() - stall_angle);
+        stalled.max(self.stalled_tail_lift).copysign(linear)
     }
 
     /// Pitching moment about the center of gravity, divided by dynamic pressure and wing area.
@@ -881,6 +895,7 @@ mod tests {
                 distance_from_wing_mm: Millimeters(850.0),
                 sections: vec![section(0.0, tail_chord), section(300.0, tail_chord)],
             }),
+            v_tail_opening_angle_degrees: None,
             design: DesignInputs {
                 lift_coefficient: Some(0.5),
                 ..DesignInputs::default()
@@ -963,6 +978,33 @@ mod tests {
             assert!((flight.static_margin_percent.0 - margin).abs() < 1e-9);
             assert_eq!(flight.verdict, Verdict::Calm);
         }
+    }
+
+    /// The tail that works the same has a larger real area, and its halves stall later.
+    #[test]
+    fn a_v_tail_flies_like_the_horizontal_tail_it_replaces() {
+        let wing = || vec![section(0.0, 200.0), section(1500.0, 110.0)];
+        let flat = try_glider(&variant(wing(), 110.0)).unwrap();
+        let mut raised = variant(wing(), 110.0 / 0.75);
+        raised.v_tail_opening_angle_degrees = Some(Degrees(120.0));
+        for section in &mut raised.horizontal_tail.as_mut().unwrap().sections {
+            section.sweep_offset_mm = Some(Millimeters(0.0));
+        }
+        let raised = try_glider(&raised).unwrap();
+        assert!((raised.tail_area_ratio - flat.tail_area_ratio).abs() < 1e-12);
+        assert!((raised.real_tail_area_ratio * 0.75 - flat.tail_area_ratio).abs() < 1e-12);
+        let largest_force = |glider: &TestGlider| glider.tail_stall_lift * glider.tail_area_ratio;
+        // The normal force of each half stalls as usual, and only its vertical part counts.
+        let expected = TAIL_STALL_LIFT * raised.real_tail_area_ratio * 30_f64.to_radians().cos();
+        assert!((largest_force(&raised) - expected).abs() < 1e-12);
+
+        let center = center(&raised, 12.0);
+        let decalage = raised.fitting_decalage(center, MASS).unwrap();
+        let flight = raised
+            .fly(&settings(center, decalage, Start::Glide))
+            .unwrap();
+        assert!((flight.trim.unwrap().lift_coefficient - 0.5).abs() < 0.001);
+        assert_eq!(flight.verdict, Verdict::Calm);
     }
 
     #[test]

@@ -9,6 +9,7 @@ use liftoff_core::neutral_point::{CenterOfGravityAtLift, NeutralPoint, neutral_p
 use liftoff_core::performance::{Performance, PerformancePoint};
 use liftoff_core::spar::{JoinerSizes, SparStation, spar};
 use liftoff_core::units::{Grams, Millimeters};
+use liftoff_core::v_tail::{LEAST_CONFIRMED_OPENING_ANGLE, VTailAreas};
 use serde::Serialize;
 
 use crate::spar_build::{RovingBuild, roving_build};
@@ -115,9 +116,36 @@ pub struct Details {
     pub tail_area_percent_of_wing: f64,
     pub tail_wingspan_mm: f64,
     pub tail_mean_chord_mm: f64,
+    /// The recommended one, also for a V-tail.
     pub vertical_tail_area_dm2: f64,
+    /// The suggested tail, not the entered one. Its sizes above are real.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub v_tail: Option<VTailResult>,
     pub horizontal_tail_volume_coefficient: f64,
     pub thies_yaw_stability_factor: f64,
+}
+
+/// What a V-tail with its real area does.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VTailResult {
+    pub opening_angle_degrees: f64,
+    /// Works as a horizontal tail.
+    pub horizontal_area_dm2: f64,
+    /// Works as a vertical tail.
+    pub vertical_area_dm2: f64,
+    /// The halves are steeper than the ones that confirmed the formulas in the wind tunnel.
+    pub is_too_steep: bool,
+}
+
+fn v_tail_result(variant: &DomainVariant, areas: Option<VTailAreas>) -> Option<VTailResult> {
+    let (angle, areas) = (variant.v_tail_opening_angle_degrees?, areas?);
+    Some(VTailResult {
+        opening_angle_degrees: angle.0,
+        horizontal_area_dm2: areas.horizontal_dm2.0,
+        vertical_area_dm2: areas.vertical_dm2.0,
+        is_too_steep: angle.0 < LEAST_CONFIRMED_OPENING_ANGLE.0,
+    })
 }
 
 #[derive(Debug, Serialize)]
@@ -146,6 +174,9 @@ pub struct Stability {
     pub tail_area_dm2: f64,
     pub tail_aspect_ratio: f64,
     pub tail_mean_aerodynamic_chord_mm: f64,
+    /// Of the tail of the model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub v_tail: Option<VTailResult>,
     /// For the entered range of lift coefficients.
     pub range: Vec<StabilityAtLift>,
 }
@@ -364,7 +395,7 @@ pub fn design_model(
     let entered = neutral_point(&variant, airfoils, margin, mode);
     match range.and_then(|range| Ok((range, entered?))) {
         Ok((range, entered)) => DesignResult {
-            stability: stability(&range, &entered, &design.performance.points),
+            stability: stability(&variant, &range, &entered, &design.performance.points),
             ..result
         },
         Err(error) => DesignResult {
@@ -414,12 +445,14 @@ fn details(
         tail_wingspan_mm: tail.wingspan_mm.0,
         tail_mean_chord_mm: tail.mean_chord_mm.0,
         vertical_tail_area_dm2: design.vertical_tail_area_dm2.0,
+        v_tail: v_tail_result(variant, design.v_tail_areas),
         horizontal_tail_volume_coefficient: tail.horizontal_tail_volume_coefficient,
         thies_yaw_stability_factor: design.thies_yaw_stability_factor,
     })
 }
 
 fn stability(
+    variant: &DomainVariant,
     range: &NeutralPoint,
     entered: &NeutralPoint,
     points: &[PerformancePoint],
@@ -447,6 +480,7 @@ fn stability(
         tail_area_dm2: entered.tail_area_dm2.0,
         tail_aspect_ratio: entered.tail_aspect_ratio,
         tail_mean_aerodynamic_chord_mm: entered.tail_mean_aerodynamic_chord_mm.0,
+        v_tail: v_tail_result(variant, entered.v_tail_areas),
         range: range.centers_of_gravity.iter().map(at_lift).collect(),
     })
 }

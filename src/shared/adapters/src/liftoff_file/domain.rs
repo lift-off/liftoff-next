@@ -62,6 +62,7 @@ impl Variant {
                 unknown: UnknownFields::new(),
             },
             horizontal_tail: None,
+            v_tail_opening_angle_degrees: None,
             design: Design::default(),
             neutral_point: None,
             spar: None,
@@ -90,6 +91,7 @@ impl Variant {
                     distance_from_wing_mm: Millimeters(tail.distance_from_wing_mm),
                     sections: sections_to_domain(&tail.sections),
                 }),
+            v_tail_opening_angle_degrees: self.v_tail_opening_angle_degrees.map(Degrees),
             design: core::DesignInputs {
                 wing_loading_g_per_dm2: self
                     .design
@@ -146,6 +148,8 @@ impl Variant {
                 update_sections(&mut file.sections, &tail.sections);
             }
         }
+
+        self.v_tail_opening_angle_degrees = variant.v_tail_opening_angle_degrees.map(|v| v.0);
 
         let design = &variant.design;
         self.design.wing_loading_g_per_dm2 = design.wing_loading_g_per_dm2.map(|v| v.0);

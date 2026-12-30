@@ -29,6 +29,7 @@ type Overview = calculation::Overview;
 type BestGlideRatio = calculation::BestGlideRatio;
 type Details = calculation::Details;
 type AirfoilFigures = calculation::AirfoilResult;
+type VTailFigures = calculation::VTailResult;
 type Stability = calculation::Stability;
 type StabilityAtLift = calculation::StabilityAtLift;
 type CentersOfGravity = calculation::CentersOfGravity;
@@ -75,6 +76,7 @@ pub struct Variant {
     pub description: Option<String>,
     pub wing: Wing,
     pub horizontal_tail: Option<HorizontalTail>,
+    pub v_tail_opening_angle_degrees: Option<f64>,
     pub design: DesignInputs,
     pub neutral_point: Option<NeutralPointRange>,
     pub spar: Option<SparInputs>,
@@ -236,6 +238,7 @@ pub struct Details {
     pub tail_wingspan_mm: f64,
     pub tail_mean_chord_mm: f64,
     pub vertical_tail_area_dm2: f64,
+    pub v_tail: Option<VTailFigures>,
     pub horizontal_tail_volume_coefficient: f64,
     pub thies_yaw_stability_factor: f64,
 }
@@ -245,6 +248,14 @@ pub struct AirfoilFigures {
     pub name: String,
     pub zero_lift_angle_degrees: f64,
     pub zero_lift_moment_coefficient: f64,
+}
+
+#[uniffi::remote(Record)]
+pub struct VTailFigures {
+    pub opening_angle_degrees: f64,
+    pub horizontal_area_dm2: f64,
+    pub vertical_area_dm2: f64,
+    pub is_too_steep: bool,
 }
 
 #[uniffi::remote(Record)]
@@ -261,6 +272,7 @@ pub struct Stability {
     pub tail_area_dm2: f64,
     pub tail_aspect_ratio: f64,
     pub tail_mean_aerodynamic_chord_mm: f64,
+    pub v_tail: Option<VTailFigures>,
     pub range: Vec<StabilityAtLift>,
 }
 

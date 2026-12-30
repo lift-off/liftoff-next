@@ -7,6 +7,7 @@ use crate::error::{CalculationError, Input};
 use crate::model::{CalculationMode, Variant};
 use crate::planform::Planform;
 use crate::units::{Millimeters, Percent, SquareDecimeters};
+use crate::v_tail::{TailDihedral, VTailAreas};
 
 /// All positions are behind the leading edge of the wing root.
 #[derive(Debug, Clone, PartialEq)]
@@ -15,7 +16,10 @@ pub struct NeutralPoint {
     pub wing_aerodynamic_center_mm: Millimeters,
     /// Behind the leading edge of the tail root.
     pub tail_aerodynamic_center_mm: Millimeters,
+    /// Real area, also of a V-tail.
     pub tail_area_dm2: SquareDecimeters,
+    /// `None` for a horizontal tail.
+    pub v_tail_areas: Option<VTailAreas>,
     pub tail_aspect_ratio: f64,
     pub tail_mean_aerodynamic_chord_mm: Millimeters,
     pub tail_arm_mm: Millimeters,
@@ -56,6 +60,7 @@ pub fn neutral_point(
         CalculationMode::Classic => Planform::new(&classic::geometry_sections(variant))?,
     };
     let tail = Planform::new(&tail_input.sections)?;
+    let dihedral = TailDihedral::of(variant)?;
     let root_airfoil = WingAirfoils::new(&variant.wing.sections, airfoils, mode)?.root();
 
     let chord = wing.mean_aerodynamic_chord();
@@ -65,7 +70,7 @@ pub fn neutral_point(
     let geometry = Geometry {
         wing_aspect_ratio: wing.aspect_ratio(),
         tail_aspect_ratio: tail.aspect_ratio(),
-        area_ratio: tail.area() / wing.area(),
+        area_ratio: tail.area() * dihedral.horizontal_share() / wing.area(),
         span_ratio: wing.wingspan() / tail.wingspan(),
         tail_arm,
         half_span: wing.wingspan() / 2.0,
@@ -97,6 +102,7 @@ pub fn neutral_point(
         wing_aerodynamic_center_mm: Millimeters(wing_center),
         tail_aerodynamic_center_mm: Millimeters(tail_center),
         tail_area_dm2: SquareDecimeters(tail.area() / MM2_PER_DM2),
+        v_tail_areas: dihedral.areas(variant, tail.area() / MM2_PER_DM2),
         tail_aspect_ratio: tail.aspect_ratio(),
         tail_mean_aerodynamic_chord_mm: Millimeters(tail.mean_aerodynamic_chord()),
         tail_arm_mm: Millimeters(tail_arm),
@@ -120,7 +126,7 @@ fn lift_coefficients(variant: &Variant) -> impl Iterator<Item = f64> {
 struct Geometry {
     wing_aspect_ratio: f64,
     tail_aspect_ratio: f64,
-    /// Tail to wing.
+    /// Tail to wing, for a V-tail only the part that works as a horizontal tail.
     area_ratio: f64,
     /// Wing to tail.
     span_ratio: f64,

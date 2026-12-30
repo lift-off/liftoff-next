@@ -31,6 +31,7 @@ pub struct PlanLabels {
     /// Names the model and the variant.
     pub title: String,
     pub wing: String,
+    /// Or the V-tail, which is drawn in its real size.
     pub horizontal_tail: String,
     /// One name for each section.
     pub wing_sections: Vec<String>,

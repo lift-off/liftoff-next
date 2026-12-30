@@ -44,7 +44,8 @@ pub struct ModelView<'a> {
     pub description: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub calculation_mode: Option<CalculationMode>,
-    pub variants: &'a [Variant],
+    /// As in a file.
+    pub variants: Vec<Value>,
     pub missing_airfoils: Vec<String>,
     pub notes: &'a [Note],
 }
@@ -165,7 +166,12 @@ impl Model {
             name: &self.file.name,
             description: self.file.description.as_deref(),
             calculation_mode: self.file.calculation_mode,
-            variants: &self.file.variants,
+            variants: self
+                .file
+                .variants
+                .iter()
+                .map(Variant::to_file_value)
+                .collect(),
             missing_airfoils: missing_airfoils(&self.file, library),
             notes: &self.notes,
         }
@@ -319,7 +325,7 @@ fn variant_of(mut value: Value) -> serde_json::Result<Variant> {
         fields.entry("name").or_insert_with(|| "".into());
         fields.entry("design").or_insert_with(|| json!({}));
     }
-    serde_json::from_value(value)
+    Variant::from_file_value(value)
 }
 
 fn ensure_extension(path: &Path, extension: &str) -> Result<()> {

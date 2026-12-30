@@ -29,6 +29,9 @@ pub struct Variant {
     pub name: String,
     pub wing: Wing,
     pub horizontal_tail: Option<HorizontalTail>,
+    /// Between the two halves, seen from behind, above 0 and at most 180 degrees. The tail is then a
+    /// V-tail, and its positions run along the slanted halves.
+    pub v_tail_opening_angle_degrees: Option<Degrees>,
     pub design: DesignInputs,
     pub neutral_point: NeutralPointInputs,
     pub spar: SparInputs,

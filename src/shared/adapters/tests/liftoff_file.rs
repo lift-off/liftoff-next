@@ -1,6 +1,6 @@
 use liftoff_adapters::liftoff_file::{
-    LiftoffFile, ModelFile, ReadError, ValidationError, Variant, WriteError, read, write_airfoil,
-    write_model,
+    HorizontalTail, LiftoffFile, ModelFile, ReadError, UnknownFields, ValidationError, Variant,
+    WriteError, read, write_airfoil, write_model,
 };
 use liftoff_core::model::Section;
 use liftoff_core::units::{Degrees, Millimeters};
@@ -148,21 +148,62 @@ fn a_new_model_can_be_written_and_read() {
 
 #[test]
 fn a_newer_version_is_read_only() {
-    let text = MODEL.replace("\"formatVersion\": 1", "\"formatVersion\": 2");
+    let text = MODEL.replace("\"formatVersion\": 1", "\"formatVersion\": 3");
     let file = read(text.as_bytes()).unwrap();
     assert!(file.is_read_only());
     assert_eq!(
         write_model(&read_model(&text)),
-        Err(WriteError::NewerVersion(2))
+        Err(WriteError::NewerVersion(3))
     );
 }
 
 #[test]
 fn a_newer_version_that_cannot_be_read_says_so() {
     let text = MODEL
-        .replace("\"formatVersion\": 1", "\"formatVersion\": 2")
+        .replace("\"formatVersion\": 1", "\"formatVersion\": 3")
         .replace("\"sections\"", "\"stations\"");
-    assert!(matches!(read_error(&text), ReadError::NewerVersion(2)));
+    assert!(matches!(read_error(&text), ReadError::NewerVersion(3)));
+}
+
+/// The fields of a horizontal tail that Liftoff 0.9 to 0.12 needs. Without them it refuses the file.
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
+struct OldTail {
+    distance_from_wing_mm: f64,
+    sections: Vec<serde_json::Value>,
+}
+
+#[test]
+fn a_v_tail_needs_a_newer_liftoff() {
+    let mut file = read_model(MODEL);
+    let before = write_model(&file).unwrap();
+    assert!(before.contains("\"formatVersion\": 1"));
+    for has_shape in [true, false] {
+        file.variants[0].v_tail_opening_angle_degrees = Some(110.0);
+        file.variants[0].horizontal_tail = has_shape.then(|| HorizontalTail {
+            distance_from_wing_mm: 700.0,
+            sections: file.variants[0].wing.sections.clone(),
+            unknown: UnknownFields::from_iter([("color".to_owned(), "red".into())]),
+        });
+        let text = write_model(&file).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(value["formatVersion"], 2);
+        let tail = &value["variants"][0]["horizontalTail"];
+        assert_eq!(tail["vTail"]["openingAngleDegrees"], 110);
+        assert!(serde_json::from_value::<OldTail>(tail.clone()).is_err());
+
+        let again = read_model(&text);
+        assert_eq!(again.variants, file.variants);
+        assert!(!read(text.as_bytes()).unwrap().is_read_only());
+        assert_eq!(write_model(&again).unwrap(), text);
+    }
+    file.variants[0].v_tail_opening_angle_degrees = None;
+    file.variants[0].horizontal_tail = read_model(MODEL).variants[0].horizontal_tail.clone();
+    assert_eq!(write_model(&file).unwrap(), before);
+
+    file.variants[0].v_tail_opening_angle_degrees = Some(35.0);
+    assert!(matches!(write_model(&file), Err(WriteError::Invalid(_))));
 }
 
 #[test]

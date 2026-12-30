@@ -88,11 +88,17 @@ fn labels(language: PlanLanguage, model_name: &str, variant: &Variant) -> PlanLa
     let wing = &variant.wing.sections;
     let tail = variant.horizontal_tail.as_ref();
     let tail = tail.map_or(&[][..], |tail| &tail.sections);
+    let opening_angle = variant.v_tail_opening_angle_degrees;
     match language {
         PlanLanguage::German => PlanLabels {
             title: format!("{subject} · rechte Hälfte"),
             wing: "Tragflügel".to_owned(),
-            horizontal_tail: "Höhenleitwerk".to_owned(),
+            horizontal_tail: opening_angle.map_or("Höhenleitwerk".to_owned(), |angle| {
+                format!(
+                    "V-Leitwerk, wahre Grösse, Öffnungswinkel {}°",
+                    angle.to_string().replace('.', ",")
+                )
+            }),
             wing_sections: section_names(wing, ["Wurzel", "Knick", "Randbogen"]),
             tail_sections: section_names(tail, ["Wurzel", "Knick", "Randbogen"]),
             from_center: "ab Mitte".to_owned(),
@@ -110,7 +116,9 @@ fn labels(language: PlanLanguage, model_name: &str, variant: &Variant) -> PlanLa
         PlanLanguage::English => PlanLabels {
             title: format!("{subject} · right half"),
             wing: "Wing".to_owned(),
-            horizontal_tail: "Horizontal tail".to_owned(),
+            horizontal_tail: opening_angle.map_or("Horizontal tail".to_owned(), |angle| {
+                format!("V-tail, true size, opening angle {angle}°")
+            }),
             wing_sections: section_names(wing, ["Root", "Panel break", "Tip"]),
             tail_sections: section_names(tail, ["Root", "Panel break", "Tip"]),
             from_center: "from the center".to_owned(),

@@ -15,7 +15,8 @@
       "const": "liftoff-model"
     },
     "formatVersion": {
-      "const": 1
+      "enum": [1, 2],
+      "description": "2 only for a model with a V-tail, so that a Liftoff without V-tails refuses the file. Otherwise 1."
     },
     "id": {
       "type": "string",
@@ -93,11 +94,7 @@
         },
         "horizontalTail": {
           "type": "object",
-          "description": "Missing means: Liftoff suggests one.",
-          "required": [
-            "distanceFromWingMm",
-            "sections"
-          ],
+          "description": "A horizontal tail with distanceFromWingMm and sections, or a V-tail in vTail. Missing means: Liftoff suggests a horizontal tail.",
           "properties": {
             "distanceFromWingMm": {
               "type": "number",
@@ -105,8 +102,48 @@
             },
             "sections": {
               "$ref": "#/$defs/sections"
+            },
+            "vTail": {
+              "type": "object",
+              "description": "Replaces horizontal and vertical tail. Without distanceFromWingMm and sections, Liftoff suggests the size.",
+              "required": [
+                "openingAngleDegrees"
+              ],
+              "properties": {
+                "openingAngleDegrees": {
+                  "type": "number",
+                  "minimum": 60,
+                  "maximum": 180,
+                  "description": "Between the two halves, seen from behind. 110 is usual."
+                },
+                "distanceFromWingMm": {
+                  "type": "number",
+                  "description": "From the leading edge of the wing root to the leading edge of the tail root."
+                },
+                "sections": {
+                  "$ref": "#/$defs/sections",
+                  "description": "Real size: positionMm runs along the slanted half."
+                }
+              },
+              "dependentRequired": {
+                "distanceFromWingMm": ["sections"],
+                "sections": ["distanceFromWingMm"]
+              }
             }
-          }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "distanceFromWingMm",
+                "sections"
+              ]
+            },
+            {
+              "required": [
+                "vTail"
+              ]
+            }
+          ]
         },
         "design": {
           "type": "object",

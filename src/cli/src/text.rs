@@ -13,6 +13,9 @@ use crate::models::{Calculation, Check};
 
 pub const SPAR_NOTE: &str = "The spar and joiner values contain no safety margin.";
 
+/// See question 25 in docs/help-review.md.
+pub const V_TAIL_NOTE: &str = "The calculation of V-tails is not yet confirmed with real models.";
+
 pub fn check(check: &Check) -> String {
     let mut lines = Vec::new();
     lines.extend(
@@ -129,7 +132,17 @@ fn design(result: &DesignResult) -> String {
             "{span:.0} x {chord:.0} mm, {distance:.0} mm behind the wing root"
         ))
     });
-    add("Suggested horizontal tail", tail_text);
+    add("Suggested tail", tail_text);
+    let v_tail = result.stability.as_ref().and_then(|s| s.v_tail.as_ref());
+    add(
+        "V-tail",
+        v_tail.map(|tail| {
+            format!(
+                "{:.0}°, works as {:.2} dm² horizontal and {:.2} dm² vertical tail",
+                tail.opening_angle_degrees, tail.horizontal_area_dm2, tail.vertical_area_dm2
+            )
+        }),
+    );
     if let Some(overview) = &result.overview {
         add(
             "Flying weight",
@@ -169,6 +182,12 @@ fn design(result: &DesignResult) -> String {
         );
     }
     let mut text = rows.concat();
+    if let Some(tail) = v_tail {
+        text += &format!("  {V_TAIL_NOTE}\n");
+        if tail.is_too_steep {
+            text += "  The formulas are confirmed only from an opening angle of 100°\n";
+        }
+    }
     if let Some(problem) = &result.problem {
         text += &format!("  {}\n", problem_text(problem));
     }

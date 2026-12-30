@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use liftoff_adapters::full_size_plan::PlanError;
 use liftoff_adapters::liftoff_file::{
-    self, Airfoil, CalculationMode, FORMAT_VERSION, LiftoffFile, ModelFile, ReadError, Section,
-    Variant, WriteError,
+    self, Airfoil, CalculationMode, LiftoffFile, ModelFile, NEWEST_FORMAT_VERSION, ReadError,
+    Section, Variant, WriteError,
 };
 use liftoff_adapters::wing_designer::{export_wing_designer, import_wing_designer};
 use liftoff_core::airfoil_characteristics::{AirfoilCharacteristics, AirfoilCharacteristicsByName};
@@ -143,7 +143,7 @@ impl OpenModel {
 
     /// True if a newer Liftoff wrote the file. Saving it could lose data.
     pub fn is_read_only(&self) -> bool {
-        self.file.format_version > FORMAT_VERSION
+        self.file.format_version > NEWEST_FORMAT_VERSION
     }
 
     /// The content of the file with these inputs. It holds all airfoils it uses.

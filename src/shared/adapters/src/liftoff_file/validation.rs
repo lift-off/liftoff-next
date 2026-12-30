@@ -4,6 +4,8 @@ use std::fmt;
 use super::{Airfoil, AirfoilFile, ModelFile, Section, Variant};
 
 const MIN_COORDINATES: usize = 10;
+/// Catches the angle of one half, which some people measure instead.
+const V_TAIL_OPENING_ANGLES: std::ops::RangeInclusive<f64> = 60.0..=180.0;
 
 /// A value that breaks a rule of the file format.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,6 +59,13 @@ fn validate_variant(variant: &Variant, path: &str) -> Validation {
             &format!("{path}.distanceFromWingMm"),
         )?;
         validate_sections(&tail.sections, &format!("{path}.sections"))?;
+    }
+    if let Some(angle) = variant.v_tail_opening_angle_degrees {
+        ensure(
+            V_TAIL_OPENING_ANGLES.contains(&angle),
+            &format!("{path}.horizontalTail.vTail.openingAngleDegrees"),
+            "must be from 60 to 180",
+        )?;
     }
 
     let design = &variant.design;

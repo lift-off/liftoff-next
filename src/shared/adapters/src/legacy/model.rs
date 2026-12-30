@@ -127,6 +127,7 @@ fn import_variant(
         description: non_empty(node.attribute("beschreibung")),
         wing,
         horizontal_tail: import_horizontal_tail(node, &name, notes)?,
+        v_tail_opening_angle_degrees: None,
         design: Design {
             wing_loading_g_per_dm2: positive("Flaechenbelastung")?,
             static_margin_percent: number("Stabilitaetsmass")?,

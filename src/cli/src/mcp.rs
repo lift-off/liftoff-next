@@ -42,6 +42,11 @@ compares airfoils and tests a new outline, which then goes into `airfoils` of th
 The center of gravity is in `stability.centersOfGravityMm`: safe for the first flights, glide and \
 speed for later. The positions in `details` ignore the sweep.
 
+A V-tail lies in `horizontalTail.vTail` with its opening angle and its real size along the slanted \
+halves. `stability.vTail` tells which area works as horizontal and as vertical tail; compare the \
+second one with `details.verticalTailAreaDm2`. The decalage is measured in the vertical, parallel to \
+the fuselage. The calculation of V-tails is not yet confirmed with real models, so tell the user.
+
 Tell the user that the spar and joiner values contain no safety margin, and that a new model needs \
 a careful first flight.";
 

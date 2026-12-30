@@ -7,7 +7,8 @@ use crate::sweep::fill_missing_offsets;
 /// Millimeters to the right, back and up from the leading edge of the wing root.
 pub type Vector = [f64; 3];
 
-/// The model as closed parts. The fuselage, the vertical tail and the dihedral are assumed.
+/// The model as closed parts. The fuselage, the vertical tail and the dihedral of the wing are
+/// assumed.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Solid {
     pub parts: Vec<Vec<Face>>,
@@ -45,16 +46,28 @@ pub fn solid(variant: &Variant) -> Solid {
     let nose_mm = -tail_mm * 0.3;
     let end_mm = tail_mm + tail_chord * 1.15;
 
+    let dihedral = variant
+        .v_tail_opening_angle_degrees
+        .map_or(0.0, |angle| ((180.0 - angle) / 2.0).to_radians());
     let mut parts = vec![fuselage(nose_mm, end_mm, root_chord, half_width, tail_mm)];
     for side in [-1.0, 1.0] {
         let (height, start) = (half_height * 0.45, half_width * 0.8);
         parts.push(wing_half(wing, side, height, start));
         if let Some(tail) = tail {
             let (height, start) = (half_height * 0.2, half_width * 0.12);
-            parts.push(tail_half(&tail.sections, side, tail_mm, height, start));
+            parts.push(tail_half(
+                &tail.sections,
+                side,
+                tail_mm,
+                height,
+                start,
+                dihedral,
+            ));
         }
     }
-    parts.push(vertical_tail(tail_mm, tail_chord, half_height));
+    if variant.v_tail_opening_angle_degrees.is_none() {
+        parts.push(vertical_tail(tail_mm, tail_chord, half_height));
+    }
     Solid {
         parts,
         nose_mm,
@@ -79,9 +92,25 @@ fn wing_half(sections: &[Section], side: f64, height: f64, start: f64) -> Vec<Fa
     loft(&rings, |_, _| false)
 }
 
-fn tail_half(sections: &[Section], side: f64, back: f64, height: f64, start: f64) -> Vec<Face> {
+fn tail_half(
+    sections: &[Section],
+    side: f64,
+    back: f64,
+    height: f64,
+    start: f64,
+    dihedral: f64,
+) -> Vec<Face> {
     let outline = airfoil(TAIL_THICKNESS, 0.0);
-    let ring = |mm: f64| lifting_ring(sections, &outline, side, mm, back, height);
+    let (sin, cos) = dihedral.sin_cos();
+    let raised = |[right, back, up]: Vector| {
+        let (out, above) = (side * right, up - height);
+        let out_raised = out * cos - above * sin;
+        [side * out_raised, back, height + out * sin + above * cos]
+    };
+    let ring = |mm: f64| -> Vec<Vector> {
+        let flat = lifting_ring(sections, &outline, side, mm, back, height);
+        flat.into_iter().map(raised).collect()
+    };
     let rings: Vec<_> = positions(sections, start).map(ring).collect();
     loft(&rings, |_, _| false)
 }
@@ -272,6 +301,28 @@ mod tests {
         let corners = solid.parts.iter().flatten().flat_map(|f| &f.corners);
         let widest = corners.map(|c| c[0]).fold(0.0, f64::max);
         assert!((widest - tip).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_v_tail_rises_and_replaces_the_vertical_tail() {
+        let mut variant = samples::files()[0].variants[0].clone();
+        let flat = solid(&variant).parts;
+        variant.v_tail_opening_angle_degrees = Some(110.0);
+        let raised = solid(&variant).parts;
+        assert_eq!(raised.len(), flat.len() - 1);
+        let right_half = &raised[4];
+        let corners = || right_half.iter().flat_map(|f| &f.corners);
+        let widest = corners().map(|c| c[0]).fold(0.0, f64::max);
+        let tip = variant
+            .horizontal_tail
+            .unwrap()
+            .sections
+            .last()
+            .unwrap()
+            .position_mm;
+        assert!((widest - tip * 35_f64.to_radians().cos()).abs() < 10.0);
+        assert!(corners().any(|c| c[2] > tip * 35_f64.to_radians().sin()));
+        assert!(volume(right_half) > 0.0);
     }
 
     #[test]

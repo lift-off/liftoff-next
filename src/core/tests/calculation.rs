@@ -8,7 +8,8 @@ use liftoff_core::model::{
     CalculationMode, DesignInputs, HorizontalTail, NeutralPointInputs, Section, SparInputs,
     Variant, Wing, WingJoinerShape,
 };
-use liftoff_core::neutral_point::neutral_point;
+use liftoff_core::neutral_point::{NeutralPoint, neutral_point};
+use liftoff_core::performance::PerformancePoint;
 use liftoff_core::spar::{JoinerSizes, SparStation, spar};
 use liftoff_core::spar_build::{RovingCut, laid_rovings, roving_cuts};
 use liftoff_core::suggestion::suggest;
@@ -35,6 +36,7 @@ fn variant(sections: Vec<Section>) -> Variant {
             distance_from_wing_mm: Millimeters(900.0),
             sections: vec![section(0.0, 120.0, 0.0), section(250.0, 90.0, 10.0)],
         }),
+        v_tail_opening_angle_degrees: None,
         design: DesignInputs {
             wing_loading_g_per_dm2: Some(GramsPerSquareDecimeter(40.0)),
             static_margin_percent: Some(Percent(15.0)),
@@ -421,4 +423,84 @@ fn without_a_mass_there_is_no_wing_loading() {
         (found.wing_loading_g_per_dm2, found.horizontal_tail),
         (None, None)
     );
+}
+
+fn with_v_tail(opening_angle: f64) -> Variant {
+    Variant {
+        v_tail_opening_angle_degrees: Some(Degrees(opening_angle)),
+        ..variant(tapered_wing())
+    }
+}
+
+/// Equations 13 to 16 of NACA Report 823. 120 degrees raise each half by 30 degrees.
+#[test]
+fn a_v_tail_works_as_both_tails() {
+    let result = |v: &Variant| neutral_point(v, &airfoils(0.01), Percent(10.0), MODERN).unwrap();
+    let flat = result(&variant(tapered_wing()));
+    let raised = result(&with_v_tail(120.0));
+    let areas = raised.v_tail_areas.unwrap();
+    assert_close(areas.horizontal_dm2.0, 0.75 * flat.tail_area_dm2.0, 1e-9);
+    assert_close(areas.vertical_dm2.0, 0.25 * flat.tail_area_dm2.0, 1e-9);
+    assert_eq!(raised.tail_area_dm2, flat.tail_area_dm2);
+    let behind_wing = |n: &NeutralPoint| n.perseke_mm.0 - n.wing_aerodynamic_center_mm.0;
+    assert_close(behind_wing(&raised), 0.75 * behind_wing(&flat), 1e-9);
+    assert_eq!(flat.v_tail_areas, None);
+}
+
+#[test]
+fn a_flat_v_tail_is_a_horizontal_tail() {
+    for mode in [MODERN, CalculationMode::Classic] {
+        let (flat, opened) = (variant(tapered_wing()), with_v_tail(180.0));
+        let point = |v: &Variant| neutral_point(v, &airfoils(0.01), Percent(10.0), mode).unwrap();
+        assert_eq!(
+            point(&flat).neutral_point_mm,
+            point(&opened).neutral_point_mm
+        );
+        let design = |v: &Variant| design_model(v, &airfoils(0.01), mode).unwrap();
+        assert_eq!(
+            design(&flat).horizontal_tail,
+            design(&opened).horizontal_tail
+        );
+        assert_eq!(design(&flat).performance, design(&opened).performance);
+    }
+}
+
+#[test]
+fn a_suggested_v_tail_is_larger_and_gives_the_same_balance() {
+    let design = |v: &Variant| design_model(v, &airfoils(0.01), MODERN).unwrap();
+    let (flat, raised) = (
+        design(&variant(tapered_wing())),
+        design(&with_v_tail(120.0)),
+    );
+    let area = |d: &Design| d.horizontal_tail.area_dm2.0;
+    assert_close(area(&raised), area(&flat) / 0.75, 1e-9);
+    assert_eq!(raised.neutral_point_mm, flat.neutral_point_mm);
+    assert_eq!(raised.center_of_gravity_mm, flat.center_of_gravity_mm);
+    for (raised, flat) in raised
+        .performance
+        .points
+        .iter()
+        .zip(&flat.performance.points)
+    {
+        // The tail then carries no load, so the angle in the plane of symmetry stays.
+        assert_eq!(raised.decalage_degrees, flat.decalage_degrees);
+        let drag = |p: &PerformancePoint| p.horizontal_tail_drag_coefficient;
+        assert!(drag(raised) > drag(flat) && drag(raised) < 1.4 * drag(flat));
+    }
+
+    let mut open = with_v_tail(120.0);
+    open.horizontal_tail = None;
+    let tail = suggest(&open, &airfoils(0.01), MODERN)
+        .horizontal_tail
+        .unwrap();
+    let area_dm2 = 2.0 * tail.sections[1].position_mm.0 * tail.sections[0].chord_mm.0 / 10_000.0;
+    assert_close(area_dm2, area(&raised), 0.05);
+}
+
+#[test]
+fn an_impossible_opening_angle_is_an_error() {
+    for angle in [0.0, -110.0, 181.0, f64::NAN] {
+        let result = design_model(&with_v_tail(angle), &airfoils(0.01), MODERN).map(|_| ());
+        assert_eq!(result, Err(CalculationError::UnusablePlanform));
+    }
 }

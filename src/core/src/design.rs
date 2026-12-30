@@ -8,6 +8,7 @@ use crate::suggestion::{usual_airfoil_thickness, usual_wing_mass};
 use crate::units::{
     Degrees, Grams, GramsPerSquareDecimeter, Millimeters, Percent, SquareDecimeters,
 };
+use crate::v_tail::{TailDihedral, VTailAreas};
 
 pub(crate) const MM2_PER_DM2: f64 = 10_000.0;
 
@@ -30,6 +31,9 @@ pub struct Design {
     pub static_margin_mm: Millimeters,
     pub recommended_static_margin_percent: Percent,
     pub horizontal_tail: HorizontalTailResult,
+    /// Of the tail in `horizontal_tail`. `None` for a horizontal tail.
+    pub v_tail_areas: Option<VTailAreas>,
+    /// The recommended one, also for a V-tail.
     pub vertical_tail_area_dm2: SquareDecimeters,
     pub thies_yaw_stability_factor: f64,
     pub performance: Performance,
@@ -56,7 +60,7 @@ pub struct Overview {
     pub usual_airfoil_thickness_percent: Option<Percent>,
 }
 
-/// The tail that gives the wanted neutral point.
+/// The tail that gives the wanted neutral point. Sizes of a V-tail are real, along its halves.
 #[derive(Debug, Clone, PartialEq)]
 pub struct HorizontalTailResult {
     pub tail_arm_mm: Millimeters,
@@ -64,7 +68,9 @@ pub struct HorizontalTailResult {
     pub area_percent_of_wing: Percent,
     pub wingspan_mm: Millimeters,
     pub mean_chord_mm: Millimeters,
+    /// Of a V-tail, only the part that works as a horizontal tail counts.
     pub horizontal_tail_volume_coefficient: f64,
+    /// Counts the area seen from above.
     pub fai_wing_loading_g_per_dm2: GramsPerSquareDecimeter,
 }
 
@@ -136,7 +142,10 @@ pub fn design_model(
     let correction = ((aspect_ratio - 3.2).powf(1.0 / ((aspect_ratio - 4.0) * 0.13 + 7.0))
         + 2.0 * tail_aspect_ratio.log10())
         / 5.287;
-    let tail_area = (neutral_point - 0.25 * chord) * area_dm2 / (tail_arm_dm * 100.0 * correction);
+    let horizontal_area =
+        (neutral_point - 0.25 * chord) * area_dm2 / (tail_arm_dm * 100.0 * correction);
+    let dihedral = TailDihedral::of(variant)?;
+    let tail_area = horizontal_area / dihedral.horizontal_share();
     let tail_wingspan = (tail_aspect_ratio * tail_area).sqrt() * 100.0;
     let tail_chord = tail_area / tail_wingspan * MM2_PER_DM2;
     let mass_g = wing_loading.0 * area_dm2;
@@ -144,6 +153,9 @@ pub fn design_model(
     // Perseke p. 125, with the factor 1.4 instead of 2.57.
     let vertical_tail_area = (area_dm2 / 100.0 * wingspan_m)
         / (35.5 * (1.4 / wingspan_m).cbrt() * tail_arm_dm / 1000.0 * 2.0);
+
+    let v_tail_areas = dihedral.areas(variant, tail_area);
+    let built_vertical_area = v_tail_areas.map_or(vertical_tail_area, |areas| areas.vertical_dm2.0);
 
     let center_of_pressure = center_of_pressure + leading_edge;
     let performance = performance::calculate(&performance::Flight {
@@ -177,14 +189,18 @@ pub fn design_model(
             wingspan_mm: Millimeters(tail_wingspan),
             mean_chord_mm: Millimeters(tail_chord),
             // Thies p. 78.
-            horizontal_tail_volume_coefficient: tail_arm_dm * tail_area / area_dm2 / chord * 100.0,
-            fai_wing_loading_g_per_dm2: GramsPerSquareDecimeter(mass_g / (area_dm2 + tail_area)),
+            horizontal_tail_volume_coefficient: tail_arm_dm * horizontal_area / area_dm2 / chord
+                * 100.0,
+            fai_wing_loading_g_per_dm2: GramsPerSquareDecimeter(
+                mass_g / (area_dm2 + tail_area * dihedral.cos()),
+            ),
         },
+        v_tail_areas,
         vertical_tail_area_dm2: SquareDecimeters(vertical_tail_area),
         // Thies p. 91.
         thies_yaw_stability_factor: area_dm2 * wingspan
             / 200.0
-            / (tail_arm_dm * vertical_tail_area),
+            / (tail_arm_dm * built_vertical_area),
         performance,
     })
 }

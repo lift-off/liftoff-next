@@ -35,6 +35,7 @@ pub struct PerformancePoint {
     pub drag_coefficient: f64,
     pub glide_ratio: f64,
     pub sink_rate_m_per_s: MetersPerSecond,
+    /// In the plane of symmetry, also for a V-tail.
     pub decalage_degrees: Degrees,
     /// Behind the leading edge of the wing root.
     pub center_of_pressure_mm: Millimeters,
@@ -63,6 +64,7 @@ pub(crate) struct Flight<'a> {
     pub mass_g: f64,
     pub tail_arm_dm: f64,
     pub tail_chord: f64,
+    /// With the real area of the tail.
     pub tail_area_ratio: f64,
     pub recommended_static_margin_percent: f64,
 }
