@@ -45,4 +45,5 @@ The specs mark each point as decided, proposed or open. Do not treat a proposal 
 ## Commits and pull requests
 
 - Short titles and descriptions in plain language: what changes and why.
+- Author and committer of every commit is `Marc Dürst <marc@marcduerst.com>`, also for commits by agents and from the cloud. Check `git config user.name` and `git config user.email` before the first commit, and set them for this repository if they differ.
 - No HTML, no "Co-Authored-By", no links to agent sessions.
