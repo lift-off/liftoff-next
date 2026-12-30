@@ -28,7 +28,7 @@ All commands and options: [English](help/en/command-line.md), [German](help/de/c
 | [`src/core`](src/core) | Core: the calculation, without user interface and files |
 | [`src/desktop`](src/desktop) | App for macOS, Windows and Linux |
 | [`src/ios`](src/ios) | App for iPhone and iPad |
-| `src/android` | App for Android, planned. There is no code yet |
+| [`src/android`](src/android) | App for Android phones and tablets, not released yet |
 | [`src/cli`](src/cli) | Command line for models and airfoils, and the server for assistants (MCP) |
 | [`src/shared/airfoil-analysis`](src/shared/airfoil-analysis) | Computes airfoil polars |
 | [`src/shared/adapters`](src/shared/adapters) | File formats and airfoil library |
@@ -52,6 +52,22 @@ npm start --prefix src/desktop
 ## Start the iOS app from the source
 
 It needs a Mac with Xcode 27, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.13 or newer. Open `src/ios/Liftoff.xcodeproj` and run the scheme Liftoff in a simulator. The first build takes a few minutes, because it also builds the Rust code. For a real device, choose your own team under Signing & Capabilities.
+
+## Start the Android app from the source
+
+It needs [Android Studio](https://developer.android.com/studio) with the platform 37 and the NDK 30.0.16248370, Java 21, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.13 or newer.
+
+```sh
+rustup target add aarch64-linux-android x86_64-linux-android
+```
+
+Open `src/android` in Android Studio and run `app` in an emulator, or build it on the command line:
+
+```sh
+cd src/android && ./gradlew :app:assembleDebug
+```
+
+`./gradlew :app:testDebugUnitTest` runs the tests. They need the Rust code for the computer first: `cargo build --release -p liftoff-mobile`.
 
 No experienced model builder has checked all results yet. Compare them with a proven model before you build.
 

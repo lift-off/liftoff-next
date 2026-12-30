@@ -2,7 +2,7 @@
 
 Liftoff is design software for model gliders. This repository holds the rewrite. The old Delphi version is in [lift-off/liftoff](https://github.com/lift-off/liftoff).
 
-The desktop app is a public beta since version 0.9.0. The app for iPhone and iPad is a public beta on TestFlight. The app for Android does not exist yet. Marc Dürst leads the project, and only he publishes a release.
+The desktop app is a public beta since version 0.9.0. The app for iPhone and iPad is a public beta on TestFlight. The app for Android exists in the source, but is not released. Marc Dürst leads the project, and only he publishes a release.
 
 ## Read first
 

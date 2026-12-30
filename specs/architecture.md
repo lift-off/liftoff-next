@@ -1,8 +1,8 @@
 # Architecture
 
-> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die App für iPhone und iPad gibt es als Beta über TestFlight. Die App für Android gibt es noch nicht.
+> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die App für iPhone und iPad gibt es als Beta über TestFlight. Eine erste App für Handys und Tablets mit Android lässt sich bauen, ist aber noch nicht veröffentlicht.
 
-Status: 30 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The app for iPhone and iPad is a beta on TestFlight. The app for Android does not exist yet.
+Status: 30 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The app for iPhone and iPad is a beta on TestFlight. A first app for Android exists in the source, but is not released.
 
 ## Decisions
 
@@ -59,12 +59,12 @@ Decided on 30 December 2026: all source code is in `src`, and the core and each 
 | `src/core` | Domain model, calculation, use cases |
 | `src/desktop` | User interface for the desktop |
 | `src/ios` | App for iPhone and iPad |
-| `src/android` | Planned, there is no code yet |
+| `src/android` | App for Android phones and tablets |
 | `src/cli` | Command line, and the MCP server for assistants |
 | `src/shared/airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
 | `src/shared/adapters` | File formats, airfoil library, export |
 | `src/shared/use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
-| `src/shared/mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) |
+| `src/shared/mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) and [Android app](#android-app) |
 | `skills` | Skill that tells assistants how to design a model, ships inside the desktop app |
 | `help` | Help texts in German and English |
 | `data/airfoils` | Airfoil library, each source in its own folder with a README about its rights |
@@ -330,22 +330,23 @@ Proposed, and in use:
 
 - The storage is a plain folder with one file per model and the folder `Liftoff airfoils`. The system or the app of the provider copies the files between the devices. Liftoff has no network code for it.
 - **iPhone and iPad.** The user chooses iCloud Drive, only this device, or another folder. With iCloud Drive, the models are in the container `iCloud.ch.idev.liftoff.mobile`, which the user sees as the folder "Liftoff".
+- **Android.** The user chooses only this device or another folder. On the device, the models are in the private folder of the app, and a `DocumentsProvider` shows them in the app "Files" as "Liftoff". Another folder comes from the file dialog of the system, and the app keeps the permission for it.
 - **Mac.** The desktop app is not in the App Store and has no container of its own. "Share Storage" sets its folders for models and own airfoils to `~/Library/Mobile Documents/iCloud~ch~idev~liftoff~mobile/Documents`. The button is only there if this folder exists.
-- **Changes from other devices.** The iOS app watches the folder. The desktop app looks when its window comes to the front and every 15 seconds. It takes over a changed model only if there are no unsaved changes. Otherwise it asks before it overwrites, as before.
-- **Conflicts.** If two devices changed the same model, iCloud reports it, and the iOS app keeps each version as a model of its own. Other providers make a second file themselves.
+- **Changes from other devices.** The iOS app watches the folder. The Android app looks when it comes to the front and before it saves. The desktop app looks when its window comes to the front and every 15 seconds. It takes over a changed model only if there are no unsaved changes. Otherwise it asks before it overwrites, as before.
+- **Conflicts.** If two devices changed the same model, iCloud reports it, and the iOS app keeps each version as a model of its own. The Android app compares the content before it saves and keeps the other version as a model of its own. Other providers make a second file themselves.
 - A file that is only in the cloud appears in the list, and the app asks the system for it.
 
 Open:
 
 - The sync itself is not tested on real devices yet: iCloud between iPhone, iPad and Mac, and conflicts.
 - Some storage apps do not let other apps choose a folder. Then they are gray in the selection of iOS. Check Google Drive, OneDrive and Dropbox on a real device.
-- On Android, Google Drive may need its own adapter. Check this on a real device.
+- On Android, check on a real device which storage apps offer a folder. An app such as Google Drive that offers only files may need its own adapter.
 
 ## iOS app
 
 Proposed, and in use in `src/ios`. It needs iOS 18.
 
-- **Bindings.** The crate `mobile` is the only one that knows UniFFI. `src/shared/mobile/src/remote.rs` mirrors the types of `use-cases` and `adapters`, and the compiler reports every difference. The same crate can serve Android. A section is called `WingSection` in Swift, because SwiftUI has its own `Section`.
+- **Bindings.** The crate `mobile` is the only one that knows UniFFI. `src/shared/mobile/src/remote.rs` mirrors the types of `use-cases` and `adapters`, and the compiler reports every difference. The same crate serves Android. A section is called `WingSection` in Swift, because SwiftUI has its own `Section`.
 - **State.** The app holds the inputs of a model as plain Swift values. `OpenModel` keeps the file as it was read, with polars and unknown fields, and never changes. Each change calls `calculate` in the background, with the whole variant in and all results out.
 - **Suggestions.** A missing input stays missing in the variant. The app shows the suggested value from the result. So a suggestion can never reach a file.
 - **Models.** Decided: the app has its own first screen with a list of drawn models, not the file browser of iOS. `ModelFolder` does all file access, coordinated with other devices. `OpenFile` holds a `UIDocument`, which saves by itself. The name of a model follows the name of its file. "Open…" opens a file from any other place and leaves it there.
@@ -379,6 +380,29 @@ Proposed, and in use in `src/ios`. It needs iOS 18.
 | `uniffi` | Writes the Swift and Kotlin interface to the Rust code. Decided. License MPL-2.0 |
 
 Swift packages: none.
+
+## Android app
+
+Proposed, and in use in `src/android`. It needs Android 8, API level 26. The code is in Kotlin with Jetpack Compose. It has the same features and the same look as the iOS app, and everything in [iOS app](#ios-app) holds here too, except for these points:
+
+- **Bindings.** UniFFI writes the Kotlin interface from the same crate `mobile`. `src/android/uniffi.toml` sets the package. JNA connects it with the Rust library.
+- **Dependencies.** Jetpack Compose with Material 3 and `activity-compose` for the user interface, JNA for the bindings. JUnit and `org.json` only for tests. Nothing else.
+- **Versions.** Compose stays at the newest version that builds with the installed platform. Compose 1.13 needs Android 37.1.
+- **Texts.** `build-assets.mjs` makes `texts.json` from the string catalog of the iOS app. `src/android/texts.json` has only the texts that iOS does not have. A test finds missing and unused ones.
+- **Shared pages and help.** The same script builds the pages with `src/ios/build-pages.mjs`. `src/android/Web` and `src/android/Help` have only the parts that differ. The pages load from the app itself under `https://liftoff.invalid`, and the app has no permission for the internet.
+- **Files.** `Node` hides whether a folder is on the disk or comes from the file dialog of the system. Rust reads own airfoils only from a real folder, so `AirfoilMirror` keeps a copy of those in a chosen folder.
+- **Old Liftoff.** The app copies the chosen folder first, because Rust needs real files. If the storage is a chosen folder, the models take a way over a folder of the app.
+- **Other apps.** A model that another app gives to Liftoff is copied into the storage, because such an app often allows only reading. "Open…" changes the file where it is.
+- **Print.** The system prints the page. "Share PDF" writes the same pages without the dialog. This needs a class in the package `android.print`, because Android has no open interface for it. If it fails, the app opens the dialog, which can save a PDF too.
+- **Navigation.** A phone has the four tabs of the iPhone, a tablet the sidebar of the desktop app. The width of the window decides, not the device, so it also works beside another app.
+- **Back.** The back gesture closes a sheet first and then the model.
+- **Build.** Gradle runs `build-core.sh` and `build-assets.mjs`. The result is in the `build` folder, never in Git. The library is for `arm64-v8a` and `x86_64` and supports memory pages of 16 KB. 32-bit devices are left out.
+
+What the iOS app has and the Android app does not:
+
+- **Real size.** The model in the room needs ARCore and a viewer, which would be a new dependency. Open: do we want it?
+- **Trash.** Android has none for files of an app. "Undo" stays for 10 seconds.
+- **iCloud Drive.**
 
 ## Polar calculation
 

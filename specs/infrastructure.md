@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die App für iPhone und iPad gibt es als Beta über TestFlight. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
 
-Status: 30 December 2026. The desktop app is public since version 0.9.0, and the website is online. The app for iPhone and iPad is a public beta on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). The app for Android does not exist yet.
+Status: 30 December 2026. The desktop app is public since version 0.9.0, and the website is online. The app for iPhone and iPad is a public beta on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). A first app for Android can be built from the source, but is not released.
 
 ## Decided
 
@@ -37,7 +37,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 - The Linux packages are built on Ubuntu 22.04, because they need at least the system libraries of the build.
 - Without a paid certificate, Windows shows a warning at the first start.
 - Builds in GitHub Actions are free, because the repository is public.
-- The iOS app is built and tested on the Mac of the maintainer. CI checks only its Rust code.
+- The apps for iOS and Android are built and tested on the Mac of the maintainer. CI checks only their Rust code.
 - Google Play asks new private accounts for a test with 12 testers over 14 days. Check the current rule before the release.
 
 ### Beta
@@ -47,7 +47,7 @@ Decided: the desktop app is public as a beta. Proposed is how:
 - Every version below 1.0 is a beta. It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
 - On GitHub it is a normal release with "Beta" in the title, not a pre-release. GitHub leaves pre-releases out of `releases/latest`, where the app and the website look.
 - The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
-- Decided: feedback comes as GitHub issues, with forms in German and English in `.github/ISSUE_TEMPLATE`. The menu Help opens them and fills in the version and the system. In the iOS app they are in the menus "…". Mail is the way for people without an account.
+- Decided: feedback comes as GitHub issues, with forms in German and English in `.github/ISSUE_TEMPLATE`. The menu Help opens them and fills in the version and the system. In the iOS app they are in the menus "…", in the Android app in the menus "⋮". Mail is the way for people without an account.
 - The setup is not signed. The release text explains the warning of Windows. The next step is to apply for a free certificate at the [SignPath Foundation](https://signpath.org/terms). It asks for an open source license for all components, and the rights to the old airfoils are unclear.
 
 ### TestFlight
@@ -62,6 +62,15 @@ Proposed. The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.id
 - The skill `/deploy-testflight` in `.claude/skills/deploy-testflight` leads through all steps in Claude Code. External testers and the public link need an extra yes from Marc.
 - The texts for testers and for the review are in `docs/testflight`.
 - `src/ios/Liftoff/PrivacyInfo.xcprivacy` tells Apple that the app collects nothing and why it reads settings and file dates. A new system interface can need a new entry.
+
+### Google Play
+
+Proposed. Nothing is uploaded yet.
+
+- The application id is `ch.idev.liftoff.mobile`, as on iOS. It cannot change after the first upload.
+- `./gradlew :app:bundleRelease` in `src/android` builds the app bundle. It is not signed. The upload key does not exist yet.
+- `appVersion` in `src/android/app/build.gradle.kts` is the version of the app. The version code follows from it, so every upload needs a new version.
+- The app collects nothing and has no permission for the internet. The form for data safety in the Play Console needs this answer.
 
 ### Steps of a release
 
@@ -158,5 +167,6 @@ Signing keys and store credentials belong in GitHub secrets or in the keychain o
 
 - May the airfoils of the old Liftoff ship in an app of the App Store? Their rights are unclear.
 - Proposed: the iOS app has the bundle identifier `ch.idev.liftoff.mobile`. It cannot change after the first release. The same holds for its iCloud container `iCloud.ch.idev.liftoff.mobile`, which must exist in the developer account before a build for real devices. iOS reads changes to the container settings in `Info.plist` only with a higher build number.
-- How do we test on a real Android device?
+- How do we test on a real Android device? So far, the app ran only in emulators for a phone and a tablet with Android 17.
+- Does Marc agree with the application id `ch.idev.liftoff.mobile` for Android?
 - When does the update check of the old Liftoff point to the new version?
