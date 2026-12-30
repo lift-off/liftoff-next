@@ -14,6 +14,12 @@ Report bugs, wrong results, wishes and questions as an [issue](https://github.co
 
 Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Command line and assistants
+
+The desktop app contains the program `liftoff` for the terminal. It creates, checks and calculates models, writes plans and compares airfoils. It also connects assistants such as Claude with Liftoff (MCP).
+
+All commands and options: [English](help/en/command-line.md), [German](help/de/command-line.md)
+
 ## What is here
 
 | Folder | Content |
@@ -23,7 +29,7 @@ Do you want to help, with or without code? See [CONTRIBUTING.md](CONTRIBUTING.md
 | [`airfoil-analysis`](airfoil-analysis) | Computes airfoil polars |
 | [`adapters`](adapters) | File formats and airfoil library |
 | [`use-cases`](use-cases) | What the apps and the command line share |
-| [`cli`](cli) | Command line for models and airfoils, and the server for assistants (MCP). See the [help](help/en/command-line.md) |
+| [`cli`](cli) | Command line for models and airfoils, and the server for assistants (MCP) |
 | [`mobile`](mobile) | Connects the Rust code with the apps on phones and tablets |
 | [`apps/desktop`](apps/desktop) | Desktop app |
 | [`apps/ios`](apps/ios) | App for iPhone and iPad, not released yet |
