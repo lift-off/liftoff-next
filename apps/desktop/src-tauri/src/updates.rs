@@ -108,15 +108,17 @@ impl From<Error> for UpdateProblem {
 /// folder that the program is in.
 pub fn is_installed() -> bool {
     if cfg!(target_os = "macos") {
-        std::env::current_exe().is_ok_and(|program| is_in_app_bundle(&program))
+        std::env::current_exe().is_ok_and(|program| app_bundle(&program).is_some())
     } else {
         tauri::utils::platform::bundle_type().is_some()
     }
 }
 
-fn is_in_app_bundle(program: &Path) -> bool {
-    let folder = program.parent();
-    folder.is_some_and(|folder| folder.ends_with("Contents/MacOS"))
+fn app_bundle(program: &Path) -> Option<&Path> {
+    let folder = program
+        .parent()
+        .filter(|folder| folder.ends_with("Contents/MacOS"))?;
+    folder.ancestors().nth(2)
 }
 
 /// Asks GitHub for a newer version. `None` if there is none.
@@ -178,8 +180,28 @@ pub fn install(app: &AppHandle) -> Result<(), UpdateProblem> {
     let found = found_update(app)?;
     let package = found.package.ok_or_else(no_update)?;
     found.update.install(package.as_slice())?;
-    app.request_restart();
+    restart(app);
     Ok(())
+}
+
+fn restart(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    if open_in_front().is_ok_and(|status| status.success()) {
+        app.exit(0);
+        return;
+    }
+    app.request_restart();
+}
+
+/// Tauri restarts an app on macOS with `open -g`, which leaves its window behind all others.
+#[cfg(target_os = "macos")]
+fn open_in_front() -> std::io::Result<std::process::ExitStatus> {
+    let program = std::env::current_exe()?;
+    let bundle = app_bundle(&program).ok_or(std::io::ErrorKind::NotFound)?;
+    std::process::Command::new("/usr/bin/open")
+        .arg("-n")
+        .arg(bundle)
+        .status()
 }
 
 fn found_update(app: &AppHandle) -> Result<Found, UpdateProblem> {
@@ -209,12 +231,16 @@ mod tests {
 
     #[test]
     fn a_build_folder_is_not_an_installed_app() {
-        assert!(is_in_app_bundle(Path::new(
-            "/Applications/Liftoff.app/Contents/MacOS/liftoff-desktop"
-        )));
-        assert!(!is_in_app_bundle(Path::new(
-            "/liftoff-next/target/release/liftoff-desktop"
-        )));
+        assert_eq!(
+            app_bundle(Path::new(
+                "/Applications/Liftoff.app/Contents/MacOS/liftoff-desktop"
+            )),
+            Some(Path::new("/Applications/Liftoff.app"))
+        );
+        assert_eq!(
+            app_bundle(Path::new("/liftoff-next/target/release/liftoff-desktop")),
+            None
+        );
     }
 
     #[test]
