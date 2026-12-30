@@ -3,6 +3,8 @@
 use std::error::Error;
 use std::fmt;
 
+use crate::help::{self, CommandOption};
+
 /// The command line makes no sense, so the usage helps.
 #[derive(Debug)]
 pub struct UsageError(pub String);
@@ -14,21 +16,6 @@ impl fmt::Display for UsageError {
 }
 
 impl Error for UsageError {}
-
-/// Options with a value, such as `--variant Light`.
-const WITH_VALUE: [&str; 10] = [
-    "--airfoils",
-    "--forced-transition-lower",
-    "--forced-transition-upper",
-    "--format",
-    "--language",
-    "--mode",
-    "--ncrit",
-    "--reynolds",
-    "--sheeting-mm",
-    "--variant",
-];
-const FLAGS: [&str; 2] = ["--json", "--overwrite"];
 
 #[derive(Debug, Default)]
 pub struct Arguments {
@@ -45,14 +32,17 @@ impl Arguments {
         while let Some(argument) = arguments.next() {
             if argument == "--" {
                 result.words.extend(arguments.by_ref());
-            } else if WITH_VALUE.contains(&&*argument) {
-                let value = arguments.next();
-                let value = value.ok_or_else(|| UsageError(format!("{argument} needs a value")))?;
-                result.values.push((argument, value));
-            } else if FLAGS.contains(&&*argument) {
-                result.flags.push(argument);
             } else if argument.starts_with("--") {
-                return Err(UsageError(format!("Unknown option {argument}")));
+                match help::find_option(&argument) {
+                    None => return Err(UsageError(format!("Unknown option {argument}"))),
+                    Some(option) if option.value.is_empty() => result.flags.push(argument),
+                    Some(_) => {
+                        let value = arguments.next();
+                        let value =
+                            value.ok_or_else(|| UsageError(format!("{argument} needs a value")))?;
+                        result.values.push((argument, value));
+                    }
+                }
             } else {
                 result.words.push(argument);
             }
@@ -61,10 +51,10 @@ impl Arguments {
     }
 
     /// Fails if the command does not know one of the given options.
-    pub fn allow(&self, options: &[&str]) -> Result<(), UsageError> {
+    pub fn allow(&self, options: &[CommandOption]) -> Result<(), UsageError> {
         let given = self.values.iter().map(|(name, _)| name).chain(&self.flags);
         for name in given {
-            if !options.contains(&&**name) {
+            if !options.iter().any(|option| option.name == name) {
                 return Err(UsageError(format!("This command has no option {name}")));
             }
         }
@@ -107,6 +97,6 @@ mod tests {
     fn wrong_options_are_errors() {
         assert!(parse("--jsn").is_err());
         assert!(parse("--variant").is_err());
-        assert!(parse("--json").unwrap().allow(&["--mode"]).is_err());
+        assert!(parse("--json").unwrap().allow(&[]).is_err());
     }
 }

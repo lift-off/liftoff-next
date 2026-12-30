@@ -27,13 +27,39 @@ Instead of Model.liftoff you can also give an old .mdl file.
 | `liftoff models plan Model.liftoff Plan.pdf` | writes the plan in full size, with the ending .dxf for CAD |
 | `liftoff airfoils search MH32` | finds airfoils |
 | `liftoff airfoils analyze "MH 32" Own.dat` | calculates airfoils in the wind tunnel and compares them |
-| `liftoff --help` | shows all commands and options |
+| `liftoff airfoils import Source Target` | brings over all airfoils (.airfoil, .koo and .dat) from the folder Source as .liftoff files into the folder Target |
+| `liftoff mcp` | starts the server for assistants, the assistant does that by itself |
+| `liftoff --help` | shows all commands |
+| `liftoff models plan --help` | explains a command with its options, this works for each one |
+| `liftoff --version` | shows the version |
 
-- With `--json` the result comes in a form that other programs can read.
-- For the wind tunnel, choose the Reynolds numbers with `--reynolds 100000,200000`, how calm the air is with `--ncrit`, and a turbulator on the upper side with `--forced-transition-upper 0.6`, so at 60 % of the chord. See [Wind tunnel](airfoils.md#wind-tunnel).
-- If a model has several variants, choose one for the plan with `--variant` and its name.
-- The program finds your own airfoils in the model itself. Give more with `--airfoils` and the folder.
-- An existing file stays as it is, unless you add `--overwrite`.
+<a id="options"></a>
+## Options
+
+For almost all commands:
+
+- `--json` gives the result in a form that other programs can read. `airfoils import` and `mcp` do not have it.
+- `--overwrite` replaces an existing file, otherwise it stays as it is. This is for `models create`, `import` and `plan`.
+- `--airfoils Folder` also uses the airfoils in this folder, and can be repeated. The program finds your own airfoils in the model by itself. `airfoils import` does not have this option.
+
+For `models calculate`:
+
+- `--variant Name` calculates only this variant. The number works too instead of the name.
+- `--mode classic` calculates the classic way, `--mode modern` the new way. Otherwise the [calculation mode](calculation.md#mode) of the model counts.
+
+For `models plan`:
+
+- `--variant Name` chooses the variant. Needed if the model has several.
+- `--format sheets` writes A4 sheets to glue together, `page` one large page, `airfoilTemplates` airfoil templates and `dxf` a file for CAD. Otherwise the ending decides: .pdf gives one large page, .dxf a file for CAD.
+- `--sheeting-mm 1.5` makes the airfoils smaller by the thickness of the sheeting, 0 to 20 mm.
+- `--language de` writes the texts in the plan in German, otherwise they are in English.
+
+For `airfoils analyze`, see also [Wind tunnel](airfoils.md#wind-tunnel):
+
+- `--reynolds 100000,200000` sets the Reynolds numbers. Otherwise they are 100000, 200000 and 400000.
+- `--ncrit 7` tells how calm the air is, from 0 to 20. Otherwise it is 9, less means more turbulence.
+- `--forced-transition-upper 0.6` puts a turbulator on the upper side, here at 60 % of the chord.
+- `--forced-transition-lower 0.6` puts it on the lower side.
 
 <a id="assistants"></a>
 ## Work on models with an assistant

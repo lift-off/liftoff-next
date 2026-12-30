@@ -1,5 +1,6 @@
 mod airfoils;
 mod arguments;
+mod help;
 mod library;
 mod mcp;
 mod models;
@@ -16,29 +17,6 @@ use serde::Serialize;
 use crate::airfoils::Conditions;
 use crate::arguments::{Arguments, UsageError};
 use crate::models::{Model, PlanOptions, Result, choice};
-
-const USAGE: &str = "\
-Usage:
-  liftoff models create <name> <new .liftoff file>
-  liftoff models import <old .mdl file> <new .liftoff file>
-  liftoff models check <model>
-  liftoff models calculate <model> [--variant <name>] [--mode modern|classic]
-  liftoff models plan <model> <new .pdf or .dxf file> [--variant <name>]
-      [--format page|sheets|airfoilTemplates|dxf] [--sheeting-mm <0 to 20>] [--language de|en]
-  liftoff airfoils search <text> [<folder>...]
-  liftoff airfoils analyze <name or .dat, .koo or .airfoil file>... [--reynolds <number>,...]
-      [--ncrit <0 to 20>] [--forced-transition-upper <0 to 1>] [--forced-transition-lower <0 to 1>]
-  liftoff airfoils import <folder with .airfoil or .dat files> <folder for the airfoils>
-  liftoff mcp
-  liftoff --version
-
-A model is a .liftoff file or an old .mdl file.
-
-Options:
-  --json               The result as JSON
-  --overwrite          Replaces a file that exists already
-  --airfoils <folder>  Also uses the airfoils in this folder. Can be repeated
-  --variant <name>     The name of a variant or its number, starting at 1";
 
 /// A command that ran, but whose answer is no.
 struct Answer {
@@ -57,7 +35,7 @@ impl From<String> for Answer {
 
 fn main() -> ExitCode {
     let given: Vec<String> = std::env::args().skip(1).collect();
-    match run(given) {
+    match run(&given) {
         Ok(answer) => match io::stdout().write_all(answer.text.as_bytes()) {
             // The reader, such as `head`, has seen enough.
             Err(error) if error.kind() != ErrorKind::BrokenPipe => {
@@ -68,7 +46,7 @@ fn main() -> ExitCode {
             _ => ExitCode::FAILURE,
         },
         Err(error) if error.is::<UsageError>() => {
-            eprintln!("{error}\n\n{USAGE}");
+            eprint!("{error}\n\n{}", help::text(&given));
             ExitCode::from(2)
         }
         Err(error) => {
@@ -78,35 +56,34 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(given: Vec<String>) -> Result<Answer> {
-    if let [only] = &given[..] {
-        match only.as_str() {
-            "--version" => return Ok(format!("liftoff {}\n", env!("CARGO_PKG_VERSION")).into()),
-            "--help" | "-h" | "help" => return Ok(format!("{USAGE}\n").into()),
-            _ => {}
-        }
+fn run(given: &[String]) -> Result<Answer> {
+    if given == ["--version"] {
+        return Ok(format!("liftoff {}\n", env!("CARGO_PKG_VERSION")).into());
     }
-    let arguments = Arguments::parse(given)?;
+    if help::is_wanted(given) {
+        return Ok(help::text(given).into());
+    }
+    let arguments = Arguments::parse(given.iter().cloned())?;
     let words: Vec<&str> = arguments.words.iter().map(String::as_str).collect();
-    let allow = |options: &[&str]| arguments.allow(options);
+    let command = help::find(&words);
+    if let Some(command) = command {
+        arguments.allow(command.options)?;
+    }
     let is_json = arguments.has("--json");
     let overwrite = arguments.has("--overwrite");
     let library = || open_library(&arguments);
 
     match words[..] {
         ["models", "create", name, path] => {
-            allow(&["--json", "--overwrite", "--airfoils"])?;
             let library = library()?;
             save(Model::new(name), path, &library, overwrite, is_json)
         }
         ["models", "import", old, path] => {
-            allow(&["--json", "--overwrite", "--airfoils"])?;
             let library = library()?;
             let model = Model::read(Path::new(old), &library)?;
             save(model, path, &library, overwrite, is_json)
         }
         ["models", "check", path] => {
-            allow(&["--json", "--airfoils"])?;
             let library = library()?;
             let check = Model::read(Path::new(path), &library)?.check(&library);
             Ok(Answer {
@@ -115,7 +92,6 @@ fn run(given: Vec<String>) -> Result<Answer> {
             })
         }
         ["models", "calculate", path] => {
-            allow(&["--json", "--airfoils", "--variant", "--mode"])?;
             let mode = arguments
                 .value("--mode")
                 .map(option("--mode"))
@@ -126,15 +102,6 @@ fn run(given: Vec<String>) -> Result<Answer> {
             Ok(output(is_json, &result, text::calculation)?.into())
         }
         ["models", "plan", path, target] => {
-            allow(&[
-                "--json",
-                "--overwrite",
-                "--airfoils",
-                "--variant",
-                "--format",
-                "--sheeting-mm",
-                "--language",
-            ])?;
             let options = plan_options(&arguments)?;
             let library = library()?;
             let model = Model::read(Path::new(path), &library)?;
@@ -143,11 +110,9 @@ fn run(given: Vec<String>) -> Result<Answer> {
             Ok(output(is_json, &saved, |saved| format!("Saved {}\n", saved.path))?.into())
         }
         ["airfoils", "import", source, folder] => {
-            allow(&[])?;
             airfoils::import(Path::new(source), Path::new(folder))
         }
         ["airfoils", "search", text, ref folders @ ..] => {
-            allow(&["--json", "--airfoils"])?;
             let library = if folders.is_empty() {
                 library()?
             } else {
@@ -161,14 +126,6 @@ fn run(given: Vec<String>) -> Result<Answer> {
             Ok(output(is_json, &found, |found| airfoils::list(found))?.into())
         }
         ["airfoils", "analyze", ref names @ ..] if !names.is_empty() => {
-            allow(&[
-                "--json",
-                "--airfoils",
-                "--reynolds",
-                "--ncrit",
-                "--forced-transition-upper",
-                "--forced-transition-lower",
-            ])?;
             let conditions = conditions(&arguments)?;
             let library = library()?;
             let airfoils = names
@@ -178,7 +135,6 @@ fn run(given: Vec<String>) -> Result<Answer> {
             Ok(output(is_json, &analysis, text::analysis)?.into())
         }
         ["mcp"] => {
-            allow(&["--airfoils"])?;
             // An own folder can be missing for a while, for example in a cloud.
             let (own, missing): (Vec<_>, Vec<_>) =
                 own_folders(&arguments).partition(|folder| folder.is_dir());
@@ -189,7 +145,11 @@ fn run(given: Vec<String>) -> Result<Answer> {
             Ok(String::new().into())
         }
         [] => Err(UsageError("A command is missing".to_owned()).into()),
-        _ => Err(UsageError(format!("Unknown command: {}", words.join(" "))).into()),
+        _ => Err(UsageError(match command {
+            Some(command) => format!("{} needs other inputs", command.name),
+            None => format!("Unknown command: {}", words.join(" ")),
+        })
+        .into()),
     }
 }
 

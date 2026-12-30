@@ -163,6 +163,18 @@ fn a_wrong_command_shows_the_usage() {
 }
 
 #[test]
+fn a_command_explains_its_options() {
+    let output = run(&["models", "plan", "--help"]);
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    assert!(help.contains("--sheeting-mm") && !help.contains("--reynolds"));
+    let wrong = run(&["models", "plan", "a.liftoff", "a.pdf", "--mode", "modern"]);
+    assert_eq!(wrong.status.code(), Some(2));
+    let error = String::from_utf8(wrong.stderr).unwrap();
+    assert!(error.contains("has no option --mode") && error.contains("--sheeting-mm"));
+}
+
+#[test]
 fn an_assistant_with_the_handshake_designs_and_saves_a_model() {
     let folder = TestFolder::new();
     let path = folder.file("Glider.liftoff");

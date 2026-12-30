@@ -27,13 +27,39 @@ Das Programm spricht Englisch. Statt Modell.liftoff kannst du auch eine alte .md
 | `liftoff models plan Modell.liftoff Plan.pdf --language de` | schreibt den Bauplan in Originalgrösse, mit der Endung .dxf für CAD |
 | `liftoff airfoils search MH32` | sucht Profile |
 | `liftoff airfoils analyze "MH 32" Eigenes.dat` | rechnet Profile im Windkanal und vergleicht sie |
-| `liftoff --help` | zeigt alle Befehle und Optionen |
+| `liftoff airfoils import Quelle Ziel` | übernimmt alle Profile (.airfoil, .koo und .dat) aus dem Ordner Quelle als .liftoff-Dateien in den Ordner Ziel |
+| `liftoff mcp` | startet den Server für Assistenten, das macht der Assistent selbst |
+| `liftoff --help` | zeigt alle Befehle |
+| `liftoff models plan --help` | erklärt einen Befehl mit seinen Optionen, das geht bei jedem |
+| `liftoff --version` | zeigt die Version |
 
-- Mit `--json` kommt das Ergebnis in einer Form, die andere Programme lesen können.
-- Im Windkanal wählst du die Re-Zahlen mit `--reynolds 100000,200000`, die Ruhe der Luft mit `--ncrit` und einen Turbulator auf der Oberseite mit `--forced-transition-upper 0.6`, also bei 60 % der Tiefe. Siehe [Windkanal](airfoils.md#wind-tunnel).
-- Hat ein Modell mehrere Varianten, wählst du für den Bauplan eine mit `--variant` und ihrem Namen.
-- Eigene Profile findet das Programm im Modell selbst. Weitere gibst du mit `--airfoils` und dem Ordner an.
-- Eine vorhandene Datei bleibt, wie sie ist, ausser du gibst `--overwrite` an.
+<a id="options"></a>
+## Optionen
+
+Bei fast allen Befehlen:
+
+- `--json` gibt das Ergebnis so aus, dass andere Programme es lesen können. Das geht nicht bei `airfoils import` und `mcp`.
+- `--overwrite` ersetzt eine vorhandene Datei, sonst bleibt sie, wie sie ist. Das gilt für `models create`, `import` und `plan`.
+- `--airfoils Ordner` benutzt auch die Profile in diesem Ordner, mehrmals möglich. Eigene Profile im Modell findet das Programm selbst. Bei `airfoils import` gibt es die Option nicht.
+
+Bei `models calculate`:
+
+- `--variant Name` rechnet nur diese Variante. Statt des Namens geht auch die Nummer.
+- `--mode classic` rechnet klassisch, `--mode modern` neu. Sonst gilt der [Rechenmodus](calculation.md#mode) des Modells.
+
+Bei `models plan`:
+
+- `--variant Name` wählt die Variante. Nötig, wenn das Modell mehrere hat.
+- `--format sheets` schreibt A4-Blätter zum Zusammenkleben, `page` eine grosse Seite, `airfoilTemplates` Profilschablonen und `dxf` eine Datei für CAD. Sonst entscheidet die Endung: .pdf gibt eine grosse Seite, .dxf eine Datei für CAD.
+- `--sheeting-mm 1.5` macht die Profile um die Dicke der Beplankung kleiner, 0 bis 20 mm.
+- `--language de` schreibt die Texte im Bauplan auf Deutsch, sonst sind sie auf Englisch.
+
+Bei `airfoils analyze`, siehe auch [Windkanal](airfoils.md#wind-tunnel):
+
+- `--reynolds 100000,200000` bestimmt die Re-Zahlen. Sonst sind es 100000, 200000 und 400000.
+- `--ncrit 7` sagt, wie ruhig die Luft ist, von 0 bis 20. Sonst gilt 9, weniger heisst unruhiger.
+- `--forced-transition-upper 0.6` setzt einen Turbulator auf die Oberseite, hier bei 60 % der Tiefe.
+- `--forced-transition-lower 0.6` setzt ihn auf die Unterseite.
 
 <a id="assistants"></a>
 ## Mit einem Assistenten an Modellen arbeiten

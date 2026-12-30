@@ -278,6 +278,7 @@ Decided: the command line ships inside the desktop app, and `liftoff mcp` makes 
 - `liftoff models` creates, imports, checks and calculates models and writes the plan. `liftoff airfoils` searches, imports and analyzes airfoils. `--json` gives every result as JSON, except for the import of airfoils.
 - An existing file is replaced only with `--overwrite`.
 - Text and errors are in English. Only the plan has a language.
+- Each command explains itself with `--help`. `cli/src/help.rs` lists the commands and options once, for the help and for checking the input. The documentation is the help page `command-line.md`, which the README links. A test fails if a command or option is missing there.
 - It finds the shipped airfoils next to itself, like the app. `--airfoils` adds folders. It does not read the settings of the app, so it does not know the folder for own airfoils.
 - The wind tunnel gives more than in the app: moment, transition, and other conditions such as Ncrit and a turbulator. The polars in a file always have the usual conditions.
 - An assistant can design an airfoil and use it in a model. The airfoil is only in that model, not in the library.
