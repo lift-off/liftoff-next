@@ -108,9 +108,10 @@ class Tour {
     }
 
     companion object {
-        val steps: List<Step> by lazy {
+        /** In the present language. */
+        val steps: List<Step> get() {
             fun button(page: ModelPage) = TourTarget.Button(page)
-            listOf(
+            return listOf(
                 Step(ModelPage.DESIGN, button(ModelPage.DESIGN), t("This is the design"), t("It is the first step for every model. You only set the rough sizes, Liftoff suggests the rest. Then you refine everything on the other pages.")),
                 Step(ModelPage.DESIGN, TourTarget.Name, t("Give your model a name"), t("Tap the name to change it. You can do this at any time.")),
                 Step(ModelPage.DESIGN, TourTarget.Wingspan, t("Change the wingspan"), t("For example, type 3000 and tap “Done”. The model grows with it.")),

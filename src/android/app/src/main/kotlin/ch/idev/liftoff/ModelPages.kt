@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -125,7 +127,8 @@ fun ModelPages(model: ModelEditor, tour: Tour, close: () -> Unit, rename: (Strin
                     Column {
                         PhoneBar(model, page, close, rename, tour::start)
                         PagePicker(page) { page = it }
-                        Pages(model, page, Modifier.weight(1f)) { page = it }
+                        val aboveBar = if (isTyping) Modifier else Modifier.consumeWindowInsets(WindowInsets.navigationBars)
+                        Pages(model, page, Modifier.weight(1f).then(aboveBar)) { page = it }
                         // The keyboard needs the room.
                         if (!isTyping) {
                             Edge(Modifier.fillMaxWidth().height(1.dp))

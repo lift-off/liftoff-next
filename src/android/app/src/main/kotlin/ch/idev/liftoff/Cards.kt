@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,7 +61,7 @@ import androidx.compose.ui.unit.dp
 fun Cards(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val editor = remember { NumberEditor() }
     CompositionLocalProvider(LocalNumberEditor provides editor) {
-        Column(modifier.background(palette.page).imePadding()) {
+        Column(modifier.background(palette.page).imePadding(), Arrangement.SpaceBetween) {
             Column(
                 Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -335,7 +336,7 @@ fun DrawingAndValues(drawing: @Composable (Modifier) -> Unit, values: @Composabl
             Row(Modifier.fillMaxSize()) {
                 drawing(Modifier.weight(1f))
                 VerticalLine()
-                values(target.width(minOf(380.dp, this@BoxWithConstraints.maxWidth / 2)))
+                values(target.fillMaxHeight().width(minOf(380.dp, this@BoxWithConstraints.maxWidth / 2)))
             }
         } else {
             // Typing must not make the drawing smaller.

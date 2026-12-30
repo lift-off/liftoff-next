@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,7 +71,7 @@ fun ComparisonPage(model: ModelEditor) {
         if (results == null) {
             CircularProgressIndicator()
         } else {
-            WebPageView(WebPage.COMPARISON, PageContent(model.inputs.name, model.mode, results = results), Modifier.fillMaxSize()) {
+            WebPageView(WebPage.COMPARISON, PageContent(model.inputs.name, model.mode, results = results), Modifier.fillMaxSize().navigationBarsPadding()) {
                 if (it == "editVariants") model.sheet = ModelEditor.Sheet.DETAILS
             }
         }
@@ -129,7 +130,7 @@ fun ReportsPage(model: ModelEditor) {
             }
         }
         Separator()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp)) {
             WideButton(t("Share PDF"), Modifier.weight(1f), isEnabled = results != null) { page.view?.let { scope.launch { sharePdf(it) } } }
             WideButton(t("Print"), Modifier.weight(1f), isEnabled = results != null) { page.view?.print(context, name) }
             WideButton(t("Full Size…"), Modifier.weight(1f)) { isPlanShown = true }
@@ -242,7 +243,7 @@ fun AirfoilsPage(modifier: Modifier, model: ModelEditor? = null, place: AirfoilP
     }
 
     val content = PageContent(modelName = model?.inputs?.name.orEmpty(), results = place?.json ?: "null")
-    WebPageView(WebPage.AIRFOILS, content, modifier.background(palette.row).navigationBarsPadding(), onQuestion = ::answer) { message ->
+    WebPageView(WebPage.AIRFOILS, content, modifier.background(palette.row).navigationBarsPadding().imePadding(), onQuestion = ::answer) { message ->
         val value = message.substringAfter(':')
         when (message.substringBefore(':')) {
             "help" -> helpSubject = value

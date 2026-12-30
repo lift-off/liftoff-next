@@ -199,7 +199,7 @@ fun BarButton(icon: ImageVector, name: String, isEnabled: Boolean = true, onClic
 }
 
 /** Without the airfoils, which stay at the bottom. */
-private val sidebarSections = listOf(
+val sidebarSections = listOf(
     PageArea.DRAFT to listOf(ModelPage.DESIGN, ModelPage.FORM),
     PageArea.FLIGHT to listOf(ModelPage.BALANCE, ModelPage.PERFORMANCE, ModelPage.TEST_FLIGHT),
     PageArea.BUILDING to listOf(ModelPage.SPAR, ModelPage.WING_JOINER),
@@ -318,7 +318,7 @@ private fun SidebarButton(name: String, icon: ImageVector, isSelected: Boolean, 
             .clip(controlShape)
             .background(light(if (isSelected) 0.2f else 0f))
             .selectable(isSelected, role = Role.Tab, onClick = onClick)
-            .heightIn(min = 44.dp)
+            .heightIn(min = 40.dp)
             .padding(horizontal = 8.dp),
         Arrangement.spacedBy(10.dp),
         Alignment.CenterVertically,

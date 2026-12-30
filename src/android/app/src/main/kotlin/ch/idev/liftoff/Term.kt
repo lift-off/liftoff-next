@@ -45,8 +45,9 @@ enum class Term(private val key: String) {
     SHEAR_WEB_THICKNESS("shearWebThickness"), BENDING_MOMENT("bendingMoment"), SHEAR_FORCE("shearForce"), CORE_SHEAR_CAPACITY("coreShearCapacity"),
     JOINER("joiner"), SHEETING("sheeting");
 
-    val label: String get() = t("term.$key")
-    val explanation: String get() = t("term.$key.explanation")
+    val nameKey: String get() = "term.$key"
+    val label: String get() = t(nameKey)
+    val explanation: String get() = t("$nameKey.explanation")
 }
 
 /** The name of a value. A tap explains it. */

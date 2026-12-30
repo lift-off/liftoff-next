@@ -37,7 +37,7 @@ data class DiskNode(val file: File) : Node {
     override val key: String get() = file.path
     override val name: String get() = file.name
     override val isFolder: Boolean get() = file.isDirectory
-    override val changed: Long get() = file.lastModified()
+    override val changed: Long = file.lastModified()
     override val parent: Node? get() = file.parentFile?.let(::DiskNode)
 
     override fun children(): List<Node> = file.listFiles().orEmpty().map(::DiskNode)
