@@ -22,7 +22,8 @@ pub use airfoil::{Airfoil, AirfoilFile, AirfoilFormat, Polar};
 pub use error::{ReadError, WriteError};
 pub use model::{
     CalculationMode, Design, HorizontalTail, JoinerShape, LegacyValues, ModelFile, ModelFormat,
-    NeutralPointRange, PanelBreak, Section, Spar, SparConstruction, Variant, Wing, WingJoiner,
+    NeutralPointRange, PanelBreak, RovingCut, Section, Spar, SparBuild, SparConstruction, Variant,
+    Wing, WingJoiner,
 };
 pub use validation::ValidationError;
 

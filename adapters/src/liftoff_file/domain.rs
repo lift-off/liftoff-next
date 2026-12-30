@@ -66,6 +66,7 @@ impl Variant {
             neutral_point: None,
             spar: None,
             wing_joiner: None,
+            spar_build: None,
             legacy: None,
             unknown: UnknownFields::new(),
         };

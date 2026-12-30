@@ -67,6 +67,9 @@ pub struct Variant {
     pub spar: Option<Spar>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wing_joiner: Option<WingJoiner>,
+    /// `None` means: the user has not started to build the spar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spar_build: Option<SparBuild>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub legacy: Option<LegacyValues>,
     #[serde(flatten)]
@@ -179,6 +182,35 @@ pub struct WingJoiner {
     pub shape: Option<JoinerShape>,
     #[serde(flatten)]
     pub unknown: UnknownFields,
+}
+
+/// What the user has already built of a carbon spar. The lengths are those of the laid rovings,
+/// in the order of laying.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SparBuild {
+    /// The rovings per cap as the user last saw them, to notice a later change of the model.
+    #[serde(default)]
+    pub confirmed_cuts: Vec<RovingCut>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub left_upper_laid_mm: Vec<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub left_lower_laid_mm: Vec<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub right_upper_laid_mm: Vec<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub right_lower_laid_mm: Vec<f64>,
+    #[serde(flatten)]
+    pub unknown: UnknownFields,
+}
+
+/// Rovings with the same length in one spar cap.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RovingCut {
+    /// From the center line.
+    pub length_mm: f64,
+    pub count: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

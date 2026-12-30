@@ -155,6 +155,7 @@ fn import_variant(
             }),
             ..WingJoiner::default()
         }),
+        spar_build: None,
         legacy,
         name,
         unknown: UnknownFields::new(),

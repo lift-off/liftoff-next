@@ -269,9 +269,12 @@ impl Documents {
         &mut self,
         id: DocumentId,
         name: &str,
-        variants: Vec<Variant>,
+        mut variants: Vec<Variant>,
         folder: &Path,
     ) -> Result<OpenModel, FileProblem> {
+        for variant in &mut variants {
+            variant.spar_build = None;
+        }
         let document = self.open.get(&id).ok_or(FileProblem::Inaccessible)?;
         let copy = copy_of(&document.file);
         fs::create_dir_all(folder)?;

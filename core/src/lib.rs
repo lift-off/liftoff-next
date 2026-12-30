@@ -13,6 +13,7 @@ pub mod neutral_point;
 pub mod performance;
 mod planform;
 pub mod spar;
+pub mod spar_build;
 pub mod suggestion;
 pub mod test_flight;
 pub mod units;
