@@ -390,6 +390,26 @@ section {
   overflow: hidden;
 }
 
+.feature.v-tail {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  grid-column: 1 / -1;
+  gap: 0 40px;
+  align-items: center;
+  padding-block: 0;
+}
+
+.v-tail .picture {
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  height: 260px;
+}
+
+.v-tail .picture img {
+  max-width: 100%;
+  height: auto;
+}
+
 .feature.plan {
   width: auto;
   margin: 0;
@@ -1142,6 +1162,10 @@ footer p {
 }
 
 @media (max-width: 960px) {
+  .features {
+    grid-auto-flow: dense;
+  }
+
   .feature,
   .feature.wide,
   .feature.half {
@@ -1150,6 +1174,16 @@ footer p {
 
   .feature.airfoil {
     grid-column: 1 / -1;
+  }
+
+  .feature.v-tail {
+    grid-template-columns: 1fr;
+    grid-column: 1 / -1;
+    padding-bottom: 28px;
+  }
+
+  .v-tail .picture {
+    height: auto;
   }
 
   .plan .picture,
@@ -1212,6 +1246,11 @@ footer p {
 
   .feature:not(.half) .picture {
     height: 170px;
+  }
+
+  .feature.v-tail:not(.half) .picture {
+    grid-template-columns: 1fr;
+    height: auto;
   }
 
   .flight-controls,
