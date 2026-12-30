@@ -20,7 +20,7 @@ Rechts kannst du alle Masse auch eintippen.
 - Ist die Zeichnung vergrössert, verschiebst du sie, indem du an einer leeren Stelle ziehst.
 - «3D» zeigt das ganze Modell. Ziehen dreht es, mit der Umschalttaste verschiebst du es. Ein Doppelklick stellt die Ansicht zurück.
 
-Rumpf, Seitenleitwerk und V-Form des Flügels sind in der Zeichnung angenommen. Die Rechnung braucht sie nicht.
+Rumpf, Seitenleitwerk und V-Form des Flügels sind in der Zeichnung angenommen. Die Rechnung braucht sie nicht. Ein [V-Leitwerk](shape.md#v-tail) steht im eingegebenen Winkel und ersetzt das Seitenleitwerk.
 
 <a id="sections"></a>
 ## Schnitte

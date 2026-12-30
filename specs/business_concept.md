@@ -44,7 +44,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 | Models | Create, open, save, delete, describe, sample models, import, export, send by mail | Share sheet |
 | Variants | Create, copy values, describe, delete, compare | |
 | Design | Center of gravity, tail, stability, performance per lift coefficient, suggested values | Results update while you type |
-| Wing geometry | Any number of panels for wing and horizontal tail | Edit the shape in the drawing |
+| Wing geometry | Any number of panels for wing and horizontal tail | Edit the shape in the drawing, V-tail with real size and opening angle |
 | Neutral point | Perseke, Althaus and Schenk methods, three levels for the center of gravity | Shown in the drawing |
 | Test flight | | The open model flies from the side, without steering. Try out center of gravity, decalage and weight before building |
 | Spar and joiner | Carbon or pine, roving list, round and rectangular joiners | |

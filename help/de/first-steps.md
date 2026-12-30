@@ -19,7 +19,7 @@ Im Menü «Hilfe» startest du den «Rundgang». Er führt mit kurzen Hinweisen 
 1. Klicke unter «Modelle» auf «Neues Modell», oder [übernimm ein altes Modell](files.md#old-models).
 2. Trage in der [Auslegung](quick-design.md) Spannweite, Gewicht und Profil ein. Den Rest schlägt Liftoff vor.
 3. Verfeinere die [Form](shape.md): Tiefen, Knicke und Pfeilung.
-4. Passe bei Bedarf das [Höhenleitwerk](shape.md#tail) an.
+4. Passe bei Bedarf das [Höhenleitwerk](shape.md#tail) an, oder wähle ein [V-Leitwerk](shape.md#v-tail).
 5. Lies den [Schwerpunkt](center-of-gravity.md) ab und wähle die Stufe «Sicher» für den Erstflug.
 6. Lege den [Holm](spar.md) und die [Steckung](wing-joiner.md) aus.
 7. Drucke die [Berichte](reports.md) für die Werkstatt.

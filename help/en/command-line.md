@@ -23,7 +23,7 @@ Instead of Model.liftoff you can also give an old .mdl file.
 | `liftoff models create Name Model.liftoff` | makes a new model |
 | `liftoff models import Old.mdl Model.liftoff` | brings over a model from the old Liftoff |
 | `liftoff models check Model.liftoff` | reports missing airfoils and incomplete data |
-| `liftoff models calculate Model.liftoff` | calculates center of gravity, performance, spar and wing joiner |
+| `liftoff models calculate Model.liftoff` | calculates center of gravity, performance, spar and wing joiner, also with a [V-tail](shape.md#v-tail) |
 | `liftoff models plan Model.liftoff Plan.pdf` | writes the plan in full size, with the ending .dxf for CAD |
 | `liftoff airfoils search MH32` | finds airfoils |
 | `liftoff airfoils analyze "MH 32" Own.dat` | calculates airfoils in the wind tunnel and compares them |
@@ -64,7 +64,7 @@ For `airfoils analyze`, see also [Wind tunnel](airfoils.md#wind-tunnel):
 <a id="assistants"></a>
 ## Work on models with an assistant
 
-Claude and other assistants that support MCP can use Liftoff as a tool. For example, you describe a model in words, and the assistant creates it, lets Liftoff calculate and saves the file. Then you open it in the app. It can also compare airfoils in the wind tunnel, design an airfoil and use it in the model.
+Claude and other assistants that support MCP can use Liftoff as a tool. For example, you describe a model in words, and the assistant creates it, lets Liftoff calculate and saves the file. Then you open it in the app. It can also compare airfoils in the wind tunnel, design an airfoil and use it in the model. It can also design a [V-tail](shape.md#v-tail), if you name the opening angle or let it suggest one.
 
 This is how you connect an assistant:
 

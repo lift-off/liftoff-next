@@ -72,5 +72,6 @@ But the three levels lie ahead of the center of pressure. To keep the nose up, t
 
 - The fuselage is missing in the balance. It makes a model a bit less stable than calculated here.
 - After a stall, the flight is only a rough calculation.
+- For a [V-tail](shape.md#v-tail), only the part that works as a horizontal tail counts for the balance. This calculation is not yet confirmed with real models.
 - There are no turns, gusts, control surfaces or building errors.
 - How the weight is spread in the model is assumed. This changes how fast it pitches.

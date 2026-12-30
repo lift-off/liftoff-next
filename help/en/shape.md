@@ -20,7 +20,7 @@ You can also type all dimensions on the right.
 - When the drawing is enlarged, drag an empty place to move it.
 - "3D" shows the whole model. Drag to turn it, hold Shift to move it. A double-click resets the view.
 
-Fuselage, vertical tail and dihedral of the wing are assumed in the drawing. The calculation does not use them.
+Fuselage, vertical tail and dihedral of the wing are assumed in the drawing. The calculation does not use them. A [V-tail](shape.md#v-tail) stands at the angle you enter and replaces the vertical tail.
 
 <a id="sections"></a>
 ## Sections

@@ -72,5 +72,6 @@ Die drei Stufen liegen aber vor dem Druckpunkt. Damit die Nase nicht sinkt, muss
 
 - Der Rumpf fehlt beim Gleichgewicht. Er macht ein Modell etwas weniger stabil, als hier gerechnet.
 - Nach einem Strömungsabriss ist der Flug nur noch grob gerechnet.
+- Beim [V-Leitwerk](shape.md#v-tail) zählt fürs Gleichgewicht nur der Teil, der als Höhenleitwerk wirkt. Diese Rechnung ist noch nicht an echten Modellen bestätigt.
 - Kurven, Böen, Ruder und Baufehler gibt es nicht.
 - Wie sich das Gewicht im Modell verteilt, ist angenommen. Das ändert, wie schnell es nickt.

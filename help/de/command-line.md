@@ -23,7 +23,7 @@ Das Programm spricht Englisch. Statt Modell.liftoff kannst du auch eine alte .md
 | `liftoff models create Name Modell.liftoff` | legt ein neues Modell an |
 | `liftoff models import Alt.mdl Modell.liftoff` | übernimmt ein Modell aus dem alten Liftoff |
 | `liftoff models check Modell.liftoff` | meldet fehlende Profile und unvollständige Angaben |
-| `liftoff models calculate Modell.liftoff` | berechnet Schwerpunkt, Leistung, Holm und Flächenverbinder |
+| `liftoff models calculate Modell.liftoff` | berechnet Schwerpunkt, Leistung, Holm und Flächenverbinder, auch mit [V-Leitwerk](shape.md#v-tail) |
 | `liftoff models plan Modell.liftoff Plan.pdf --language de` | schreibt den Bauplan in Originalgrösse, mit der Endung .dxf für CAD |
 | `liftoff airfoils search MH32` | sucht Profile |
 | `liftoff airfoils analyze "MH 32" Eigenes.dat` | rechnet Profile im Windkanal und vergleicht sie |
@@ -64,7 +64,7 @@ Bei `airfoils analyze`, siehe auch [Windkanal](airfoils.md#wind-tunnel):
 <a id="assistants"></a>
 ## Mit einem Assistenten an Modellen arbeiten
 
-Claude und andere Assistenten, die MCP unterstützen, können Liftoff als Werkzeug benutzen. Du beschreibst dann zum Beispiel ein Modell in Worten, und der Assistent legt es an, lässt Liftoff rechnen und sichert die Datei. Danach öffnest du sie in der App. Er kann auch Profile im Windkanal vergleichen, ein eigenes Profil entwerfen und es im Modell verwenden.
+Claude und andere Assistenten, die MCP unterstützen, können Liftoff als Werkzeug benutzen. Du beschreibst dann zum Beispiel ein Modell in Worten, und der Assistent legt es an, lässt Liftoff rechnen und sichert die Datei. Danach öffnest du sie in der App. Er kann auch Profile im Windkanal vergleichen, ein eigenes Profil entwerfen und es im Modell verwenden. Auch ein [V-Leitwerk](shape.md#v-tail) kann er auslegen, wenn du den Öffnungswinkel nennst oder ihn vorschlagen lässt.
 
 So verbindest du einen Assistenten:
 

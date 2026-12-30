@@ -19,7 +19,7 @@ In the menu "Help", "Tour" leads you through all pages of a model with short hin
 1. Click "New model" under "Models", or [import an old model](files.md#old-models).
 2. Enter wingspan, weight and airfoil in the [quick design](quick-design.md). Liftoff suggests the rest.
 3. Refine the [shape](shape.md): chords, panel breaks and sweep.
-4. Adjust the [horizontal tail](shape.md#tail) if needed.
+4. Adjust the [horizontal tail](shape.md#tail) if needed, or choose a [V-tail](shape.md#v-tail).
 5. Read the [center of gravity](center-of-gravity.md) and choose the level "Safe" for the first flight.
 6. Design the [spar](spar.md) and the [joiner](wing-joiner.md).
 7. Print the [reports](reports.md) for the workshop.
