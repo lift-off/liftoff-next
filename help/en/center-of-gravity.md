@@ -55,7 +55,7 @@ Decalage is the angle between wing and tail. With the right decalage, the model 
 
 Center of gravity and decalage belong together. If you move the center of gravity, you have to adjust the decalage too.
 
-For a [V-tail](shape.md#v-tail), the decalage is measured in the vertical, parallel to the axis of the fuselage. If you measure at a right angle to the slanted half, the angle is smaller: 82 % of it at an opening angle of 110°.
+For a [V-tail](shape.md#v-tail), the decalage is measured in the vertical, parallel to the axis of the fuselage. If you measure at a right angle to the slanted half, the angle is smaller: 79 % of it at an opening angle of 105°.
 
 The [test flight](test-flight.md) shows what happens if they do not fit. It often gives a slightly [larger decalage](test-flight.md#decalage) than here.
 

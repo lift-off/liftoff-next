@@ -133,7 +133,7 @@ const MAX_POSITION_MM = 5000;
 const CHORD_RANGE: Range = [10, 1000];
 const SWEEP_RANGE: Range = [-1000, 1000];
 const TAIL_DISTANCE_RANGE: Range = [0, 5000];
-const USUAL_OPENING_ANGLE = 110;
+const USUAL_OPENING_ANGLE = 105;
 
 interface Input {
   /** Without one, the value belongs to the variant itself. */

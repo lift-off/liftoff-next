@@ -65,10 +65,10 @@ Ein grösseres Leitwerk oder ein grösserer Abstand schiebt den [Neutralpunkt](c
 
 Wähle beim Leitwerk «V-Leitwerk», wenn zwei schräge Hälften Höhen- und Seitenleitwerk ersetzen. Dazu gehören zwei Angaben:
 
-- **Öffnungswinkel:** der Winkel zwischen den beiden Hälften, von hinten gesehen. Liftoff beginnt mit 110°.
+- **Öffnungswinkel:** der Winkel zwischen den beiden Hälften, von hinten gesehen. Liftoff beginnt mit 105°.
 - **Masse der Hälften:** Miss Abstand und Tiefe entlang der schrägen Hälfte, so wie du sie baust. Liftoff braucht die wahre Grösse und nicht die Grösse von oben gesehen.
 
-Ein Teil der Fläche wirkt als Höhenleitwerk, der Rest als Seitenleitwerk. Bei 110° sind es rund zwei Drittel und ein Drittel. Liftoff zeigt beide Teile und daneben das empfohlene Seitenleitwerk. Ist der Teil fürs Seitenleitwerk kleiner als die Empfehlung, hilft ein kleinerer Winkel oder mehr Fläche.
+Ein Teil der Fläche wirkt als Höhenleitwerk, der Rest als Seitenleitwerk. Bei 105° sind es knapp zwei Drittel und gut ein Drittel. Liftoff zeigt beide Teile und daneben das empfohlene Seitenleitwerk. Ist der Teil fürs Seitenleitwerk kleiner als die Empfehlung, hilft ein kleinerer Winkel oder mehr Fläche.
 
 Beim Wechsel behält ein eigenes Leitwerk seine Masse. Soll Liftoff die Grösse neu bestimmen, wähle in der Auslegung «Leitwerk wieder vorschlagen lassen».
 

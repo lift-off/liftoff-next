@@ -51,7 +51,7 @@ struct VariantTests {
     @Test func aVTailKeepsTheSizeOfTheTail() {
         var variant = sample
         variant.tailKind = .v
-        #expect(variant.vTailOpeningAngleDegrees == 110)
+        #expect(variant.vTailOpeningAngleDegrees == 105)
         #expect(variant.horizontalTail == sample.horizontalTail)
         variant.vTailOpeningAngleDegrees = 100
         variant.tailKind = .v

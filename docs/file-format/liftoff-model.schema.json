@@ -114,7 +114,7 @@
                   "type": "number",
                   "minimum": 60,
                   "maximum": 180,
-                  "description": "Between the two halves, seen from behind. 110 is usual."
+                  "description": "Between the two halves, seen from behind. 105 is usual."
                 },
                 "distanceFromWingMm": {
                   "type": "number",

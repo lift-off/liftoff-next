@@ -360,7 +360,7 @@ test("a new name has to be saved, an empty one is ignored", () => {
 
 test("switching to a V-tail keeps the size, and switching back leaves no trace", () => {
   const vTail = withTailKind(variant, "v");
-  assert.equal(vTail.vTailOpeningAngleDegrees, 110);
+  assert.equal(vTail.vTailOpeningAngleDegrees, 105);
   assert.deepEqual(vTail.horizontalTail, variant.horizontalTail);
   const opened = withGeneralField(vTail, "vTailOpeningAngleDegrees", 120);
   assert.equal(opened.vTailOpeningAngleDegrees, 120);
@@ -380,7 +380,7 @@ test("a V-tail rises and replaces the vertical tail", () => {
   const [flat, raised] = [variant, withTailKind(variant, "v")].map((v) => solidOf(v).parts);
   assert.equal(raised!.length, flat!.length - 1);
   const corners = raised![4]!.flatMap((face) => face.corners);
-  const angle = (35 * Math.PI) / 180;
+  const angle = (37.5 * Math.PI) / 180;
   assert.ok(Math.abs(Math.max(...corners.map(([right]) => right)) - 280 * Math.cos(angle)) < 10);
   assert.ok(Math.max(...corners.map(([, , up]) => up)) > 280 * Math.sin(angle));
 });

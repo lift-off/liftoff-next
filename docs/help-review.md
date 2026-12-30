@@ -102,12 +102,13 @@ Offen seit dem 30. Dezember 2026. Die Fragen gehen an alle, die ein Modell mit V
 |---|---|---|
 | 120° | 75 % | 25 % |
 | 110° | 67 % | 33 % |
+| 105° | 63 % | 37 % |
 | 100° | 59 % | 41 % |
 | 90° | 50 % | 50 % |
 
-- **Frage 25:** Stimmen Schwerpunkt und EWD bei einem gut eingeflogenen Modell mit V-Leitwerk? Gib das Modell in Liftoff ein und vergleiche.
+- **Frage 25:** Stimmen Schwerpunkt und EWD bei einem gut eingeflogenen Modell mit V-Leitwerk? Gib das Modell in Liftoff ein und vergleiche. Ein geflogenes Modell zum Prüfen ist angekündigt.
 - **Frage 26:** Wie messt ihr die EWD beim V-Leitwerk? Liftoff meint den Winkel senkrecht gemessen, parallel zur Achse des Rumpfs, und nicht rechtwinklig zur schrägen Hälfte.
-- **Frage 27:** Ist 110° ein guter Anfang, und welche Winkel sind üblich? Liftoff erlaubt 60° bis 170° und warnt unter 100°.
+- **Frage 27:** Ist 105° ein guter Anfang, und welche Winkel sind üblich? Liftoff erlaubt 60° bis 170° und warnt unter 100°. Antwort eines erfahrenen Konstrukteurs vom 30. Dezember 2026: Er beginnt mit 105° und landet beim Optimieren meistens in diesem Bereich, je nachdem, ob Längs- oder Seitenstabilität wichtiger ist. Liftoff beginnt darum mit 105° statt 110°. Weitere Antworten sind willkommen.
 - **Frage 28:** Meint ihr mit der Fläche eines V-Leitwerks auch die wahre Fläche beider Hälften, oder die Fläche von oben gesehen?
 - **Frage 29:** Liftoff vergleicht den Teil, der als Seitenleitwerk wirkt, mit der Empfehlung für ein normales Seitenleitwerk. Reicht dieser Anteil in der Praxis, oder braucht ein V-Leitwerk mehr?
 - **Frage 30:** Liftoff zählt den Widerstand der ganzen wahren Fläche, und das Seitenleitwerk hat in der Schätzung für den Rumpf keinen eigenen Posten. Steckt es dort schon drin? Dann ist der Widerstand beim V-Leitwerk etwas zu hoch angesetzt.

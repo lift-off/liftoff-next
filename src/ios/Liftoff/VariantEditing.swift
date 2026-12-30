@@ -51,7 +51,7 @@ enum Usual {
     static let highestLiftCoefficient = 0.8
     static let sparLiftCoefficient = 1.0
     static let sparSpeedMPerS = 40.0
-    static let openingAngleDegrees = 110.0
+    static let openingAngleDegrees = 105.0
 }
 
 extension Variant {

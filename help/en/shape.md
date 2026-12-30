@@ -65,10 +65,10 @@ A larger tail or a larger distance moves the [neutral point](center-of-gravity.m
 
 Choose "V-tail" if two slanted halves replace the horizontal and the vertical tail. It needs two things:
 
-- **Opening angle:** the angle between the two halves, seen from behind. Liftoff starts with 110°.
+- **Opening angle:** the angle between the two halves, seen from behind. Liftoff starts with 105°.
 - **Size of the halves:** Measure position and chord along the slanted half, just as you build it. Liftoff needs the real size, not the size seen from above.
 
-One part of the area works as a horizontal tail, the rest as a vertical tail. At 110° these are about two thirds and one third. Liftoff shows both parts, and beside them the recommended vertical tail. If the part for the vertical tail is smaller than recommended, a smaller angle or more area helps.
+One part of the area works as a horizontal tail, the rest as a vertical tail. At 105° these are a little less than two thirds and a little more than one third. Liftoff shows both parts, and beside them the recommended vertical tail. If the part for the vertical tail is smaller than recommended, a smaller angle or more area helps.
 
 When you switch, a tail of your own keeps its size. To let Liftoff find the size again, choose "Suggest the tail again" in the quick design.
 

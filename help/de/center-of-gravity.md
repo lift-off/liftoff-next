@@ -55,7 +55,7 @@ Die Einstellwinkeldifferenz ist der Winkel zwischen Flügel und Leitwerk. Mit de
 
 Schwerpunkt und EWD gehören zusammen. Wer den Schwerpunkt verschiebt, muss auch die EWD anpassen.
 
-Beim [V-Leitwerk](shape.md#v-tail) gilt die EWD senkrecht gemessen, parallel zur Achse des Rumpfs. Misst du rechtwinklig zur schrägen Hälfte, ist der Winkel kleiner: bei 110° Öffnungswinkel sind es 82 % davon.
+Beim [V-Leitwerk](shape.md#v-tail) gilt die EWD senkrecht gemessen, parallel zur Achse des Rumpfs. Misst du rechtwinklig zur schrägen Hälfte, ist der Winkel kleiner: bei 105° Öffnungswinkel sind es 79 % davon.
 
 Im [Probeflug](test-flight.md) siehst du, was passiert, wenn sie nicht zusammenpassen. Dort steht oft eine etwas [grössere EWD](test-flight.md#decalage) als hier.
 
