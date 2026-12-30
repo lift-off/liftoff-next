@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Not the storage: a new device has no access to the folder of the old one. -->
+<full-backup-content>
+    <include domain="file" path="Models" />
+    <include domain="sharedpref" path="settings.xml" />
+</full-backup-content>

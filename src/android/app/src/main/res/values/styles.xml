@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The blue of a blueprint until the first screen is there. -->
+    <style name="Theme.Liftoff" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rail</item>
+        <item name="android:colorBackground">@color/rail</item>
+    </style>
+    <color name="rail">#0B3C90</color>
+</resources>

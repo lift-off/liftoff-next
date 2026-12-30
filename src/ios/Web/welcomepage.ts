@@ -7,13 +7,7 @@ import { texts } from "../../desktop/ui/texts.ts";
 import { Welcome } from "../../desktop/ui/welcome.ts";
 import { formatFor, onShow, tellApp } from "./page.ts";
 import type { Options, Results } from "./page.ts";
-import { touchTexts } from "./touchtexts.ts";
-
-/** As the app Files names the folder of the app. */
-const FOLDER = {
-  de: (device: string) => `«Dateien», Auf meinem ${device}, Liftoff`,
-  en: (device: string) => `“Files”, On My ${device}, Liftoff`,
-};
+import { modelFolder, touchTexts } from "./touchtexts.ts";
 
 let options: Options | undefined;
 let welcome: Welcome | undefined;
@@ -71,7 +65,6 @@ onShow((shown, _, results) => {
   // Later only the colors change.
   if (welcome) return;
   welcome = newWelcome(results);
-  const device = navigator.userAgent.includes("iPad") ? "iPad" : "iPhone";
-  welcome.update(language, { calculationMode, modelTarget: FOLDER[language](device) });
+  welcome.update(language, { calculationMode, modelTarget: modelFolder(language) });
   welcome.open(shown.subject === "import");
 });

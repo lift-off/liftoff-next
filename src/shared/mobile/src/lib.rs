@@ -1,5 +1,5 @@
-//! Liftoff for the apps on phones and tablets. UniFFI turns this crate into Swift code, and later
-//! into Kotlin code.
+//! Liftoff for the apps on phones and tablets. UniFFI turns this crate into Swift and
+//! Kotlin code.
 //!
 //! An app keeps the inputs of a model as plain values. Every call takes them and returns results,
 //! so that undo and saving are simple for the app.

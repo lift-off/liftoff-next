@@ -1,0 +1,4 @@
+{
+  "extends": "../../ios/Web/tsconfig.json",
+  "include": ["."]
+}

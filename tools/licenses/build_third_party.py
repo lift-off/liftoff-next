@@ -16,6 +16,14 @@ APPS = [
     ("liftoff-desktop", ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"],
      ROOT / "src/desktop/src-tauri/THIRD-PARTY.txt"),
     ("liftoff-mobile", ["aarch64-apple-ios"], ROOT / "src/ios/Liftoff/THIRD-PARTY.txt"),
+    ("liftoff-mobile", ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"],
+     ROOT / "src/android/THIRD-PARTY.txt"),
+]
+# What the Android app has besides Rust. The version is in the Gradle files.
+ANDROID_LIBRARIES = [
+    ("androidx.compose", r"compose-bom:([\d.]+)", "Apache-2.0", "https://android.googlesource.com/platform/frameworks/support"),
+    ("jna", r"jna:([\d.]+)", "Apache-2.0 OR LGPL-2.1-or-later", "https://github.com/java-native-access/jna"),
+    ("kotlin", r'plugin.compose"\) version "([\d.]+)', "Apache-2.0", "https://github.com/JetBrains/kotlin"),
 ]
 LICENSE_FILE = re.compile(r"(licen[sc]e|copying|copyright|unlicense)", re.IGNORECASE)
 RULE = "=" * 78
@@ -89,8 +97,12 @@ def write_licenses(metadata, app, platforms, target):
             if "AND" in expression or not text.startswith("Apache License"):
                 by_text[text].append(entry)
 
+    title = "Rust libraries in Liftoff"
+    if "android" in platforms[0]:
+        title = "Libraries in Liftoff"
+        under_apache = sorted(under_apache + android_libraries())
     parts = [
-        "Rust libraries in Liftoff\n\nLiftoff uses the libraries below. Their source code is available at the\n"
+        f"{title}\n\nLiftoff uses the libraries below. Their source code is available at the\n"
         "addresses given and at https://crates.io.",
         "The following libraries are used under the Apache License 2.0:\n\n" + "\n".join(under_apache)
         + "\n\n" + apache_text,
@@ -103,6 +115,11 @@ def write_licenses(metadata, app, platforms, target):
                      "other licenses are above, this is the MIT License:\n\n" + "\n".join(missing) + "\n\n" + MIT)
     target.write_text(f"\n\n{RULE}\n\n".join(parts) + "\n", encoding="utf-8")
     print(f"{app}: {len(under_apache)} under Apache, {len(by_text)} other texts, {len(notices)} notices, no text: {missing}")
+
+
+def android_libraries():
+    gradle = "".join((ROOT / "src/android" / name).read_text() for name in ("build.gradle.kts", "app/build.gradle.kts"))
+    return [f"{name} {re.search(version, gradle)[1]} ({license}), {link}" for name, version, license, link in ANDROID_LIBRARIES]
 
 
 def main():

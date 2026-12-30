@@ -39,3 +39,9 @@ export const touchAbout: Record<Language, { libraries: string }> = {
   de: { libraries: "UniFFI als Brücke zu Swift und viele Helfer" },
   en: { libraries: "UniFFI as the bridge to Swift and many helpers" },
 };
+
+/** As the app Files names the folder of the app. */
+export function modelFolder(language: Language): string {
+  const device = navigator.userAgent.includes("iPad") ? "iPad" : "iPhone";
+  return language === "de" ? `«Dateien», Auf meinem ${device}, Liftoff` : `“Files”, On My ${device}, Liftoff`;
+}

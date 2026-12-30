@@ -12,8 +12,12 @@ crate-type = ["lib", "staticlib"]
 name = "uniffi-bindgen-swift"
 required-features = ["bindgen"]
 
+[[bin]]
+name = "uniffi-bindgen"
+required-features = ["bindgen"]
+
 [features]
-# Only for the tool that writes the Swift code. The app does not contain it.
+# Only for the tools that write the Swift and the Kotlin code. The apps do not contain them.
 bindgen = ["uniffi/cli"]
 
 [dependencies]
