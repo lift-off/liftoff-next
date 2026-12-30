@@ -57,7 +57,7 @@ Classic mode cannot copy the errors that depend on memory content or on the orde
 
 ## What is implemented
 
-The calculation is in `core`. Classic mode was compared with the old code in `adapters/tests/old_liftoff.rs`:
+The calculation is in `core`. Classic mode was compared with the old code in `src/shared/adapters/tests/old_liftoff.rs`:
 
 - All dimensions are within 0.2 mm. Exceptions are the mean aerodynamic chord, the neutral point and the center of gravity per lift coefficient. They differ by up to 0.45 mm, because the old code rounds the slopes of the panels to four decimals.
 - Drag, glide ratio and sink rate are within 1.5 %. The airfoils come from `data/airfoils/old-liftoff`.
@@ -82,7 +82,7 @@ The static margin refers to the area-bisecting chord in both modes until the que
 
 ## Test flight
 
-Decided: the test flight shows the motion in the vertical plane, without steering. It is an approximation, and the app says so next to the verdict. The rest is proposed. The code is in `core/src/test_flight.rs`.
+Decided: the test flight shows the motion in the vertical plane, without steering. It is an approximation, and the app says so next to the verdict. The rest is proposed. The code is in `src/core/src/test_flight.rs`.
 
 - The equations of motion are the usual ones for a rigid model, see Etkin and Reid, *Dynamics of Flight*, chapter 4. They are solved in steps of 0.01 s.
 - Lift, drag and moment of the wing are the mean over strips of the wing with their real airfoils. The app computes a table for each airfoil with the port of NeuralFoil. Beyond the stall, the airfoil turns into a flat plate after Viterna and Corrigan.

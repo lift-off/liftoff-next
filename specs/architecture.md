@@ -42,7 +42,7 @@ An arrow means "depends on". All arrows point to the core.
 
 ## Rules
 
-- The core has no UI, no file access, no network and no clock. The build enforces this with `core/clippy.toml`, and CI checks that the core has no dependencies.
+- The core has no UI, no file access, no network and no clock. The build enforces this with `src/core/clippy.toml`, and CI checks that the core has no dependencies.
 - Structure by use case, not by technical layer: design, neutral point, spar, wing joiner, airfoils, comparison.
 - Calls into the core are few and coarse: model in, result out.
 - Calculating never changes the input. The old code did that.
@@ -52,17 +52,20 @@ An arrow means "depends on". All arrows point to the core.
 
 Proposed. One repository for everything.
 
+Decided on 30 December 2026: all source code is in `src`, and the core and each app have their own folder there. `src/shared` holds what the core must not contain and more than one app uses.
+
 | Folder | Content |
 |---|---|
-| `core` | Domain model, calculation, use cases |
-| `airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
-| `adapters` | File formats, airfoil library, export |
-| `use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
-| `mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) |
-| `cli` | Command line, and the MCP server for assistants |
+| `src/core` | Domain model, calculation, use cases |
+| `src/desktop` | User interface for the desktop |
+| `src/ios` | App for iPhone and iPad |
+| `src/android` | Planned, there is no code yet |
+| `src/cli` | Command line, and the MCP server for assistants |
+| `src/shared/airfoil-analysis` | Port of NeuralFoil. Same rules as the core, no dependencies |
+| `src/shared/adapters` | File formats, airfoil library, export |
+| `src/shared/use-cases` | What every app and the command line do with a model: results, suggestions, samples, plan, test flight. No user interface |
+| `src/shared/mobile` | Bindings for the apps on phones and tablets, see [iOS app](#ios-app) |
 | `skills` | Skill that tells assistants how to design a model, ships inside the desktop app |
-| `apps/desktop` | User interface for the desktop |
-| `apps/ios` | App for iPhone and iPad. `apps/android` comes later |
 | `help` | Help texts in German and English |
 | `data/airfoils` | Airfoil library, each source in its own folder with a README about its rights |
 | `docs` | File format, release notes, questions for a model builder |
@@ -74,18 +77,18 @@ Proposed. One repository for everything.
 Decided. Fields for the fuselage, the vertical tail and the dihedral are still open, see [business_concept.md](business_concept.md#open).
 
 - One JSON file per model with the extension `.liftoff`. It holds all variants and all airfoils it uses.
-- Inputs only, no results. A missing field means "not entered". Liftoff suggests a wing loading, a static margin, a tail arm and a horizontal tail if they are missing. The rules are in `core/src/suggestion.rs`.
+- Inputs only, no results. A missing field means "not entered". Liftoff suggests a wing loading, a static margin, a tail arm and a horizontal tail if they are missing. The rules are in `src/core/src/suggestion.rs`.
 - The unit is part of the field name. Lengths are in millimeters.
 - The wing shape is stored in one place. The old files store it twice, sometimes with different values.
 - Unknown fields are kept on save. A file with a newer format version opens read-only.
 - Users have files in this format since 0.9.0. Later versions must still read them.
 - Models and variants have a fixed `id` that stays when the file is renamed or shared.
 
-The schemas are in [docs/file-format](../docs/file-format). Reading and writing is in `adapters/src/liftoff_file`. The app keeps the file document while a model is open, because the core does not know ids, descriptions and unknown fields.
+The schemas are in [docs/file-format](../docs/file-format). Reading and writing is in `src/shared/adapters/src/liftoff_file`. The app keeps the file document while a model is open, because the core does not know ids, descriptions and unknown fields.
 
 ### Import of old files
 
-The import is in `adapters/src/legacy`. It returns notes for the user next to the model.
+The import is in `src/shared/adapters/src/legacy`. It returns notes for the user next to the model.
 
 - The `id` comes from the content of the old file. Importing the same file on two devices gives one model.
 - If the panel break in the basic data differs from the first break of the wing geometry, the geometry wins. The other value goes to `legacy` and is used only by the classic mode.
@@ -96,7 +99,7 @@ The import is in `adapters/src/legacy`. It returns notes for the user next to th
 
 ### Desktop app
 
-Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
+Proposed. The code is in `src/desktop/src-tauri/src/documents.rs`.
 
 - The name of the model is in the sidebar and can be changed there. A new model asks for it at once. The next save renames the file too, unless another file has that name.
 - An opened `.mdl` file always gives a new model without a file. The first save asks for a place. Files of the old Liftoff are only read.
@@ -119,7 +122,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 - Decided: the sidebar is always there, except on the welcome page. "Models" is at the top, the views and reports of the open model follow. Headings group them by the page areas of the phone, with the same names: Draft (Quick design, Shape), Flight (Center of gravity, Performance, Test flight), Build (Spar, Joiner), Output (Compare, Reports). So the user finds everything again on the other device. The groups do not fold. In a low window only the views scroll. The airfoils belong to no model, so they stay at the bottom, outside the groups. Without an open model they show the library, and nothing can be put into a wing.
 - Each card of the models page has a menu to rename, copy and delete the model, also with a right click. Copying saves a new file in the same folder. Renaming saves the model at once, unless it has other unsaved changes.
 - Decided: a toolbar holds only the main action of its page and the help. Rare actions are in the menu. Content opens with a click on its card.
-- "New model" starts with a few inputs from `use-cases/samples/new-model.liftoff`. Everything else is a suggestion.
+- "New model" starts with a few inputs from `src/shared/use-cases/samples/new-model.liftoff`. Everything else is a suggestion.
 - The first view of a model is the quick design. It has the few inputs of a rough design, then the results, and below them one card per next step. The cards say what is rough, decided or missing.
 - One dialog holds the descriptions of the model and its variants, and adds, copies, renames and deletes variants. Nothing changes until the user confirms. A deleted variant cannot be undone, all else can. A new variant starts like a new model.
 - Decided: a page compares the variants of a model, one column per variant, with inputs and results by topic. The user chooses the variants and can hide identical values. Two values are identical if they look the same after rounding. Breaks are compared by their order from the root. The printed comparison stays short.
@@ -140,7 +143,7 @@ Proposed. The code is in `apps/desktop/src-tauri/src/documents.rs`.
 
 ### First start and old models
 
-Decided: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `use-cases/src/old_liftoff.rs`, `welcome.ts` and `tour.ts`.
+Decided: own models and own airfoils of the old Liftoff are copied, samples and shipped airfoils are not. The rest is proposed. The code is in `src/shared/use-cases/src/old_liftoff.rs`, `welcome.ts` and `tour.ts`.
 
 - The first start shows a welcome page at once. Liftoff looks for files of the old one in the background, only while this page or the import from the menu is open. If there are any, the choice for old models says so. Leaving the page stores `isWelcomed` in the settings.
 - Only on Windows does Liftoff know where to look: `%APPDATA%\LiftOff\Models` and `STEPFOUR\airfoils` in the common program files, also in the `VirtualStore` of the user. Elsewhere the user chooses a folder with copies. It is searched three levels deep.
@@ -168,7 +171,7 @@ Proposed. The code is in `settings.rs` and `windows.rs`.
 
 ### Test flight
 
-Proposed. The calculation is in `core/src/test_flight.rs`, the view in `testflight.ts`, `trial.ts` and `crashes.ts`.
+Proposed. The calculation is in `src/core/src/test_flight.rs`, the view in `testflight.ts`, `trial.ts` and `crashes.ts`.
 
 - The view sends its settings with the open variant and gets the whole path back. The page only plays it. While one flight is calculated, only the last change waits.
 - The app computes a table of lift, drag and moment for each airfoil of the wing. This takes about 0.1 s, so the open model keeps the tables until its airfoils change. The core only reads them.
@@ -179,7 +182,7 @@ Proposed. The calculation is in `core/src/test_flight.rs`, the view in `testflig
 
 ### Reports
 
-Proposed. The code is in `apps/desktop/ui/sheets.ts`.
+Proposed. The code is in `src/desktop/ui/sheets.ts`.
 
 - There are the six reports of the old Liftoff and a plan to scale. They show the open variant, also with unsaved changes. The comparison shows all variants.
 - The preview is the printed page: A4 sheets in HTML, always in the light colors. The print dialog of the system prints them or saves a PDF, so no library for PDF is needed.
@@ -204,7 +207,7 @@ Proposed. The user checks off in the workshop which rovings already lie in a car
 
 ### Plan in full size
 
-Decided on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 sheets, as airfoil templates and as DXF. The details below are proposed. The code is in `adapters/src/full_size_plan`. The buttons are beside the report "Plan to scale".
+Decided on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 sheets, as airfoil templates and as DXF. The details below are proposed. The code is in `src/shared/adapters/src/full_size_plan`. The buttons are beside the report "Plan to scale".
 
 | File | Content |
 |---|---|
@@ -225,7 +228,7 @@ Decided on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 
 
 ### Shaded model
 
-Proposed. The code is in `apps/desktop/ui/solid.ts`.
+Proposed. The code is in `src/desktop/ui/solid.ts`.
 
 - The plan and the 3D view draw the same solid. The files have no dimensions of fuselage, vertical tail and dihedral, so these are assumed. The window and the report say so. No calculation uses them.
 - The airfoils of the solid are generic. Only the thickness of the wing is the real one.
@@ -238,7 +241,7 @@ Decided: the help is part of the app, can be opened from everywhere and is writt
 
 - Each page is a Markdown file in `help/de` and `help/en`, so the website can later use the same files. Both languages have the same pages, anchors and structure. A test checks this and every link.
 - An anchor such as `<a id="sweep"></a>` stands above its heading, because the headings differ between the languages.
-- The short text behind an i-button is in `apps/desktop/ui/texts.ts`. `TERM_HELP` in `help.ts` leads from each term to its place in the help. The compiler reports a term without help.
+- The short text behind an i-button is in `src/desktop/ui/texts.ts`. `TERM_HELP` in `help.ts` leads from each term to its place in the help. The compiler reports a term without help.
 - The app reads only the part of Markdown that the pages use. This needs no library.
 - The help is a window of its own next to the main window, so it covers neither the drawing nor the inputs. Without room on the screen it lies over the right edge, and the user can move it. It stays above the main window.
 - When the user changes the view, an open help window shows the page of the new view. Only the first steps stay, because they lead through several views.
@@ -247,7 +250,7 @@ Decided: the help is part of the app, can be opened from everywhere and is writt
 
 ### Airfoil library
 
-Proposed. The code is in `adapters/src/airfoil_library.rs`.
+Proposed. The code is in `src/shared/adapters/src/airfoil_library.rs`.
 
 - A library is one or more folders with one `.liftoff` file per airfoil: the shipped ones in `data/airfoils` and a folder of the user. If a name is in both, the airfoil of the user wins.
 - Opening reads only names and descriptions. An airfoil is loaded when it is needed.
@@ -258,7 +261,7 @@ Proposed. The code is in `adapters/src/airfoil_library.rs`.
 - A model file has its own copies of the airfoils. Saving an airfoil also changes the copy in the open model, but not the ones in other models. When an airfoil is deleted, the open models that use it keep a copy.
 - A new airfoil starts as NACA 2410. Polars that the user changed by hand no longer name the program that computed them.
 - A user can import `.dat` files (Selig or Lednicer order), `.airfoil` files, `.koo` files or a whole folder of them, for example of an old Liftoff. Only airfoils that are not in the library yet are added, nothing is replaced. They go to the folder `airfoils` in the data folder of the app, or to the one from the settings.
-- A `.koo` file brings the polars of the `.pef` or `.plr` file with the same name, like in the old Liftoff. The code is in `adapters/src/legacy/text_files.rs`. There are no original files of these formats in the repositories, so it follows the old source code only. Real files would help to test it.
+- A `.koo` file brings the polars of the `.pef` or `.plr` file with the same name, like in the old Liftoff. The code is in `src/shared/adapters/src/legacy/text_files.rs`. There are no original files of these formats in the repositories, so it follows the old source code only. Real files would help to test it.
 - The name of a `.dat` airfoil is its first line. If that name is taken by a different outline, the file name is used.
 - After an import the app computes missing polars in the background, for 24 Reynolds numbers. The user can stop this and compute them later on the page of the airfoil.
 - The search can be limited to a range of thickness.
@@ -291,11 +294,11 @@ Decided: the command line ships inside the desktop app, and `liftoff mcp` makes 
 - `liftoff models` creates, imports, checks and calculates models and writes the plan. `liftoff airfoils` searches, imports and analyzes airfoils. `--json` gives every result as JSON, except for the import of airfoils.
 - An existing file is replaced only with `--overwrite`.
 - Text and errors are in English. Only the plan has a language.
-- Each command explains itself with `--help`. `cli/src/help.rs` lists the commands and options once, for the help and for checking the input. The documentation is the help page `command-line.md`, which the README links. A test fails if a command or option is missing there.
+- Each command explains itself with `--help`. `src/cli/src/help.rs` lists the commands and options once, for the help and for checking the input. The documentation is the help page `command-line.md`, which the README links. A test fails if a command or option is missing there.
 - It finds the shipped airfoils next to itself, like the app. `--airfoils` adds folders. It does not read the settings of the app, so it does not know the folder for own airfoils.
 - The wind tunnel gives more than in the app: moment, transition, and other conditions such as Ncrit and a turbulator. The polars in a file always have the usual conditions.
 - An assistant can design an airfoil and use it in a model. The airfoil is only in that model, not in the library.
-- The tools of the MCP server do the same as the commands. The code is in `cli/src/mcp`. There is no logic of its own, so app, command line and assistants give the same results.
+- The tools of the MCP server do the same as the commands. The code is in `src/cli/src/mcp`. There is no logic of its own, so app, command line and assistants give the same results.
 - The server talks over standard input and output. It opens no port and has no network access.
 - It speaks MCP 2026-07-28 and the older versions with a handshake, back to 2024-11-05, because many programs still use them.
 - The protocol is written by hand. The server only needs a few messages, and a library would bring an async runtime.
@@ -304,7 +307,7 @@ Decided: the command line ships inside the desktop app, and `liftoff mcp` makes 
 
 ### Connecting assistants
 
-Decided: the page AI of the settings connects Claude, Claude Code, ChatGPT and Google Antigravity with one click and installs a skill if the user wants it. Proposed is how. The code is in `apps/desktop/src-tauri/src/assistants.rs`.
+Decided: the page AI of the settings connects Claude, Claude Code, ChatGPT and Google Antigravity with one click and installs a skill if the user wants it. Proposed is how. The code is in `src/desktop/src-tauri/src/assistants.rs`.
 
 - Nothing changes in another program without a click.
 - Liftoff adds one entry to the configuration of the assistant. Everything else in the file stays. If Liftoff does not understand the file, it changes nothing.
@@ -338,9 +341,9 @@ Open:
 
 ## iOS app
 
-Proposed, and in use in `apps/ios`. It needs iOS 18.
+Proposed, and in use in `src/ios`. It needs iOS 18.
 
-- **Bindings.** The crate `mobile` is the only one that knows UniFFI. `mobile/src/remote.rs` mirrors the types of `use-cases` and `adapters`, and the compiler reports every difference. The same crate can serve Android. A section is called `WingSection` in Swift, because SwiftUI has its own `Section`.
+- **Bindings.** The crate `mobile` is the only one that knows UniFFI. `src/shared/mobile/src/remote.rs` mirrors the types of `use-cases` and `adapters`, and the compiler reports every difference. The same crate can serve Android. A section is called `WingSection` in Swift, because SwiftUI has its own `Section`.
 - **State.** The app holds the inputs of a model as plain Swift values. `OpenModel` keeps the file as it was read, with polars and unknown fields, and never changes. Each change calls `calculate` in the background, with the whole variant in and all results out.
 - **Suggestions.** A missing input stays missing in the variant. The app shows the suggested value from the result. So a suggestion can never reach a file.
 - **Models.** Decided: the app has its own first screen with a list of drawn models, not the file browser of iOS. `ModelFolder` does all file access, coordinated with other devices. `OpenFile` holds a `UIDocument`, which saves by itself. The name of a model follows the name of its file. "Open…" opens a file from any other place and leaves it there.
@@ -351,20 +354,20 @@ Proposed, and in use in `apps/ios`. It needs iOS 18.
 - **Model in 3D.** The drawing starts as a plan from above with the wingspan, then the model rises from the paper. It swings on after a finger lets go, and new values change its shape softly. With "Reduce Motion", nothing of this moves by itself.
 - **Real size.** The app writes the assumed solid as a USDZ file in meters, and the viewer of iOS puts it in the room. The app needs no access to the camera. The button is missing in the simulator, which has no AR.
 - **Navigation.** Decided: an iPad has the sidebar of the desktop app, with the same groups in the same order. A phone has four areas as tabs at the bottom, and the pages of the area at the top: Draft (Design, Shape, Airfoils), Flight (Balance, Performance, Test Flight), Build (Spar, Joiner), Output (Reports, Compare). On its side, a phone has the areas at the left. Nothing scrolls sideways. The bars have the solid blue of the blueprint. They are our own, because the bars of the system are made of glass. The first screen is always a blueprint, in the light appearance too.
-- **Shared pages.** Airfoils, reports, comparison, help and the about page are the pages of the desktop app in a web view, so that both apps always show the same. `apps/ios/Web` holds only the frame. `apps/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
-- **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `apps/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder `Liftoff airfoils` of the storage.
+- **Shared pages.** Airfoils, reports, comparison, help and the about page are the pages of the desktop app in a web view, so that both apps always show the same. `src/ios/Web` holds only the frame. `src/ios/build-pages.mjs` builds them with Node and without any package. They load from the app itself, never from the network. `resultsForPages` in `mobile` gives them the same JSON as in the desktop app.
+- **Airfoil page.** It asks `backend.ts` the same questions as on the desktop. `src/ios/Web/appbackend.ts` passes them on to the app, and `answer_airfoil_page` in `mobile` answers them with `src/shared/use-cases/src/airfoil_page.rs`. The app only shows the file dialogs. Own airfoils are in the folder `Liftoff airfoils` of the storage.
 - **Changed airfoils.** An open model never changes in Rust. If the user changes an airfoil of the model, Rust returns a new one and the document takes it. A deleted airfoil stays available for the open models until the app ends.
-- **Help.** The app uses the pages in `help`. `apps/ios/Help` has only the parts that differ on a touch screen. `apps/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it. The page about the command line is only in the desktop app.
+- **Help.** The app uses the pages in `help`. `src/ios/Help` has only the parts that differ on a touch screen. `src/ios/help.mjs` puts them in place of the part with the same heading. A part without text removes it. The page about the command line is only in the desktop app.
 - **Crash.** The scenes come from `crashes.ts` of the desktop app. A clear web page lies over the flight and shows them where the model hit the ground. On a phone the flying model is small, so the scene comes closer.
 - **Print.** A PDF has A4 sheets in real size. A test checks the pages.
-- **Plan in full size.** The same PDF and DXF files as in the desktop app, from `use-cases/src/plan.rs`.
-- **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `apps/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.
+- **Plan in full size.** The same PDF and DXF files as in the desktop app, from `src/shared/use-cases/src/plan.rs`.
+- **Plan in 2D.** The plan has the same dimensions, points and plus buttons as in the desktop app. Fingers drag it. The rules are in `PlanShape`, the same as `dragged` in `src/desktop/ui/model.ts`. While a finger drags, the variant is only a draft, so that one drag is one step to undo.
 - **Controls.** Cards, gray input boxes, result grid, buttons and line icons look like the ones of the desktop app. `Cards` replaces the form of the system.
 - **Buttons above the keyboard.** They are a part of `Cards`. The keyboard toolbar of SwiftUI was sometimes missing.
 - **Sheets.** They have a header of their own. In the bar of the system, iOS shows the buttons of the document in every sheet.
 - **Texts.** Texts are in a string catalog with English as the key and German as the translation. The terms with their explanations have the same words as in the desktop app. A change there needs the same change here.
-- **Build.** The Xcode project builds the Rust code itself with `apps/ios/build-core.sh` and writes the Swift interface to `apps/ios/Generated`, which is not in Git. The Rust code is always optimized.
-- **Welcome page and old Liftoff.** The page of the desktop app in a web view, `welcomepage.ts`. It opens at the first start, and later from the menu on the first screen. iOS cannot look for the old Liftoff, so the user chooses a folder. The rules for the copies are in `use-cases/src/old_liftoff.rs`, for both apps.
+- **Build.** The Xcode project builds the Rust code itself with `src/ios/build-core.sh` and writes the Swift interface to `src/ios/Generated`, which is not in Git. The Rust code is always optimized.
+- **Welcome page and old Liftoff.** The page of the desktop app in a web view, `welcomepage.ts`. It opens at the first start, and later from the menu on the first screen. iOS cannot look for the old Liftoff, so the user chooses a folder. The rules for the copies are in `src/shared/use-cases/src/old_liftoff.rs`, for both apps.
 - **Tour.** The same steps as on the desktop, in `Tour.swift`. It is native, because it points to native controls. It opens the page of each step, because a phone does not show all pages at once. The hint waits while the user types.
 - **Lists.** `Cards` lays out all rows at once. With a lazy stack, SwiftUI sometimes never finished the layout when the keyboard came up.
 - **Scope.** The app has the features of the desktop app. Updates come from the App Store.
@@ -377,13 +380,13 @@ Swift packages: none.
 
 ## Polar calculation
 
-NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. The original is written in Python. `airfoil-analysis` is our port of version 0.4.3 to Rust. It has its own crate because the network adds 5 MB, and the core does not depend on it. Every app that contains it must show the license notice in `airfoil-analysis/LICENSE-NeuralFoil.txt`. XFOIL is not integrated because it is GPL.
+NeuralFoil is a neural network trained on XFOIL results. It is small, works offline and has the MIT license. The original is written in Python. `airfoil-analysis` is our port of version 0.4.3 to Rust. It has its own crate because the network adds 5 MB, and the core does not depend on it. Every app that contains it must show the license notice in `src/shared/airfoil-analysis/LICENSE-NeuralFoil.txt`. XFOIL is not integrated because it is GPL.
 
 The port uses the largest network (`xlarge`), the same as the JX polars. It leaves out what Liftoff does not need: Mach numbers above 0 and the boundary layer outputs. Flaps are not covered.
 
 NeuralFoil also says how sure it is, from 0 to 1. A polar stores the median of its points as `confidence`. Below 0.8 the app marks the polar as uncertain. This limit is proposed. The JX airfoils are at 0.96 or more at all Reynolds numbers. Of 742 old airfoils, 4 % are below 0.8 at Re 100,000. A polar is the longest range of angles where lift rises and the confidence is at least 0.5. It does not always contain zero lift, because the network is not sure there if the camber is large. A Reynolds number with fewer than 5 useful points gets no polar.
 
-The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `apps/desktop/ui/texts.ts`. The iOS app shows the same page from `aboutview.ts`, with its own list of crates. After a change of the crates, `tools/licenses/build_third_party.py` writes the lists again. A test fails if a version no longer fits.
+The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `src/desktop/ui/texts.ts`. The iOS app shows the same page from `aboutview.ts`, with its own list of crates. After a change of the crates, `tools/licenses/build_third_party.py` writes the lists again. A test fails if a version no longer fits.
 
 Checked on 26 December 2026:
 

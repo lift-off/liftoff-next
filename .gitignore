@@ -2,9 +2,9 @@
 /.claude/worktrees
 .DS_Store
 node_modules
-/apps/desktop/dist
-/apps/desktop/src-tauri/gen
+/src/desktop/dist
+/src/desktop/src-tauri/gen
 __pycache__
-/apps/ios/Generated
+/src/ios/Generated
 xcuserdata
-/apps/desktop/src-tauri/binaries
+/src/desktop/src-tauri/binaries

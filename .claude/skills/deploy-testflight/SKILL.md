@@ -12,7 +12,7 @@ Marc wants this short. He starts `/deploy-testflight`, agrees to the text for te
 
 Testers: `$ARGUMENTS`. If it is empty, take `internal`: only Marc and the people in his team at Apple get the build. `external` also gives it to the group behind the public link.
 
-This is only for the app for iPhone and iPad. It has its own version, `MARKETING_VERSION` in `apps/ios/Liftoff.xcodeproj`, and does not touch the version of the desktop app.
+This is only for the app for iPhone and iPad. It has its own version, `MARKETING_VERSION` in `src/ios/Liftoff.xcodeproj`, and does not touch the version of the desktop app.
 
 The background is in `specs/infrastructure.md`, section "TestFlight".
 
@@ -32,7 +32,7 @@ Run the checks together:
 - `git status --porcelain` is empty and the commit is pushed. Name the branch if it is not `main`.
 - At least 10 GB are free.
 - `cargo test -p liftoff-mobile` passes. With rustup from Homebrew: `export PATH="/opt/homebrew/opt/rustup/bin:$PATH"`.
-- `xcodebuild -project apps/ios/Liftoff.xcodeproj -scheme Liftoff -destination 'platform=iOS Simulator,name=<iPhone>' test` passes. `xcrun simctl list devices available` shows the names.
+- `xcodebuild -project src/ios/Liftoff.xcodeproj -scheme Liftoff -destination 'platform=iOS Simulator,name=<iPhone>' test` passes. `xcrun simctl list devices available` shows the names.
 
 For the first upload, the app must exist in [App Store Connect](https://appstoreconnect.apple.com/apps) with the bundle id of the project. Marc creates it.
 
@@ -58,7 +58,7 @@ If Apple refuses the upload:
 
 - No account or no profile: Marc signs in under Xcode > Settings > Apple Accounts.
 - No app with this bundle id: the app is missing in App Store Connect.
-- A missing reason for a system interface: add it to `apps/ios/Liftoff/PrivacyInfo.xcprivacy`, only with a reason that is true.
+- A missing reason for a system interface: add it to `src/ios/Liftoff/PrivacyInfo.xcprivacy`, only with a reason that is true.
 
 ## 4. Internal test
 

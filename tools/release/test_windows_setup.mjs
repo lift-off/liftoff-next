@@ -262,7 +262,7 @@ function install() {
 
 mkdirSync(pictures, { recursive: true });
 openDebuggingPort();
-cpSync("adapters/tests/legacy_models", oldModels, { recursive: true });
+cpSync("src/shared/adapters/tests/legacy_models", oldModels, { recursive: true });
 const oldNames = readdirSync(oldModels).filter((name) => name.endsWith(".mdl"));
 
 await step("The setup shows its first page", async () => {
@@ -295,7 +295,7 @@ await step("First start with models of the old Liftoff", () =>
 
 await step("Open a model with a double click", () => {
   mkdirSync(join(documents, "Liftoff"), { recursive: true });
-  cpSync("use-cases/samples/asw-15b.liftoff", ownModel);
+  cpSync("src/shared/use-cases/samples/asw-15b.liftoff", ownModel);
   return withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
     const wait = await page.waitFor(isModelOpen, 30);
     await sleep(1000);

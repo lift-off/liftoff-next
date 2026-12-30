@@ -17,7 +17,7 @@ This repository contains a Rust port of NeuralFoil 0.4.3 and its trained network
 
 - airfoil-analysis: Copyright (c) 2023-2023 Peter Sharpe, MIT License
   (https://github.com/peterdsharpe/NeuralFoil).
-  See airfoil-analysis/LICENSE-NeuralFoil.txt.
+  See src/shared/airfoil-analysis/LICENSE-NeuralFoil.txt.
 
 This repository also contains data under a different license:
 

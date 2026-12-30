@@ -37,12 +37,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev
       - name: Desktop UI
         run: npm ci && npm run build
-        working-directory: apps/desktop
+        working-directory: src/desktop
       - name: Command line
         run: tools/release/build_cli.sh
       - name: App and packages
         run: ../../tools/release/tauri.sh build --ci --bundles ${{ matrix.bundles }} --config src-tauri/tauri.cli.conf.json -- --locked
-        working-directory: apps/desktop
+        working-directory: src/desktop
       # A step of its own, so that the build scripts of the dependencies never see the key.
       - name: Sign the updates
         env:

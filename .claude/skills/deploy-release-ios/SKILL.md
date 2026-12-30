@@ -10,7 +10,7 @@ allowed-tools: Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git f
 
 This releases only the app for iPhone and iPad. The desktop app has its own version and `/deploy-release-desktop`. Speak German with Marc, in short sentences.
 
-Version: `$ARGUMENTS`. If it is empty, take `MARKETING_VERSION` in `apps/ios/Liftoff.xcodeproj`.
+Version: `$ARGUMENTS`. If it is empty, take `MARKETING_VERSION` in `src/ios/Liftoff.xcodeproj`.
 
 ## Limits
 

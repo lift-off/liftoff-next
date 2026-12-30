@@ -64,8 +64,8 @@ Mit 2,5° gleitet das Modell im Probeflug auch, aber schneller: bei Ca 0,38 mit 
 
 **Wo die Formeln stehen:**
 
-- «Schwerpunkt» und «Leistung»: Funktion `decalage` in `core/src/performance.rs`
-- Probeflug: Funktion `fitting_decalage` in `core/src/test_flight.rs`, das Leitwerk in `tail_lift` und `moment_arm`
+- «Schwerpunkt» und «Leistung»: Funktion `decalage` in `src/core/src/performance.rs`
+- Probeflug: Funktion `fitting_decalage` in `src/core/src/test_flight.rs`, das Leitwerk in `tail_lift` und `moment_arm`
 
 **Wie man es prüfen kann:** Eine dieser Möglichkeiten reicht für den Anfang.
 
@@ -87,6 +87,6 @@ Offen seit dem 30. Dezember 2026. Die Fragen gehen an alle, die schon einen CFK-
 - **Frage 23:** Legt ihr die Rovings am Stück durch die Mitte, oder baut ihr jede Hälfte für sich? Soll man das in Liftoff wählen können?
 - **Frage 24:** Wie viel länger schneidet ihr die Rovings, und wie genau müssen die Enden liegen?
 
-**Wo die Regeln stehen:** `roving_cuts` und `laid_rovings` in `core/src/spar_build.rs`, die Entscheide in [specs/architecture.md](../specs/architecture.md#build-the-spar).
+**Wo die Regeln stehen:** `roving_cuts` und `laid_rovings` in `src/core/src/spar_build.rs`, die Entscheide in [specs/architecture.md](../specs/architecture.md#build-the-spar).
 
 **Wenn die Antworten feststehen:** Hier eintragen, dann die Hilfe zum Holm («Holm bauen») und die Specs anpassen.

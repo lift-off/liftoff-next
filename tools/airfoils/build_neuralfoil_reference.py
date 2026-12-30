@@ -14,7 +14,7 @@ import numpy as np
 from aerosandbox.geometry.airfoil.airfoil_families import get_NACA_coordinates
 
 ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / "airfoil-analysis" / "tests" / "neuralfoil_reference.txt"
+OUTPUT = ROOT / "src" / "shared" / "airfoil-analysis" / "tests" / "neuralfoil_reference.txt"
 
 ANGLES = [-12.0, -5.0, 0.0, 2.5, 7.0, 14.0]
 REYNOLDS = [30e3, 80e3, 200e3, 1e6]

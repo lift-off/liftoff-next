@@ -34,7 +34,7 @@ Each family has its own folder. The names of the files decide the family, so a f
 | Goettingen | 416 | Aerodynamische Versuchsanstalt Göttingen |
 | Other | 687 | Many authors, or unknown |
 
-To remove a family on request, delete its folder, its line in this table and its line in `tools/airfoils/build_old_library.py`, and adapt the number in `adapters/tests/airfoil_library.rs`. Models keep working, because they contain their airfoils.
+To remove a family on request, delete its folder, its line in this table and its line in `tools/airfoils/build_old_library.py`, and adapt the number in `src/shared/adapters/tests/airfoil_library.rs`. Models keep working, because they contain their airfoils.
 
 ## Changes to the original
 

@@ -75,12 +75,12 @@ rm -rf target/release-files/macos target/release-files/macos-work
 mkdir -p "$OUT" "$WORK"
 
 echo "▸ Building…"
-(cd apps/desktop && npm ci --no-audit --no-fund && npm run build)
+(cd src/desktop && npm ci --no-audit --no-fund && npm run build)
 tools/release/build_cli.sh "$TARGET"
 # With Apple credentials in the environment, Tauri would notarize on its own.
 (
   unset APPLE_ID APPLE_PASSWORD APPLE_API_KEY APPLE_API_ISSUER
-  cd apps/desktop
+  cd src/desktop
   APPLE_SIGNING_IDENTITY="$IDENTITY" "$TAURI" build --ci --target "$TARGET" --bundles app --config src-tauri/tauri.cli.conf.json "$@"
 )
 codesign --verify --deep --strict "$APP"
@@ -119,12 +119,12 @@ codesign --verify --deep --strict "$TEST_FOLDER/Liftoff.app"
 rm -rf "$TEST_FOLDER/Liftoff.app"
 
 echo "▸ Creating the DMG…"
-INSTALLER="$PWD/apps/desktop/src-tauri/installer"
+INSTALLER="$PWD/src/desktop/src-tauri/installer"
 python3 -m venv "$WORK/venv"
 "$WORK/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes -r tools/release/requirements.txt
 tiffutil -cathidpicheck "$INSTALLER/dmg-background.png" "$INSTALLER/dmg-background@2x.png" -out "$WORK/background.tiff" >/dev/null
 "$WORK/venv/bin/dmgbuild" -s tools/release/dmg_settings.py -D "app=$APP" -D "background=$WORK/background.tiff" \
-  -D "icon=$PWD/apps/desktop/src-tauri/icons/icon.icns" "$TITLE" "$DMG" >/dev/null
+  -D "icon=$PWD/src/desktop/src-tauri/icons/icon.icns" "$TITLE" "$DMG" >/dev/null
 if [[ "$IDENTITY" != "-" ]]; then codesign --sign "$IDENTITY" --timestamp "$DMG"; fi
 
 if [[ "${SKIP_NOTARIZE:-0}" == "1" ]]; then

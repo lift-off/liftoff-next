@@ -24,7 +24,7 @@ You can write in German or English. Everything on GitHub is public, also the mod
 You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer. On Linux, Tauri also needs [some system libraries](https://tauri.app/start/prerequisites/#linux).
 
 ```sh
-npm start --prefix apps/desktop    # starts the app
+npm start --prefix src/desktop    # starts the app
 ```
 
 Run these checks before you open a pull request:
@@ -33,12 +33,12 @@ Run these checks before you open a pull request:
 cargo fmt --all --check
 cargo clippy --workspace --exclude liftoff-desktop --all-targets -- -D warnings
 cargo test --workspace --exclude liftoff-desktop
-npm ci --prefix apps/desktop
-npm run build --prefix apps/desktop
-npm test --prefix apps/desktop
+npm ci --prefix src/desktop
+npm run build --prefix src/desktop
+npm test --prefix src/desktop
 ```
 
-If you changed `apps/desktop/src-tauri`, also run `cargo test -p liftoff-desktop`.
+If you changed `src/desktop/src-tauri`, also run `cargo test -p liftoff-desktop`.
 
 What we look at:
 

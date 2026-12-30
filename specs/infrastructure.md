@@ -30,7 +30,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 
 - No AppImage. It would ship the web view itself, and we would have to patch it.
 - Downloads are on GitHub Releases, which saves space on Hostpoint. `Liftoff.dmg`, `Liftoff-setup.exe`, `Liftoff.deb` and `Liftoff.rpm` keep their names, so the website can link `releases/latest/download/<name>`.
-- Decided: the DMG window and the Windows setup look like the blueprint of the app. The images are in `apps/desktop/src-tauri/installer`. The setup speaks German or English, like the system. Linux packages have no window of their own, only an icon and a description.
+- Decided: the DMG window and the Windows setup look like the blueprint of the app. The images are in `src/desktop/src-tauri/installer`. The setup speaks German or English, like the system. Linux packages have no window of their own, only an icon and a description.
 - `gh workflow run release-builds.yml -f windows_only=true` builds only the setup, for tests. It also works without the update key.
 - The packages contain the command line `liftoff` next to the app, so it is signed, updated and removed with it. `tools/release/build_cli.sh` builds it. Only the release uses `tauri.cli.conf.json`, so a build from the source does not need this step.
 - An assistant can still run `liftoff.exe` during an update. Windows cannot replace a running program, so the setup renames the old one first.
@@ -61,7 +61,7 @@ Proposed. The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.id
 - First the maintainer tests as an internal tester. Then a group of external testers gets a public link. Apple reviews the first build for external testers. Only the maintainer decides when the link opens.
 - The skill `/deploy-testflight` in `.claude/skills/deploy-testflight` leads through all steps in Claude Code. External testers and the public link need an extra yes from Marc.
 - The texts for testers and for the review are in `docs/testflight`.
-- `apps/ios/Liftoff/PrivacyInfo.xcprivacy` tells Apple that the app collects nothing and why it reads settings and file dates. A new system interface can need a new entry.
+- `src/ios/Liftoff/PrivacyInfo.xcprivacy` tells Apple that the app collects nothing and why it reads settings and file dates. A new system interface can need a new entry.
 
 ### Steps of a release
 

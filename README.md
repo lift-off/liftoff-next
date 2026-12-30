@@ -25,14 +25,15 @@ All commands and options: [English](help/en/command-line.md), [German](help/de/c
 | Folder | Content |
 |---|---|
 | [`specs`](specs) | What we build and why |
-| [`core`](core) | Calculation, without user interface and files |
-| [`airfoil-analysis`](airfoil-analysis) | Computes airfoil polars |
-| [`adapters`](adapters) | File formats and airfoil library |
-| [`use-cases`](use-cases) | What the apps and the command line share |
-| [`cli`](cli) | Command line for models and airfoils, and the server for assistants (MCP) |
-| [`mobile`](mobile) | Connects the Rust code with the apps on phones and tablets |
-| [`apps/desktop`](apps/desktop) | Desktop app |
-| [`apps/ios`](apps/ios) | App for iPhone and iPad, not released yet |
+| [`src/core`](src/core) | Core: the calculation, without user interface and files |
+| [`src/desktop`](src/desktop) | App for macOS, Windows and Linux |
+| [`src/ios`](src/ios) | App for iPhone and iPad, not released yet |
+| `src/android` | App for Android, planned. There is no code yet |
+| [`src/cli`](src/cli) | Command line for models and airfoils, and the server for assistants (MCP) |
+| [`src/shared/airfoil-analysis`](src/shared/airfoil-analysis) | Computes airfoil polars |
+| [`src/shared/adapters`](src/shared/adapters) | File formats and airfoil library |
+| [`src/shared/use-cases`](src/shared/use-cases) | What the apps and the command line share |
+| [`src/shared/mobile`](src/shared/mobile) | Connects the Rust code with the apps on phones and tablets |
 | [`help`](help) | Help texts of the app, in German and English |
 | [`skills`](skills) | Skill that tells assistants such as Claude how to design a model |
 | [`data/airfoils`](data/airfoils) | Airfoils that ship with the app |
@@ -45,12 +46,12 @@ All commands and options: [English](help/en/command-line.md), [German](help/de/c
 It needs [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
-npm start --prefix apps/desktop
+npm start --prefix src/desktop
 ```
 
 ## Start the iOS app from the source
 
-It needs a Mac with Xcode 27, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.13 or newer. Open `apps/ios/Liftoff.xcodeproj` and run the scheme Liftoff in a simulator. The first build takes a few minutes, because it also builds the Rust code. For a real device, choose your own team under Signing & Capabilities.
+It needs a Mac with Xcode 27, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.13 or newer. Open `src/ios/Liftoff.xcodeproj` and run the scheme Liftoff in a simulator. The first build takes a few minutes, because it also builds the Rust code. For a real device, choose your own team under Signing & Capabilities.
 
 No experienced model builder has checked all results yet. Compare them with a proven model before you build.
 

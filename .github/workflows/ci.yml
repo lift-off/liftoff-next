@@ -30,7 +30,7 @@ jobs:
       - run: cargo test --workspace --exclude liftoff-desktop --locked
       - name: Desktop UI
         run: npm ci && npm run build && npm test
-        working-directory: apps/desktop
+        working-directory: src/desktop
       - run: python3 -m unittest discover -s tools/release
       - name: The core and the airfoil analysis have no dependencies
         run: |
@@ -50,5 +50,5 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci && npm run build && npm test
-        working-directory: apps/desktop
+        working-directory: src/desktop
       - run: cargo test --workspace --locked

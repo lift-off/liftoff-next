@@ -19,7 +19,7 @@ cd "$(dirname "$0")/../.."
 
 TEAM_ID="UYT5K989XD"
 CONTAINER="iCloud.ch.idev.liftoff.mobile"
-PROJECT="apps/ios/Liftoff.xcodeproj"
+PROJECT="src/ios/Liftoff.xcodeproj"
 OUT="$PWD/target/release-files/ios"
 
 if [[ "${UPLOAD:-0}" == "1" && -n "$(git status --porcelain)" ]]; then

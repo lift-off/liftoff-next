@@ -17,7 +17,7 @@ from neuralfoil._artifact import load_model_artifact
 
 MODEL = "xlarge"
 SCALAR_OUTPUTS = 6
-OUTPUT = Path(__file__).resolve().parents[2] / "airfoil-analysis" / "weights"
+OUTPUT = Path(__file__).resolve().parents[2] / "src" / "shared" / "airfoil-analysis" / "weights"
 
 
 def main():

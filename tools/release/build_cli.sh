@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 TARGET="${1:-$(rustc -vV | sed -n 's/^host: //p')}"
-OUT=apps/desktop/src-tauri/binaries
+OUT=src/desktop/src-tauri/binaries
 EXE=""
 [[ "$TARGET" != *windows* ]] || EXE=.exe
 mkdir -p "$OUT"

@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 APPS = [
     ("liftoff-desktop", ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"],
-     ROOT / "apps/desktop/src-tauri/THIRD-PARTY.txt"),
-    ("liftoff-mobile", ["aarch64-apple-ios"], ROOT / "apps/ios/Liftoff/THIRD-PARTY.txt"),
+     ROOT / "src/desktop/src-tauri/THIRD-PARTY.txt"),
+    ("liftoff-mobile", ["aarch64-apple-ios"], ROOT / "src/ios/Liftoff/THIRD-PARTY.txt"),
 ]
 LICENSE_FILE = re.compile(r"(licen[sc]e|copying|copyright|unlicense)", re.IGNORECASE)
 RULE = "=" * 78

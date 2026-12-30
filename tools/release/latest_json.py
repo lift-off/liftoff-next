@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "apps/desktop/src-tauri/tauri.conf.json"
+CONFIG = ROOT / "src/desktop/src-tauri/tauri.conf.json"
 CHANGES = ROOT / "docs/releases"
 DOWNLOADS = "https://github.com/lift-off/liftoff-next/releases/download"
 FILES = {

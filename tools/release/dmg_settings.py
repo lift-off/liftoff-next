@@ -1,5 +1,5 @@
 # Window of the DMG, for dmgbuild. build_macos.sh gives the paths.
-# The positions must match apps/desktop/src-tauri/installer/dmg-background.svg.
+# The positions must match src/desktop/src-tauri/installer/dmg-background.svg.
 
 app = defines["app"]  # noqa: F821
 

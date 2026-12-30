@@ -72,7 +72,7 @@ class LatestJson(unittest.TestCase):
 class Beta(unittest.TestCase):
     def test_the_windows_setup_says_beta_until_version_1(self):
         version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
-        hooks = (ROOT / "apps/desktop/src-tauri/installer/windows-hooks.nsh").read_text()
+        hooks = (ROOT / "src/desktop/src-tauri/installer/windows-hooks.nsh").read_text()
         self.assertEqual(version.startswith("0."), "Liftoff Beta" in hooks)
 
 
