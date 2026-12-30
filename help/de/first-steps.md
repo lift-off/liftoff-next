@@ -6,7 +6,7 @@ Mit Liftoff legst du ein Segelflugmodell aus: Du beginnst mit wenigen Zahlen, un
 
 1. Öffne unter «Modelle» ein Beispiel, zum Beispiel die Quasar E.
 2. Ändere rechts die Spannweite. Unten ändern sich die Werte sofort mit.
-3. Wechsle links die Ansicht: Auslegung, Form, Schwerpunkt, Leistung, Probeflug, Holm und Steckung zeigen immer denselben Flügel.
+3. Wechsle links die Ansicht: Auslegung, Form, Schwerpunkt, Leistung, Probeflug, Holm und Steckung zeigen immer denselben Flügel. Die Ansichten sind gruppiert: Entwurf, Flug, Bau und Ausgabe.
 4. Mit «Widerrufen» kommst du jederzeit zurück.
 5. «Modelle» links oben führt zurück zu allen Modellen.
 
