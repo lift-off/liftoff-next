@@ -343,6 +343,25 @@ await step("Test flight and plan in full size", () =>
   }),
 );
 
+await step("Build the spar", () =>
+  withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
+    await page.waitFor(isModelOpen, 30);
+    await page.read(`[...document.querySelectorAll("#views button")].find((b) => /Spar|Holm/.test(b.textContent)).click()`);
+    const isReady = (await page.waitFor(`document.querySelector(".build-spar button") !== null`, 30)) !== undefined;
+    await page.read(`document.querySelector(".build-spar button").click()`);
+    const lay = `document.querySelector('#spar-build [data-key="lay"]')`;
+    check("The list of the rovings opens", isReady && (await page.waitFor(`${lay} !== null`, 10)) !== undefined);
+    for (let i = 0; i < 2; i++) {
+      await page.read(`${lay}.click()`);
+      await sleep(1000);
+    }
+    await page.picture("8-build-spar");
+    const laid = () => JSON.parse(readFileSync(ownModel, "utf8")).variants[0].sparBuild?.leftUpperLaidMm?.length ?? 0;
+    for (let tries = 0; tries < 20 && laid() < 2; tries++) await sleep(500);
+    check("The laid rovings are saved by themselves", laid() === 2, `${laid()} of 2`);
+  }),
+);
+
 await step("Install again over the app", async () => {
   mkdirSync(join(data, "airfoils"), { recursive: true });
   cpSync(ownModel, ownAirfoil);
@@ -380,7 +399,7 @@ await step("Update the published version to this one", async () => {
     await withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
       const button = `document.querySelector(".update-card:not([hidden]) .primary")`;
       const isOffered = (await page.waitFor(`${button} !== null`, 30)) !== undefined;
-      await page.picture("8-update-offered");
+      await page.picture("9-update-offered");
       check("The app offers the update", isOffered, version);
       await page.read(`${button}.click()`);
       const end = Date.now() + MAX_UPDATE_SECONDS * 1000;
@@ -388,7 +407,7 @@ await step("Update the published version to this one", async () => {
       check("The update is installed", installedVersion() === version, installedVersion());
       const updated = await Page.connect(60);
       await updated.waitFor(`document.getElementById("title").value !== ""`, 30);
-      await updated.picture("9-updated");
+      await updated.picture("10-updated");
       check(name, true, `${published} to ${version}, starts again`);
     });
   } finally {

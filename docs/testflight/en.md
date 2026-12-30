@@ -7,6 +7,7 @@ Liftoff designs model gliders: wing, airfoil, tail, center of gravity, performan
 ## What to test
 
 - Open a sample and change wingspan, weight and airfoil.
+- New: "Build the spar" under Build, Spar. Count the rovings of the carbon spar, close the model and open it again. Is the progress still right?
 - Look at all pages. The iPhone has four areas at the bottom and their pages at the top, the iPad has a sidebar. Do you find everything?
 - In the test flight, move the center of gravity far back and see what happens after the crash.
 - Create your own model, close it and open it again, also from iCloud Drive.
