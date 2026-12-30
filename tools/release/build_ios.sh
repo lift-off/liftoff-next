@@ -5,7 +5,8 @@
 #   UPLOAD=1 tools/release/build_ios.sh    # also sends the build to App Store Connect
 #
 # An uploaded build reaches the internal testers only. A person gives it to external testers or to the App Store on the
-# website. The iOS app has its own version, MARKETING_VERSION in the Xcode project.
+# website. The iOS app has its own version, MARKETING_VERSION in the Xcode project. It is also the build number, so every
+# upload needs a new version.
 #
 # Xcode registers a missing bundle id, iCloud container or profile in the Apple account of the team, also without an upload.
 #
@@ -28,10 +29,12 @@ fi
 
 VERSION="$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$PROJECT/project.pbxproj" | sort -u)"
 [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "MARKETING_VERSION must be the same everywhere in $PROJECT." >&2; exit 1; }
-# App Store Connect accepts each build number only once per version.
-BUILD="$(date -u +%Y%m%d%H%M)"
+if [[ "${UPLOAD:-0}" == "1" && -n "$(git ls-remote origin "refs/tags/testflight/$VERSION" "refs/tags/testflight/$VERSION-*")" ]]; then
+  echo "$VERSION is already uploaded, and Apple takes each build number only once. Raise MARKETING_VERSION first." >&2
+  exit 1
+fi
 # The Organizer of Xcode shows the archives in this folder.
-ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)/Liftoff $VERSION ($BUILD).xcarchive"
+ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)/Liftoff $VERSION $(date +%H.%M).xcarchive"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -62,10 +65,10 @@ PLIST
     -exportOptionsPlist "$OUT/$1.plist" -allowProvisioningUpdates
 }
 
-echo "▸ Building $VERSION ($BUILD)…"
+echo "▸ Building $VERSION…"
 xcodebuild -quiet -project "$PROJECT" -scheme Liftoff -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" -allowProvisioningUpdates \
-  CURRENT_PROJECT_VERSION="$BUILD" archive
+  CURRENT_PROJECT_VERSION="$VERSION" archive
 
 echo "▸ Checking the app as testers get it…"
 export_archive export
@@ -88,10 +91,10 @@ if rights.get("get-task-allow"):
 git rev-parse HEAD > "$OUT/commit.txt"
 
 if [[ "${UPLOAD:-0}" != "1" ]]; then
-  echo "✅ $VERSION ($BUILD), not uploaded: $OUT/export/Liftoff.ipa"
+  echo "✅ $VERSION, not uploaded: $OUT/export/Liftoff.ipa"
   exit 0
 fi
 
 echo "▸ Uploading to App Store Connect…"
 export_archive upload
-echo "✅ Uploaded $VERSION ($BUILD). Apple checks the build before it appears in TestFlight."
+echo "✅ Uploaded $VERSION. Apple checks the build before it appears in TestFlight."

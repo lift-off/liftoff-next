@@ -36,20 +36,22 @@ Run the checks together:
 
 For the first upload, the app must exist in [App Store Connect](https://appstoreconnect.apple.com/apps) with the bundle id of the project. Marc creates it.
 
-## 2. Text for testers
+## 2. Version and text for testers
+
+Every upload needs a new version, because the version is also the build number. If the tag `testflight/<version>` or `testflight/<version>-…` exists, raise `MARKETING_VERSION` at both places in the Xcode project, usually to the next patch version.
 
 The texts are in `docs/testflight/de.md` and `docs/testflight/en.md`.
 
-1. Read the changes since the last uploaded build. Its tag is the newest one that matches `testflight/*`.
+1. Read the changes since the last uploaded build. Its tag is the newest one that matches `testflight/*`. Older tags end with a date.
 2. Update "Was du testen kannst" and "What to test": what is new, and what the testers should try. Only what a user notices, at most about six points, German and English the same. German with `ss` and "du".
 3. Name a change that affects calculated results first.
 4. Show Marc both texts. When he agrees, commit and push.
 
 ## 3. Build and upload
 
-Run `UPLOAD=1 tools/release/build_ios.sh` in the background. The Mac must be unlocked. The script sets the build number and checks the signed app before the upload: signature, iCloud and privacy manifest.
+Run `UPLOAD=1 tools/release/build_ios.sh` in the background. The Mac must be unlocked. The script uses the version as the build number and checks the signed app before the upload: signature, iCloud and privacy manifest.
 
-After the upload, tag the commit with `git tag testflight/<version>-<build>` and push only this tag.
+After the upload, tag the commit with `git tag testflight/<version>` and push only this tag.
 
 If Apple refuses the upload:
 
