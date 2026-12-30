@@ -108,6 +108,7 @@ struct TestFlightView: View {
                 ])
             } footer: {
                 Text("This is an approximation. It does not replace a careful first flight and does not guarantee that it succeeds.")
+                if model.variant.tailKind == .v { VTailNote(vTail: model.result.stability?.vTail) }
             }
         }
     }

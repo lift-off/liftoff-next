@@ -87,14 +87,14 @@ struct TailView: View {
     let model: ModelContext
 
     var body: some View {
-        SheetStack(Text("Horizontal tail")) {
+        SheetStack(Text(model.variant.tailName)) {
             Cards { TailCards(model: model) }
         }
         .presentationDetents([.medium, .large])
     }
 }
 
-/// The horizontal tail. The first change turns the suggestion into a tail of the user.
+/// The tail. The first change of its size turns the suggestion into a tail of the user.
 struct TailCards: View {
     let model: ModelContext
 
@@ -102,6 +102,13 @@ struct TailCards: View {
 
     var body: some View {
         if let tail {
+            Section {
+                Segments(
+                    name: "Kind of tail", selection: Binding { model.variant.tailKind } set: { model.variant.tailKind = $0 },
+                    options: [(.horizontal, "Horizontal tail"), (.v, "V-tail")]
+                )
+            }
+            if let angle = model.variant.vTailOpeningAngleDegrees { vTail(angle) }
             Section {
                 NumberRow(term: .distanceFromWing, unit: "mm", step: 10, range: Limits.tailDistanceMm, value: tail.distanceFromWingMm) { value in
                     change { $0.distanceFromWingMm = value }
@@ -118,6 +125,21 @@ struct TailCards: View {
             }
         } else {
             Text("Liftoff can suggest a tail as soon as the other values are complete.")
+        }
+    }
+
+    private func vTail(_ openingAngleDegrees: Double) -> some View {
+        Section {
+            NumberRow(term: .openingAngle, unit: "°", step: 5, range: Limits.openingAngleDegrees, value: openingAngleDegrees) {
+                model.variant.vTailOpeningAngleDegrees = $0
+            }
+            if let vTail = model.result.stability?.vTail, let details = model.result.details {
+                ResultRow(term: .vTailHorizontalArea, value: vTail.horizontalAreaDm2.text(1, unit: "dm²"))
+                ResultRow(term: .vTailVerticalArea, value: vTail.verticalAreaDm2.text(1, unit: "dm²"))
+                ResultRow(term: .recommendedVerticalTail, value: details.verticalTailAreaDm2.text(1, unit: "dm²"))
+            }
+        } footer: {
+            VTailNote(vTail: model.result.stability?.vTail)
         }
     }
 
@@ -155,5 +177,19 @@ struct TailCards: View {
         }
         apply(&changed)
         model.variant.horizontalTail = changed
+    }
+}
+
+/// What the user should know about every result with a V-tail.
+struct VTailNote: View {
+    let vTail: VTailFigures?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if vTail?.isTooSteep == true {
+                Text("Below an opening angle of 100°, measurements in the wind tunnel no longer support the calculation.")
+            }
+            Text("All sizes run along the slanted halves. The decalage is measured in the vertical, parallel to the fuselage. The calculation of V-tails is not yet confirmed with real models.")
+        }
     }
 }

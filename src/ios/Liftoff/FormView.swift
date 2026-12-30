@@ -17,7 +17,7 @@ struct FormView: View {
             Cards {
                 Segments(
                     name: "Surface", selection: Binding { surface } set: { selection = PlanSelection(surface: $0, index: 0) },
-                    options: [(.wing, "Wing"), (.tail, "Horizontal tail")]
+                    options: [(.wing, "Wing"), (.tail, model.variant.tailKind == .v ? "V-tail" : "Horizontal tail")]
                 )
                 if surface == .wing {
                     sectionChoice

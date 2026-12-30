@@ -17,6 +17,8 @@ extension CentersOfGravity {
     }
 }
 
+enum TailKind { case horizontal, v }
+
 /// The same limits as in the desktop app.
 enum Limits {
     static let wingspanMm = 500.0...10_000
@@ -27,6 +29,7 @@ enum Limits {
     static let liftCoefficient = 0.1...1.2
     static let tailArmMm = 100.0...5000
     static let tailDistanceMm = 0.0...5000
+    static let openingAngleDegrees = 60.0...170
     static let chordMm = 10.0...1000
     static let sweepOffsetMm = -1000.0...1000
     static let thicknessPercent = 1.0...30
@@ -48,6 +51,7 @@ enum Usual {
     static let highestLiftCoefficient = 0.8
     static let sparLiftCoefficient = 1.0
     static let sparSpeedMPerS = 40.0
+    static let openingAngleDegrees = 110.0
 }
 
 extension Variant {
@@ -70,6 +74,17 @@ extension Variant {
         let areaMm2 = panels.reduce(0) { $0 + ($1.1.positionMm - $1.0.positionMm) * ($1.0.chordMm + $1.1.chordMm) }
         return pow(wingspanMm(variant: self), 2) / areaMm2
     }
+
+    /// A change keeps the size of a tail that the user entered.
+    var tailKind: TailKind {
+        get { vTailOpeningAngleDegrees == nil ? .horizontal : .v }
+        set {
+            guard newValue != tailKind else { return }
+            vTailOpeningAngleDegrees = newValue == .v ? Usual.openingAngleDegrees : nil
+        }
+    }
+
+    var tailName: String { tailKind == .v ? String(localized: "V-tail") : String(localized: "Horizontal tail") }
 
     /// Liftoff then suggests the wing loading.
     mutating func enterMassWithoutWing(_ massG: Double) {

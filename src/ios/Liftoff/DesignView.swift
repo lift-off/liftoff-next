@@ -154,7 +154,7 @@ struct DesignView: View {
             Button {
                 sheet = .tail
             } label: {
-                OpenRow(title: String(localized: "Horizontal tail"), value: tailText)
+                OpenRow(title: model.variant.tailName, value: tailText)
             }
         } footer: {
             if model.variant.horizontalTail == nil {

@@ -216,6 +216,16 @@
         }
       }
     },
+    "All sizes run along the slanted halves. The decalage is measured in the vertical, parallel to the fuselage. The calculation of V-tails is not yet confirmed with real models.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Masse gelten entlang der schrägen Hälften. Die EWD ist senkrecht gemessen, parallel zum Rumpf. Die Rechnung für V-Leitwerke ist noch nicht an echten Modellen bestätigt."
+          }
+        }
+      }
+    },
     "Allowed: %@ to %@": {
       "localizations": {
         "de": {
@@ -332,6 +342,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaum stabil"
+          }
+        }
+      }
+    },
+    "Below an opening angle of 100°, measurements in the wind tunnel no longer support the calculation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter 100° Öffnungswinkel ist die Rechnung nicht mehr durch Messungen im Windkanal gestützt."
           }
         }
       }
@@ -929,12 +949,12 @@
         }
       }
     },
-    "Fuselage, vertical tail and dihedral are assumed. The calculation does not use them.": {
+    "Fuselage, vertical tail and dihedral of the wing are assumed. The calculation does not use them.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rumpf, Seitenleitwerk und V-Form sind angenommen, die Rechnung braucht sie nicht."
+            "value": "Rumpf, Seitenleitwerk und V-Form des Flügels sind angenommen, die Rechnung braucht sie nicht."
           }
         }
       }
@@ -1175,6 +1195,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Steckung: wenn der Flügel teilbar ist"
+          }
+        }
+      }
+    },
+    "Kind of tail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art des Leitwerks"
           }
         }
       }
@@ -2925,6 +2955,16 @@
         }
       }
     },
+    "V-tail": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V-Leitwerk"
+          }
+        }
+      }
+    },
     "Variant": {
       "localizations": {
         "de": {
@@ -3562,13 +3602,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The angle between wing and horizontal tail. It belongs to the center of gravity."
+            "value": "The angle between wing and tail, measured in the vertical. It belongs to the center of gravity."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einstellwinkeldifferenz: der Winkel zwischen Flügel und Höhenleitwerk. Schwerpunkt und EWD gehören zusammen."
+            "value": "Einstellwinkeldifferenz: der Winkel zwischen Flügel und Leitwerk, senkrecht gemessen. Schwerpunkt und EWD gehören zusammen."
           }
         }
       }
@@ -4015,6 +4055,40 @@
         }
       }
     },
+    "term.openingAngle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening angle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnungswinkel"
+          }
+        }
+      }
+    },
+    "term.openingAngle.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The angle between the two halves, seen from behind. A small angle works more as a vertical tail, a large one more as a horizontal tail."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Winkel zwischen den beiden Hälften, von hinten gesehen. Ein kleiner Winkel wirkt mehr als Seitenleitwerk, ein grosser mehr als Höhenleitwerk."
+          }
+        }
+      }
+    },
     "term.performanceIndex": {
       "extractionState": "manual",
       "localizations": {
@@ -4079,6 +4153,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von der Mitte des Rumpfs bis zu diesem Schnitt."
+          }
+        }
+      }
+    },
+    "term.recommendedVerticalTail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended vertical tail"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfohlenes Seitenleitwerk"
+          }
+        }
+      }
+    },
+    "term.recommendedVerticalTail.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The area that Liftoff recommends for a usual vertical tail of this model."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Fläche, die Liftoff für ein normales Seitenleitwerk an diesem Modell empfiehlt."
           }
         }
       }
@@ -4650,13 +4758,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Distance between wing and horizontal tail, from quarter chord to quarter chord."
+            "value": "Distance between wing and tail, from quarter chord to quarter chord."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abstand zwischen Flügel und Höhenleitwerk, von t/4-Punkt zu t/4-Punkt."
+            "value": "Abstand zwischen Flügel und Leitwerk, von t/4-Punkt zu t/4-Punkt."
           }
         }
       }
@@ -4759,6 +4867,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auftriebsbeiwert im ruhigen Gleitflug mit diesen Einstellungen. Am besten liegt er nahe beim Ca, für den du das Modell auslegst."
+          }
+        }
+      }
+    },
+    "term.vTailHorizontalArea": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works as horizontal tail"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirkt als Höhenleitwerk"
+          }
+        }
+      }
+    },
+    "term.vTailHorizontalArea.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This part of the real area replaces a horizontal tail."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Teil der wahren Fläche ersetzt ein Höhenleitwerk."
+          }
+        }
+      }
+    },
+    "term.vTailVerticalArea": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works as vertical tail"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wirkt als Seitenleitwerk"
+          }
+        }
+      }
+    },
+    "term.vTailVerticalArea.explanation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This part of the real area replaces a vertical tail. It should reach the recommended one."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Teil der wahren Fläche ersetzt ein Seitenleitwerk. Er sollte das empfohlene erreichen."
           }
         }
       }

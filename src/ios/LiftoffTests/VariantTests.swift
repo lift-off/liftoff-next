@@ -48,6 +48,18 @@ struct VariantTests {
         #expect(variant.wing.sections.last?.thicknessPercent == 8.7)
     }
 
+    @Test func aVTailKeepsTheSizeOfTheTail() {
+        var variant = sample
+        variant.tailKind = .v
+        #expect(variant.vTailOpeningAngleDegrees == 110)
+        #expect(variant.horizontalTail == sample.horizontalTail)
+        variant.vTailOpeningAngleDegrees = 100
+        variant.tailKind = .v
+        #expect(variant.vTailOpeningAngleDegrees == 100)
+        variant.tailKind = .horizontal
+        #expect(variant == sample)
+    }
+
     @Test func aCopyIsAVariantOfItsOwn() {
         let copy = sample.copy(named: "Copy")
         #expect(copy.id != sample.id)

@@ -47,7 +47,7 @@ struct ShapeFiles: View {
     /// Also a tail that is only suggested.
     private func export() {
         guard let content = exportedShape(variant: model.results.complete, surface: rustSurface) else { return }
-        let part = surface == .wing ? String(localized: "Wing") : String(localized: "Horizontal tail")
+        let part = surface == .wing ? String(localized: "Wing") : model.variant.tailName
         shared = SharedFile(content: content, name: "\(model.inputs.name) \(part)", type: "s4w")
     }
 }

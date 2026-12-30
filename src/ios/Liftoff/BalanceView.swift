@@ -84,6 +84,8 @@ struct BalanceView: View {
             ResultRow(term: .neutralPointMethods, name: "Schenk", value: stability.schenkMm.text(unit: "mm"))
             ResultRow(term: .meanAerodynamicChord, value: stability.meanAerodynamicChordMm.text(unit: "mm"))
             ResultRow(term: .tailArm, value: stability.tailArmMm.text(unit: "mm"))
+        } footer: {
+            if stability.vTail != nil { VTailNote(vTail: stability.vTail) }
         }
     }
 

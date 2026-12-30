@@ -35,7 +35,7 @@ struct TurnableModel: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Model in 3D")
-        .accessibilityHint("Fuselage, vertical tail and dihedral are assumed. The calculation does not use them.")
+        .accessibilityHint("Fuselage, vertical tail and dihedral of the wing are assumed. The calculation does not use them.")
     }
 
     private var turning: some Gesture {

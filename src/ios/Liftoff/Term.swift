@@ -3,7 +3,7 @@ import SwiftUI
 /// A value with its name and an explanation. The texts are in the string catalog.
 enum Term: String, CaseIterable {
     case wingspan, aspectRatio, massWithoutWing, wingLoading, mass, area, bestGlideRatio
-    case airfoil, position, chord, sweepOffset, thickness, sparWidth, distanceFromWing
+    case airfoil, position, chord, sweepOffset, thickness, sparWidth, distanceFromWing, openingAngle, vTailHorizontalArea, vTailVerticalArea, recommendedVerticalTail
     case staticMargin, liftCoefficient, tailArm, lowestLiftCoefficient, highestLiftCoefficient
     case centerOfGravity, stabilityLevel, neutralPoint, neutralPointMethods, meanAerodynamicChord, centerOfPressure, decalage, adoptedBalance
     case speed, reynolds, dragCoefficient, glideRatio, sinkRate, performanceIndex
