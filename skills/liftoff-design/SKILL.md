@@ -38,8 +38,9 @@ A glide ratio with `isUncertain` is outside the airfoil polars and too good to b
 ## 5. Tail and center of gravity
 
 - Take over the suggested horizontal tail, then adapt it to what the user can build. A larger tail or a larger distance moves the neutral point back and makes the model more stable.
+- For a V-tail, enter `horizontalTail.vTail.openingAngleDegrees`, usually 110. Without sections, Liftoff suggests the real size along the slanted halves; put it into `vTail` as well. In `stability.vTail`, the part that works as vertical tail should reach `details.verticalTailAreaDm2`. If it does not, choose a smaller angle or more area, but not below 100°. Say that the calculation of V-tails is not yet confirmed with real models.
 - Always give the center of gravity `safe` for the first flights. `glide` is only for skilled pilots, `speed` only for experts. The center of gravity must lie in front of the neutral point.
-- Name the decalage that belongs to the center of gravity. If one changes, the other changes too.
+- Name the decalage that belongs to the center of gravity. For a V-tail it is measured in the vertical, parallel to the fuselage. If one changes, the other changes too.
 
 ## 6. Spar and joiner
 

@@ -325,3 +325,48 @@ fn an_assistant_without_the_handshake_names_the_version_in_each_request() {
     let codes = answers[2..].iter().map(|a| a["error"]["code"].as_i64());
     assert!(codes.eq([-32022, -32602, -32601].map(Some)));
 }
+
+#[test]
+fn an_assistant_designs_a_v_tail() {
+    let folder = TestFolder::new();
+    let path = folder.file("V.liftoff");
+    let model = |tail: Value| {
+        json!({ "model": { "name": "V", "variants": [{
+            "wing": { "sections": [
+                { "positionMm": 0, "chordMm": 200, "airfoil": "JX-GT3-100" },
+                { "positionMm": 1000, "chordMm": 120, "airfoil": "JX-GT3-100" } ] },
+            "horizontalTail": { "vTail": tail },
+            "design": { "massWithoutWingG": 800, "liftCoefficient": 0.5 } }] } })
+    };
+    let calculate = |tail| {
+        let answers = session(&[call("calculate_model", model(tail))]);
+        content(&answers[0])
+    };
+    let first = calculate(json!({ "openingAngleDegrees": 110 }));
+    assert_eq!(first["unknownFields"], json!([]));
+    let mut tail = first["variants"][0]["suggestions"]["horizontalTail"].clone();
+    tail["openingAngleDegrees"] = json!(110);
+
+    let second = calculate(tail.clone());
+    assert!((safe_center_mm(&second) - safe_center_mm(&first)).abs() < 0.1);
+    let v_tail = &second["variants"][0]["stability"]["vTail"];
+    let area = |name: &str| v_tail[name].as_f64().unwrap();
+    let share = area("verticalAreaDm2") / (area("verticalAreaDm2") + area("horizontalAreaDm2"));
+    assert!((share - 0.329).abs() < 0.001);
+
+    let mut arguments = model(tail.clone());
+    arguments["path"] = json!(path);
+    let answers = session(&[
+        call("save_model", arguments),
+        call("read_model", json!({ "path": path })),
+    ]);
+    assert_eq!(content(&answers[0])["isOk"], true);
+    let saved = &content(&answers[1])["variants"][0]["horizontalTail"]["vTail"];
+    assert_eq!(saved["openingAngleDegrees"], 110.0);
+    assert_eq!(saved["sections"], tail["sections"]);
+
+    let output = run(&["models", "calculate", &path]);
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.contains("110°, works as"), "{text}");
+    assert!(text.contains("not yet confirmed"), "{text}");
+}
