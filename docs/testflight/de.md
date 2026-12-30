@@ -7,6 +7,7 @@ Liftoff legt Segelflugmodelle aus: Flügel, Profil, Leitwerk, Schwerpunkt, Leist
 ## Was du testen kannst
 
 - Öffne ein Beispiel und ändere Spannweite, Gewicht und Profil.
+- Neu: «Holm bauen» unter Bau, Holm. Zähl beim CFK-Holm die Rovings ab, schliesse das Modell und öffne es wieder. Stimmt der Stand noch?
 - Schau dir alle Seiten an. Auf dem iPhone sind unten vier Bereiche und oben ihre Seiten, auf dem iPad gibt es eine Seitenleiste. Findest du alles?
 - Schieb im Probeflug den Schwerpunkt weit nach hinten und schau, was nach dem Absturz passiert.
 - Lege ein eigenes Modell an, schliesse es und öffne es wieder, auch aus iCloud Drive.
