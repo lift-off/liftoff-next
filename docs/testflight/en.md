@@ -6,9 +6,9 @@ Liftoff designs model gliders: wing, airfoil, tail, center of gravity, performan
 
 ## What to test
 
-- New navigation: the iPhone has four areas at the bottom and their pages at the top, the iPad has a sidebar. Do you find everything? "About Liftoff" in the "…" menu has a new look too.
-- In the test flight, move the center of gravity far back and see what happens after the crash.
 - Open a sample and change wingspan, weight and airfoil.
+- Look at all pages. The iPhone has four areas at the bottom and their pages at the top, the iPad has a sidebar. Do you find everything?
+- In the test flight, move the center of gravity far back and see what happens after the crash.
 - Create your own model, close it and open it again, also from iCloud Drive.
 - Import a model of the old Liftoff (.mdl).
 - Print a report or the plan in full size, and measure it.
@@ -18,4 +18,8 @@ Send feedback directly from TestFlight, best with a screenshot, or to liftoff@id
 
 ## Notes for the review by Apple
 
-The app needs no account and no server. To try it, tap a sample on the first screen. All features are available at once.
+Liftoff is a design tool for people who build model gliders. It calculates center of gravity, stability, performance and spar from the dimensions of a model.
+
+The app needs no account, no server and no purchase. All features are available at once. To try it, tap a sample on the first screen, then change a value, such as the wingspan. The results change at once.
+
+Models are files of the user, in iCloud Drive, on the device or in another folder. The app collects no data. The view in real size opens the AR viewer of iOS and needs a real device.

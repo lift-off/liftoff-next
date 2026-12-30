@@ -69,7 +69,8 @@ For `internal`, end here.
 
 Only after his yes to this build:
 
-1. Marc adds the build to the external group in App Store Connect, with both texts. The first build also needs the description of the beta, the feedback address and the notes for the review. All are in `docs/testflight`.
-2. Apple reviews the first build. Later builds may not need a full review.
-3. When the build is approved, ask Marc whether the public link should open. If it is open already, say that everyone with the link now gets this build.
-4. Put the link on the website or into the README only if Marc asks for it.
+1. For the first build, Marc fills in the test information in App Store Connect: description of the beta, feedback address, contact and notes for the review. The texts are in `docs/testflight`. He types his phone number himself.
+2. Marc adds the build to the external group, pastes "What to Test" and submits it. Write that text also for people who see Liftoff for the first time.
+3. Apple reviews the first build of each version. Later builds of the same version may not need a full review.
+4. When the build is approved, ask Marc whether the public link should open. If it is open already, say that everyone with the link now gets this build.
+5. Put the link on the website or into the README only if Marc asks for it.
