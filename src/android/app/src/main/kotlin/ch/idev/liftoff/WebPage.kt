@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.viewinterop.AndroidView
 import ch.idev.liftoff.core.CalculationMode
 import kotlinx.coroutines.launch
@@ -83,7 +84,8 @@ fun WebPageView(
                     if (!isTouchable) view.ignoreTouches()
                 }
             },
-            modifier = if (isTouchable) modifier.imePadding() else modifier,
+            // Without the clip, a web view can paint over the bars around it.
+            modifier = (if (isTouchable) modifier.imePadding() else modifier).clipToBounds(),
             onRelease = { view ->
                 if (handle?.view == view) handle.view = null
                 view.destroy()

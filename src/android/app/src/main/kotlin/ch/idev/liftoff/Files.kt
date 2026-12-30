@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LabeledIntent
 import android.net.Uri
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -122,7 +123,12 @@ class Share(private val context: Context) {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // The dialog shows the name of the file with this.
         intent.clipData = ClipData.newRawUri(file.name, uri)
-        context.startActivity(Intent.createChooser(intent, null))
+        val save = Intent(context, SaveActivity::class.java)
+            .setData(uri)
+            .putExtra(SaveActivity.FILE_NAME, file.name)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val saveEntry = LabeledIntent(save, context.packageName, t("Save File"), R.mipmap.ic_launcher)
+        context.startActivity(Intent.createChooser(intent, null).putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(saveEntry)))
     }
 
     private companion object {

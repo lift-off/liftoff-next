@@ -394,6 +394,7 @@ Proposed, and in use in `src/android`. It needs Android 8, API level 26. The cod
 - **Old Liftoff.** The app copies the chosen folder first, because Rust needs real files. If the storage is a chosen folder, the models take a way over a folder of the app.
 - **Other apps.** A model that another app gives to Liftoff is copied into the storage, because such an app often allows only reading. "Open…" changes the file where it is.
 - **Print.** The system prints the page. "Share PDF" writes the same pages without the dialog. This needs a class in the package `android.print`, because Android has no open interface for it. If it fails, the app opens the dialog, which can save a PDF too.
+- **Share.** The share dialog of Android has no entry for saving a file. `SaveActivity` adds "Save File" to it.
 - **Navigation.** A phone has the four tabs of the iPhone, a tablet the sidebar of the desktop app. The width of the window decides, not the device, so it also works beside another app.
 - **Back.** The back gesture closes a sheet first and then the model.
 - **Build.** Gradle runs `build-core.sh` and `build-assets.mjs`. The result is in the `build` folder, never in Git. The library is for `arm64-v8a` and `x86_64` and supports memory pages of 16 KB. 32-bit devices are left out.
