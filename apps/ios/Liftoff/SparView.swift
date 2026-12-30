@@ -7,6 +7,7 @@ struct SparView: View {
 
     /// The station that the user looks at.
     @State private var positionMm = 0.0
+    @State private var isBuilding = false
 
     private var isCarbon: Bool { model.variant.sparConstruction == .carbon }
 
@@ -17,6 +18,7 @@ struct SparView: View {
             Cards {
                 if let spar = model.result.spar, let station = spar.station(at: positionMm) {
                     chart(spar, station)
+                    if let build = spar.rovingBuild { buildButton(build) }
                     cut(station)
                 } else if let problem = model.result.sparProblem {
                     ProblemRow(problem)
@@ -24,6 +26,25 @@ struct SparView: View {
                 LoadCard(model: model)
                 widths
                 StrengthNote()
+            }
+        }
+        .sheet(isPresented: $isBuilding) {
+            if let spar = model.result.spar, let build = spar.rovingBuild {
+                SparBuildView(model: model, stations: spar.stations, build: build).presentationSizing(.page)
+            }
+        }
+    }
+
+    private func buildButton(_ build: RovingBuild) -> some View {
+        Section {
+            Button("Build the spar") { isBuilding = true }.wideButton(isPrimary: true)
+        } footer: {
+            if build.isChanged {
+                Text("The model has changed. The spar needs other rovings.").foregroundStyle(Color(.problem))
+            } else if build.laidInAllCaps > 0 {
+                Text("\(build.laidInAllCaps) of \(build.caps.count * Int(build.countPerCap))")
+            } else {
+                Text("Rovings to cut and a list to check off")
             }
         }
     }

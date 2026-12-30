@@ -50,6 +50,22 @@ Beim CFK-Holm füllt ein Kern aus Hartschaum den Raum dazwischen. «Kern trägt�
 
 Dann reicht die Höhe des Flügels an dieser Stelle nicht. Es hilft ein breiterer Holm, ein dickeres Profil, eine grössere Tiefe oder eine kleinere Last.
 
+<a id="build"></a>
+## Holm bauen
+
+Mit «Holm bauen» hakst du beim Bauen ab, welche Rovings schon im Holm liegen. Das geht nur beim CFK-Holm.
+
+- **Zuschnitt:** Die Liste zeigt, wie viele Rovings du in welcher Länge brauchst. Jeder Roving beginnt in der Mitte und reicht 100 mm weiter als die letzte Stelle, die ihn braucht, aber höchstens bis zum Randbogen.
+- **Vier Gurte:** Du zählst links und rechts, oben und unten einzeln. Alle vier Gurte bekommen gleich viel.
+- **Abhaken:** Lege den Roving ein und drücke die grosse Taste. Sie schlägt immer den längsten vor, der noch fehlt. Eine andere Länge hakst du in der Liste ab. Einen Fehler nimmst du mit «Letzten zurücknehmen» oder «−» zurück.
+- **Tastatur:** Leertaste für «Eingelegt», Rücktaste zum Zurücknehmen, ↑ und ↓ für die Länge, ← und → für den Gurt.
+
+Der Bildschirm bleibt dabei an. Der Stand gehört zum Modell. Liegt das Modell schon in einer Datei und ist sonst nichts ungesichert, sichert Liftoff ihn selbst. Eine Kopie des Modells oder der Variante beginnt von vorn.
+
+Die Längen gelten für eine Flügelhälfte und haben keine Zugabe. Geht der Holm am Stück durch die Mitte, schneide die Rovings doppelt so lang. Hake sie dann links und rechts ab.
+
+Änderst du danach das Modell und braucht der Holm andere Rovings, warnt Liftoff. Eingelegte Rovings zählen weiter, wo sie lang genug sind. Bis zu 10 mm dürfen fehlen.
+
 <a id="assumptions"></a>
 ## Was die Rechnung annimmt
 

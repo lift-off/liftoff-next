@@ -13,6 +13,8 @@ Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3
 | 1 | Holm | Zulässige Spannung im Gurt: 800 N/mm² für CFK, 70 N/mm² für Kiefer | Stimmen die Werte aus dem alten Liftoff für heutiges Material? Ist eine Sicherheit schon enthalten? |
 | 2 | Holm | Der Holm trägt die Last bei Ca max. und V max. | Fehlt ein Zuschlag, zum Beispiel für Windenstart, Böen und Alterung? |
 | 3 | Holm | Für Rovings mit 12 000 Filamenten braucht es die doppelte Anzahl | Stimmt das auch mit 1,4 mm² pro 24k-Roving, je nach Faseranteil? |
+| 22 | Holm | Jeder Roving beginnt in der Mitte und reicht 100 mm weiter als die letzte Stelle, die ihn braucht | Reicht das? Aussen rechnet Liftoff mit 0 Rovings: Soll mindestens einer bis zum Randbogen gehen? |
+| 23 | Holm | Geht der Holm durch die Mitte, schneidet man die Rovings doppelt so lang | Wie bauen es die meisten: am Stück oder geteilt? |
 | 4 | Holm | V max. ist das Tempo, bis zu dem man voll ziehen darf | Versteht ein Modellbauer das so? |
 | 5 | Steckung | Zulässige Spannung: CFK 800, GFK 750, Stahl 1200 N/mm² | Realistisch für Stäbe, die man kaufen kann? GFK und CFK fast gleich? |
 | 6 | Steckung | Die Länge von Stab und Hülse rechnet Liftoff nicht | Gibt es eine Faustregel, die in die Hilfe gehört? |

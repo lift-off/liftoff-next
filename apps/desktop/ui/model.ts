@@ -51,7 +51,25 @@ export interface Variant {
   neutralPoint?: { minLiftCoefficient?: number; maxLiftCoefficient?: number };
   spar?: { construction?: SparConstruction; maxLiftCoefficient?: number; maxSpeedMPerS?: number };
   wingJoiner?: { shape?: JoinerShape };
+  sparBuild?: SparBuild;
 }
+
+/** What the user has already built of a carbon spar. The lengths are in the order of laying. */
+export interface SparBuild {
+  confirmedCuts: RovingCut[];
+  leftUpperLaidMm?: number[];
+  leftLowerLaidMm?: number[];
+  rightUpperLaidMm?: number[];
+  rightLowerLaidMm?: number[];
+}
+
+/** Rovings with the same length in one spar cap, from the center line. */
+export interface RovingCut {
+  lengthMm: number;
+  count: number;
+}
+
+export type WingSparCap = "leftUpper" | "leftLower" | "rightUpper" | "rightLower";
 
 export type SparConstruction = "carbon" | "pine";
 export type JoinerShape = "round" | "rectangular";
@@ -490,4 +508,41 @@ function moved(start: number, by: number, range: Range): number {
 
 function clamp(value: number, [min, max]: Range): number {
   return Math.min(max, Math.max(min, value));
+}
+
+export function laidMm(variant: Variant, cap: WingSparCap): number[] {
+  return variant.sparBuild?.[`${cap}LaidMm`] ?? [];
+}
+
+function withLaidMm(variant: Variant, cap: WingSparCap, lengths: number[]): Variant {
+  const { [`${cap}LaidMm` as const]: _, ...others } = variant.sparBuild ?? { confirmedCuts: [] };
+  const build = { ...others, ...(lengths.length > 0 ? { [`${cap}LaidMm`]: lengths } : {}) };
+  return { ...variant, sparBuild: build };
+}
+
+/** The first roving confirms the cuts that the user sees. */
+export function withLaidRoving(variant: Variant, cuts: RovingCut[], cap: WingSparCap, lengthMm: number): Variant {
+  const started = variant.sparBuild ? variant : withConfirmedCuts(variant, cuts);
+  return withLaidMm(started, cap, [...laidMm(variant, cap), lengthMm]);
+}
+
+export function withoutRoving(variant: Variant, cap: WingSparCap, lengthMm: number): Variant {
+  const laid = laidMm(variant, cap);
+  const index = laid.lastIndexOf(lengthMm);
+  return index < 0 ? variant : withLaidMm(variant, cap, laid.toSpliced(index, 1));
+}
+
+export function withoutLastRoving(variant: Variant, cap: WingSparCap): Variant {
+  const last = laidMm(variant, cap).at(-1);
+  return last === undefined ? variant : withoutRoving(variant, cap, last);
+}
+
+export function withConfirmedCuts(variant: Variant, confirmedCuts: RovingCut[]): Variant {
+  return { ...variant, sparBuild: { ...variant.sparBuild, confirmedCuts } };
+}
+
+/** Whether the variants differ in nothing but the laid rovings. */
+export function isSameDesign(a: Variant, b: Variant): boolean {
+  const design = ({ sparBuild: _, ...rest }: Variant) => JSON.stringify(rest);
+  return design(a) === design(b);
 }

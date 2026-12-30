@@ -1,0 +1,237 @@
+.spar-build {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 24px 24px;
+}
+
+.spar-build h3 {
+  margin: 0 0 4px;
+}
+
+.build-warning {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--error);
+  border-radius: 10px;
+}
+
+.build-warning p {
+  flex: 1;
+}
+
+.build-caps {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.build-caps button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.build-caps [aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--selected);
+}
+
+.build-caps .complete b {
+  color: var(--primary);
+}
+
+.build-progress {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.build-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.build-columns {
+  display: flex;
+  gap: 28px;
+}
+
+.build-columns > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.build-next {
+  margin-bottom: 20px;
+}
+
+.build-next .primary {
+  width: 100%;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 14px;
+  font-size: 17px;
+}
+
+.build-next .primary:focus-visible {
+  outline-offset: 3px;
+}
+
+.build-next .primary small {
+  font-size: 13px;
+}
+
+.build-next .primary b {
+  font-size: 38px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.build-next > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 6px;
+  font-size: 15px;
+}
+
+.build-next > div button {
+  min-height: 34px;
+}
+
+.build-next .keys {
+  color: var(--muted);
+}
+
+.spar-build .bars > div {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.spar-build .bars span {
+  position: relative;
+  height: 150px;
+}
+
+.spar-build .bars i {
+  position: absolute;
+  bottom: 0;
+  min-height: 0;
+  transition: height 0.25s;
+}
+
+.spar-build .bars .needed {
+  background: var(--control-hover);
+}
+
+.cut-list {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cut-list li {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.cut-list li > button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.cut-list li > button:first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cut-list li > button:last-child {
+  width: 44px;
+  font-size: 18px;
+}
+
+.cut-list b {
+  min-width: 76px;
+  text-align: right;
+  font-size: 15px;
+}
+
+.cut-list .selected > button:first-child {
+  border-color: var(--primary);
+}
+
+.cut-list .complete > button:first-child {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.dots {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dots i {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--primary);
+  border-radius: 50%;
+}
+
+.dots .laid {
+  background: var(--primary);
+}
+
+.build-spar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+  .build-caps button {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spar-build .bars i {
+    transition: none;
+  }
+}
