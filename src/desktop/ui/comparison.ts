@@ -1,9 +1,9 @@
 import type { DesignResult, JoinerMaterial } from "./backend.ts";
 import { element } from "./dom.ts";
 import { helpButton } from "./help.ts";
-import { generalField, joinerShape, sectionsOf, sparConstruction, wingspanMm } from "./model.ts";
+import { generalField, joinerShape, sectionsOf, sparConstruction, tailKind, wingspanMm } from "./model.ts";
 import type { GeneralField, Section, StabilityLevel, Surface, Variant } from "./model.ts";
-import { sectionName } from "./texts.ts";
+import { sectionName, surfaceName } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 
 export interface ComparedVariant {
@@ -103,8 +103,15 @@ export function compareVariants(variants: ComparedVariant[], t: Texts, format: F
     },
     { title: t.surfaces.wing, rows: sectionRows("wing") },
     {
-      title: t.surfaces.horizontalTail,
+      title: [...new Set(variants.map(({ variant }) => surfaceName(t, variant, "horizontalTail")))].join(" / "),
       rows: [
+        ...(variants.some(({ variant }) => tailKind(variant) === "v")
+          ? [
+              entered(term("vTailOpeningAngleDegrees"), "°", "vTailOpeningAngleDegrees"),
+              number(t.vTail.horizontalArea, "dm²", 1, ({ result }) => result.stability?.vTail?.horizontalAreaDm2),
+              number(t.vTail.verticalArea, "dm²", 1, ({ result }) => result.stability?.vTail?.verticalAreaDm2),
+            ]
+          : []),
         entered(labels.tailDistance, "mm", "distanceFromWingMm"),
         ...sectionRows("horizontalTail"),
         number(labels.area, "dm²", 1, ({ result }) => result.stability?.tailAreaDm2),

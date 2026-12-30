@@ -46,6 +46,7 @@ export const TERM_HELP: Record<Term, HelpTarget> = {
   thicknessPercent: "shape#thickness",
   sparWidthMm: "spar#width",
   distanceFromWingMm: "shape#tail",
+  vTailOpeningAngleDegrees: "shape#v-tail",
   wingLoadingGPerDm2: "performance#wing-loading",
   staticMarginPercent: "center-of-gravity#static-margin",
   liftCoefficient: "performance#lift-coefficient",

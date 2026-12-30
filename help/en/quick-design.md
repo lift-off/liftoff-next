@@ -17,7 +17,7 @@ You have not decided values with the sign "Suggestion" yet. Liftoff calculates t
 
 - When you type a number, yours counts from then on.
 - "Use suggestion" hands the value back to Liftoff.
-- The horizontal tail is a suggestion too, until you change it in the view "Shape". "Suggest the tail again" replaces your tail with a new one.
+- The tail is a suggestion too, until you change it in the view "Shape". "Suggest the tail again" replaces your tail with a new one.
 
 <a id="size"></a>
 ## Wingspan and aspect ratio
@@ -39,7 +39,7 @@ This is everything but the wing: fuselage, tail, battery and electronics. Liftof
 The cards below the results show what is still rough, what you have decided and what is missing. Each card leads to the matching view.
 
 - **Shape:** [breaks and sweep](shape.md)
-- **Horizontal tail:** [size and distance](shape.md#tail)
+- **Horizontal tail or V-tail:** [size, distance](shape.md#tail) and [kind](shape.md#v-tail)
 - **Center of gravity:** [choose the level](center-of-gravity.md#level)
 - **Spar:** [width and load](spar.md)
 - **Joiner:** [rod for the wing joint](wing-joiner.md)

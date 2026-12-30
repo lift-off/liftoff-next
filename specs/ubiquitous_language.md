@@ -62,6 +62,9 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 |---|---|---|---|---|
 | Höhenleitwerk (HLW) | horizontal tail | `HorizontalTail` | Flosse und Ruder zusammen | Hlw, englisch «Elevator» |
 | Seitenleitwerk (SLW) | vertical tail | `VerticalTail` | Flosse und Ruder zusammen | FS, englisch «Fin» |
+| V-Leitwerk | V-tail | `VTail` | Zwei schräge Hälften ersetzen Höhen- und Seitenleitwerk. Masse und Fläche gelten entlang der Hälften, also in wahrer Grösse | – |
+| Öffnungswinkel | opening angle | `vTailOpeningAngleDegrees` | Winkel zwischen den beiden Hälften des V-Leitwerks, von hinten gesehen | – |
+| Wirkt als Höhenleitwerk, wirkt als Seitenleitwerk | horizontal area, vertical area (of a V-tail) | `horizontalAreaDm2`, `verticalAreaDm2` | Teile der wahren Fläche eines V-Leitwerks, die ein Höhen- und ein Seitenleitwerk ersetzen | – |
 | Leitwerkshebelarm | tail arm | `tailArmMm` | Hebel des Höhenleitwerks. In der Neutralpunktrechnung von t/4-Punkt zu t/4-Punkt | Leitwerkshebel, RH (in dm), RL |
 | Abstand Flügel zu HLW | wing-to-tail distance | `distanceFromWingMm` | Nase der Flügelwurzel bis Nase der HLW-Wurzel | AbstandFluegelHlw |
 | HLW-Volumenbeiwert | horizontal tail volume coefficient | `horizontalTailVolumeCoefficient` | HLW-Fläche mal Hebelarm, durch Flügelfläche mal Tiefe | STFH, «Längsstabilität nach Thies» |

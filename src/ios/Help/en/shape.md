@@ -12,4 +12,4 @@ You can also type all dimensions. They are below or beside the drawing.
 - When the drawing is enlarged, drag an empty place to move it.
 - "3D" in the design shows the whole model. One finger turns it.
 
-Fuselage, vertical tail and dihedral in the drawing are assumed. The calculation does not use them.
+Fuselage, vertical tail and dihedral of the wing are assumed in the drawing. The calculation does not use them.

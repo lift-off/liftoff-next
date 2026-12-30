@@ -36,6 +36,7 @@ Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3
 | 18 | Auslegung | Gewicht des Flügels: 0,43 × (Spannweite^0,25 + Streckung^0,333) kg/m², also rund 16 g/dm² bei 2,5 m und Streckung 15 | Passt das für heutige Bauweisen? |
 | 19 | Auslegung | Ein neues Modell beginnt mit 2,5 m, 900 g ohne Flügel und dem Profil JX-GT3-100 | Ein guter Anfang? |
 | 20 | Probeflug | Der Probeflug nennt eine grössere EWD als «Schwerpunkt» und «Leistung» | Welche der beiden stimmt? Siehe [Frage 20](#frage-20-welche-ewd-stimmt) |
+| 25 bis 30 | Form | Liftoff rechnet V-Leitwerke | Stimmen Annahmen und Werte? Siehe [Fragen 25 bis 30](#fragen-25-bis-30-v-leitwerk) |
 
 ## Begriffe
 
@@ -90,3 +91,29 @@ Offen seit dem 30. Dezember 2026. Die Fragen gehen an alle, die schon einen CFK-
 **Wo die Regeln stehen:** `roving_cuts` und `laid_rovings` in `src/core/src/spar_build.rs`, die Entscheide in [specs/architecture.md](../specs/architecture.md#build-the-spar).
 
 **Wenn die Antworten feststehen:** Hier eintragen, dann die Hilfe zum Holm («Holm bauen») und die Specs anpassen.
+
+## Fragen 25 bis 30: V-Leitwerk
+
+Offen seit dem 30. Dezember 2026. Die Fragen gehen an alle, die ein Modell mit V-Leitwerk gebaut haben und fliegen. Bis sie beantwortet sind, sagt Liftoff bei jedem V-Leitwerk, dass die Rechnung noch nicht an echten Modellen bestätigt ist.
+
+**So rechnet Liftoff heute:** Man gibt die wahre Grösse entlang der schrägen Hälften und den Öffnungswinkel ein. Von der wahren Fläche wirkt ein Teil als Höhenleitwerk und der Rest als Seitenleitwerk:
+
+| Öffnungswinkel | Höhenleitwerk | Seitenleitwerk |
+|---|---|---|
+| 120° | 75 % | 25 % |
+| 110° | 67 % | 33 % |
+| 100° | 59 % | 41 % |
+| 90° | 50 % | 50 % |
+
+- **Frage 25:** Stimmen Schwerpunkt und EWD bei einem gut eingeflogenen Modell mit V-Leitwerk? Gib das Modell in Liftoff ein und vergleiche.
+- **Frage 26:** Wie messt ihr die EWD beim V-Leitwerk? Liftoff meint den Winkel senkrecht gemessen, parallel zur Achse des Rumpfs, und nicht rechtwinklig zur schrägen Hälfte.
+- **Frage 27:** Ist 110° ein guter Anfang, und welche Winkel sind üblich? Liftoff erlaubt 60° bis 170° und warnt unter 100°.
+- **Frage 28:** Meint ihr mit der Fläche eines V-Leitwerks auch die wahre Fläche beider Hälften, oder die Fläche von oben gesehen?
+- **Frage 29:** Liftoff vergleicht den Teil, der als Seitenleitwerk wirkt, mit der Empfehlung für ein normales Seitenleitwerk. Reicht dieser Anteil in der Praxis, oder braucht ein V-Leitwerk mehr?
+- **Frage 30:** Liftoff zählt den Widerstand der ganzen wahren Fläche, und das Seitenleitwerk hat in der Schätzung für den Rumpf keinen eigenen Posten. Steckt es dort schon drin? Dann ist der Widerstand beim V-Leitwerk etwas zu hoch angesetzt.
+
+**Woher die Formeln stammen:** Purser und Campbell, [NACA Report 823](https://ntrs.nasa.gov/citations/19930091901), 1945. Die Messungen im Windkanal reichen bis etwa 100° Öffnungswinkel. Zur EWD: [Eckart Müller](https://www.ecalc.ch/toolbox/ewd-v-leitwerk.pdf).
+
+**Wo sie stehen:** `src/core/src/v_tail.rs`, die Entscheide in [specs/calculation.md](../specs/calculation.md#v-tail).
+
+**Wenn die Antworten feststehen:** Hier eintragen, dann den Hinweis in der App, die Hilfe zur Form («V-Leitwerk») und die Specs anpassen.

@@ -85,7 +85,7 @@ Auf dem Mac fehlt im Papierkorb oft der Eintrag «Zurücklegen». Das Ziehen geh
 <a id="wing-designer"></a>
 ## Wing Designer
 
-Liftoff liest und schreibt Dateien des STEP-FOUR Wing Designer (.s4w). Du findest das im Menü «Ablage» unter «Wing Designer», je für Flügel und Höhenleitwerk.
+Liftoff liest und schreibt Dateien des STEP-FOUR Wing Designer (.s4w). Du findest das im Menü «Ablage» unter «Wing Designer», je für Flügel und Leitwerk.
 
 - **Importieren:** ersetzt die Form in der offenen Variante. Holmbreite und Abstand des Leitwerks stehen nicht in der Datei und bleiben, wie sie sind. Kennt Liftoff ein Profil nicht, bleibt das bisherige. «Widerrufen» bringt die alte Form zurück.
 - **Exportieren:** schreibt Tiefen, Dicken, Pfeilung und die Namen der Profile. Die Koordinaten der Profile braucht Wing Designer als eigene Dateien. Du exportierst sie auf der Seite [Profile](airfoils.md#edit).

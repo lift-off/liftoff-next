@@ -1,7 +1,8 @@
 import type { DesignResult } from "./backend.ts";
-import { dragged, isStrengthView, sectionFieldRange, sectionsOf, surfacesOf, valueAt } from "./model.ts";
+import { dragged, isStrengthView, sectionFieldRange, sectionsOf, surfacesOf, tailKind, valueAt } from "./model.ts";
 import type { DragTarget, Section, Selection, StabilityLevel, Surface, Variant, View } from "./model.ts";
 import { FROM_ABOVE, drawModel, solidOf } from "./solid.ts";
+import { assumedParts } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 import { fit, hasHandle, hitTest, insertButtonAt, insertButtons, surfaceOffsetMm, toPx } from "./viewport.ts";
 import type { InsertButton, Point, Viewport } from "./viewport.ts";
@@ -227,7 +228,8 @@ export class Drawing {
       (this.#drag || state.view !== "form" ? "" : this.#insertButtons(state.variant)) +
       `<text class="note" x="${width - 12}" y="${height - 52}" text-anchor="end">${state.t.grid(stepMm)}</text>` +
       `<text class="note" x="12" y="${height - 28}">${state.t.hint}</text>` +
-      `<text class="note" x="12" y="${height - 12}">${state.t.assumedParts}</text>`;
+      `<text class="note" x="12" y="${height - 12}">${assumedParts(state.t, state.variant)}</text>` +
+      (tailKind(state.variant) === "v" ? `<text class="note" x="12" y="${height - 44}">${state.t.vTail.outline}</text>` : "");
   }
 
   /** Only the form view has these buttons. */

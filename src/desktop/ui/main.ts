@@ -83,7 +83,7 @@ import { Panel } from "./panel.ts";
 import { languageOf, markSystem, showTheme, themeOf } from "./preferences.ts";
 import { QuickDesign } from "./quickdesign.ts";
 import { ReportPage } from "./reports.ts";
-import { parseNumber, problemText, sectionName, texts } from "./texts.ts";
+import { assumedParts, parseNumber, problemText, sectionName, surfaceName, texts } from "./texts.ts";
 import type { Term } from "./texts.ts";
 import { Tour } from "./tour.ts";
 import { UndoNotice } from "./undonotice.ts";
@@ -530,6 +530,7 @@ function render(): void {
   panel.update({ ...state, rootOutline: rootOutline() });
   // Last, because the texts above decide how much room is left for the drawing.
   if (view !== "testFlight") {
+    byId("model-hint").textContent = `${texts[language].turnHint}\n${assumedParts(texts[language], variant)}`;
     if (look.is3d) modelView.update(variant);
     else drawing.update(state);
   }
@@ -1104,7 +1105,7 @@ async function exportShape(surface: Surface): Promise<void> {
     await tell(t.noTail);
     return;
   }
-  const part = t.surfaces[surface];
+  const part = surfaceName(t, variant, surface);
   try {
     await exportToWingDesigner(variant, surface, `${current.name} ${part}`);
   } catch (error) {
@@ -1312,7 +1313,6 @@ function renderFrame(): void {
   document.querySelector(".stage-tools")!.toggleAttribute("hidden", isFlight);
   byId("model-3d").ariaLabel = t.model3d;
   byId("model-hint").hidden = !look.is3d || isFlight;
-  byId("model-hint").textContent = `${t.turnHint}\n${t.assumedParts}`;
   byId("mode-note").hidden = !isInModel();
   byId("mode-note").textContent = `${t.modelDetails.calculationMode}: ${t.calculationModes[modeOf(current)]}`;
   byId("mode-note").classList.toggle("classic", modeOf(current) === "classic");

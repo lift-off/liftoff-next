@@ -49,7 +49,7 @@ It says how much the air slows the model down. Liftoff adds these parts:
 
 - **Profile:** from the [polars](airfoils.md#polars) that fit chord and speed.
 - **Induced:** caused by lift. It grows with the square of CL and falls with the [aspect ratio](shape.md#aspect-ratio).
-- **Rest:** fuselage, junctions and horizontal tail as an estimate.
+- **Rest:** fuselage, junctions and tail as an estimate.
 
 Because the fuselage is only an estimate, your model can glide better or worse than calculated.
 

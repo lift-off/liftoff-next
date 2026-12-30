@@ -21,7 +21,7 @@ import {
 import type { GeneralField, Range, SectionField, StabilityLevel, Variant, View } from "./model.ts";
 import { numberRow } from "./numberrow.ts";
 import type { NumberRow } from "./numberrow.ts";
-import { problemText } from "./texts.ts";
+import { problemText, surfaceName } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
 const MASS_RANGE: Range = [50, 50_000];
@@ -340,7 +340,7 @@ export class QuickDesign {
       },
       {
         step: "tail",
-        title: t.surfaces.horizontalTail,
+        title: surfaceName(t, variant, "horizontalTail"),
         state: isSuggested ? "rough" : tail ? "done" : "todo",
         label: isSuggested ? t.suggestion : tail ? states.decided : states.missing,
         text: tail ? `${mm(2 * tail.sections.at(-1)!.positionMm)} × ${mm(tail.sections[0]!.chordMm)} mm` : "–",

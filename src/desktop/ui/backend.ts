@@ -48,9 +48,23 @@ export interface Details {
   tailAreaPercentOfWing: number;
   tailWingspanMm: number;
   tailMeanChordMm: number;
+  /** The recommended one, also for a V-tail. */
   verticalTailAreaDm2: number;
+  /** The suggested tail, not the entered one. Its sizes above are real. */
+  vTail?: VTail;
   horizontalTailVolumeCoefficient: number;
   thiesYawStabilityFactor: number;
+}
+
+/** What a V-tail with its real area does. */
+export interface VTail {
+  openingAngleDegrees: number;
+  /** Works as a horizontal tail. */
+  horizontalAreaDm2: number;
+  /** Works as a vertical tail. */
+  verticalAreaDm2: number;
+  /** The halves are steeper than the ones that confirmed the formulas in the wind tunnel. */
+  isTooSteep: boolean;
 }
 
 export interface AirfoilResult {
@@ -76,6 +90,8 @@ export interface Stability {
   tailAreaDm2: number;
   tailAspectRatio: number;
   tailMeanAerodynamicChordMm: number;
+  /** Of the tail of the model. */
+  vTail?: VTail;
   /** For the entered range of lift coefficients. */
   range: {
     liftCoefficient: number;

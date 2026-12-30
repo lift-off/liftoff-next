@@ -1,4 +1,6 @@
 import type { Problem, UpdateProblem } from "./backend.ts";
+import { tailKind } from "./model.ts";
+import type { Surface, Variant } from "./model.ts";
 
 export type Language = "de" | "en";
 
@@ -89,7 +91,7 @@ const de = {
   sendNow: "E-Mail öffnen",
   checkTailDistance: "Das Leitwerk ist übernommen. Der Abstand zum Flügel steht nicht in der Datei. Prüfe ihn hier.",
   airfoilNotTaken: (names: string) => `Liftoff kennt das Profil aus der Datei nicht: ${names}. Das bisherige Profil bleibt. Wähle es bei Bedarf unter «Profile».`,
-  noTail: "Diese Variante hat kein Höhenleitwerk.",
+  noTail: "Diese Variante hat kein Leitwerk.",
   askOverwrite: (name: string) => `Ein anderes Programm hat «${name}» inzwischen geändert. Mit deinem Stand überschreiben?`,
   stillMissing: (names: string) => `In diesem Ordner nicht gefunden: ${names}`,
   fileProblems: {
@@ -163,7 +165,7 @@ const de = {
   joinerTooBig: (mm: string) => `zu gross, max. ${mm} mm`,
   undo: "Widerrufen",
   redo: "Wiederholen",
-  drawing: "Zeichnung der rechten Flügelhälfte mit Höhenleitwerk. Pfeiltasten verschieben den gewählten Schnitt.",
+  drawing: "Zeichnung der rechten Flügelhälfte mit Leitwerk. Pfeiltasten verschieben den gewählten Schnitt.",
   zoomReset: "Ganz",
   help: {
     title: "Hilfe",
@@ -180,7 +182,7 @@ const de = {
   plan: "Plan",
   model3d: "Modell in 3D. Pfeiltasten drehen es.",
   turnHint: "Ziehen dreht das Modell, mit der Umschalttaste verschiebt es. Mausrad vergrössert, Doppelklick stellt zurück.",
-  assumedParts: "Rumpf, Seitenleitwerk und V-Form sind angenommen, die Rechnung braucht sie nicht.",
+  assumedParts: "Rumpf, Seitenleitwerk und V-Form des Flügels sind angenommen, die Rechnung braucht sie nicht.",
   hint: "Punkte und Flächen ziehen. Mausrad vergrössert.",
   grid: (mm: number) => `Raster ${mm} mm`,
   centerOfGravityShort: "SP",
@@ -190,7 +192,16 @@ const de = {
   root: "Wurzel",
   panelBreak: (n: number) => `Knick ${n}`,
   tip: "Randbogen",
-  surfaces: { wing: "Tragflügel", horizontalTail: "Höhenleitwerk" },
+  surfaces: { wing: "Tragflügel", horizontalTail: "Höhenleitwerk", vTail: "V-Leitwerk" },
+  vTail: {
+    horizontalArea: "Wirkt als Höhenleitwerk",
+    verticalArea: "Wirkt als Seitenleitwerk",
+    recommendedVerticalArea: "Empfohlenes Seitenleitwerk",
+    assumedParts: "Rumpf und V-Form des Flügels sind angenommen, die Rechnung braucht sie nicht.",
+    outline: "Der Umriss zeigt eine Hälfte des V-Leitwerks in wahrer Grösse, das Modell darunter ist von oben gesehen.",
+    note: "Alle Masse gelten entlang der schrägen Hälften. Die EWD ist senkrecht gemessen, parallel zum Rumpf. Die Rechnung für V-Leitwerke ist noch nicht an echten Modellen bestätigt.",
+    tooSteep: "Unter 100° Öffnungswinkel ist die Rechnung nicht mehr durch Messungen im Windkanal gestützt.",
+  },
   insertBreak: "Knick einfügen",
   deleteBreak: "Löschen",
   suggestion: "Vorschlag",
@@ -403,6 +414,7 @@ const de = {
     },
     balance: "Schwerpunkt und Stabilität",
     tailSuggestion: "Leitwerke, Vorschlag",
+    vTailSuggestion: "V-Leitwerk, Vorschlag",
     performance: "Leistung und Einstellwerte",
     glidePolar: "Gleitpolare: Gleitzahl über Geschwindigkeit in m/s",
     sinkPolar: "Sinkpolare: Sinken in m/s über Geschwindigkeit in m/s",
@@ -462,6 +474,9 @@ const de = {
       tailArea: "Fläche HLW (Anteil am Flügel)",
       tailWingspan: "Spannweite HLW",
       tailMeanChord: "Mittlere Tiefe HLW",
+      vTailArm: "Hebelarm",
+      vTailArea: "Wahre Fläche (Anteil am Flügel)",
+      vTailWingspan: "Länge beider Hälften zusammen",
       verticalTailArea: "Fläche SLW",
       tailVolume: "HLW-Volumenbeiwert",
       yawStability: "Seitenstabilität nach Thies",
@@ -525,6 +540,7 @@ const de = {
     thicknessPercent: ["Profildicke", "Grösste Dicke des gebauten Flügels in Prozent der Tiefe. Sie bestimmt, wie hoch der Holm sein kann."],
     sparWidthMm: ["Holmbreite", "Breite des Holms an diesem Schnitt. Dazwischen ändert sie sich gleichmässig. Ein breiter Holm kommt mit dünneren Gurten aus."],
     distanceFromWingMm: ["Abstand", "Von der Nase der Flügelwurzel bis zur Nase der Leitwerkswurzel."],
+    vTailOpeningAngleDegrees: ["Öffnungswinkel", "Der Winkel zwischen den beiden Hälften, von hinten gesehen. Ein kleiner Winkel wirkt mehr als Seitenleitwerk, ein grosser mehr als Höhenleitwerk."],
     wingLoadingGPerDm2: ["Flächenbelastung", "Gewicht pro Quadratdezimeter Flügel. Daraus ergibt sich das Fluggewicht."],
     staticMarginPercent: [
       "Stabilitätsmass",
@@ -539,10 +555,10 @@ const de = {
     sparLiftCoefficient: ["Ca max.", "Grösster Auftriebsbeiwert, mit dem der Holm rechnet. Zusammen mit der Geschwindigkeit ergibt er die grösste Last."],
     sparSpeedMPerS: ["V max.", "Bis zu diesem Tempo hält der Holm vollen Auftrieb aus. Doppeltes Tempo heisst vierfache Last. Im Zweifel den höheren Wert wählen."],
     centerOfPressure: ["Druckpunkt", "Hier greift der Auftrieb an. Er wandert mit dem Ca. Der Schwerpunkt liegt davor."],
-    decalage: ["EWD", "Einstellwinkeldifferenz: der Winkel zwischen Flügel und Höhenleitwerk. Schwerpunkt und EWD gehören zusammen."],
+    decalage: ["EWD", "Einstellwinkeldifferenz: der Winkel zwischen Flügel und Leitwerk, senkrecht gemessen. Schwerpunkt und EWD gehören zusammen."],
     neutralPointMethods: ["Neutralpunkt nach", "Liftoff rechnet nach drei Verfahren. Es zählt der vorderste Wert."],
     meanAerodynamicChord: ["Bezugsflügeltiefe", "Tiefe eines gedachten Rechteckflügels, der sich gleich verhält wie deiner."],
-    tailArm: ["Leitwerkshebel", "Abstand zwischen Flügel und Höhenleitwerk, von t/4-Punkt zu t/4-Punkt."],
+    tailArm: ["Leitwerkshebel", "Abstand zwischen Flügel und Leitwerk, von t/4-Punkt zu t/4-Punkt."],
     speed: ["V m/s", "So schnell fliegt das Modell bei diesem Ca. Mal 3,6 gibt km/h."],
     reynolds: ["Re", "Re-Zahl in Tausend, an der Stelle, die die Flügelfläche halbiert. Kleine und langsame Flügel haben kleine Re-Zahlen. Viele Profile werden dort deutlich schlechter."],
     reynoldsNumber: [
@@ -725,9 +741,9 @@ const de = {
     send: "Per E-Mail senden…",
     deleteModel: "Modell löschen…",
     importWing: "Flügel importieren…",
-    importTail: "Höhenleitwerk importieren…",
+    importTail: "Leitwerk importieren…",
     exportWing: "Flügel exportieren…",
-    exportTail: "Höhenleitwerk exportieren…",
+    exportTail: "Leitwerk exportieren…",
     close: "Modell schliessen",
     edit: "Bearbeiten",
     undo: "Widerrufen",
@@ -856,7 +872,7 @@ const en: Texts = {
   sendNow: "Open e-mail",
   checkTailDistance: "The tail is imported. The file does not have its distance from the wing. Check it here.",
   airfoilNotTaken: (names) => `Liftoff does not know the airfoil in the file: ${names}. The present airfoil stays. If needed, choose another one under "Airfoils".`,
-  noTail: "This variant has no horizontal tail.",
+  noTail: "This variant has no tail.",
   askOverwrite: (name) => `Another program has changed "${name}" in the meantime. Overwrite it with your version?`,
   stillMissing: (names) => `Not found in this folder: ${names}`,
   fileProblems: {
@@ -929,7 +945,7 @@ const en: Texts = {
   joinerTooBig: (mm) => `too big, max. ${mm} mm`,
   undo: "Undo",
   redo: "Redo",
-  drawing: "Drawing of the right wing half with horizontal tail. Arrow keys move the selected section.",
+  drawing: "Drawing of the right wing half with tail. Arrow keys move the selected section.",
   zoomReset: "Fit",
   help: {
     title: "Help",
@@ -946,7 +962,7 @@ const en: Texts = {
   plan: "Plan",
   model3d: "Model in 3D. Arrow keys turn it.",
   turnHint: "Drag to turn the model, with Shift to move it. The wheel zooms, a double-click resets the view.",
-  assumedParts: "Fuselage, vertical tail and dihedral are assumed. The calculation does not use them.",
+  assumedParts: "Fuselage, vertical tail and dihedral of the wing are assumed. The calculation does not use them.",
   hint: "Drag points and panels. The wheel zooms.",
   grid: (mm) => `Grid ${mm} mm`,
   centerOfGravityShort: "CG",
@@ -956,7 +972,16 @@ const en: Texts = {
   root: "Root",
   panelBreak: (n) => `Panel break ${n}`,
   tip: "Tip",
-  surfaces: { wing: "Wing", horizontalTail: "Horizontal tail" },
+  surfaces: { wing: "Wing", horizontalTail: "Horizontal tail", vTail: "V-tail" },
+  vTail: {
+    horizontalArea: "Works as horizontal tail",
+    verticalArea: "Works as vertical tail",
+    recommendedVerticalArea: "Recommended vertical tail",
+    assumedParts: "Fuselage and dihedral of the wing are assumed. The calculation does not use them.",
+    outline: "The outline shows one half of the V-tail in its true size. The model below is seen from above.",
+    note: "All sizes run along the slanted halves. The decalage is measured in the vertical, parallel to the fuselage. The calculation of V-tails is not yet confirmed with real models.",
+    tooSteep: "Below an opening angle of 100°, measurements in the wind tunnel no longer support the calculation.",
+  },
   insertBreak: "Insert break",
   deleteBreak: "Delete",
   suggestion: "Suggestion",
@@ -1169,6 +1194,7 @@ const en: Texts = {
     },
     balance: "Balance and stability",
     tailSuggestion: "Tails, suggested",
+    vTailSuggestion: "V-tail, suggested",
     performance: "Performance and settings",
     glidePolar: "Glide polar: glide ratio over speed in m/s",
     sinkPolar: "Sink polar: sink rate in m/s over speed in m/s",
@@ -1228,6 +1254,9 @@ const en: Texts = {
       tailArea: "Horizontal tail area (of the wing)",
       tailWingspan: "Horizontal tail span",
       tailMeanChord: "Horizontal tail mean chord",
+      vTailArm: "Tail arm",
+      vTailArea: "Real area (of the wing)",
+      vTailWingspan: "Length of both halves together",
       verticalTailArea: "Vertical tail area",
       tailVolume: "Horizontal tail volume",
       yawStability: "Yaw stability after Thies",
@@ -1291,6 +1320,7 @@ const en: Texts = {
     thicknessPercent: ["Thickness", "Largest thickness of the built wing in percent of the chord. It limits the height of the spar."],
     sparWidthMm: ["Spar width", "Width of the spar at this section. It changes evenly in between. A wide spar needs less height in the caps."],
     distanceFromWingMm: ["Distance", "From the leading edge of the wing root to the leading edge of the tail root."],
+    vTailOpeningAngleDegrees: ["Opening angle", "The angle between the two halves, seen from behind. A small angle works more as a vertical tail, a large one more as a horizontal tail."],
     wingLoadingGPerDm2: ["Wing loading", "Weight per square decimeter of wing. It gives the flying weight."],
     staticMarginPercent: [
       "Static margin",
@@ -1305,10 +1335,10 @@ const en: Texts = {
     sparLiftCoefficient: ["Max. CL", "Highest lift coefficient for the spar. Together with the speed it gives the highest load."],
     sparSpeedMPerS: ["Max. speed", "Up to this speed the spar carries full lift. Twice the speed means four times the load. If in doubt, take the higher value."],
     centerOfPressure: ["Center of pressure", "The lift acts here. It moves with the CL. The center of gravity lies in front of it."],
-    decalage: ["Decalage", "The angle between wing and horizontal tail. It belongs to the center of gravity."],
+    decalage: ["Decalage", "The angle between wing and tail, measured in the vertical. It belongs to the center of gravity."],
     neutralPointMethods: ["Neutral point by", "Liftoff uses three methods. The foremost value counts."],
     meanAerodynamicChord: ["Mean aerodynamic chord", "Chord of an imagined rectangular wing that behaves like yours."],
-    tailArm: ["Tail arm", "Distance between wing and horizontal tail, from quarter chord to quarter chord."],
+    tailArm: ["Tail arm", "Distance between wing and tail, from quarter chord to quarter chord."],
     speed: ["V m/s", "Speed of the model at this CL. Times 3.6 gives km/h."],
     reynolds: ["Re", "Reynolds number in thousands, at the chord that halves the wing area. Small and slow wings have small numbers. Many airfoils get much worse there."],
     reynoldsNumber: [
@@ -1491,9 +1521,9 @@ const en: Texts = {
     send: "Send by E-Mail…",
     deleteModel: "Delete Model…",
     importWing: "Import Wing…",
-    importTail: "Import Horizontal Tail…",
+    importTail: "Import Tail…",
     exportWing: "Export Wing…",
-    exportTail: "Export Horizontal Tail…",
+    exportTail: "Export Tail…",
     close: "Close Model",
     edit: "Edit",
     undo: "Undo",
@@ -1538,6 +1568,15 @@ export const texts: Record<Language, Texts> = { de, en };
 export function problemText(t: Texts, problem: Problem, format: (value: number) => string): string {
   const text = t.warnings[problem.kind];
   return problem.kind === "sparTooWeak" ? `${text} (${t.cut(format(problem.positionMm))})` : text;
+}
+
+export function surfaceName(t: Texts, variant: Variant, surface: Surface): string {
+  return t.surfaces[surface === "horizontalTail" && tailKind(variant) === "v" ? "vTail" : surface];
+}
+
+/** What the drawings show but the calculation does not know. */
+export function assumedParts(t: Texts, variant: Variant): string {
+  return tailKind(variant) === "v" ? t.vTail.assumedParts : t.assumedParts;
 }
 
 export function sectionName(t: Texts, count: number, index: number): string {

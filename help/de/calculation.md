@@ -13,9 +13,9 @@ Liftoff rechnet, das Ergebnis baust du. Wie nahe dein Modell an die Werte kommt,
 <a id="limits"></a>
 ## Grenzen
 
-- Liftoff ist für Modelle mit Flügel und Höhenleitwerk gedacht. Nurflügel, Enten und V-Leitwerke rechnet es nicht.
+- Liftoff ist für Modelle mit Flügel und Höhenleitwerk oder [V-Leitwerk](shape.md#v-tail) gedacht. Nurflügel und Enten rechnet es nicht.
 - Die Streckung des Flügels muss über etwa 3 liegen.
-- Klappen, Verwindung und V-Form gehen nicht in die Rechnung ein.
+- Klappen, Verwindung und V-Form des Flügels gehen nicht in die Rechnung ein.
 - Der Rumpf zählt nur als Pauschale im Widerstand. Sein Einfluss auf die Stabilität fehlt.
 - Alle Werte gelten für ruhige Luft in Bodennähe.
 
@@ -47,6 +47,7 @@ Der Modus steht immer links unten im Fenster und auf jedem Bericht. Wenn du Mode
 | Neutralpunkt | Althaus, Perseke, Schenk (FMT-Kolleg 7/1990) |
 | Druckpunkt | Dubs |
 | Widerstand von Rumpf und Leitwerk | Torunski, FMT 7/1985 |
+| V-Leitwerk | Purser und Campbell, NACA Report 823, 1945 |
 | Volumenbeiwert und Seitenstabilität | Thies, Band 1 |
 | Leistungsindex | FMT-Kolleg 5 |
 | Nullauftrieb und Nullmoment der Profile | Glauert, mit Zahlen von Lichte und Wiechers |

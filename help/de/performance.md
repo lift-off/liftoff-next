@@ -49,7 +49,7 @@ Er sagt, wie stark die Luft bremst. Liftoff zählt diese Teile zusammen:
 
 - **Profil:** aus den [Polaren](airfoils.md#polars), passend zu Tiefe und Tempo.
 - **Induziert:** entsteht durch den Auftrieb. Er wächst mit dem Ca im Quadrat und sinkt mit der [Streckung](shape.md#aspect-ratio).
-- **Rest:** Rumpf, Übergänge und Höhenleitwerk als Schätzung.
+- **Rest:** Rumpf, Übergänge und Leitwerk als Schätzung.
 
 Weil der Rumpf nur geschätzt ist, kann dein Modell besser oder schlechter gleiten als gerechnet.
 

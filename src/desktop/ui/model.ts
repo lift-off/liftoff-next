@@ -46,7 +46,10 @@ export interface Variant {
   name: string;
   description?: string;
   wing: { sections: Section[] };
+  /** Real size along the halves if it is a V-tail. */
   horizontalTail?: HorizontalTail;
+  /** Between the two halves, seen from behind. Only a V-tail has one. */
+  vTailOpeningAngleDegrees?: number;
   design: DesignInputs;
   neutralPoint?: { minLiftCoefficient?: number; maxLiftCoefficient?: number };
   spar?: { construction?: SparConstruction; maxLiftCoefficient?: number; maxSpeedMPerS?: number };
@@ -84,6 +87,7 @@ export function isStrengthView(view: View): boolean {
 }
 
 export type Surface = "wing" | "horizontalTail";
+export type TailKind = "horizontal" | "v";
 
 export interface Selection {
   surface: Surface;
@@ -99,6 +103,7 @@ export type SectionField =
 
 export type GeneralField =
   | "distanceFromWingMm"
+  | "vTailOpeningAngleDegrees"
   | "wingLoadingGPerDm2"
   | "staticMarginPercent"
   | "liftCoefficient"
@@ -128,9 +133,11 @@ const MAX_POSITION_MM = 5000;
 const CHORD_RANGE: Range = [10, 1000];
 const SWEEP_RANGE: Range = [-1000, 1000];
 const TAIL_DISTANCE_RANGE: Range = [0, 5000];
+const USUAL_OPENING_ANGLE = 110;
 
 interface Input {
-  group: "horizontalTail" | "design" | "neutralPoint" | "spar";
+  /** Without one, the value belongs to the variant itself. */
+  group?: "horizontalTail" | "design" | "neutralPoint" | "spar";
   key: string;
   range: Range;
   /** What the core uses if nothing is entered. */
@@ -139,6 +146,7 @@ interface Input {
 
 const INPUTS: Record<GeneralField, Input> = {
   distanceFromWingMm: { group: "horizontalTail", key: "distanceFromWingMm", range: TAIL_DISTANCE_RANGE },
+  vTailOpeningAngleDegrees: { key: "vTailOpeningAngleDegrees", range: [60, 170] },
   wingLoadingGPerDm2: { group: "design", key: "wingLoadingGPerDm2", range: [1, 300] },
   staticMarginPercent: { group: "design", key: "staticMarginPercent", range: [1, 30] },
   liftCoefficient: { group: "design", key: "liftCoefficient", range: [0.1, 1.2] },
@@ -177,11 +185,13 @@ export function generalFieldRange(variant: Variant, field: GeneralField): Range 
 
 export function generalField(variant: Variant, field: GeneralField): number | undefined {
   const { group, key, usual } = INPUTS[field];
-  return (variant[group] as Record<string, number | undefined> | undefined)?.[key] ?? usual;
+  const values = group === undefined ? variant : variant[group];
+  return (values as Record<string, number | undefined> | undefined)?.[key] ?? usual;
 }
 
 export function withGeneralField(variant: Variant, field: GeneralField, value: number): Variant {
   const { group, key } = INPUTS[field];
+  if (group === undefined) return { ...variant, [key]: value };
   if (group === "horizontalTail" && !variant.horizontalTail) return variant;
   if (group === "horizontalTail") variant = withDecidedTail(variant);
   if (field === "wingLoadingGPerDm2") {
@@ -218,6 +228,18 @@ export function withSuggestions(variant: Variant, suggestions: Suggestions): Var
 
 export function hasSuggestedTail(variant: Variant): boolean {
   return variant.horizontalTail?.isSuggested === true;
+}
+
+export function tailKind(variant: Variant): TailKind {
+  return variant.vTailOpeningAngleDegrees === undefined ? "horizontal" : "v";
+}
+
+/** Keeps the size of a tail that the user decided. */
+export function withTailKind(variant: Variant, kind: TailKind): Variant {
+  if (kind === tailKind(variant)) return variant;
+  if (kind === "v") return { ...variant, vTailOpeningAngleDegrees: USUAL_OPENING_ANGLE };
+  const { vTailOpeningAngleDegrees, ...rest } = variant;
+  return rest;
 }
 
 export function withSuggestedTail(variant: Variant): Variant {

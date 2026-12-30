@@ -6,7 +6,7 @@ In der Zeichnung gibst du dem Flügel seine Form. Sie zeigt die rechte Hälfte v
 
 - **Punkt an der Nase ziehen:** verschiebt den Schnitt nach aussen, nach innen, nach vorn oder nach hinten.
 - **Punkt an der Endkante ziehen:** ändert die Tiefe.
-- **Fläche ziehen:** verschiebt ein ganzes Flügelstück. Beim Höhenleitwerk ändert sich so der Abstand zum Flügel.
+- **Fläche ziehen:** verschiebt ein ganzes Flügelstück. Beim Leitwerk ändert sich so der Abstand zum Flügel.
 - **Plus-Knopf oder Doppelklick:** fügt einen Knick ein.
 - **Umschalttaste beim Ziehen:** hält die Richtung.
 - **Pfeiltasten:** verschieben den gewählten Schnitt um 1 mm, mit der Umschalttaste um 10 mm.
@@ -20,7 +20,7 @@ Rechts kannst du alle Masse auch eintippen.
 - Ist die Zeichnung vergrössert, verschiebst du sie, indem du an einer leeren Stelle ziehst.
 - «3D» zeigt das ganze Modell. Ziehen dreht es, mit der Umschalttaste verschiebst du es. Ein Doppelklick stellt die Ansicht zurück.
 
-Rumpf, Seitenleitwerk und V-Form sind in der Zeichnung angenommen. Die Rechnung braucht sie nicht.
+Rumpf, Seitenleitwerk und V-Form des Flügels sind in der Zeichnung angenommen. Die Rechnung braucht sie nicht.
 
 <a id="sections"></a>
 ## Schnitte
@@ -60,10 +60,26 @@ Der Abstand reicht von der Nase der Flügelwurzel bis zur Nase der Leitwerkswurz
 
 Ein grösseres Leitwerk oder ein grösserer Abstand schiebt den [Neutralpunkt](center-of-gravity.md#neutral-point) nach hinten. Solange du es nicht änderst, ist es ein [Vorschlag](quick-design.md#suggestion): rechteckig und in der berechneten Grösse.
 
+<a id="v-tail"></a>
+## V-Leitwerk
+
+Wähle beim Leitwerk «V-Leitwerk», wenn zwei schräge Hälften Höhen- und Seitenleitwerk ersetzen. Dazu gehören zwei Angaben:
+
+- **Öffnungswinkel:** der Winkel zwischen den beiden Hälften, von hinten gesehen. Liftoff beginnt mit 110°.
+- **Masse der Hälften:** Miss Abstand und Tiefe entlang der schrägen Hälfte, so wie du sie baust. Liftoff braucht die wahre Grösse und nicht die Grösse von oben gesehen.
+
+Ein Teil der Fläche wirkt als Höhenleitwerk, der Rest als Seitenleitwerk. Bei 110° sind es rund zwei Drittel und ein Drittel. Liftoff zeigt beide Teile und daneben das empfohlene Seitenleitwerk. Ist der Teil fürs Seitenleitwerk kleiner als die Empfehlung, hilft ein kleinerer Winkel oder mehr Fläche.
+
+Beim Wechsel behält ein eigenes Leitwerk seine Masse. Soll Liftoff die Grösse neu bestimmen, wähle in der Auslegung «Leitwerk wieder vorschlagen lassen».
+
+> Die Rechnung für V-Leitwerke ist noch nicht an echten Modellen bestätigt. Unter 100° ist sie auch durch Messungen im Windkanal nicht mehr gestützt. Sei beim Erstflug besonders vorsichtig.
+
+Ein Modell mit V-Leitwerk lässt sich nur mit einem Liftoff öffnen, das V-Leitwerke kennt. Ältere Versionen lehnen die Datei ab, statt falsch zu rechnen.
+
 <a id="area"></a>
 ## Flügelfläche
 
-Das ist die Fläche beider Flügelhälften von oben gesehen, ohne Höhenleitwerk.
+Das ist die Fläche beider Flügelhälften von oben gesehen, ohne Leitwerk.
 
 <a id="aspect-ratio"></a>
 ## Streckung

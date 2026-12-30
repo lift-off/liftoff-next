@@ -80,6 +80,18 @@ Missing inputs are suggested, in both modes:
 
 The static margin refers to the area-bisecting chord in both modes until the question below is decided.
 
+## V-tail
+
+Decided: Liftoff calculates V-tails, on every platform. The user enters the real size along the slanted halves and the opening angle. The rest is proposed until the questions 25 to 30 in [docs/help-review.md](../docs/help-review.md#fragen-25-bis-30-v-leitwerk) are answered. The app says so beside every V-tail. The code is in `src/core/src/v_tail.rs`.
+
+- The source is Purser and Campbell, *Experimental verification of a simplified vee-tail theory*, [NACA Report 823](https://ntrs.nasa.gov/citations/19930091901), 1945. With the real area `S`, the dihedral `Γ = (180° − opening angle) / 2` and the aspect ratio of the real tail, `S cos²Γ` works as horizontal tail (equation 13) and `S sin²Γ` as vertical tail (equation 14).
+- The wind tunnel tests cover a dihedral of up to about 40°. Below an opening angle of 100° the app says that they no longer support the calculation.
+- Neutral point, tail volume and suggested size use the horizontal part. The Thies yaw factor uses the vertical part. The recommended vertical tail does not change, so the user can compare.
+- Drag and Reynolds number use the real area and the real chord. The FAI wing loading uses the area seen from above, `S cosΓ`.
+- The decalage is measured in the plane of symmetry, parallel to the fuselage, as model builders do it ([E. Müller](https://www.ecalc.ch/toolbox/ewd-v-leitwerk.pdf)). At a right angle to the slanted half it is smaller by `cosΓ`. So the formulas of the decalage stay the same.
+- In the test flight each half meets the air at the smaller angle, so the tail stalls later, by `1 / cosΓ`.
+- An opening angle of 180° gives exactly the horizontal tail. Models with a horizontal tail do not change in either mode.
+
 ## Test flight
 
 Decided: the test flight shows the motion in the vertical plane, without steering. It is an approximation, and the app says so next to the verdict. The rest is proposed. The code is in `src/core/src/test_flight.rs`.

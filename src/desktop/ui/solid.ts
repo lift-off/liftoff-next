@@ -14,7 +14,7 @@ export interface Face {
   tone: string;
 }
 
-/** The model as closed parts. The fuselage, the vertical tail and the dihedral are assumed. */
+/** The model as closed parts. The fuselage, the vertical tail and the dihedral of the wing are assumed. */
 export interface Solid {
   parts: Face[][];
   noseMm: number;
@@ -75,7 +75,7 @@ export function solidOf(variant: Variant): Solid {
     parts.push(lifting(variant, "wing", side, halfHeight * 0.45, halfWidth * 0.8));
     if (tail) parts.push(lifting(variant, "horizontalTail", side, halfHeight * 0.2, halfWidth * 0.12));
   }
-  parts.push(verticalTail(tailMm, tailChordMm, halfHeight));
+  if (variant.vTailOpeningAngleDegrees === undefined) parts.push(verticalTail(tailMm, tailChordMm, halfHeight));
   return { parts, noseMm, endMm, pivotMm: tailMm * 0.3, spanMm: 2 * variant.wing.sections.at(-1)!.positionMm };
 }
 
@@ -84,6 +84,7 @@ function lifting(variant: Variant, surface: Surface, side: number, heightMm: num
   const offsetMm = surfaceOffsetMm(variant, surface);
   const isWing = surface === "wing";
   const at = (positionMm: number, value: (s: Section) => number | undefined) => valueAt(sections, positionMm, value);
+  const raise = isWing ? 0 : tailDihedral(variant);
   // The root lies inside the fuselage.
   const positions = [startMm, ...sections.map((s) => s.positionMm).filter((mm) => mm > startMm)];
   const rings = positions.map((mm) => {
@@ -91,9 +92,18 @@ function lifting(variant: Variant, surface: Surface, side: number, heightMm: num
     const front = offsetMm + at(mm, (s) => s.sweepOffsetMm)!;
     const thickness = isWing ? (at(mm, (s) => s.thicknessPercent) ?? USUAL_THICKNESS * 100) / 100 : TAIL_THICKNESS;
     const up = heightMm + (isWing ? mm * ASSUMED_DIHEDRAL : 0);
-    return airfoil(thickness, isWing ? CAMBER : 0).map(([x, y]): Vector => [side * mm, front + x * chord, up + y * chord]);
+    return airfoil(thickness, isWing ? CAMBER : 0).map(([x, y]): Vector => {
+      const above = y * chord;
+      const out = mm * Math.cos(raise) - above * Math.sin(raise);
+      return [side * out, front + x * chord, up + mm * Math.sin(raise) + above * Math.cos(raise)];
+    });
   });
   return loft(rings);
+}
+
+/** Between each half and the horizontal, in radians. */
+function tailDihedral({ vTailOpeningAngleDegrees = 180 }: Variant): number {
+  return ((180 - vTailOpeningAngleDegrees) / 2) * (Math.PI / 180);
 }
 
 function fuselage(noseMm: number, endMm: number, rootChordMm: number, tailMm: number, halfWidth: number, halfHeight: number): Face[] {

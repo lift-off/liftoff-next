@@ -39,8 +39,9 @@ Der Plan im Massstab ist zum Nachschlagen. Zum Bauen gibt es die rechte Hälfte 
 - Der [Holm](spar.md) ist an der dicksten Stelle des Profils eingezeichnet. Das ist ein Vorschlag. Wo das Profil dünner ist, trägt er weniger als berechnet. Ohne Holmbreite oder Profil fehlt er im Plan.
 - Mit «Beplankung abziehen» werden die Rippen ringsum um diese Dicke kleiner. Das gilt für die Schablonen und das DXF.
 - Ohne eigenes Profil bekommt ein Knick die Form zwischen seinen Nachbarn.
-- Das Höhenleitwerk steht im PDF unter dem Flügel, damit weniger Papier nötig ist. Im DXF steht es im richtigen Abstand.
-- Rumpf, Seitenleitwerk und V-Form sind nicht im Plan, weil das Modell sie nicht enthält.
+- Das Leitwerk steht im PDF unter dem Flügel, damit weniger Papier nötig ist. Im DXF steht es im richtigen Abstand.
+- Ein [V-Leitwerk](shape.md#v-tail) steht in wahrer Grösse im Plan, also so, wie du eine Hälfte baust. Der Öffnungswinkel steht daneben.
+- Rumpf, Seitenleitwerk und V-Form des Flügels sind nicht im Plan, weil das Modell sie nicht enthält.
 
 ## Zwei Schwerpunkte?
 

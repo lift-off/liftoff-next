@@ -13,14 +13,16 @@ import {
   sectionsOf,
   sparConstruction,
   surfacesOf,
+  tailKind,
   withGeneralField,
   withJoinerShape,
   withSectionField,
   withSparConstruction,
+  withTailKind,
 } from "./model.ts";
 import type { GeneralField, Range, SectionField, Selection, StabilityLevel, Variant, View } from "./model.ts";
 import { numberRow } from "./numberrow.ts";
-import { sectionName } from "./texts.ts";
+import { sectionName, surfaceName } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
 export interface InspectorState {
@@ -76,6 +78,7 @@ const general = (term: GeneralField, unit: string, step = 1): Field => ({
 const SHAPE_FIELDS = [sectionField("positionMm"), sectionField("chordMm"), sectionField("sweepOffsetMm")];
 const WING_FIELDS = [...SHAPE_FIELDS, sectionField("thicknessPercent", "%"), sectionField("sparWidthMm")];
 const TAIL_FIELDS = [general("distanceFromWingMm", "mm")];
+const V_TAIL_FIELDS = [general("vTailOpeningAngleDegrees", "°"), ...TAIL_FIELDS];
 const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
 const FLIGHT_FIELDS = [general("liftCoefficient", "", 0.1)];
 
@@ -107,7 +110,7 @@ export class Inspector {
     const { variant, selection, t } = state;
     const counts = surfacesOf(variant).map((surface) => sectionsOf(variant, surface).length);
     const construction = isStrengthView(state.view) ? sparConstruction(variant) : "";
-    const layout = [t.section, state.view, construction, selection.surface, ...counts].join("|");
+    const layout = [t.section, state.view, construction, tailKind(variant), selection.surface, ...counts].join("|");
     if (layout !== this.#layout) {
       this.#layout = layout;
       this.#build(state);
@@ -158,7 +161,8 @@ export class Inspector {
     return element("div", { className: "segments", role: "group" }, ...buttons);
   }
 
-  #flightInputs({ view, variant, selection, t }: InspectorState): HTMLElement[] {
+  #flightInputs(state: InspectorState): HTMLElement[] {
+    const { view, variant, selection, t } = state;
     const isWing = selection.surface === "wing";
     const fields = this.#group(isWing ? WING_FIELDS : SHAPE_FIELDS);
     if (isWing) fields.prepend(this.#airfoilRow());
@@ -168,7 +172,7 @@ export class Inspector {
       this.#sectionPicker(),
       fields,
       this.#breakButtons(t),
-      ...(variant.horizontalTail ? [this.#tailTitle(t), this.#group(TAIL_FIELDS)] : []),
+      ...(variant.horizontalTail ? this.#tail(state) : []),
       ...(view === "form" ? [] : [element("h2", { textContent: t.flightGroup }), this.#group(FLIGHT_FIELDS)]),
       this.#levelTitle(t),
       this.#levels(),
@@ -184,7 +188,7 @@ export class Inspector {
       const options = sections.map((_, i) =>
         element("option", { value: `${surface}:${i}`, textContent: sectionName(t, sections.length, i) }),
       );
-      select.append(element("optgroup", { label: t.surfaces[surface] }, ...options));
+      select.append(element("optgroup", { label: surfaceName(t, variant, surface) }, ...options));
     }
     const title = element("h2");
     select.addEventListener("change", () => {
@@ -194,7 +198,7 @@ export class Inspector {
     this.#refreshers.push(() => {
       const { surface, index } = this.#state!.selection;
       select.value = `${surface}:${index}`;
-      title.textContent = this.#state!.t.surfaces[surface];
+      title.textContent = surfaceName(t, this.#state!.variant, surface);
     });
     return element("div", { className: "picker" }, title, select);
   }
@@ -251,10 +255,34 @@ export class Inspector {
     return element("div", { className: "buttons" }, insert, remove);
   }
 
+  #tail({ variant, t }: InspectorState): HTMLElement[] {
+    const kinds = this.#segments({ horizontal: t.surfaces.horizontalTail, v: t.surfaces.vTail }, tailKind, withTailKind);
+    if (tailKind(variant) === "horizontal") return [this.#tailTitle(t), kinds, this.#group(TAIL_FIELDS)];
+    const area = (name: string, valueOf: (result: DesignResult) => number | undefined) => {
+      const value = element("b");
+      this.#refreshers.push(() => {
+        const { result, format } = this.#state!;
+        const areaDm2 = result && valueOf(result);
+        value.textContent = areaDm2 === undefined ? "–" : `${format(areaDm2, 1)} dm²`;
+      });
+      return element("div", { className: "row" }, element("span", { textContent: name }), value);
+    };
+    const areas = element(
+      "div",
+      { className: "group" },
+      area(t.vTail.horizontalArea, ({ stability }) => stability?.vTail?.horizontalAreaDm2),
+      area(t.vTail.verticalArea, ({ stability }) => stability?.vTail?.verticalAreaDm2),
+      area(t.vTail.recommendedVerticalArea, ({ details }) => details?.verticalTailAreaDm2),
+    );
+    const tooSteep = element("p", { className: "note", textContent: t.vTail.tooSteep });
+    this.#refreshers.push(() => (tooSteep.hidden = !this.#state!.result?.stability?.vTail?.isTooSteep));
+    return [this.#tailTitle(t), kinds, this.#group(V_TAIL_FIELDS), areas, tooSteep, element("p", { className: "note", textContent: t.vTail.note })];
+  }
+
   #tailTitle(t: Texts): HTMLElement {
     const tag = element("span", { className: "tag suggested", textContent: t.suggestion, title: t.suggestedTailHint });
     this.#refreshers.push(() => (tag.hidden = !hasSuggestedTail(this.#state!.variant)));
-    return element("div", { className: "picker" }, element("h2", { textContent: t.surfaces.horizontalTail }), tag);
+    return element("div", { className: "picker" }, element("h2", { textContent: surfaceName(t, this.#state!.variant, "horizontalTail") }), tag);
   }
 
   #airfoilRow(): HTMLElement {

@@ -20,7 +20,7 @@ Vorn fliegt ein Modell ruhiger und verzeiht mehr. Hinten reagiert es empfindlich
 
 Der Neutralpunkt ist die Grenze: Liegt der Schwerpunkt dahinter, ist das Modell nicht mehr stabil. Es kehrt nach einer Störung nicht von selbst in den alten Flugzustand zurück.
 
-Flügel und Höhenleitwerk bestimmen ihn gemeinsam. Er liegt weiter hinten, wenn das Leitwerk grösser ist, wenn es weiter weg ist oder wenn der Flügel nach hinten gepfeilt ist.
+Flügel und Leitwerk bestimmen ihn gemeinsam. Er liegt weiter hinten, wenn das Leitwerk grösser ist, wenn es weiter weg ist oder wenn der Flügel nach hinten gepfeilt ist.
 
 Steht beim Schwerpunkt «Instabil», liegt er hinter dem Neutralpunkt. Wähle dann eine vordere Stufe oder vergrössere das Leitwerk oder seinen Abstand.
 
@@ -51,9 +51,11 @@ Der Wert, den du in der [Auslegung](quick-design.md) unter «Weitere Werte» ein
 <a id="decalage"></a>
 ## EWD
 
-Die Einstellwinkeldifferenz ist der Winkel zwischen Flügel und Höhenleitwerk. Mit der richtigen EWD fliegt das Modell beim gewählten Ca geradeaus, ohne dass du am Höhenruder trimmen musst.
+Die Einstellwinkeldifferenz ist der Winkel zwischen Flügel und Leitwerk. Mit der richtigen EWD fliegt das Modell beim gewählten Ca geradeaus, ohne dass du am Höhenruder trimmen musst.
 
 Schwerpunkt und EWD gehören zusammen. Wer den Schwerpunkt verschiebt, muss auch die EWD anpassen.
+
+Beim [V-Leitwerk](shape.md#v-tail) gilt die EWD senkrecht gemessen, parallel zur Achse des Rumpfs. Misst du rechtwinklig zur schrägen Hälfte, ist der Winkel kleiner: bei 110° Öffnungswinkel sind es 82 % davon.
 
 Im [Probeflug](test-flight.md) siehst du, was passiert, wenn sie nicht zusammenpassen. Dort steht oft eine etwas [grössere EWD](test-flight.md#decalage) als hier.
 
@@ -65,4 +67,4 @@ Das ist die Tiefe eines gedachten Rechteckflügels, der sich gleich verhält wie
 <a id="tail-arm"></a>
 ## Leitwerkshebel
 
-Der Hebel reicht vom Flügel zum Höhenleitwerk, jeweils gemessen bei einem Viertel der Tiefe. Ein langer Hebel macht das Leitwerk wirksamer.
+Der Hebel reicht vom Flügel zum Leitwerk, jeweils gemessen bei einem Viertel der Tiefe. Ein langer Hebel macht das Leitwerk wirksamer.

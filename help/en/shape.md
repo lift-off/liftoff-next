@@ -6,7 +6,7 @@ In the drawing you give the wing its shape. It shows the right half from above, 
 
 - **Drag a point at the leading edge:** moves the section outward, inward, forward or back.
 - **Drag a point at the trailing edge:** changes the chord.
-- **Drag a panel:** moves a whole piece of the wing. For the horizontal tail, this changes the distance to the wing.
+- **Drag a panel:** moves a whole piece of the wing. For the tail, this changes the distance to the wing.
 - **Plus button or double-click:** inserts a panel break.
 - **Shift while dragging:** keeps the direction.
 - **Arrow keys:** move the selected section by 1 mm, with Shift by 10 mm.
@@ -20,7 +20,7 @@ You can also type all dimensions on the right.
 - When the drawing is enlarged, drag an empty place to move it.
 - "3D" shows the whole model. Drag to turn it, hold Shift to move it. A double-click resets the view.
 
-Fuselage, vertical tail and dihedral in the drawing are assumed. The calculation does not use them.
+Fuselage, vertical tail and dihedral of the wing are assumed in the drawing. The calculation does not use them.
 
 <a id="sections"></a>
 ## Sections
@@ -60,10 +60,26 @@ The distance reaches from the leading edge of the wing root to the leading edge 
 
 A larger tail or a larger distance moves the [neutral point](center-of-gravity.md#neutral-point) back. Until you change it, it is a [suggestion](quick-design.md#suggestion): rectangular and in the calculated size.
 
+<a id="v-tail"></a>
+## V-tail
+
+Choose "V-tail" if two slanted halves replace the horizontal and the vertical tail. It needs two things:
+
+- **Opening angle:** the angle between the two halves, seen from behind. Liftoff starts with 110°.
+- **Size of the halves:** Measure position and chord along the slanted half, just as you build it. Liftoff needs the real size, not the size seen from above.
+
+One part of the area works as a horizontal tail, the rest as a vertical tail. At 110° these are about two thirds and one third. Liftoff shows both parts, and beside them the recommended vertical tail. If the part for the vertical tail is smaller than recommended, a smaller angle or more area helps.
+
+When you switch, a tail of your own keeps its size. To let Liftoff find the size again, choose "Suggest the tail again" in the quick design.
+
+> The calculation of V-tails is not yet confirmed with real models. Below 100°, measurements in the wind tunnel no longer support it either. Be extra careful on the first flight.
+
+Only a Liftoff that knows V-tails can open a model with a V-tail. Older versions refuse the file instead of calculating wrong values.
+
 <a id="area"></a>
 ## Wing area
 
-This is the area of both wing halves seen from above, without the horizontal tail.
+This is the area of both wing halves seen from above, without the tail.
 
 <a id="aspect-ratio"></a>
 ## Aspect ratio

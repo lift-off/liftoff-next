@@ -67,7 +67,7 @@ On the first screen, each model has a button "…". It renames, copies, shares o
 
 ## Wing Designer
 
-Liftoff reads and writes files of the STEP-FOUR Wing Designer (.s4w). You find this under "Shape" at the end of the values, for the wing and for the horizontal tail.
+Liftoff reads and writes files of the STEP-FOUR Wing Designer (.s4w). You find this under "Shape" at the end of the values, for the wing and for the tail.
 
 - **Import:** replaces the shape in the open variant. The spar width and the distance of the tail are not in the file and stay as they are. If Liftoff does not know an airfoil, the present one stays. "Undo" brings the old shape back.
 - **Export:** writes chords, thicknesses, sweep and the names of the airfoils. Wing Designer needs the coordinates of the airfoils as files of their own. You export them on the page [Airfoils](airfoils.md#edit).

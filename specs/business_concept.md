@@ -93,7 +93,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - Overlay variants in one drawing and in one polar chart.
 - Export STEP and 3MF later.
 - Help with the fuselage. A model builder asked for it: programs calculate the wing, but nobody helps with the proportions from nose to tail. Two ideas, not decided: guide values for nose length, tail arm and fuselage height, or draw the fuselage in the side view, together with the wing. Both need rules of thumb from model builders. Drawing it also needs the fields for the fuselage, see [Open](#open).
-- Calculate V-tails. A model builder asked for it. Today Liftoff knows only a horizontal tail. Idea, not decided: the user enters the real area and the opening angle, and Liftoff calculates the parts that work as horizontal and as vertical tail. The formula needs a source, and the model file needs a field for the angle.
+- Confirm the calculation of V-tails with flown models, see [calculation.md](calculation.md#v-tail). Then remove the note in the app.
 
 ## Open
 

@@ -20,7 +20,7 @@ With the center of gravity forward, a model flies more calmly and forgives more.
 
 The neutral point is the limit: if the center of gravity lies behind it, the model is no longer stable. After a disturbance it does not return to its flight condition by itself.
 
-Wing and horizontal tail decide it together. It lies further back if the tail is larger, if it is further away or if the wing is swept back.
+Wing and tail decide it together. It lies further back if the tail is larger, if it is further away or if the wing is swept back.
 
 If the center of gravity says "Unstable", it lies behind the neutral point. Choose a level further forward, or make the tail larger or its distance longer.
 
@@ -51,9 +51,11 @@ The value you enter in the [quick design](quick-design.md) under "More values" o
 <a id="decalage"></a>
 ## Decalage
 
-Decalage is the angle between wing and horizontal tail. With the right decalage, the model flies straight at the chosen CL without elevator trim.
+Decalage is the angle between wing and tail. With the right decalage, the model flies straight at the chosen CL without elevator trim.
 
 Center of gravity and decalage belong together. If you move the center of gravity, you have to adjust the decalage too.
+
+For a [V-tail](shape.md#v-tail), the decalage is measured in the vertical, parallel to the axis of the fuselage. If you measure at a right angle to the slanted half, the angle is smaller: 82 % of it at an opening angle of 110°.
 
 The [test flight](test-flight.md) shows what happens if they do not fit. It often gives a slightly [larger decalage](test-flight.md#decalage) than here.
 
@@ -65,4 +67,4 @@ This is the chord of an imagined rectangular wing that behaves like yours. It is
 <a id="tail-arm"></a>
 ## Tail arm
 
-The arm reaches from the wing to the horizontal tail, measured at a quarter of the chord on both. A long arm makes the tail more effective.
+The arm reaches from the wing to the tail, measured at a quarter of the chord on both. A long arm makes the tail more effective.

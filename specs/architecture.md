@@ -81,6 +81,7 @@ Decided. Fields for the fuselage, the vertical tail and the dihedral are still o
 - The unit is part of the field name. Lengths are in millimeters.
 - The wing shape is stored in one place. The old files store it twice, sometimes with different values.
 - Unknown fields are kept on save. A file with a newer format version opens read-only.
+- A model with a V-tail has the format version 2, all others stay at 1. The V-tail is in `horizontalTail.vTail`, without the fields that a horizontal tail needs. So Liftoff up to 0.12 refuses the file and names a newer version as the reason, instead of calculating a horizontal tail. In the apps the opening angle is the field `vTailOpeningAngleDegrees` of the variant, so that a suggested tail can follow it.
 - Users have files in this format since 0.9.0. Later versions must still read them.
 - Models and variants have a fixed `id` that stays when the file is renamed or shared.
 
@@ -216,6 +217,7 @@ Decided on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 
 | PDF, airfoil templates | One rib for each section of the wing on A4 in landscape. A chord above 267 mm goes over several sheets |
 | DXF | Everything in one drawing in mm. The horizontal tail stands at its real distance |
 
+- A V-tail is drawn in its real size, along the slanted half, with the opening angle in its label.
 - It shows the right half, and only what the model really has. Fuselage, vertical tail and dihedral are assumed elsewhere, so they are not in the plan.
 - The model does not say where the spar stands. The plan suggests the thickest place of the airfoil, because the calculation of the spar uses the full thickness. The plan calls it a suggestion. Without a spar width or an airfoil, the plan says that the spar is missing.
 - A section without an airfoil gets the shape between its neighbors, in proportion to the distance.
@@ -230,7 +232,7 @@ Decided on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 
 
 Proposed. The code is in `src/desktop/ui/solid.ts`.
 
-- The plan and the 3D view draw the same solid. The files have no dimensions of fuselage, vertical tail and dihedral, so these are assumed. The window and the report say so. No calculation uses them.
+- The plan and the 3D view draw the same solid. The files have no dimensions of fuselage, vertical tail and dihedral, so these are assumed. The halves of a V-tail stand at their real angle and replace the vertical tail. The outline that the user drags shows them in real size, wider than the solid below. The window and the report say so. No calculation uses them.
 - The airfoils of the solid are generic. Only the thickness of the wing is the real one.
 - The drawing is SVG without a 3D library. Parts are drawn from back to front. A model has few parts, so this is enough.
 - The design report prints the model as it is turned in the preview.

@@ -13,9 +13,9 @@ Liftoff does the calculation, but you build the result. How close your model get
 <a id="limits"></a>
 ## Limits
 
-- Liftoff is made for models with a wing and a horizontal tail. It does not calculate flying wings, canards and V-tails.
+- Liftoff is made for models with a wing and a horizontal tail or a [V-tail](shape.md#v-tail). It does not calculate flying wings and canards.
 - The aspect ratio of the wing must be above about 3.
-- Flaps, washout and dihedral are not part of the calculation.
+- Flaps, washout and dihedral of the wing are not part of the calculation.
 - The fuselage only counts as a fixed share of the drag. Its effect on stability is missing.
 - All values are for calm air near the ground.
 
@@ -47,6 +47,7 @@ The mode is always shown at the bottom left of the window and on every report. W
 | Neutral point | Althaus, Perseke, Schenk (FMT-Kolleg 7/1990) |
 | Center of pressure | Dubs |
 | Drag of fuselage and tail | Torunski, FMT 7/1985 |
+| V-tail | Purser and Campbell, NACA Report 823, 1945 |
 | Volume coefficient and yaw stability | Thies, volume 1 |
 | Performance index | FMT-Kolleg 5 |
 | Zero lift and zero-lift moment of the airfoils | Glauert, with numbers from Lichte and Wiechers |

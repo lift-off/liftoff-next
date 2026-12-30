@@ -17,7 +17,7 @@ Werte mit dem Zeichen «Vorschlag» hast du noch nicht festgelegt. Liftoff rechn
 
 - Tippst du selbst eine Zahl ein, gilt ab dann deine.
 - «Vorschlag nehmen» gibt den Wert wieder an Liftoff ab.
-- Das Höhenleitwerk ist auch ein Vorschlag, bis du es in der Ansicht «Form» änderst. «Leitwerk wieder vorschlagen lassen» ersetzt dein Leitwerk durch ein neues.
+- Das Leitwerk ist auch ein Vorschlag, bis du es in der Ansicht «Form» änderst. «Leitwerk wieder vorschlagen lassen» ersetzt dein Leitwerk durch ein neues.
 
 <a id="size"></a>
 ## Spannweite und Streckung
@@ -39,7 +39,7 @@ Das ist alles ausser dem Flügel: Rumpf, Leitwerk, Akku und Technik. Liftoff sch
 Die Karten unter den Resultaten zeigen, was noch grob ist, was du festgelegt hast und was fehlt. Jede Karte führt zur passenden Ansicht.
 
 - **Form:** [Knicke und Pfeilung](shape.md)
-- **Höhenleitwerk:** [Grösse und Abstand](shape.md#tail)
+- **Höhenleitwerk oder V-Leitwerk:** [Grösse, Abstand](shape.md#tail) und [Art](shape.md#v-tail)
 - **Schwerpunkt:** [Stufe wählen](center-of-gravity.md#level)
 - **Holm:** [Breite und Belastung](spar.md)
 - **Steckung:** [Stab für die Trennstelle](wing-joiner.md)

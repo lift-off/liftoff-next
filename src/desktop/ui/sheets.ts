@@ -1,12 +1,12 @@
-import type { CalculationMode, DesignResult, Details, JoinerMaterial, Performance, Problem, Spar, Stability } from "./backend.ts";
+import type { CalculationMode, DesignResult, Details, JoinerMaterial, Performance, Problem, Spar, Stability, VTail } from "./backend.ts";
 import { lineChart } from "./charts.ts";
 import { element } from "./dom.ts";
 import { planScale, rootProfile, scalePlan, sparSketch } from "./figures.ts";
 import { generalField, joinerShape, sectionsOf, sparConstruction, surfacesOf } from "./model.ts";
-import type { StabilityLevel, Variant } from "./model.ts";
+import type { StabilityLevel, Surface, Variant } from "./model.ts";
 import { ModelView } from "./modelview.ts";
 import type { Look } from "./modelview.ts";
-import { problemText, sectionName } from "./texts.ts";
+import { assumedParts, problemText, sectionName, surfaceName } from "./texts.ts";
 import type { Texts } from "./texts.ts";
 
 export type Report = "design" | "polars" | "neutralPoint" | "spar" | "wingJoiner" | "comparison" | "plan";
@@ -110,7 +110,19 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
     [labels.recommendedStaticMargin, number(d.recommendedStaticMarginPercent, 1, "%")],
     [labels.zeroLiftMoment, number(d.zeroLiftMomentCoefficient, 4)],
   ];
-  const tail: Fact[] = [
+  const vTail: Fact[] | undefined = d.vTail && [
+    [labels.vTailArm, number(d.tailArmMm, 0, "mm")],
+    [t.terms.vTailOpeningAngleDegrees[0]!, number(d.vTail.openingAngleDegrees, 0, "°")],
+    [labels.vTailArea, `${number(d.tailAreaDm2, 1, "dm²")} (${number(d.tailAreaPercentOfWing, 1, "%")})`],
+    [labels.vTailWingspan, number(d.tailWingspanMm, 0, "mm")],
+    [labels.meanChord, number(d.tailMeanChordMm, 0, "mm")],
+    [t.vTail.horizontalArea, number(d.vTail.horizontalAreaDm2, 1, "dm²")],
+    [t.vTail.verticalArea, number(d.vTail.verticalAreaDm2, 1, "dm²")],
+    [t.vTail.recommendedVerticalArea, number(d.verticalTailAreaDm2, 1, "dm²")],
+    [labels.tailVolume, number(d.horizontalTailVolumeCoefficient, 2)],
+    [labels.yawStability, number(d.thiesYawStabilityFactor, 1)],
+  ];
+  const tail: Fact[] = vTail ?? [
     [labels.tailArmBoth, number(d.tailArmMm, 0, "mm")],
     [labels.tailArea, `${number(d.tailAreaDm2, 1, "dm²")} (${number(d.tailAreaPercentOfWing, 1, "%")})`],
     [labels.tailWingspan, number(d.tailWingspanMm, 0, "mm")],
@@ -153,7 +165,7 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
   const mark = { name: t.centerOfGravityShort, atMm: d.centerOfGravityMm, kind: "strong" as const };
   return [
     modelFigure(input),
-    note(t.assumedParts),
+    note(assumedParts(t, variant)),
     facts([
       [labels.rootAirfoil, airfoil(d.rootAirfoil)],
       [labels.tipAirfoil, airfoil(d.tipAirfoil)],
@@ -162,13 +174,25 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
     element("div", { className: "columns" },
       element("section", {}, element("h3", { textContent: t.surfaces.wing }), facts(wing)),
       element("section", {}, element("h3", { textContent: t.reports.balance }), facts(balance), figure(rootProfile(rootOutline, sections[0]!.chordMm, [mark], format))),
-      element("section", {}, element("h3", { textContent: t.reports.tailSuggestion }), facts(tail)),
+      element("section", {}, element("h3", { textContent: vTail ? t.reports.vTailSuggestion : t.reports.tailSuggestion }), facts(tail)),
     ),
     element("h3", { textContent: t.reports.performance }),
     ...(rows.length > 0 ? [table(heads, rows)] : [problem(t.noPolars)]),
     ...(rows.some((row) => row.isUncertain) ? [note(t.uncertainPoints)] : []),
     note(`* ${t.reports.straightWing}`),
+    ...vTailNotes(t, d.vTail),
   ];
+}
+
+function surfaceTitle({ variant, t, format }: ReportInput, surface: Surface): string {
+  const angle = surface === "horizontalTail" ? variant.vTailOpeningAngleDegrees : undefined;
+  const name = surfaceName(t, variant, surface);
+  return angle === undefined ? name : `${name}, ${t.terms.vTailOpeningAngleDegrees[0]} ${format(angle)}°`;
+}
+
+function vTailNotes(t: Texts, vTail: VTail | undefined): HTMLElement[] {
+  if (!vTail) return [];
+  return [...(vTail.isTooSteep ? [note(t.vTail.tooSteep)] : []), note(t.vTail.note)];
 }
 
 function modelFigure({ variant, look, t }: ReportInput): HTMLElement {
@@ -219,6 +243,13 @@ function neutralPointPage(input: ReportInput, s: Stability, d: Details): Child[]
     [t.terms.aspectRatio[0]!, format(s.tailAspectRatio, 1, 1)],
     [t.terms.meanAerodynamicChord[0]!, mm(s.tailMeanAerodynamicChordMm)],
     [labels.tailAerodynamicCenter, `${mm(s.tailAerodynamicCenterMm)} **`],
+    ...(s.vTail
+      ? ([
+          [t.terms.vTailOpeningAngleDegrees[0]!, `${format(s.vTail.openingAngleDegrees)}°`],
+          [t.vTail.horizontalArea, `${format(s.vTail.horizontalAreaDm2, 1, 1)} dm²`],
+          [t.vTail.verticalArea, `${format(s.vTail.verticalAreaDm2, 1, 1)} dm²`],
+        ] as Fact[])
+      : []),
     [labels.tailDistance, mm(variant.horizontalTail!.distanceFromWingMm)],
     [t.terms.tailArm[0]!, mm(s.tailArmMm)],
   ];
@@ -252,7 +283,7 @@ function neutralPointPage(input: ReportInput, s: Stability, d: Details): Child[]
   ];
   return [
     facts([[labels.rootAirfoil, d.rootAirfoil.name]]),
-    ...surfacesOf(variant).flatMap((surface) => [element("h3", { textContent: t.surfaces[surface] }), sectionsTable(input, surface)]),
+    ...surfacesOf(variant).flatMap((surface) => [element("h3", { textContent: surfaceTitle(input, surface) }), sectionsTable(input, surface)]),
     element("h3", { textContent: t.reports.results }),
     element("div", { className: "columns" }, facts(wing), facts(tail)),
     facts([
@@ -268,6 +299,7 @@ function neutralPointPage(input: ReportInput, s: Stability, d: Details): Child[]
     facts(LEVELS.map((level) => [t.levels[level], t.reports.levelUses[level]])),
     ...(adopted.length > 0 ? [facts(adopted)] : []),
     note(`* ${t.reports.behindRoot}  ** ${t.reports.behindTailRoot}`),
+    ...vTailNotes(t, s.vTail),
   ];
 }
 
@@ -409,7 +441,8 @@ function planPage(input: ReportInput): Child[] {
     element("h3", { textContent: t.reports.scale(format(scale)) }),
     figure(scalePlan(variant, scale, CONTENT_WIDTH_MM, t, format)),
     note(t.reports.scaleHint),
-    ...surfacesOf(variant).flatMap((surface) => [element("h3", { textContent: t.surfaces[surface] }), sectionsTable(input, surface)]),
+    ...surfacesOf(variant).flatMap((surface) => [element("h3", { textContent: surfaceTitle(input, surface) }), sectionsTable(input, surface)]),
+    ...vTailNotes(t, input.result.stability?.vTail),
   ];
 }
 

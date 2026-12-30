@@ -4,6 +4,7 @@ import { crashScene, GLIDER_LENGTH_PX, nextCrash, wreckOf } from "./crashes.ts";
 import type { Crash } from "./crashes.ts";
 import { element } from "./dom.ts";
 import { infoButton } from "./help.ts";
+import { tailKind } from "./model.ts";
 import type { StabilityLevel, Variant } from "./model.ts";
 import { numberRow } from "./numberrow.ts";
 import { drawModel, solidOf } from "./solid.ts";
@@ -255,6 +256,7 @@ export class TestFlightView {
         element("h2", { className: isGood ? "" : "problem", textContent: t.testFlight.verdicts[flight.verdict] }),
         ...adviceOf(t, format, { ...this.#result, flight }).map((textContent) => element("p", { textContent })),
         element("p", { className: "note" }, t.testFlight.approximation),
+        ...(tailKind(this.#state!.variant) === "v" ? [element("p", { className: "note", textContent: t.vTail.note })] : []),
       ),
       element(
         "dl",
