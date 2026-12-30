@@ -44,6 +44,7 @@ The texts are in `docs/testflight/de.md` and `docs/testflight/en.md`.
 
 1. Read the changes since the last uploaded build. Its tag is the newest one that matches `testflight/*`. Older tags end with a date.
 2. Update "Was du testen kannst" and "What to test": what is new, and what the testers should try. Only what a user notices, at most about six points, German and English the same. German with `ss` and "du".
+   Keep the call to model builders with the link to `docs/help-review.md`, as long as that list has open questions.
 3. Name a change that affects calculated results first.
 4. Show Marc both texts. When he agrees, commit and push.
 
