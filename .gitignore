@@ -1,5 +1,6 @@
 /target
 /.claude/worktrees
+/.idea
 .DS_Store
 node_modules
 /src/desktop/dist
