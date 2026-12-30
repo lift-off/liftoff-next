@@ -2,7 +2,7 @@
 
 1. Öffne auf dem Startbildschirm ein Beispiel, zum Beispiel die Quasar E. Liftoff legt dafür eine Kopie an, die dir gehört.
 2. Ändere in der Auslegung die Spannweite. Zeichnung und Werte ändern sich sofort mit.
-3. Wechsle die Ansicht: Auslegung, Form, Schwerpunkt, Leistung, Probeflug, Holm und Steckung zeigen immer denselben Flügel. Auf dem iPhone wählst du unten den Bereich (Entwurf, Flug, Bau, Ausgabe) und oben die Ansicht. Auf dem iPad stehen alle Ansichten in der Seitenleiste.
+3. Wechsle die Ansicht: Auslegung, Form, Schwerpunkt, Leistung, Probeflug, Holm und Steckung zeigen immer denselben Flügel. Auf dem iPhone wählst du unten den Bereich (Entwurf, Flug, Bau, Ausgabe) und oben die Ansicht. Auf dem iPad stehen alle Ansichten in der Seitenleiste, nach denselben Bereichen gruppiert.
 4. Mit «Widerrufen» kommst du jederzeit zurück, auf dem iPhone im Menü «…», auf dem iPad oben rechts.
 5. Der Pfeil oben links führt zurück zu allen Modellen.
 
