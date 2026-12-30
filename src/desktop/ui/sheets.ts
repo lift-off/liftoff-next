@@ -112,7 +112,7 @@ function designPage(input: ReportInput, overview: NonNullable<DesignResult["over
   ];
   const vTail: Fact[] | undefined = d.vTail && [
     [labels.vTailArm, number(d.tailArmMm, 0, "mm")],
-    [t.terms.vTailOpeningAngleDegrees[0]!, number(d.vTail.openingAngleDegrees, 0, "°")],
+    [t.terms.vTailOpeningAngleDegrees[0]!, `${number(d.vTail.openingAngleDegrees, 0)}°`],
     [labels.vTailArea, `${number(d.tailAreaDm2, 1, "dm²")} (${number(d.tailAreaPercentOfWing, 1, "%")})`],
     [labels.vTailWingspan, number(d.tailWingspanMm, 0, "mm")],
     [labels.meanChord, number(d.tailMeanChordMm, 0, "mm")],
