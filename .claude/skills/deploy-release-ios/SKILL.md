@@ -21,8 +21,8 @@ Version: `$ARGUMENTS`. If it is empty, take `MARKETING_VERSION` in `apps/ios/Lif
 
 ## Steps
 
-1. Find the build: the newest tag `testflight/<version>-<build>`. Ask Marc whether this is the build he has tested.
+1. Find the build: the tag `testflight/<version>`. Ask Marc whether this is the build he has tested.
 2. Read the changes since the last `ios/*` tag. Write "Neu in dieser Version" and "What's New" to `docs/releases/ios-<version>.de.md` and `docs/releases/ios-<version>.en.md`. The rules for release notes in `.claude/skills/deploy-release-desktop/SKILL.md` apply. The first version needs a description, keywords, pictures, and an address with the privacy policy too.
 3. Show Marc the texts. When he agrees, commit and push.
-4. Give Marc the link to [App Store Connect](https://appstoreconnect.apple.com/apps), the number of the build and the texts to paste. He submits the version.
+4. Give Marc the link to [App Store Connect](https://appstoreconnect.apple.com/apps), the version of the build and the texts to paste. He submits the version.
 5. When Marc says that the version is in the App Store, tag the commit of the build with `ios/<version>` and push only this tag. Then raise `MARKETING_VERSION` to the next version, because Apple takes no more builds for a released one.
