@@ -6,16 +6,16 @@ struct SparView: View {
     let model: ModelContext
 
     /// The station that the user looks at.
-    @State private var positionMm: Double? = 0
+    @State private var positionMm = 0.0
 
     private var isCarbon: Bool { model.variant.sparConstruction == .carbon }
 
     var body: some View {
         DrawingAndValues {
-            PlanDrawing(model: model, content: .spar(positionMm: positionMm ?? 0), selection: .constant(nil))
+            PlanDrawing(model: model, content: .spar(positionMm: positionMm), selection: .constant(nil))
         } values: {
             Cards {
-                if let spar = model.result.spar, let station = spar.station(at: positionMm ?? 0) {
+                if let spar = model.result.spar, let station = spar.station(at: positionMm) {
                     chart(spar, station)
                     cut(station)
                 } else if let problem = model.result.sparProblem {
@@ -52,7 +52,7 @@ struct SparView: View {
                             if station == selected { Text(amount(station).text(isCarbon ? 0 : 1)).font(.caption).bold() }
                         }
                 }
-                .chartXSelection(value: Binding { positionMm } set: { if let touched = $0 { positionMm = touched } })
+                .chartOverlay { selection(in: $0) }
                 .chartXScale(domain: -50...(spar.stations.last?.positionMm ?? 0) + 50)
                 .chartXAxisLabel("mm")
                 .frame(height: 170)
@@ -60,6 +60,19 @@ struct SparView: View {
             .padding(.vertical, 4)
         } footer: {
             Text("Calculated with \(spar.maxLiftN.text()) N of lift, spread evenly over the wingspan, and 1.6 mm sheeting.")
+        }
+    }
+
+    /// A tap or a finger that moves sideways selects a station. `chartXSelection` ignores a short tap.
+    private func selection(in chart: ChartProxy) -> some View {
+        GeometryReader { geometry in
+            let select = { (location: CGPoint) in
+                guard let plot = chart.plotFrame, let touched: Double = chart.value(atX: location.x - geometry[plot].minX) else { return }
+                positionMm = touched
+            }
+            Color.clear.contentShape(.rect)
+                .onTapGesture(perform: select)
+                .gesture(SidewaysPan(onMove: select))
         }
     }
 
@@ -84,6 +97,31 @@ struct SparView: View {
                     model.variant.wing.sections[index].sparWidthMm = $0
                 }
             }
+        }
+    }
+}
+
+/// A finger that moves sideways. Unlike `DragGesture`, it lets the page scroll up and down.
+private struct SidewaysPan: UIGestureRecognizerRepresentable {
+    let onMove: (CGPoint) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        if pan.state == .began || pan.state == .changed { onMove(context.converter.localLocation) }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            return abs(velocity.x) > abs(velocity.y)
         }
     }
 }
