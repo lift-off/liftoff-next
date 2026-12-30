@@ -127,6 +127,8 @@ export class Tour {
     );
     requestAnimationFrame(() => {
       if (this.#step !== index) return;
+      // A low window hides some buttons of the sidebar.
+      document.querySelector(step.target)?.scrollIntoView({ block: "nearest" });
       this.#place();
       this.#valueBefore = this.#taskInput()?.value ?? "";
       if (step.target === "#model-name") this.#events.askForName();

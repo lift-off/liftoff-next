@@ -253,6 +253,7 @@ const sparBuildPage = new SparBuildPage(byId("spar-build"), {
 
 /** What an open help window was last told to show. */
 let followedHelp: HelpTarget | undefined;
+let shownInSidebar: string | undefined;
 onOpenHelp((target) => {
   showHelp(target, texts[language].help.title).catch((error: unknown) => console.error("showHelp failed", error));
 });
@@ -1231,6 +1232,19 @@ function sidebarButton(name: keyof typeof ICONS, label: string, isShown: boolean
   return button;
 }
 
+function sidebarSection(title: string, ...buttons: HTMLButtonElement[]): HTMLElement {
+  const heading = element("small", { textContent: title, ariaHidden: "true" });
+  return element("div", { role: "group", ariaLabel: title }, heading, ...buttons);
+}
+
+/** The menu and the tour can open a view that a low window hides in the sidebar. */
+function showCurrentInSidebar(): void {
+  const current = byId("views").querySelector('[aria-current="page"]');
+  if (current?.textContent === shownInSidebar) return;
+  shownInSidebar = current?.textContent;
+  current?.scrollIntoView({ block: "nearest" });
+}
+
 function renderVariants(): void {
   const t = texts[language];
   const variants = byId<HTMLSelectElement>("variants");
@@ -1279,11 +1293,15 @@ function renderFrame(): void {
   reports.id = "show-reports";
   const comparison = sidebarButton("comparison", t.comparison.short, comparisonPage.isOpen, () => menuActions["compareVariants"]!());
   comparison.title = t.comparison.title;
+  const viewButtons = (...names: View[]) =>
+    names.map((name) => sidebarButton(name, t.viewNames[name], name === view && (!isCovered() || sparBuildPage.isOpen), () => showView(name)));
   byId("views").replaceChildren(
-    ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && (!isCovered() || sparBuildPage.isOpen), () => showView(name))),
-    comparison,
-    reports,
+    sidebarSection(t.areas.draft, ...viewButtons("design", "form")),
+    sidebarSection(t.areas.flight, ...viewButtons("centerOfGravity", "performance", "testFlight")),
+    sidebarSection(t.areas.building, ...viewButtons("spar", "wingJoiner")),
+    sidebarSection(t.areas.output, comparison, reports),
   );
+  showCurrentInSidebar();
 
   const isFlight = view === "testFlight";
   byId("drawing").toggleAttribute("hidden", look.is3d || isFlight);
