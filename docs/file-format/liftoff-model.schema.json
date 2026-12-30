@@ -186,6 +186,46 @@
             }
           }
         },
+        "sparBuild": {
+          "type": "object",
+          "description": "What the user has already built of a carbon spar. Missing means: not started. Only the app writes it.",
+          "properties": {
+            "confirmedCuts": {
+              "type": "array",
+              "description": "The rovings per spar cap as the user last saw them. Liftoff warns if the model now needs others.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "lengthMm",
+                  "count"
+                ],
+                "properties": {
+                  "lengthMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "From the center line."
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "leftUpperLaidMm": {
+              "$ref": "#/$defs/laidRovings"
+            },
+            "leftLowerLaidMm": {
+              "$ref": "#/$defs/laidRovings"
+            },
+            "rightUpperLaidMm": {
+              "$ref": "#/$defs/laidRovings"
+            },
+            "rightLowerLaidMm": {
+              "$ref": "#/$defs/laidRovings"
+            }
+          }
+        },
         "legacy": {
           "type": "object",
           "description": "Only written by the .mdl import, and only if the old file contradicts itself. Used by the classic mode.",
@@ -207,6 +247,14 @@
             }
           }
         }
+      }
+    },
+    "laidRovings": {
+      "type": "array",
+      "description": "Length of each roving that lies in this spar cap, in the order of laying.",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
       }
     },
     "sections": {

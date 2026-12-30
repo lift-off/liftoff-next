@@ -11,6 +11,7 @@ use liftoff_core::spar::{JoinerSizes, SparStation, spar};
 use liftoff_core::units::{Grams, Millimeters};
 use serde::Serialize;
 
+use crate::spar_build::{RovingBuild, roving_build};
 use crate::suggestions::{Suggestions, renew_suggestions};
 
 /// What the editor shows. A part is missing if it cannot be calculated, `problem` tells why.
@@ -213,6 +214,9 @@ pub struct PointResult {
 pub struct SparResult {
     pub max_lift_n: f64,
     pub stations: Vec<StationResult>,
+    /// Only for a spar with rovings.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub roving_build: Option<RovingBuild>,
 }
 
 #[derive(Debug, Serialize)]
@@ -310,6 +314,7 @@ pub fn design_model(
 ) -> DesignResult {
     let mut variant = variant.clone();
     let suggestions = renew_suggestions(&mut variant, airfoils, mode);
+    let build = variant.spar_build.take();
     let mut variant = variant.to_domain();
     variant.wing_joiner.get_or_insert(WingJoinerShape::Round);
     let (spar, spar_problem) = match spar(&variant, mode) {
@@ -317,6 +322,7 @@ pub fn design_model(
             let result = SparResult {
                 max_lift_n: spar.max_lift_n.0,
                 stations: spar.stations.iter().filter_map(station_result).collect(),
+                roving_build: roving_build(&variant, &spar, build.as_ref()),
             };
             (Some(result), None)
         }

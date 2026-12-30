@@ -9,7 +9,8 @@ use liftoff_core::model::{
     Variant, Wing, WingJoinerShape,
 };
 use liftoff_core::neutral_point::neutral_point;
-use liftoff_core::spar::{JoinerSizes, spar};
+use liftoff_core::spar::{JoinerSizes, SparStation, spar};
+use liftoff_core::spar_build::{RovingCut, laid_rovings, roving_cuts};
 use liftoff_core::suggestion::suggest;
 use liftoff_core::units::{Degrees, Grams, GramsPerSquareDecimeter, Millimeters, Percent};
 
@@ -270,6 +271,64 @@ fn a_spar_that_is_too_weak_is_an_error() {
     let position_mm = Millimeters(0.0);
     let expected = Err(CalculationError::SparTooWeak { position_mm });
     assert_eq!(spar(&variant, MODERN), expected);
+}
+
+fn stations(roving_counts: &[u32]) -> Vec<SparStation> {
+    let mut stations = spar(&variant(tapered_wing()), MODERN).unwrap().stations;
+    stations.truncate(roving_counts.len());
+    for (station, count) in stations.iter_mut().zip(roving_counts) {
+        station.roving_count = *count;
+    }
+    stations
+}
+
+fn cut(length: f64, count: u32) -> RovingCut {
+    RovingCut {
+        length_mm: Millimeters(length),
+        count,
+    }
+}
+
+#[test]
+fn a_roving_ends_one_station_after_the_last_one_that_needs_it() {
+    let cuts = roving_cuts(&stations(&[5, 3, 3, 1, 0]), Millimeters(400.0));
+    assert_eq!(cuts, [cut(400.0, 1), cut(300.0, 2), cut(100.0, 2)]);
+}
+
+#[test]
+fn a_station_with_more_rovings_than_the_one_before_still_gets_them() {
+    let cuts = roving_cuts(&stations(&[2, 1, 3, 0]), Millimeters(300.0));
+    assert_eq!(cuts, [cut(300.0, 3)]);
+}
+
+#[test]
+fn no_roving_is_longer_than_the_wing_half() {
+    // The classic mode has a station outside the tip.
+    let cuts = roving_cuts(&stations(&[2, 1, 1]), Millimeters(150.5));
+    assert_eq!(cuts, [cut(151.0, 1), cut(100.0, 1)]);
+}
+
+#[test]
+fn the_cuts_cover_every_station_of_a_real_wing() {
+    let spar = spar(&variant(tapered_wing()), MODERN).unwrap();
+    let cuts = roving_cuts(&spar.stations, Millimeters(1500.0));
+    for station in &spar.stations {
+        let passing = cuts
+            .iter()
+            .filter(|c| c.length_mm.0 > station.position_mm.0);
+        assert_eq!(passing.map(|c| c.count).sum::<u32>(), station.roving_count);
+    }
+}
+
+#[test]
+fn a_laid_roving_counts_where_it_is_long_enough() {
+    let cuts = [cut(500.0, 2), cut(300.0, 1), cut(100.0, 1)];
+    let laid = [300.0, 495.0, 480.0, 90.0, 50.0].map(Millimeters);
+    let sorted = laid_rovings(&cuts, &laid);
+    let expected = [vec![495.0], vec![480.0], vec![300.0]];
+    let by_cut = expected.map(|lengths| lengths.into_iter().map(Millimeters).collect::<Vec<_>>());
+    assert_eq!(sorted.by_cut, by_cut);
+    assert_eq!(sorted.unused, [90.0, 50.0].map(Millimeters));
 }
 
 #[test]

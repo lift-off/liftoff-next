@@ -85,6 +85,23 @@ fn validate_variant(variant: &Variant, path: &str) -> Validation {
         optional_positive(spar.max_lift_coefficient, &path_of("maxLiftCoefficient"))?;
         optional_positive(spar.max_speed_m_per_s, &path_of("maxSpeedMPerS"))?;
     }
+    if let Some(build) = &variant.spar_build {
+        let path_of = |field: &str| format!("{path}.sparBuild.{field}");
+        let lengths = [
+            ("leftUpperLaidMm", &build.left_upper_laid_mm),
+            ("leftLowerLaidMm", &build.left_lower_laid_mm),
+            ("rightUpperLaidMm", &build.right_upper_laid_mm),
+            ("rightLowerLaidMm", &build.right_lower_laid_mm),
+        ];
+        for (field, laid) in lengths {
+            for length in laid {
+                optional_positive(Some(*length), &path_of(field))?;
+            }
+        }
+        for cut in &build.confirmed_cuts {
+            optional_positive(Some(cut.length_mm), &path_of("confirmedCuts"))?;
+        }
+    }
     if let Some(panel_break) = variant
         .legacy
         .as_ref()

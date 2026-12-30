@@ -19,13 +19,14 @@ pub fn new_model(name: String) -> ModelFile {
     }
 }
 
-/// Copies the values of `source`, but not its description.
+/// Copies the values of `source`, but not its description. Nobody has built the copy yet.
 pub fn new_variant(name: String, source: Option<Variant>) -> Variant {
     let source = source.unwrap_or_else(|| new_model(name.clone()).variants.swap_remove(0));
     Variant {
         id: uuid::Uuid::new_v4().to_string(),
         name,
         description: None,
+        spar_build: None,
         ..source
     }
 }

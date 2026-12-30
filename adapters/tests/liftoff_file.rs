@@ -77,6 +77,34 @@ fn values_from_the_test_flight_are_kept() {
 }
 
 #[test]
+fn the_laid_rovings_are_kept() {
+    let fuselage = r#""fuselage": { "lengthMm": 1100 }"#;
+    let build = r#""sparBuild": {
+        "confirmedCuts": [
+          { "lengthMm": 900, "count": 2 }
+        ],
+        "leftUpperLaidMm": [900]
+      },
+      "#;
+    let text = MODEL.replace(fuselage, &format!("{build}{fuselage}"));
+    let mut file = read_model(&text);
+    assert_eq!(
+        file.variants[0]
+            .spar_build
+            .as_ref()
+            .unwrap()
+            .left_upper_laid_mm,
+        [900.0]
+    );
+    let variant = file.variants[0].to_domain();
+    file.variants[0].update(&variant);
+    assert_eq!(read_model(&write_model(&file).unwrap()), file);
+
+    let negative = text.replace("[900]", "[-900]");
+    assert!(matches!(read_error(&negative), ReadError::Invalid(_)));
+}
+
+#[test]
 fn a_byte_order_mark_is_accepted() {
     assert_eq!(read_model(&format!("\u{feff}{MODEL}")), read_model(MODEL));
 }

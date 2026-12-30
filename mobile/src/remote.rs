@@ -2,7 +2,9 @@
 //! difference. Meaning and units are documented there.
 
 use liftoff_adapters::{full_size_plan, liftoff_file};
-use liftoff_use_cases::{calculation, model_files, plan, suggestions, test_flight, wing_designer};
+use liftoff_use_cases::{
+    calculation, model_files, plan, spar_build, suggestions, test_flight, wing_designer,
+};
 
 type UnknownFields = liftoff_file::UnknownFields;
 
@@ -17,6 +19,8 @@ type SparInputs = liftoff_file::Spar;
 type SparConstruction = liftoff_file::SparConstruction;
 type WingJoinerInputs = liftoff_file::WingJoiner;
 type JoinerShape = liftoff_file::JoinerShape;
+type SparBuild = liftoff_file::SparBuild;
+type RovingCut = liftoff_file::RovingCut;
 type LegacyValues = liftoff_file::LegacyValues;
 type PanelBreak = liftoff_file::PanelBreak;
 type Suggestions = suggestions::Suggestions;
@@ -32,6 +36,9 @@ type Performance = calculation::PerformanceResult;
 type PerformancePoint = calculation::PointResult;
 type Spar = calculation::SparResult;
 type SparStation = calculation::StationResult;
+type RovingBuild = spar_build::RovingBuild;
+type CapBuild = spar_build::CapBuild;
+type WingSparCap = spar_build::WingSparCap;
 type JoinerSizes = calculation::JoinerResult;
 type JoinerRod = calculation::RodResult;
 type Problem = calculation::Problem;
@@ -72,6 +79,7 @@ pub struct Variant {
     pub neutral_point: Option<NeutralPointRange>,
     pub spar: Option<SparInputs>,
     pub wing_joiner: Option<WingJoinerInputs>,
+    pub spar_build: Option<SparBuild>,
     pub legacy: Option<LegacyValues>,
     pub unknown: UnknownFields,
 }
@@ -143,6 +151,22 @@ pub struct WingJoinerInputs {
 pub enum JoinerShape {
     Rectangular,
     Round,
+}
+
+#[uniffi::remote(Record)]
+pub struct SparBuild {
+    pub confirmed_cuts: Vec<RovingCut>,
+    pub left_upper_laid_mm: Vec<f64>,
+    pub left_lower_laid_mm: Vec<f64>,
+    pub right_upper_laid_mm: Vec<f64>,
+    pub right_lower_laid_mm: Vec<f64>,
+    pub unknown: UnknownFields,
+}
+
+#[uniffi::remote(Record)]
+pub struct RovingCut {
+    pub length_mm: f64,
+    pub count: u32,
 }
 
 #[uniffi::remote(Record)]
@@ -285,6 +309,32 @@ pub struct PerformancePoint {
 pub struct Spar {
     pub max_lift_n: f64,
     pub stations: Vec<SparStation>,
+    pub roving_build: Option<RovingBuild>,
+}
+
+#[uniffi::remote(Record)]
+pub struct RovingBuild {
+    pub cuts: Vec<RovingCut>,
+    pub count_per_cap: u32,
+    pub caps: Vec<CapBuild>,
+    pub is_changed: bool,
+}
+
+#[uniffi::remote(Record)]
+pub struct CapBuild {
+    pub cap: WingSparCap,
+    pub laid_mm: Vec<Vec<f64>>,
+    pub laid_count: u32,
+    pub unused_mm: Vec<f64>,
+    pub laid_at_stations: Vec<u32>,
+}
+
+#[uniffi::remote(Enum)]
+pub enum WingSparCap {
+    LeftUpper,
+    LeftLower,
+    RightUpper,
+    RightLower,
 }
 
 #[uniffi::remote(Record)]

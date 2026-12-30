@@ -9,6 +9,7 @@ pub mod panel_break;
 pub mod plan;
 pub mod samples;
 pub mod solid;
+pub mod spar_build;
 pub mod suggestions;
 pub mod sweep;
 pub mod test_flight;
