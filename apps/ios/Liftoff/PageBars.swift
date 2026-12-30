@@ -122,7 +122,10 @@ struct ModelSidebar: View {
     @State private var name = ""
     @FocusState private var isNaming: Bool
 
-    private static let pages: [ModelPage] = [.design, .form, .balance, .performance, .testFlight, .spar, .wingJoiner, .comparison, .reports]
+    /// Without the airfoils, which stay at the bottom.
+    static let sections: [(area: PageArea, pages: [ModelPage])] = [
+        (.draft, [.design, .form]), (.flight, [.balance, .performance, .testFlight]), (.building, [.spar, .wingJoiner]), (.output, [.comparison, .reports]),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -132,8 +135,11 @@ struct ModelSidebar: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 2) {
                         nameField
-                        variantRow.padding(.bottom, 8)
-                        ForEach(Self.pages, id: \.self) { pageButton($0).id($0) }
+                        variantRow
+                        ForEach(Self.sections, id: \.area) { section in
+                            heading(section.area)
+                            ForEach(section.pages, id: \.self) { pageButton($0).id($0) }
+                        }
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -152,6 +158,16 @@ struct ModelSidebar: View {
 
     private var line: some View {
         Rectangle().fill(.white.opacity(0.18)).frame(height: 1).padding(.vertical, 8)
+    }
+
+    private func heading(_ area: PageArea) -> some View {
+        Text(area.name)
+            .font(.caption)
+            .fontWeight(.semibold)
+            .opacity(0.7)
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var nameField: some View {
@@ -226,7 +242,7 @@ struct ModelSidebar: View {
                 Text(name).font(.subheadline).fontWeight(isSelected ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.75)
             }
             .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
             .background(.white.opacity(isSelected ? 0.2 : 0), in: .rect(cornerRadius: 7))
             .contentShape(.rect)
         }
