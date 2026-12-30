@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <script defer src="js/glider.js"></script>
     <script type="module" src="js/test-flight.js"></script>
+    <script type="module" src="js/real-size.js"></script>
     <link rel="canonical" href="https://www.idev.ch/en.html" />
     <link rel="alternate" hreflang="de" href="https://www.idev.ch/" />
     <link rel="alternate" hreflang="en" href="https://www.idev.ch/en.html" />
@@ -56,12 +57,12 @@
             "@type": "SoftwareApplication",
             "@id": "https://www.idev.ch/#liftoff",
             "name": "Liftoff",
-            "description": "Software to design model gliders. Public beta for Windows, macOS and Linux.",
+            "description": "Software to design model gliders. Public beta for Windows, macOS, Linux, iPhone and iPad.",
             "url": "https://www.idev.ch/en.html",
             "image": "https://www.idev.ch/img/og-en.jpg",
             "applicationCategory": "DesignApplication",
             "creativeWorkStatus": "Beta",
-            "operatingSystem": "Windows, macOS, Linux",
+            "operatingSystem": "Windows, macOS, Linux, iOS, iPadOS",
             "downloadUrl": "https://www.idev.ch/en.html#download",
             "offers": {
               "@type": "Offer",
@@ -120,7 +121,7 @@
           <div class="actions">
             <a class="button" href="#download">Get the beta</a>
           </div>
-          <p class="status">For Windows, macOS and Linux.</p>
+          <p class="status">For Windows, macOS, Linux, iPhone and iPad.</p>
         </div>
         <picture class="plan">
           <source media="(max-width: 700px)" srcset="img/plan-half.svg" width="910" height="630" />
@@ -201,6 +202,66 @@
               <figcaption>Seven reports for the workshop, from the overview to the tally sheet for the rovings. To print or as PDF. With the plan to scale you also get the plan in full size.</figcaption>
             </figure>
           </div>
+        </div>
+      </section>
+
+      <section class="mobile-app" id="mobile">
+        <div class="container">
+          <div>
+            <h2>On iPhone and iPad too</h2>
+            <p class="intro">The same calculations as on the computer, in your pocket. The app works without a network, in the cellar and on the airfield.</p>
+            <ul>
+              <li>Design your model on the sofa and have all dimensions with you on the workbench.</li>
+              <li>Open your models through iCloud Drive on iPhone, iPad and Mac, all in the same state.</li>
+              <li>On the iPad you work as on the computer, with all views in the sidebar.</li>
+            </ul>
+            <p class="mobile-app-status">As a beta with TestFlight. <a href="#download">Get the beta</a></p>
+          </div>
+          <img class="device" src="img/screenshots/en/ipad-design.webp" width="1800" height="1190" alt="Liftoff on the iPad, Design view with the Nimbus 4 in 3D" loading="lazy" />
+          <ul class="phones" tabindex="0" aria-label="Screenshots of the app for iPhone">
+            <li>
+              <img class="device" src="img/screenshots/en/iphone-start.webp" width="720" height="1565" alt="Liftoff on the iPhone, start screen with the sample models" loading="lazy" />
+              <span>Start</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/en/iphone-design.webp" width="720" height="1565" alt="Liftoff on the iPhone, Design view with the Nimbus 4 in 3D" loading="lazy" />
+              <span>Design</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/en/iphone-cg.webp" width="720" height="1565" alt="Liftoff on the iPhone, Balance view" loading="lazy" />
+              <span>Balance</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/en/iphone-flight.webp" width="720" height="1565" alt="Liftoff on the iPhone, Test Flight view" loading="lazy" />
+              <span>Test Flight</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/en/iphone-spar.webp" width="720" height="1565" alt="Liftoff on the iPhone, Spar view with the rovings per cap" loading="lazy" />
+              <span>Spar</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="real-size" id="real-size">
+        <div class="container">
+          <div>
+            <h2>Your model in real size</h2>
+            <p class="intro">Point the camera at the meadow, and there is your model with its full wingspan. You see how large it really gets before you cut the first rib.</p>
+            <ul>
+              <li>Walk around it and look at it from all sides.</li>
+              <li>Check whether it fits in the cellar, on the workbench or in the car.</li>
+              <li>The picture of the camera does not go to Liftoff, the view belongs to iOS.</li>
+            </ul>
+            <p class="real-size-status">In the app for iPhone and iPad. <a href="#download">Get the beta</a></p>
+          </div>
+          <figure>
+            <div class="phone">
+              <video src="img/real-size.mp4" poster="img/real-size.webp" width="1120" height="630" aria-label="Screen recording: a white glider appears in real size on a lawn, is turned and looked at from close up" controls muted loop playsinline preload="none"></video>
+              <button class="clip-toggle" type="button" aria-label="Pause the clip" aria-pressed="false" hidden></button>
+            </div>
+            <figcaption>Recorded on an iPhone. The lawn and the stones are real, the glider comes from Liftoff. Fuselage, vertical tail and dihedral are assumed.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -305,7 +366,7 @@
               <div class="picture"><img src="img/features/v-tail.webp" width="790" height="300" alt="" loading="lazy" /><img src="img/features/v-tail-angle.svg" width="300" height="180" alt="" loading="lazy" /></div>
               <div>
                 <h3>Now with V-tails too</h3>
-                <p>Enter the opening angle and the real dimensions of the two halves. Liftoff calculates how much of them works as horizontal tail and how much as vertical tail. Neutral point, stability and test flight use the result.</p>
+                <p>Enter the opening angle and the real dimensions of the two halves. Liftoff calculates how much of them works as horizontal tail and how much as vertical tail. Neutral point, stability and test flight use the result. On iPhone and iPad, V-tails come with one of the next updates.</p>
                 <p>The calculation of V-tails is not yet confirmed with real models. Do you fly one? Then <a href="#download">tell us</a>.</p>
               </div>
             </li>
@@ -345,8 +406,9 @@
               <tr><th scope="row">V-tail</th><td data-label="Classic version">No</td><td data-label="New Liftoff">With opening angle and real area, not yet confirmed with real models</td></tr>
               <tr><th scope="row">Test flight</th><td data-label="Classic version">Only at the airfield</td><td data-label="New Liftoff">On the screen, with your center of gravity and decalage</td></tr>
               <tr><th scope="row">Plan in full size</th><td data-label="Classic version">No</td><td data-label="New Liftoff">Wing and tail as PDF or DXF, with airfoil templates</td></tr>
+              <tr><th scope="row">Build the spar</th><td data-label="Classic version">Tally sheet on paper</td><td data-label="New Liftoff">Cutting list for the rovings, and check off on the computer what already lies in the spar</td></tr>
               <tr><th scope="row">Results</th><td data-label="Classic version">At the push of a button</td><td data-label="New Liftoff">At once, with every change</td></tr>
-              <tr><th scope="row">View the model</th><td data-label="Classic version">From above</td><td data-label="New Liftoff">From above and as a 3D model you can turn</td></tr>
+              <tr><th scope="row">View the model</th><td data-label="Classic version">From above</td><td data-label="New Liftoff">From above and as a 3D model you can turn, on iPhone and iPad also in real size</td></tr>
               <tr><th scope="row">Your own airfoils</th><td data-label="Classic version">Type or import the values</td><td data-label="New Liftoff">Also drag points, read .dat files and compute polars in the wind tunnel</td></tr>
               <tr><th scope="row">Airfoil collection</th><td data-label="Classic version">2242 airfoils</td><td data-label="New Liftoff">2304 airfoils, including 62 modern ones by Jochen Guenzel</td></tr>
               <tr><th scope="row">Reports</th><td data-label="Classic version">Six</td><td data-label="New Liftoff">Seven, the plan to scale is new</td></tr>
@@ -356,7 +418,7 @@
               <tr><th scope="row">Command line (CLI)</th><td data-label="Classic version">No</td><td data-label="New Liftoff">Calculate models, write plans and compare airfoils, also in your own scripts</td></tr>
               <tr><th scope="row">Made a mistake?</th><td data-label="Classic version">Correct it by hand</td><td data-label="New Liftoff">Undo step by step</td></tr>
               <tr><th scope="row">Help</th><td data-label="Classic version">Manual as PDF</td><td data-label="New Liftoff">Short explanations at the values, a tour and help in the app</td></tr>
-              <tr><th scope="row">Computer</th><td data-label="Classic version">Windows</td><td data-label="New Liftoff">Windows 10 and 11, macOS and Linux</td></tr>
+              <tr><th scope="row">Devices</th><td data-label="Classic version">Windows</td><td data-label="New Liftoff">Windows 10 and 11, macOS, Linux, iPhone and iPad</td></tr>
             </tbody>
           </table>
           <p class="more-note">What you know from the old Liftoff is here too: variants and their comparison, spar, joiner, old airfoil formats and the STEP-FOUR Wing Designer.</p>
@@ -401,7 +463,7 @@
       <section class="blueprint download" id="download">
         <div class="container">
           <h2>Download <span class="beta">Beta</span></h2>
-          <p class="intro">The new Liftoff is here as a beta for the computer. Free, in German and English.</p>
+          <p class="intro">The new Liftoff is here as a beta for computers, iPhone and iPad. Free, in German and English.</p>
           <ul class="platforms">
             <li>
               <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z"/></svg>
@@ -436,12 +498,24 @@
                 <li>Open the file with the package manager, for example:<code>sudo apt install ./Liftoff.deb</code></li>
               </ol>
             </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <h3>iPhone and iPad</h3>
+              <p>iOS or iPadOS 18 and newer</p>
+              <div class="files"><a class="button" href="https://testflight.apple.com/join/fAPm7CM5">Get it with TestFlight</a></div>
+              <ol>
+                <li>Install <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a> from the App Store. This is how Apple distributes betas.</li>
+                <li>Open this page on your iPhone or iPad and tap the button above.</li>
+                <li>Accept the invitation in TestFlight and install Liftoff.</li>
+              </ol>
+            </li>
           </ul>
-          <p class="updates">After that, Liftoff tells you about new versions itself.</p>
+          <p class="updates">After that, Liftoff tells you about new versions itself. On iPhone and iPad, TestFlight does.</p>
           <div class="feedback">
             <div>
               <h3>Beta means: try it and tell us</h3>
               <p>The beta may still have bugs. Check numbers that you build by with the Classic version or your own experience too. Something is wrong, missing or unclear? Every message from model builders makes Liftoff better.</p>
+              <p>Do you build models yourself? Then help us with the <a href="https://github.com/lift-off/liftoff-next/blob/main/docs/help-review.md">open questions</a>, for example on spar, rovings, decalage and center of gravity. The list is in German, answers in English are welcome. Even a single answer helps.</p>
             </div>
             <div>
               <a class="button" href="https://github.com/lift-off/liftoff-next/issues/new/choose">Tell us on GitHub</a>
@@ -449,13 +523,6 @@
             </div>
           </div>
           <ul class="mobile">
-            <li>
-              <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-              <div>
-                <h3>iPhone and iPad</h3>
-                <p>In the App Store, to follow</p>
-              </div>
-            </li>
             <li>
               <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>
               <div>
@@ -495,7 +562,7 @@
               <li><b>Windows</b>beta</li>
               <li><b>macOS</b>beta</li>
               <li><b>Linux</b>beta</li>
-              <li class="planned"><b>iOS</b>planned</li>
+              <li><b>iOS</b>Beta</li>
               <li class="planned"><b>Android</b>planned</li>
             </ul>
             <p><strong>One calculation core in Rust</strong>shared by all platforms</p>
@@ -513,7 +580,7 @@
             </details>
             <details name="faq">
               <summary>Where can I get the new version?</summary>
-              <p>The public beta for Windows, macOS and Linux is here. iPhone, iPad and Android follow later, there is no date yet.</p>
+              <p>The public beta for Windows, macOS and Linux is here. For iPhone and iPad you get it with <a href="https://testflight.apple.com/join/fAPm7CM5">TestFlight</a>, Apple's app for betas. Android follows later, there is no date yet.</p>
             </details>
             <details name="faq">
               <summary>What does beta mean?</summary>
@@ -545,11 +612,11 @@
             </details>
             <details name="faq">
               <summary>Which models is Liftoff made for?</summary>
-              <p>For model gliders with a wing and a horizontal tail or a V-tail. The calculation of V-tails is new and not yet confirmed with real models. Liftoff does not calculate flying wings and canards.</p>
+              <p>For model gliders with a wing and a horizontal tail or a V-tail. The calculation of V-tails is new and not yet confirmed with real models. On iPhone and iPad it comes with one of the next updates. Liftoff does not calculate flying wings and canards.</p>
             </details>
             <details name="faq">
               <summary>Which technology is in Liftoff?</summary>
-              <p>The calculation core is written from scratch in Rust. It is separate from the user interface and the same for all platforms, so you get the same values everywhere. The user interface for Windows, macOS and Linux runs on Tauri and TypeScript. NeuralFoil computes the polars of your own airfoils. You find all the code <a href="https://github.com/lift-off/liftoff-next">on GitHub</a>.</p>
+              <p>The calculation core is written from scratch in Rust. It is separate from the user interface and the same for all platforms, so you get the same values everywhere. The user interface for Windows, macOS and Linux runs on Tauri and TypeScript, the one for iPhone and iPad on SwiftUI. NeuralFoil computes the polars of your own airfoils. You find all the code <a href="https://github.com/lift-off/liftoff-next">on GitHub</a>.</p>
             </details>
             <details name="faq">
               <summary>Will the wing hold if I build by these numbers?</summary>

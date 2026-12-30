@@ -4,9 +4,9 @@
 
 Design software for model gliders. Enter the wing and a horizontal tail or V-tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner. In a test flight on the screen you see whether center of gravity and decalage fit. It saves the plan in full size: as PDF for a plotter, a copy shop or A4 sheets, as airfoil templates, and as DXF for CAD programs, laser cutters and mills.
 
-This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS and Linux. Apps for iOS and Android are not released yet. It works offline, needs no account and is free.
+This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS, Linux, iPhone and iPad. The app for Android does not exist yet. It works offline, needs no account and is free.
 
-**Status:** beta. The downloads are under [Releases](https://github.com/lift-off/liftoff-next/releases). The [old version](https://github.com/lift-off/liftoff) still works on Windows.
+**Status:** beta. The downloads for computers are under [Releases](https://github.com/lift-off/liftoff-next/releases). The beta for iPhone and iPad is on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). The [old version](https://github.com/lift-off/liftoff) still works on Windows.
 
 ## Feedback
 
@@ -27,7 +27,7 @@ All commands and options: [English](help/en/command-line.md), [German](help/de/c
 | [`specs`](specs) | What we build and why |
 | [`src/core`](src/core) | Core: the calculation, without user interface and files |
 | [`src/desktop`](src/desktop) | App for macOS, Windows and Linux |
-| [`src/ios`](src/ios) | App for iPhone and iPad, not released yet |
+| [`src/ios`](src/ios) | App for iPhone and iPad |
 | `src/android` | App for Android, planned. There is no code yet |
 | [`src/cli`](src/cli) | Command line for models and airfoils, and the server for assistants (MCP) |
 | [`src/shared/airfoil-analysis`](src/shared/airfoil-analysis) | Computes airfoil polars |

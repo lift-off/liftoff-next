@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <script defer src="js/glider.js"></script>
     <script type="module" src="js/test-flight.js"></script>
+    <script type="module" src="js/real-size.js"></script>
     <link rel="canonical" href="https://www.idev.ch/" />
     <link rel="alternate" hreflang="de" href="https://www.idev.ch/" />
     <link rel="alternate" hreflang="en" href="https://www.idev.ch/en.html" />
@@ -56,12 +57,12 @@
             "@type": "SoftwareApplication",
             "@id": "https://www.idev.ch/#liftoff",
             "name": "Liftoff",
-            "description": "Software für die Auslegung von Segelflugmodellen. Öffentliche Beta für Windows, macOS und Linux.",
+            "description": "Software für die Auslegung von Segelflugmodellen. Öffentliche Beta für Windows, macOS, Linux, iPhone und iPad.",
             "url": "https://www.idev.ch/",
             "image": "https://www.idev.ch/img/og-de.jpg",
             "applicationCategory": "DesignApplication",
             "creativeWorkStatus": "Beta",
-            "operatingSystem": "Windows, macOS, Linux",
+            "operatingSystem": "Windows, macOS, Linux, iOS, iPadOS",
             "downloadUrl": "https://www.idev.ch/#download",
             "offers": {
               "@type": "Offer",
@@ -120,7 +121,7 @@
           <div class="actions">
             <a class="button" href="#download">Beta laden</a>
           </div>
-          <p class="status">Für Windows, macOS und Linux.</p>
+          <p class="status">Für Windows, macOS, Linux, iPhone und iPad.</p>
         </div>
         <picture class="plan">
           <source media="(max-width: 700px)" srcset="img/plan-half.svg" width="910" height="630" />
@@ -201,6 +202,66 @@
               <figcaption>Sieben Berichte für die Werkstatt, vom Überblick bis zur Strichliste für die Rovings. Zum Drucken oder als PDF. Beim Plan im Massstab holst du auch den Bauplan 1:1.</figcaption>
             </figure>
           </div>
+        </div>
+      </section>
+
+      <section class="mobile-app" id="mobile">
+        <div class="container">
+          <div>
+            <h2>Auch auf iPhone und iPad</h2>
+            <p class="intro">Die gleichen Rechnungen wie am Computer, in der Hosentasche. Die App läuft ohne Netz, auch im Keller und auf dem Flugplatz.</p>
+            <ul>
+              <li>Entwirf dein Modell auf dem Sofa und hab alle Masse auf der Werkbank dabei.</li>
+              <li>Öffne deine Modelle über iCloud Drive auf iPhone, iPad und Mac, alle auf dem gleichen Stand.</li>
+              <li>Auf dem iPad arbeitest du wie am Computer, mit allen Ansichten in der Seitenleiste.</li>
+            </ul>
+            <p class="mobile-app-status">Als Beta über TestFlight. <a href="#download">Beta laden</a></p>
+          </div>
+          <img class="device" src="img/screenshots/de/ipad-design.webp" width="1800" height="1190" alt="Liftoff auf dem iPad, Ansicht Auslegung mit dem Nimbus 4 in 3D" loading="lazy" />
+          <ul class="phones" tabindex="0" aria-label="Bildschirmfotos der App für iPhone">
+            <li>
+              <img class="device" src="img/screenshots/de/iphone-start.webp" width="720" height="1565" alt="Liftoff auf dem iPhone, Startbildschirm mit den Beispielmodellen" loading="lazy" />
+              <span>Start</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/de/iphone-design.webp" width="720" height="1565" alt="Liftoff auf dem iPhone, Ansicht Auslegung mit dem Nimbus 4 in 3D" loading="lazy" />
+              <span>Auslegung</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/de/iphone-cg.webp" width="720" height="1565" alt="Liftoff auf dem iPhone, Ansicht Schwerpunkt" loading="lazy" />
+              <span>Schwerpunkt</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/de/iphone-flight.webp" width="720" height="1565" alt="Liftoff auf dem iPhone, Ansicht Probeflug" loading="lazy" />
+              <span>Probeflug</span>
+            </li>
+            <li>
+              <img class="device" src="img/screenshots/de/iphone-spar.webp" width="720" height="1565" alt="Liftoff auf dem iPhone, Ansicht Holm mit den Rovings pro Gurt" loading="lazy" />
+              <span>Holm</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="real-size" id="real-size">
+        <div class="container">
+          <div>
+            <h2>Dein Modell in echter Grösse</h2>
+            <p class="intro">Richte die Kamera auf die Wiese, und dein Modell steht da, mit voller Spannweite. So siehst du, wie gross es wirklich wird, bevor du die erste Rippe schneidest.</p>
+            <ul>
+              <li>Geh darum herum und schau es von allen Seiten an.</li>
+              <li>Prüfe, ob es in den Keller passt, auf die Werkbank oder ins Auto.</li>
+              <li>Das Bild der Kamera geht nicht an Liftoff, die Ansicht gehört zu iOS.</li>
+            </ul>
+            <p class="real-size-status">In der App für iPhone und iPad. <a href="#download">Beta laden</a></p>
+          </div>
+          <figure>
+            <div class="phone">
+              <video src="img/real-size.mp4" poster="img/real-size.webp" width="1120" height="630" aria-label="Bildschirmaufnahme: Ein weisser Segler erscheint in echter Grösse auf einem Rasen, wird gedreht und aus der Nähe betrachtet" controls muted loop playsinline preload="none"></video>
+              <button class="clip-toggle" type="button" aria-label="Film anhalten" aria-pressed="false" hidden></button>
+            </div>
+            <figcaption>Aufnahme vom iPhone. Rasen und Steine sind echt, der Segler kommt aus Liftoff. Rumpf, Seitenleitwerk und V-Form sind angenommen.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -305,7 +366,7 @@
               <div class="picture"><img src="img/features/v-tail.webp" width="790" height="300" alt="" loading="lazy" /><img src="img/features/v-tail-angle.svg" width="300" height="180" alt="" loading="lazy" /></div>
               <div>
                 <h3>Jetzt auch mit V-Leitwerk</h3>
-                <p>Gib den Öffnungswinkel und die wahren Masse der beiden Hälften ein. Liftoff rechnet, wie viel davon als Höhenleitwerk und wie viel als Seitenleitwerk wirkt. Neutralpunkt, Stabilität und Probeflug rechnen damit.</p>
+                <p>Gib den Öffnungswinkel und die wahren Masse der beiden Hälften ein. Liftoff rechnet, wie viel davon als Höhenleitwerk und wie viel als Seitenleitwerk wirkt. Neutralpunkt, Stabilität und Probeflug rechnen damit. Auf iPhone und iPad kommt das V-Leitwerk mit einem der nächsten Updates.</p>
                 <p>Die Rechnung für V-Leitwerke ist noch nicht an echten Modellen bestätigt. Fliegst du eines? Dann <a href="#download">melde dich</a>.</p>
               </div>
             </li>
@@ -345,8 +406,9 @@
               <tr><th scope="row">V-Leitwerk</th><td data-label="Classic Version">Nein</td><td data-label="Neues Liftoff">Mit Öffnungswinkel und wahrer Fläche, noch nicht an echten Modellen bestätigt</td></tr>
               <tr><th scope="row">Probeflug</th><td data-label="Classic Version">Erst auf dem Flugplatz</td><td data-label="Neues Liftoff">Am Bildschirm, mit deinem Schwerpunkt und deiner EWD</td></tr>
               <tr><th scope="row">Bauplan 1:1</th><td data-label="Classic Version">Nein</td><td data-label="Neues Liftoff">Flügel und Leitwerk als PDF oder DXF, dazu Profilschablonen</td></tr>
+              <tr><th scope="row">Holm bauen</th><td data-label="Classic Version">Strichliste auf Papier</td><td data-label="Neues Liftoff">Zuschnittliste für die Rovings, und am Computer abhaken, was schon im Holm liegt</td></tr>
               <tr><th scope="row">Ergebnisse</th><td data-label="Classic Version">Auf Knopfdruck</td><td data-label="Neues Liftoff">Sofort, bei jeder Änderung</td></tr>
-              <tr><th scope="row">Modell ansehen</th><td data-label="Classic Version">Von oben</td><td data-label="Neues Liftoff">Von oben und als drehbares 3D-Modell</td></tr>
+              <tr><th scope="row">Modell ansehen</th><td data-label="Classic Version">Von oben</td><td data-label="Neues Liftoff">Von oben und als drehbares 3D-Modell, auf iPhone und iPad auch in echter Grösse</td></tr>
               <tr><th scope="row">Eigene Profile</th><td data-label="Classic Version">Werte eintippen oder importieren</td><td data-label="Neues Liftoff">Auch Punkte ziehen, .dat-Dateien lesen und Polaren im Windkanal rechnen</td></tr>
               <tr><th scope="row">Profilsammlung</th><td data-label="Classic Version">2242 Profile</td><td data-label="Neues Liftoff">2304 Profile, neu dabei sind 62 moderne von Jochen Guenzel</td></tr>
               <tr><th scope="row">Berichte</th><td data-label="Classic Version">Sechs</td><td data-label="Neues Liftoff">Sieben, neu ist der Plan im Massstab</td></tr>
@@ -356,7 +418,7 @@
               <tr><th scope="row">Befehlszeile (CLI)</th><td data-label="Classic Version">Nein</td><td data-label="Neues Liftoff">Modelle rechnen, Baupläne schreiben und Profile vergleichen, auch in eigenen Skripten</td></tr>
               <tr><th scope="row">Vertippt?</th><td data-label="Classic Version">Von Hand korrigieren</td><td data-label="Neues Liftoff">Schritt für Schritt widerrufen</td></tr>
               <tr><th scope="row">Hilfe</th><td data-label="Classic Version">Handbuch als PDF</td><td data-label="Neues Liftoff">Kurze Erklärungen bei den Werten, Rundgang und Hilfe im Programm</td></tr>
-              <tr><th scope="row">Computer</th><td data-label="Classic Version">Windows</td><td data-label="Neues Liftoff">Windows 10 und 11, macOS und Linux</td></tr>
+              <tr><th scope="row">Geräte</th><td data-label="Classic Version">Windows</td><td data-label="Neues Liftoff">Windows 10 und 11, macOS, Linux, iPhone und iPad</td></tr>
             </tbody>
           </table>
           <p class="more-note">Was du vom alten Liftoff kennst, ist auch da: Varianten und ihr Vergleich, Holm, Steckung, alte Profilformate und der STEP-FOUR Wing Designer.</p>
@@ -401,7 +463,7 @@
       <section class="blueprint download" id="download">
         <div class="container">
           <h2>Download <span class="beta">Beta</span></h2>
-          <p class="intro">Das neue Liftoff ist als Beta für den Computer da. Gratis, auf Deutsch und Englisch.</p>
+          <p class="intro">Das neue Liftoff ist als Beta für Computer, iPhone und iPad da. Gratis, auf Deutsch und Englisch.</p>
           <ul class="platforms">
             <li>
               <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h11.4v11.4H0zM12.6 0H24v11.4H12.6zM0 12.6h11.4V24H0zM12.6 12.6H24V24H12.6z"/></svg>
@@ -436,12 +498,24 @@
                 <li>Öffne die Datei mit der Paketverwaltung, zum Beispiel:<code>sudo apt install ./Liftoff.deb</code></li>
               </ol>
             </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <h3>iPhone und iPad</h3>
+              <p>iOS oder iPadOS 18 und neuer</p>
+              <div class="files"><a class="button" href="https://testflight.apple.com/join/fAPm7CM5">Über TestFlight laden</a></div>
+              <ol>
+                <li>Installiere <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a> aus dem App Store. So verteilt Apple Betas.</li>
+                <li>Öffne diese Seite auf dem iPhone oder iPad und tippe oben auf den Knopf.</li>
+                <li>Nimm die Einladung in TestFlight an und installiere Liftoff.</li>
+              </ol>
+            </li>
           </ul>
-          <p class="updates">Neue Versionen meldet Liftoff danach selbst.</p>
+          <p class="updates">Neue Versionen meldet Liftoff danach selbst, auf iPhone und iPad macht das TestFlight.</p>
           <div class="feedback">
             <div>
               <h3>Beta heisst: Probier mit, melde dich</h3>
               <p>Die Beta kann noch Fehler haben. Prüfe Zahlen, nach denen du baust, auch mit der Classic Version oder deiner Erfahrung. Etwas stimmt nicht, fehlt oder ist unklar? Jede Rückmeldung von Modellbauern macht Liftoff besser.</p>
+              <p>Du baust selbst Modelle? Dann hilf uns bei den <a href="https://github.com/lift-off/liftoff-next/blob/main/docs/help-review.md">offenen Fachfragen</a>, zum Beispiel zu Holm, Rovings, EWD und Schwerpunkt. Auch eine einzige Antwort hilft.</p>
             </div>
             <div>
               <a class="button" href="https://github.com/lift-off/liftoff-next/issues/new/choose">Auf GitHub melden</a>
@@ -449,13 +523,6 @@
             </div>
           </div>
           <ul class="mobile">
-            <li>
-              <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-              <div>
-                <h3>iPhone und iPad</h3>
-                <p>Im App Store, folgt</p>
-              </div>
-            </li>
             <li>
               <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg>
               <div>
@@ -495,7 +562,7 @@
               <li><b>Windows</b>Beta</li>
               <li><b>macOS</b>Beta</li>
               <li><b>Linux</b>Beta</li>
-              <li class="planned"><b>iOS</b>geplant</li>
+              <li><b>iOS</b>Beta</li>
               <li class="planned"><b>Android</b>geplant</li>
             </ul>
             <p><strong>Ein Rechenkern in Rust</strong>gemeinsam für alle Plattformen</p>
@@ -513,7 +580,7 @@
             </details>
             <details name="faq">
               <summary>Wo gibt es die neue Version?</summary>
-              <p>Die öffentliche Beta für Windows, macOS und Linux ist da. iPhone, iPad und Android folgen später, ein Datum gibt es noch nicht.</p>
+              <p>Die öffentliche Beta für Windows, macOS und Linux ist da. Auf iPhone und iPad bekommst du sie über <a href="https://testflight.apple.com/join/fAPm7CM5">TestFlight</a>, die App von Apple für Betas. Android folgt später, ein Datum gibt es noch nicht.</p>
             </details>
             <details name="faq">
               <summary>Was bedeutet Beta?</summary>
@@ -545,11 +612,11 @@
             </details>
             <details name="faq">
               <summary>Für welche Modelle ist Liftoff gedacht?</summary>
-              <p>Für Segelflugmodelle mit Flügel und Höhenleitwerk oder V-Leitwerk. Die Rechnung für V-Leitwerke ist neu und noch nicht an echten Modellen bestätigt. Nurflügel und Enten rechnet Liftoff nicht.</p>
+              <p>Für Segelflugmodelle mit Flügel und Höhenleitwerk oder V-Leitwerk. Die Rechnung für V-Leitwerke ist neu und noch nicht an echten Modellen bestätigt, auf iPhone und iPad kommt sie mit einem der nächsten Updates. Nurflügel und Enten rechnet Liftoff nicht.</p>
             </details>
             <details name="faq">
               <summary>Welche Technik steckt in Liftoff?</summary>
-              <p>Der Rechenkern ist von Grund auf neu in Rust geschrieben. Er ist von der Oberfläche getrennt und für alle Plattformen derselbe, damit überall die gleichen Werte herauskommen. Die Oberfläche für Windows, macOS und Linux läuft mit Tauri und TypeScript. Die Polaren eigener Profile rechnet NeuralFoil. Den ganzen Code findest du <a href="https://github.com/lift-off/liftoff-next">auf GitHub</a>.</p>
+              <p>Der Rechenkern ist von Grund auf neu in Rust geschrieben. Er ist von der Oberfläche getrennt und für alle Plattformen derselbe, damit überall die gleichen Werte herauskommen. Die Oberfläche für Windows, macOS und Linux läuft mit Tauri und TypeScript, die für iPhone und iPad mit SwiftUI. Die Polaren eigener Profile rechnet NeuralFoil. Den ganzen Code findest du <a href="https://github.com/lift-off/liftoff-next">auf GitHub</a>.</p>
             </details>
             <details name="faq">
               <summary>Hält der Flügel, wenn ich nach diesen Zahlen baue?</summary>

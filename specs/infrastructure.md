@@ -1,15 +1,15 @@
 # Infrastructure
 
-> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
+> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die App für iPhone und iPad gibt es als Beta über TestFlight. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
 
-Status: 29 December 2026. The desktop app is public since version 0.9.0, and the website is online. A first app for iOS can be built from the source, but is not released. The app for Android does not exist yet.
+Status: 30 December 2026. The desktop app is public since version 0.9.0, and the website is online. The app for iPhone and iPad is a public beta on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). The app for Android does not exist yet.
 
 ## Decided
 
 - No server and no platform of our own.
 - No new running costs.
 - The code is open source and the repository is public.
-- The desktop app comes first, as a public beta for macOS, Windows and Linux. The apps for iOS and Android follow.
+- The desktop app comes first, as a public beta for macOS, Windows and Linux. The app for iPhone and iPad followed on TestFlight, the app for Android comes later.
 - As few forced updates and security releases as possible.
 - User documentation will also be on the web.
 - The desktop app updates itself from GitHub Releases.
@@ -22,7 +22,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 
 | Platform | Package | Channel |
 |---|---|---|
-| iOS, iPadOS | App Store build | TestFlight for internal testers, App Store planned |
+| iOS, iPadOS | App Store build | TestFlight with a public link, App Store planned |
 | macOS | Signed and notarized app for Apple and Intel processors, as DMG | Download |
 | Windows | Installer | Download |
 | Linux | `.deb` and `.rpm`, for x86_64 | Download |

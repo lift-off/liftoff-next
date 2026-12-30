@@ -1,8 +1,8 @@
 # Architecture
 
-> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Eine erste App für iPhone und iPad lässt sich bauen, ist aber noch nicht veröffentlicht. Die App für Android gibt es noch nicht.
+> **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die App für iPhone und iPad gibt es als Beta über TestFlight. Die App für Android gibt es noch nicht.
 
-Status: 29 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. A first app for iOS with its bindings exists in the source, but is not released. The app for Android does not exist yet.
+Status: 30 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The app for iPhone and iPad is a beta on TestFlight. The app for Android does not exist yet.
 
 ## Decisions
 

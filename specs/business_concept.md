@@ -1,6 +1,6 @@
 # Business concept
 
-> **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne neue laufende Kosten. Die Desktop-App für macOS, Windows und Linux ist seit dem 27. Dezember 2026 als Beta öffentlich. iOS und Android folgen. Alle Funktionen des alten Liftoff bleiben.
+> **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne neue laufende Kosten. Die Desktop-App für macOS, Windows und Linux ist seit dem 27. Dezember 2026 als Beta öffentlich. Die App für iPhone und iPad gibt es als Beta über TestFlight. Android folgt. Alle Funktionen des alten Liftoff bleiben.
 
 Status: 30 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
 
@@ -35,7 +35,7 @@ Hobbyists who design and build their own model gliders. What we assume about the
 
 ## Scope
 
-Platforms: macOS, Windows and Linux come first, as a public beta. iOS and Android follow. The desktop version must be fully usable without a phone.
+Platforms: macOS, Windows, Linux, iOS and iPadOS are a public beta. Android follows. The desktop version must be fully usable without a phone.
 
 All functions of the old Liftoff stay. How they look and work may be completely new.
 
@@ -80,7 +80,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 
 ## Not in the beta yet
 
-- The apps for iOS and Android. Decided: they get the same features as the desktop app. The app for iPhone and iPad in the source already has them, see [architecture.md](architecture.md#ios-app).
+- The apps for iOS and Android. Decided: they get the same features as the desktop app. The app for iPhone and iPad already has them, see [architecture.md](architecture.md#ios-app).
 - Sync between devices over the user's own storage. It is in the source, but not tested on real devices, see [architecture.md](architecture.md#storage-and-sync).
 - The help pages on the web
 - Turns, wind and steering in the test flight, and an export for flight simulators
