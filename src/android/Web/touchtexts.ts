@@ -43,5 +43,5 @@ export const touchAbout: Record<Language, { libraries: string }> = {
 };
 
 export function modelFolder(language: Language): string {
-  return language === "de" ? "deine Ablage" : "your storage";
+  return language === "de" ? "«Meine Modelle»" : "“My Models”";
 }
