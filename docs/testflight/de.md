@@ -6,7 +6,7 @@ Liftoff legt Segelflugmodelle aus: Flügel, Profil, Leitwerk, Schwerpunkt, Leist
 
 ## Was du testen kannst
 
-- Neue Navigation: Auf dem iPhone sind unten vier Bereiche und oben ihre Seiten, auf dem iPad gibt es eine Seitenleiste. Findest du alles?
+- Neue Navigation: Auf dem iPhone sind unten vier Bereiche und oben ihre Seiten, auf dem iPad gibt es eine Seitenleiste. Findest du alles? Neu gestaltet ist auch «Über Liftoff» im Menü «…».
 - Schieb im Probeflug den Schwerpunkt weit nach hinten und schau, was nach dem Absturz passiert.
 - Öffne ein Beispiel und ändere Spannweite, Gewicht und Profil.
 - Lege ein eigenes Modell an, schliesse es und öffne es wieder, auch aus iCloud Drive.
