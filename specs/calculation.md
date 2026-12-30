@@ -91,6 +91,7 @@ Decided: Liftoff calculates V-tails, on every platform. The user enters the real
 - The decalage is measured in the plane of symmetry, parallel to the fuselage, as model builders do it ([E. Müller](https://www.ecalc.ch/toolbox/ewd-v-leitwerk.pdf)). At a right angle to the slanted half it is smaller by `cosΓ`. So the formulas of the decalage stay the same.
 - In the test flight each half meets the air at the smaller angle, so the tail stalls later, by `1 / cosΓ`.
 - An opening angle of 180° gives exactly the horizontal tail. Models with a horizontal tail do not change in either mode.
+- Compared with a second program, the spreadsheet *Sailplane Calc V-Tail* (metric, May 2016, by Curtis Suter), for two models and opening angles from 90° to 110°: the horizontal and vertical parts are the same. The neutral point differs by the assumed efficiency of the tail. With the 0.6 preset there, it lies 5 to 9 % of the mean aerodynamic chord ahead of ours. With 0.9, the value in our formula after Althaus, the difference is below 1 %. The center of gravity "safe" lies ahead of both neutral points. Only results were compared, nothing was taken over.
 
 ## Test flight
 
