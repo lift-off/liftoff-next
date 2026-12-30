@@ -28,6 +28,7 @@ const data = join(process.env.APPDATA, "ch.idev.liftoff");
 const oldModels = join(process.env.APPDATA, "LiftOff", "Models");
 const documents = powershell("[Environment]::GetFolderPath('MyDocuments')");
 const ownModel = join(documents, "Liftoff", "Setup test.liftoff");
+const vTailModel = join(documents, "Liftoff", "V-tail test.liftoff");
 const ownAirfoil = join(data, "airfoils", "Setup test.liftoff");
 /** At the start, the hidden page of the model already has the name of a sample. */
 const isModelOpen = `!document.getElementById("model").hidden && document.getElementById("title").value === "ASW 15B"`;
@@ -362,6 +363,28 @@ await step("Build the spar", () =>
   }),
 );
 
+await step("Change to a V-tail", () => {
+  cpSync("src/shared/use-cases/samples/asw-15b.liftoff", vTailModel);
+  return withApp("cmd", ["/c", "start", '""', `"${vTailModel}"`], async (page) => {
+    await page.waitFor(isModelOpen, 30);
+    const click = (area, text) => page.read(`[...document.querySelectorAll("${area} button")].find((b) => ${text}.test(b.textContent)).click()`);
+    await click("#next-steps", "/Adjust the tail|Leitwerk anpassen/");
+    await page.waitFor(`/V-tail|V-Leitwerk/.test(document.getElementById("inspector").textContent)`, 10);
+    await click("#inspector", "/^(V-tail|V-Leitwerk)$/");
+    const isCalculated = await page.waitFor(`/Opening angle|Öffnungswinkel/.test(document.getElementById("inspector").textContent)`, 10);
+    check("The V-tail can be chosen", isCalculated !== undefined);
+    await sleep(1500);
+    await page.picture("9-v-tail");
+    await page.read(`document.getElementById("save").click()`);
+    const read = () => JSON.parse(readFileSync(vTailModel, "utf8"));
+    for (let tries = 0; tries < 20 && read().formatVersion !== 2; tries++) await sleep(500);
+    const angle = read().variants[0].horizontalTail.vTail?.openingAngleDegrees;
+    check("The V-tail is saved", read().formatVersion === 2 && angle === 105, `${angle}°`);
+    const calculated = spawnSync(commandLine, ["models", "calculate", vTailModel, "--json"], { encoding: "utf8" });
+    check("The command line calculates the V-tail", calculated.status === 0 && calculated.stdout.includes("vTail"), calculated.stderr ?? "");
+  });
+});
+
 await step("Install again over the app", async () => {
   mkdirSync(join(data, "airfoils"), { recursive: true });
   cpSync(ownModel, ownAirfoil);
@@ -399,7 +422,7 @@ await step("Update the published version to this one", async () => {
     await withApp("cmd", ["/c", "start", '""', `"${ownModel}"`], async (page) => {
       const button = `document.querySelector(".update-card:not([hidden]) .primary")`;
       const isOffered = (await page.waitFor(`${button} !== null`, 30)) !== undefined;
-      await page.picture("9-update-offered");
+      await page.picture("10-update-offered");
       check("The app offers the update", isOffered, version);
       await page.read(`${button}.click()`);
       const end = Date.now() + MAX_UPDATE_SECONDS * 1000;
@@ -407,7 +430,7 @@ await step("Update the published version to this one", async () => {
       check("The update is installed", installedVersion() === version, installedVersion());
       const updated = await Page.connect(60);
       await updated.waitFor(`document.getElementById("title").value !== ""`, 30);
-      await updated.picture("10-updated");
+      await updated.picture("11-updated");
       check(name, true, `${published} to ${version}, starts again`);
     });
   } finally {

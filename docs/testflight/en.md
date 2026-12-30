@@ -6,14 +6,14 @@ Liftoff designs model gliders: wing, airfoil, tail, center of gravity, performan
 
 ## What to test
 
-- New: "Build the spar" under Build, Spar. Count the rovings of the carbon spar, close the model and open it again. Is the progress still right?
+- New: V-tail. Open a sample, choose "V-tail" for the tail under Draft, Shape, and change the opening angle. Also put the model into the room in real size: does the tail look right? The calculation is not yet confirmed with real models.
+- "Build the spar" under Build, Spar. Count the rovings of the carbon spar, close the model and open it again. Is the progress still right?
 - Open a sample and change wingspan, weight and airfoil.
 - Look at all pages. The iPhone has four areas at the bottom and their pages at the top, the iPad has a sidebar. Do you find everything?
 - In the test flight, move the center of gravity far back and see what happens after the crash.
 - Create your own model, close it and open it again, also from iCloud Drive.
 - Import a model of the old Liftoff (.mdl).
 - Print a report or the plan in full size, and measure it.
-- Put your model into the room in real size.
 
 Do you build models yourself? Then help with open questions, for example about spar, center of gravity and decalage. One answer already helps, just add the number of the question. The list is in German, answers in English are welcome:
 https://github.com/lift-off/liftoff-next/blob/main/docs/help-review.md

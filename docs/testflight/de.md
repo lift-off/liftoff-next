@@ -6,14 +6,14 @@ Liftoff legt Segelflugmodelle aus: Flügel, Profil, Leitwerk, Schwerpunkt, Leist
 
 ## Was du testen kannst
 
-- Neu: «Holm bauen» unter Bau, Holm. Zähl beim CFK-Holm die Rovings ab, schliesse das Modell und öffne es wieder. Stimmt der Stand noch?
+- Neu: V-Leitwerk. Öffne ein Beispiel, wähle unter Entwurf, Form beim Leitwerk «V-Leitwerk» und ändere den Öffnungswinkel. Stelle das Modell auch in echter Grösse in den Raum: Stimmt das Leitwerk? Die Rechnung ist noch nicht an echten Modellen bestätigt.
+- «Holm bauen» unter Bau, Holm. Zähl beim CFK-Holm die Rovings ab, schliesse das Modell und öffne es wieder. Stimmt der Stand noch?
 - Öffne ein Beispiel und ändere Spannweite, Gewicht und Profil.
 - Schau dir alle Seiten an. Auf dem iPhone sind unten vier Bereiche und oben ihre Seiten, auf dem iPad gibt es eine Seitenleiste. Findest du alles?
 - Schieb im Probeflug den Schwerpunkt weit nach hinten und schau, was nach dem Absturz passiert.
 - Lege ein eigenes Modell an, schliesse es und öffne es wieder, auch aus iCloud Drive.
 - Übernimm ein Modell aus dem alten Liftoff (.mdl).
 - Drucke einen Bericht oder den Plan in Originalgrösse und miss nach.
-- Stelle dein Modell in echter Grösse in den Raum.
 
 Baust du selbst Modelle? Dann hilf mit offenen Fachfragen, zum Beispiel zu Holm, Schwerpunkt und EWD. Eine Antwort auf eine einzige Frage hilft schon, schreib einfach ihre Nummer dazu:
 https://github.com/lift-off/liftoff-next/blob/main/docs/help-review.md
