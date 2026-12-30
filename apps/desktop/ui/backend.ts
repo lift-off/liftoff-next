@@ -1,5 +1,5 @@
 import type { HelpTarget } from "./help.ts";
-import type { Section, StabilityLevel, Suggestions, Surface, Variant } from "./model.ts";
+import type { RovingCut, Section, StabilityLevel, Suggestions, Surface, Variant, WingSparCap } from "./model.ts";
 import type { Language, Texts } from "./texts.ts";
 
 /** A part is missing if it cannot be calculated. `problem` tells why. */
@@ -117,6 +117,30 @@ export interface PerformancePoint {
 export interface Spar {
   maxLiftN: number;
   stations: SparStation[];
+  /** Only for a spar with rovings. */
+  rovingBuild?: RovingBuild;
+}
+
+/** How far the user has come with laying the rovings. */
+export interface RovingBuild {
+  /** For one cap of one wing half, the longest first. All four caps need the same. */
+  cuts: RovingCut[];
+  countPerCap: number;
+  caps: CapBuild[];
+  /** The model needs other rovings than the user last confirmed. */
+  isChanged: boolean;
+}
+
+export interface CapBuild {
+  cap: WingSparCap;
+  /** For each of the cuts, the lengths of the rovings that count for it. */
+  laidMm: number[][];
+  /** Without the unused ones. */
+  laidCount: number;
+  /** Too short for what is missing, or more than the cap needs. */
+  unusedMm: number[];
+  /** For each station of the spar. */
+  laidAtStations: number[];
 }
 
 export interface SparStation {

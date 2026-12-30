@@ -189,6 +189,19 @@ Proposed. The code is in `apps/desktop/ui/sheets.ts`.
 - The spar report names the materials and the load it assumes.
 - Shear area in the spar report is what the shear force needs, as in the old report.
 
+### Build the spar
+
+Proposed. The user checks off in the workshop which rovings already lie in a carbon spar.
+
+- The rovings are listed by length, not by station, because that is how one cuts and lays them. A roving starts at the center line. The rovings of a station are needed until the next one, so it ends one station after the last one that needs it.
+- There are four caps: left and right, upper and lower. The model does not say whether the spar runs through the center, so the lengths are for one wing half and have no extra.
+- The file keeps the lengths that were laid per cap, in the optional field `sparBuild` of the variant. The format version stays the same, because older versions keep unknown fields. The progress moves with the model between the devices.
+- What still counts is calculated: each laid roving counts for the longest cut that it is long enough for. So the progress survives a change of the model. Up to 10 mm may be missing, because nobody lays more exactly.
+- The file also keeps the list that the user started with. If the model needs another list, the apps warn until the user confirms the new one.
+- A copy of a model or a variant starts without laid rovings.
+- The screen stays on while the page is open. The desktop app uses the Screen Wake Lock API of the web view and goes on without it where it is missing.
+- On the desktop, laid rovings are saved without a click if the model has a file and nothing else is unsaved.
+
 ### Plan in full size
 
 Decided on 28 December 2026: Liftoff gives the plan in full size, as PDF, as A4 sheets, as airfoil templates and as DXF. The details below are proposed. The code is in `adapters/src/full_size_plan`. The buttons are beside the report "Plan to scale".

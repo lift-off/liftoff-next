@@ -65,6 +65,7 @@ struct ModelDocument: Sendable {
     func duplicate() -> ModelDocument {
         var copy = self
         copy.file = file.duplicate()
+        for index in copy.inputs.variants.indices { copy.inputs.variants[index].sparBuild = nil }
         return copy
     }
 

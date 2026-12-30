@@ -1,4 +1,4 @@
-import type { DesignResult, JoinerMaterial, Performance, Problem, SparStation, Stability } from "./backend.ts";
+import type { DesignResult, JoinerMaterial, Performance, Problem, RovingBuild, Spar, SparStation, Stability } from "./backend.ts";
 import { lineChart, nearestPoint } from "./charts.ts";
 import { element } from "./dom.ts";
 import { crossSection, rootProfile } from "./figures.ts";
@@ -6,6 +6,7 @@ import { infoButton } from "./help.ts";
 import type { RootMark } from "./figures.ts";
 import { joinerShape, sparConstruction } from "./model.ts";
 import type { StabilityLevel, Variant, View } from "./model.ts";
+import { laidInAllCaps } from "./sparbuild.ts";
 import { problemText } from "./texts.ts";
 import type { Term, Texts } from "./texts.ts";
 
@@ -24,6 +25,7 @@ export interface PanelState {
 
 export interface PanelEvents {
   selectStation(positionMm: number): void;
+  buildSpar(): void;
 }
 
 const LEVELS: StabilityLevel[] = ["safe", "glide", "speed"];
@@ -55,7 +57,7 @@ export class Panel {
     const { stability, performance, spar, problem, sparProblem } = result;
     if (view === "centerOfGravity") this.#show(stability && this.#centerOfGravity(stability), problem);
     if (view === "performance") this.#show(performance && this.#performance(performance), problem);
-    if (view === "spar") this.#show(spar && this.#spar(spar.stations, spar.maxLiftN), sparProblem);
+    if (view === "spar") this.#show(spar && this.#spar(spar), sparProblem);
     if (view === "wingJoiner") {
       if (spar && this.#slider && this.#root.contains(this.#slider)) {
         this.#root.lastElementChild!.replaceWith(this.#rods(spar.stations));
@@ -175,7 +177,7 @@ export class Panel {
     return [charts, element("div", {}, table(heads, rows), index, note)];
   }
 
-  #spar(stations: SparStation[], maxLiftN: number): HTMLElement[] {
+  #spar({ stations, maxLiftN, rovingBuild }: Spar): HTMLElement[] {
     const { t, format, variant, stationMm } = this.#state!;
     const isCarbon = sparConstruction(variant) === "carbon";
     const value = (s: SparStation) => (isCarbon ? s.rovingCount : s.sparCapHeightMm);
@@ -200,6 +202,7 @@ export class Panel {
     });
     const title = element("h3", {}, isCarbon ? t.rovingsPerCap : t.capHeights, this.#info("rovings"));
 
+    const note = element("p", { className: "note", textContent: t.sparNote(format(maxLiftN, 0)) });
     const station = stations[selected]!;
     const cut = element("div", { className: "cut" });
     cut.innerHTML = crossSection(station);
@@ -214,9 +217,18 @@ export class Panel {
     ]);
     return [
       this.#strengthNote(),
-      element("div", {}, title, element("div", { className: "bars" }, ...bars), element("p", { className: "note", textContent: t.sparNote(format(maxLiftN, 0)) })),
+      element("div", {}, title, element("div", { className: "bars" }, ...bars), note, ...(rovingBuild ? [this.#buildButton(rovingBuild)] : [])),
       element("div", {}, element("h3", { textContent: t.cut(format(station.positionMm, 0)) }), element("div", { className: "cut-row" }, cut, facts)),
     ];
+  }
+
+  #buildButton(build: RovingBuild): HTMLElement {
+    const texts = this.#state!.t.sparBuild;
+    const laid = laidInAllCaps(build);
+    const button = element("button", { type: "button", className: "primary", textContent: texts.title });
+    button.addEventListener("click", () => this.#events.buildSpar());
+    const progress = build.isChanged ? texts.changedShort : laid > 0 ? texts.laidOf(laid, build.countPerCap * build.caps.length) : texts.hint;
+    return element("div", { className: "build-spar" }, button, element("small", { className: build.isChanged ? "problem" : "", textContent: progress }));
   }
 
   #joiner(stations: SparStation[]): HTMLElement[] {

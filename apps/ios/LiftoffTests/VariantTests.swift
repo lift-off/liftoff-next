@@ -121,3 +121,57 @@ struct TextTests {
         }
     }
 }
+
+struct SparBuildTests {
+    private func build(of variant: Variant) throws -> RovingBuild {
+        try #require(model.file.calculate(variant: variant, mode: .modern).result.spar?.rovingBuild)
+    }
+
+    @Test func laidRovingsAreCountedAndSaved() throws {
+        var document = model
+        let cuts = try build(of: sample).cuts
+        document.inputs.variants[0].layRoving(cuts[0].lengthMm, in: .rightLower, of: cuts)
+        let again = try ModelDocument(content: document.content(fileName: "Test.liftoff")).inputs.variants[0]
+        let after = try build(of: again)
+        #expect(after.laidInAllCaps == 1)
+        #expect(after.caps.first { $0.cap == .rightLower }?.laidMm[0] == [cuts[0].lengthMm])
+        #expect(!after.isChanged)
+    }
+
+    @Test func aWrongTapCanBeTakenBack() throws {
+        var variant = sample
+        let cuts = try build(of: sample).cuts
+        variant.layRoving(cuts[0].lengthMm, in: .leftUpper, of: cuts)
+        variant.layRoving(cuts[1].lengthMm, in: .leftUpper, of: cuts)
+        variant.takeBackLastRoving(in: .leftUpper)
+        #expect(variant.laidMm(in: .leftUpper) == [cuts[0].lengthMm])
+        variant.takeBackLastRoving(in: .leftLower)
+        #expect(variant.laidMm(in: .leftUpper) == [cuts[0].lengthMm])
+    }
+
+    @Test func quickTapsNeverLayMoreThanTheCapNeeds() throws {
+        var variant = sample
+        let before = try build(of: sample)
+        for _ in 0..<before.cuts[0].count { variant.layRoving(before.cuts[0].lengthMm, in: .leftUpper, of: before.cuts) }
+        #expect(before.missingRovings(of: 0, in: before.caps[0], laid: variant) == 0)
+        #expect(before.missingRovings(of: 1, in: before.caps[0], laid: variant) == Int(before.cuts[1].count))
+    }
+
+    @Test func aCopyStartsWithoutLaidRovings() throws {
+        var document = model
+        let cuts = try build(of: sample).cuts
+        document.inputs.variants[0].layRoving(cuts[0].lengthMm, in: .leftUpper, of: cuts)
+        #expect(document.inputs.variants[0].copy(named: "Copy").sparBuild == nil)
+        #expect(document.duplicate().inputs.variants[0].sparBuild == nil)
+    }
+
+    @Test func otherRovingsAreAWarning() throws {
+        var variant = sample
+        let cuts = try build(of: sample).cuts
+        variant.layRoving(cuts[0].lengthMm, in: .leftUpper, of: cuts)
+        variant.changeSpar { $0.maxSpeedMPerS = 60 }
+        #expect(try build(of: variant).isChanged)
+        variant.confirmCuts(try build(of: variant).cuts)
+        #expect(try !build(of: variant).isChanged)
+    }
+}

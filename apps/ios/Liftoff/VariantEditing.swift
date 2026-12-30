@@ -61,6 +61,7 @@ extension Variant {
         copy.id = UUID().uuidString.lowercased()
         copy.name = name
         copy.description = nil
+        copy.sparBuild = nil
         return copy
     }
 
@@ -98,6 +99,37 @@ extension Variant {
     }
 
     var sparConstruction: SparConstruction { spar?.construction ?? .carbon }
+
+    func laidMm(in cap: WingSparCap) -> [Double] { sparBuild?[keyPath: Self.laid(cap)] ?? [] }
+
+    /// The first roving confirms the cuts that the user sees.
+    mutating func layRoving(_ lengthMm: Double, in cap: WingSparCap, of cuts: [RovingCut]) {
+        if sparBuild == nil { confirmCuts(cuts) }
+        sparBuild?[keyPath: Self.laid(cap)].append(lengthMm)
+    }
+
+    mutating func takeBackRoving(_ lengthMm: Double, in cap: WingSparCap) {
+        guard let index = laidMm(in: cap).lastIndex(of: lengthMm) else { return }
+        sparBuild?[keyPath: Self.laid(cap)].remove(at: index)
+    }
+
+    mutating func takeBackLastRoving(in cap: WingSparCap) {
+        if let last = laidMm(in: cap).last { takeBackRoving(last, in: cap) }
+    }
+
+    mutating func confirmCuts(_ cuts: [RovingCut]) {
+        sparBuild = sparBuild ?? SparBuild(confirmedCuts: [], leftUpperLaidMm: [], leftLowerLaidMm: [], rightUpperLaidMm: [], rightLowerLaidMm: [], unknown: "{}")
+        sparBuild?.confirmedCuts = cuts
+    }
+
+    private static func laid(_ cap: WingSparCap) -> WritableKeyPath<SparBuild, [Double]> {
+        switch cap {
+        case .leftUpper: \.leftUpperLaidMm
+        case .leftLower: \.leftLowerLaidMm
+        case .rightUpper: \.rightUpperLaidMm
+        case .rightLower: \.rightLowerLaidMm
+        }
+    }
 
     var joinerShape: JoinerShape {
         get { wingJoiner?.shape ?? .round }

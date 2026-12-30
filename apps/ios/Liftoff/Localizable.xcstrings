@@ -37,6 +37,16 @@
     "%@: %@ m/s": {
       "shouldTranslate": false
     },
+    "%lld laid rovings no longer count: they are too short or too many.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld eingelegte Rovings zählen nicht mehr: Sie sind zu kurz oder überzählig."
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "localizations": {
         "en": {
@@ -53,12 +63,42 @@
         }
       }
     },
+    "%lld rovings are missing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch %lld Rovings fehlen"
+          }
+        }
+      }
+    },
     "%lld variants": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld Varianten"
+          }
+        }
+      }
+    },
+    "1 laid roving no longer counts: it is too short or one too many.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 eingelegter Roving zählt nicht mehr: Er ist zu kurz oder überzählig."
+          }
+        }
+      }
+    },
+    "1 roving is missing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch 1 Roving fehlt"
           }
         }
       }
@@ -342,6 +382,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bau"
+          }
+        }
+      }
+    },
+    "Build the spar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Holm bauen"
           }
         }
       }
@@ -819,6 +869,16 @@
         }
       }
     },
+    "For all four caps together: %lld rovings, %@ m": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für alle vier Gurte zusammen: %1$lld Rovings, %2$@ m"
+          }
+        }
+      }
+    },
     "For example in OneDrive or Dropbox": {
       "localizations": {
         "de": {
@@ -945,6 +1005,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gleitet ruhig"
+          }
+        }
+      }
+    },
+    "Got it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstanden"
           }
         }
       }
@@ -1109,6 +1179,16 @@
         }
       }
     },
+    "Laid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingelegt"
+          }
+        }
+      }
+    },
     "Large glider": {
       "localizations": {
         "de": {
@@ -1125,6 +1205,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dort lassen"
+          }
+        }
+      }
+    },
+    "Left lower": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links unten"
+          }
+        }
+      }
+    },
+    "Left upper": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links oben"
+          }
+        }
+      }
+    },
+    "Length from the center for one wing half, without extra. If the spar runs through the center, cut the rovings twice as long. Calculated with 24,000 filaments. With 12,000 you need twice as many.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länge ab Mitte für eine Flügelhälfte, ohne Zugabe. Geht der Holm durch die Mitte, schneide die Rovings doppelt so lang. Gerechnet mit 24 000 Filamenten. Mit 12 000 brauchst du doppelt so viele."
           }
         }
       }
@@ -1421,6 +1531,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neue Variante"
+          }
+        }
+      }
+    },
+    "Next, from the center": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes, ab Mitte"
           }
         }
       }
@@ -1915,6 +2035,26 @@
         }
       }
     },
+    "Right lower": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts unten"
+          }
+        }
+      }
+    },
+    "Right upper": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts oben"
+          }
+        }
+      }
+    },
     "Root": {
       "localizations": {
         "de": {
@@ -1941,6 +2081,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rovings pro Gurt, alle 100 mm ab Mitte"
+          }
+        }
+      }
+    },
+    "Rovings to cut and a list to check off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuschnitt der Rovings und Liste zum Abhaken"
+          }
+        }
+      }
+    },
+    "Rovings to cut per cap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuschnitt pro Gurt"
           }
         }
       }
@@ -2205,6 +2365,26 @@
         }
       }
     },
+    "Take back one with %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen mit %@ zurücknehmen"
+          }
+        }
+      }
+    },
+    "Take back the last one": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzten zurücknehmen"
+          }
+        }
+      }
+    },
     "Take your models along?": {
       "localizations": {
         "de": {
@@ -2371,6 +2551,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Modell gleitet langsamer als beim Ca, für den du es auslegst. Es kommt dem Strömungsabriss näher."
+          }
+        }
+      }
+    },
+    "The model has changed since you started. The spar now needs other rovings, and the list is already new.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell hat sich geändert, seit du angefangen hast. Der Holm braucht jetzt andere Rovings, die Liste ist schon neu."
+          }
+        }
+      }
+    },
+    "The model has changed. The spar needs other rovings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell hat sich geändert. Der Holm braucht andere Rovings."
           }
         }
       }
@@ -2581,6 +2781,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sie rechnen bei jeder Änderung mit. Den Schwerpunkt misst du ab der Vorderkante an der Wurzel."
+          }
+        }
+      }
+    },
+    "This cap is done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Gurt ist fertig"
           }
         }
       }

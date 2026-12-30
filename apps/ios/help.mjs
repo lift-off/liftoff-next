@@ -37,7 +37,7 @@ function withParts(text, changes, name) {
 /** By heading. An anchor belongs to the heading below it. */
 function partsOf(text) {
   const parts = new Map();
-  for (const [, anchor = "", heading, body] of text.matchAll(/^(<a id="[^"]*"><\/a>\n)?(#{1,2} .+)\n([^]*?)(?=^(?:<a id=|#{1,2} )|(?![^]))/gm)) {
+  for (const [, anchor = "", heading, body] of text.matchAll(/^(<a id="[^"]*"><\/a>\n)?(#{1,2} .+)\n([^]*?)(?=^(?:<a id="[^"]*"><\/a>\n)?#{1,2} |(?![^]))/gm)) {
     parts.set(heading, { anchor, body: body.trim() });
   }
   return parts;

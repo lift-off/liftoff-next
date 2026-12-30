@@ -158,6 +158,9 @@ The column "Meaning" is in German on purpose, so that German-speaking model buil
 | Holmsteg | shear web | `shearWeb` | Verbindet die Gurte, nimmt den Schub auf | Steg |
 | Kern | core | `core` | Füllung zwischen den Stegen | Kernmaterial |
 | Roving | roving | `rovingCount` | Kohlefaserstrang im Gurt | AnzahlRovings |
+| Zuschnitt | rovings to cut | `RovingCut` | Rovings mit gleicher Länge für einen Gurt einer Flügelhälfte | fehlt |
+| Holm bauen | build the spar | `sparBuild` | Beim Bauen abhaken, welche Rovings im Holm liegen | fehlt |
+| Eingelegt | laid | `laid` | Der Roving liegt im Gurt | fehlt |
 | Biegemoment | bending moment | `bendingMomentNmm` | Belastung an der Stelle x | Mb |
 | Querkraft | shear force | `shearForceN` | Belastung an der Stelle x | Q |
 | Widerstandsmoment | section modulus | `sectionModulusMm3` | Wie gut der Querschnitt einer Biegung standhält | Wb, englisch «Drag moment» |

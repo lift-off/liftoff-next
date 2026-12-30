@@ -62,6 +62,7 @@ import {
   VIEWS,
   centerOfWidestPanelMm,
   isPanelBreak,
+  isSameDesign,
   isStrengthView,
   sectionsOf,
   withAirfoil,
@@ -88,7 +89,10 @@ import { Tour } from "./tour.ts";
 import { UndoNotice } from "./undonotice.ts";
 import { UpdateCard } from "./updates.ts";
 import { Welcome } from "./welcome.ts";
+import { SparBuildPage } from "./sparbuild.ts";
+import type { SparBuildState } from "./sparbuild.ts";
 import { TestFlightView } from "./testflight.ts";
+import { WakeLock } from "./wakelock.ts";
 import { ZOOM_STEP } from "./zoom.ts";
 
 const WEBSITE = "https://www.idev.ch";
@@ -240,6 +244,13 @@ const comparisonPage = new ComparisonPage(byId("comparison"), {
   editVariants: () => void exclusively(editModelDetails),
 });
 
+const wakeLock = new WakeLock();
+const sparBuildPage = new SparBuildPage(byId("spar-build"), {
+  change: (variant) => savingSparBuild(() => change(variant)),
+  save: () => void fileActions.save(),
+  close: () => closeSparBuild(),
+});
+
 /** What an open help window was last told to show. */
 let followedHelp: HelpTarget | undefined;
 onOpenHelp((target) => {
@@ -250,6 +261,7 @@ function currentHelp(): HelpTarget {
   if (modelsPage.isOpen || welcome.isOpen) return "first-steps";
   if (airfoilPage.isOpen) return "airfoils";
   if (comparisonPage.isOpen) return "files#compare";
+  if (sparBuildPage.isOpen) return "spar#build";
   return reportPage.isOpen ? "reports" : VIEW_HELP[view];
 }
 
@@ -266,7 +278,7 @@ function isInModel(): boolean {
 
 /** Another page covers the drawing. */
 function isCovered(): boolean {
-  return !isInModel() || airfoilPage.isOpen || reportPage.isOpen || comparisonPage.isOpen;
+  return !isInModel() || airfoilPage.isOpen || reportPage.isOpen || comparisonPage.isOpen || sparBuildPage.isOpen;
 }
 
 /** All variants of the model with their results. */
@@ -287,6 +299,7 @@ async function openComparison(): Promise<void> {
   if (doc !== current || variant !== doc.history.variant || !isInModel()) return;
   airfoilPage.close();
   reportPage.close();
+  hideSparBuild();
   byId("model").hidden = true;
   comparisonPage.open({ modelName: doc.name, variants, t: texts[language], format });
   renderFrame();
@@ -299,6 +312,58 @@ function closeComparison(): void {
   update();
 }
 
+function openSparBuild(): void {
+  finishInput();
+  const state = sparBuildState();
+  if (!state) return;
+  byId("model").hidden = true;
+  wakeLock.set(true);
+  sparBuildPage.open(state);
+  renderFrame();
+}
+
+function sparBuildState(): SparBuildState | undefined {
+  const spar = result?.spar;
+  if (!spar?.rovingBuild) return undefined;
+  const { variant } = current.history;
+  const isUnsaved = current.isUnsaved && !savedByItself.has(current);
+  return { variant, stations: spar.stations, build: spar.rovingBuild, isUnsaved, t: texts[language], format };
+}
+
+function hideSparBuild(): void {
+  sparBuildPage.close();
+  wakeLock.set(false);
+}
+
+function closeSparBuild(): void {
+  hideSparBuild();
+  byId("model").hidden = false;
+  renderFrame();
+  update();
+}
+
+/** Models whose laid rovings are being saved. */
+const savedByItself = new Set<ModelDocument>();
+
+/** In the workshop nobody thinks of saving. Other unsaved changes stay unsaved, and the rovings wait with them. */
+function savingSparBuild(act: () => void): void {
+  const doc = current;
+  const { variant } = doc.history;
+  const isSaving = savedByItself.has(doc);
+  const canSave = doc.origin === "file" && !doc.isUnsaved;
+  act();
+  if (!canSave || isSaving || !isSameDesign(variant, doc.history.variant)) return;
+  savedByItself.add(doc);
+  void saveSparBuild(doc);
+}
+
+async function saveSparBuild(doc: ModelDocument): Promise<void> {
+  // The user can lay the next roving while the file is written.
+  while (doc.isUnsaved && (await save(doc)));
+  savedByItself.delete(doc);
+  render();
+}
+
 async function openReports(): Promise<void> {
   finishInput();
   const doc = current;
@@ -309,6 +374,7 @@ async function openReports(): Promise<void> {
   if (doc !== current || variant !== doc.history.variant || !isInModel()) return;
   airfoilPage.close();
   comparisonPage.close();
+  hideSparBuild();
   byId("model").hidden = true;
   const t = texts[language];
   reportPage.open({
@@ -355,6 +421,7 @@ function openAirfoils(missing?: string, isWholeWing = false): void {
   finishInput();
   reportPage.close();
   comparisonPage.close();
+  hideSparBuild();
   missingToReplace = missing;
   const { sections } = current.history.variant.wing;
   const index = isWholeWing ? 0 : wingSection();
@@ -393,6 +460,7 @@ const panel = new Panel(byId("panel"), {
     stationMm = positionMm;
     render();
   },
+  buildSpar: openSparBuild,
 });
 
 /** Airfoil outlines by document and name. */
@@ -427,6 +495,11 @@ function render(): void {
   byId("model-name").classList.toggle("unsaved", current.isUnsaved);
   if (isCovered() || view !== "testFlight") testFlight.leave();
   // The drawing has no size while another page covers it.
+  if (sparBuildPage.isOpen) {
+    const state = sparBuildState();
+    if (state) sparBuildPage.update(state);
+    else if (result && !calculating) closeSparBuild();
+  }
   if (isCovered()) return;
   const { variant, canUndo, canRedo } = current.history;
   let { selection } = current.history;
@@ -623,6 +696,7 @@ function show(doc: ModelDocument, history = doc.history): void {
   airfoilPage.close();
   reportPage.close();
   comparisonPage.close();
+  hideSparBuild();
   byId("model").hidden = false;
   current = doc;
   current.history = history;
@@ -671,6 +745,7 @@ function leaveModel(): void {
   airfoilPage.close();
   reportPage.close();
   comparisonPage.close();
+  hideSparBuild();
   byId("model").hidden = true;
 }
 
@@ -1059,8 +1134,10 @@ async function quit(): Promise<void> {
 }
 
 function travel(direction: "undo" | "redo"): void {
-  if (drawing.isDragging || isCovered()) return;
-  current.history[direction]();
+  if (drawing.isDragging || (isCovered() && !sparBuildPage.isOpen)) return;
+  const act = () => current.history[direction]();
+  if (sparBuildPage.isOpen) savingSparBuild(act);
+  else act();
   renderVariants();
   update();
   inspector.endInput();
@@ -1075,6 +1152,7 @@ function showView(selected: View): void {
   view = selected;
   reportPage.close();
   comparisonPage.close();
+  hideSparBuild();
   closeAirfoils();
 }
 
@@ -1202,7 +1280,7 @@ function renderFrame(): void {
   const comparison = sidebarButton("comparison", t.comparison.short, comparisonPage.isOpen, () => menuActions["compareVariants"]!());
   comparison.title = t.comparison.title;
   byId("views").replaceChildren(
-    ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && !isCovered(), () => showView(name))),
+    ...VIEWS.map((name) => sidebarButton(name, t.viewNames[name], name === view && (!isCovered() || sparBuildPage.isOpen), () => showView(name))),
     comparison,
     reports,
   );
