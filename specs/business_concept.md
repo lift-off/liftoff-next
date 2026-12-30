@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne neue laufende Kosten. Die Desktop-App für macOS, Windows und Linux ist seit dem 27. Dezember 2026 als Beta öffentlich. iOS und Android folgen. Alle Funktionen des alten Liftoff bleiben.
 
-Status: 28 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
+Status: 30 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
 
 ## Why
 
@@ -92,6 +92,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - Find three to five testers for the beta in model building forums.
 - Overlay variants in one drawing and in one polar chart.
 - Export STEP and 3MF later.
+- Help with the fuselage. A model builder asked for it: programs calculate the wing, but nobody helps with the proportions from nose to tail. Two ideas, not decided: guide values for nose length, tail arm and fuselage height, or draw the fuselage in the side view, together with the wing. Both need rules of thumb from model builders. Drawing it also needs the fields for the fuselage, see [Open](#open).
 
 ## Open
 
