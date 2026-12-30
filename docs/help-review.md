@@ -2,7 +2,7 @@
 
 > Diese Liste ist absichtlich auf Deutsch, damit ein erfahrener Modellbauer sie prüfen kann. Alles andere in der Hilfe beschreibt nur, was das Programm tut, und ist am Code geprüft.
 
-Status: 28 December 2026. Nothing on this list has been checked by a model builder yet.
+Status: 30 December 2026. Nothing on this list has been checked by a model builder yet.
 
 Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3 und 5) stammen unverändert aus dem alten Liftoff. Die Fragen 4 und 6 betreffen nur Hilfetexte, Frage 7 den Schwerpunkt. Seit dem 27. Dezember 2026 steht darum bei Holm und Steckung keine Warnung mehr, sondern ein ruhiger Hinweis, dass keine Sicherheitsreserve eingerechnet ist. Er bleibt auch nach einer Prüfung.
 
@@ -13,8 +13,9 @@ Holm und Steckung: Formeln, zulässige Spannungen und Lastfälle (Fragen 1, 2, 3
 | 1 | Holm | Zulässige Spannung im Gurt: 800 N/mm² für CFK, 70 N/mm² für Kiefer | Stimmen die Werte aus dem alten Liftoff für heutiges Material? Ist eine Sicherheit schon enthalten? |
 | 2 | Holm | Der Holm trägt die Last bei Ca max. und V max. | Fehlt ein Zuschlag, zum Beispiel für Windenstart, Böen und Alterung? |
 | 3 | Holm | Für Rovings mit 12 000 Filamenten braucht es die doppelte Anzahl | Stimmt das auch mit 1,4 mm² pro 24k-Roving, je nach Faseranteil? |
-| 22 | Holm | Jeder Roving beginnt in der Mitte und reicht 100 mm weiter als die letzte Stelle, die ihn braucht | Reicht das? Aussen rechnet Liftoff mit 0 Rovings: Soll mindestens einer bis zum Randbogen gehen? |
-| 23 | Holm | Geht der Holm durch die Mitte, schneidet man die Rovings doppelt so lang | Wie bauen es die meisten: am Stück oder geteilt? |
+| 22 | Holm | Aussen rechnet Liftoff mit 0 Rovings. Darum endet der längste Roving vor dem Randbogen | Soll mindestens einer bis zum Randbogen gehen? Siehe [Fragen 22 bis 24](#fragen-22-bis-24-zuschnitt-der-rovings) |
+| 23 | Holm | Die Längen in «Holm bauen» gelten ab Mitte für eine Flügelhälfte. Geht der Holm durch die Mitte, schneidet man doppelt so lang | Wie baut ihr: am Stück durch die Mitte oder pro Hälfte? |
+| 24 | Holm | Der Zuschnitt hat keine Zugabe. Ein eingelegter Roving zählt auch, wenn er bis zu 10 mm zu kurz ist | Braucht es eine Zugabe, und wie viel? Sind 10 mm in Ordnung? |
 | 4 | Holm | V max. ist das Tempo, bis zu dem man voll ziehen darf | Versteht ein Modellbauer das so? |
 | 5 | Steckung | Zulässige Spannung: CFK 800, GFK 750, Stahl 1200 N/mm² | Realistisch für Stäbe, die man kaufen kann? GFK und CFK fast gleich? |
 | 6 | Steckung | Die Länge von Stab und Hülse rechnet Liftoff nicht | Gibt es eine Faustregel, die in die Hilfe gehört? |
@@ -73,3 +74,19 @@ Mit 2,5° gleitet das Modell im Probeflug auch, aber schneller: bei Ca 0,38 mit 
 - Dasselbe Modell in XFLR5 rechnen: Schwerpunkt fest, EWD so ändern, dass das Nickmoment bei Ca 0,5 null ist.
 
 **Wenn die Antwort feststeht:** Hier eintragen, dann die Hilfe zum Probeflug («Warum hier eine andere EWD steht») und [specs/calculation.md](../specs/calculation.md#open) anpassen.
+
+## Fragen 22 bis 24: Zuschnitt der Rovings
+
+Offen seit dem 30. Dezember 2026. Die Fragen gehen an alle, die schon einen CFK-Holm gebaut haben. Der Modus «Holm bauen» funktioniert auch ohne die Antworten.
+
+**So rechnet Liftoff heute:** Jeder Roving beginnt in der Mitte und reicht 100 mm weiter als die letzte Stelle, die ihn braucht, aber höchstens bis zum Randbogen.
+
+**Beispiel:** ASW 15B (Beispielmodell), halbe Spannweite 2143 mm. Ab 1800 mm rechnet Liftoff mit 0 Rovings. Der längste Roving ist darum 1800 mm lang, und die äussersten 343 mm haben keinen.
+
+- **Frage 22:** Lasst ihr aussen wirklich alle Rovings weg, oder geht immer mindestens einer bis zum Randbogen?
+- **Frage 23:** Legt ihr die Rovings am Stück durch die Mitte, oder baut ihr jede Hälfte für sich? Soll man das in Liftoff wählen können?
+- **Frage 24:** Wie viel länger schneidet ihr die Rovings, und wie genau müssen die Enden liegen?
+
+**Wo die Regeln stehen:** `roving_cuts` und `laid_rovings` in `core/src/spar_build.rs`, die Entscheide in [specs/architecture.md](../specs/architecture.md#build-the-spar).
+
+**Wenn die Antworten feststehen:** Hier eintragen, dann die Hilfe zum Holm («Holm bauen») und die Specs anpassen.
