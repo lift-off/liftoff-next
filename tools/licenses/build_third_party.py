@@ -26,6 +26,7 @@ ANDROID_LIBRARIES = [
     ("kotlin", r'plugin.compose"\) version "([\d.]+)', "Apache-2.0", "https://github.com/JetBrains/kotlin"),
 ]
 LICENSE_FILE = re.compile(r"(licen[sc]e|copying|copyright|unlicense)", re.IGNORECASE)
+MPL_FILE = Path(__file__).with_name("MPL-2.0.txt")
 RULE = "=" * 78
 MIT = """\
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -74,7 +75,7 @@ def text_of(path):
 
 def write_licenses(metadata, app, platforms, target):
     shipped = shipped_crates(app, platforms)
-    under_apache, by_text, notices, missing = [], defaultdict(list), [], []
+    under_apache, by_text, notices, missing, missing_mpl = [], defaultdict(list), [], [], []
     apache_text = text_of(ROOT / "LICENSE")
     for package in sorted(metadata["packages"], key=lambda p: (p["name"], p["version"])):
         if package["source"] is None or (package["name"], "v" + package["version"]) not in shipped:
@@ -91,7 +92,7 @@ def write_licenses(metadata, app, platforms, target):
             continue
         files = license_files(folder)
         if not files:
-            missing.append(entry)
+            (missing_mpl if expression == "MPL-2.0" else missing).append(entry)
         for path in files:
             text = text_of(path)
             if "AND" in expression or not text.startswith("Apache License"):
@@ -110,11 +111,14 @@ def write_licenses(metadata, app, platforms, target):
         *("\n".join(dict.fromkeys(entries)) + "\n\n" + text
           for text, entries in sorted(by_text.items(), key=lambda item: item[1])),
     ]
+    if missing_mpl:
+        parts.append("These libraries name the Mozilla Public License 2.0 but do not contain its text:\n\n"
+                     + "\n".join(missing_mpl) + "\n\n" + text_of(MPL_FILE))
     if missing:
         parts.append("These libraries name their license but do not contain its text. The texts of the\n"
                      "other licenses are above, this is the MIT License:\n\n" + "\n".join(missing) + "\n\n" + MIT)
     target.write_text(f"\n\n{RULE}\n\n".join(parts) + "\n", encoding="utf-8")
-    print(f"{app}: {len(under_apache)} under Apache, {len(by_text)} other texts, {len(notices)} notices, no text: {missing}")
+    print(f"{app}: {len(under_apache)} under Apache, {len(by_text)} other texts, {len(notices)} notices, no text: {missing + missing_mpl}")
 
 
 def android_libraries():
