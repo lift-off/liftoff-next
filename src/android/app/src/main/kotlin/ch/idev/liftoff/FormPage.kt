@@ -3,10 +3,12 @@ package ch.idev.liftoff
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import ch.idev.liftoff.core.FileException
 import ch.idev.liftoff.core.Surface
@@ -20,6 +22,7 @@ import java.io.IOException
 fun FormPage(model: ModelEditor) {
     var selection by remember { mutableStateOf(PlanSelection(PlanSurface.WING, 0)) }
     val sections = model.variant.wing.sections
+    val focusManager = LocalFocusManager.current
     val index = minOf(selection.index, sections.size - 1)
     DrawingAndValues(
         drawing = { modifier -> PlanDrawing(model, PlanContent.Shape(insertsBreaks = true), modifier, selection) { selection = it } },
@@ -32,8 +35,12 @@ fun FormPage(model: ModelEditor) {
                     ChoiceBar(sections.indices.map { Choice(it, sectionName(it, sections.size)) }, index, PaddingValues(0.dp)) {
                         selection = PlanSelection(PlanSurface.WING, it)
                     }
-                    WingSectionCards(model, index) { selection = PlanSelection(PlanSurface.WING, index - 1) }
-                    WideButton(t("Insert Break"), icon = Icons.add) { model.variant = withPanelBreak(model.variant) }
+                    // A number that the user still types belongs to the section before the change.
+                    key(index) { WingSectionCards(model, index) { selection = PlanSelection(PlanSurface.WING, index - 1) } }
+                    WideButton(t("Insert Break"), icon = Icons.add) {
+                        focusManager.clearFocus()
+                        model.variant = withPanelBreak(model.variant)
+                    }
                 } else {
                     TailCards(model)
                 }

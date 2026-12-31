@@ -41,6 +41,10 @@ class Session(private val context: Context) {
     var isBusy by mutableStateOf(false)
         private set
     var problem by mutableStateOf<String?>(null)
+    /** The open model could not be saved, so it stays open until the user decides. */
+    var isCloseBlocked by mutableStateOf(false)
+    /** Like in `OpenFile`, for a model that is closed. */
+    var otherVersion by mutableStateOf<String?>(null)
 
     private var isTourRequested = false
 
@@ -56,8 +60,12 @@ class Session(private val context: Context) {
             if (storage.folder == null) storage.find()
             val folder = storage.folder ?: return@whileBusy
             val next = file(request, folder)
-            file?.close()
-            file = next
+            if (file?.close() == false) {
+                isCloseBlocked = true
+                next.close()
+                return@whileBusy
+            }
+            show(next)
         } catch (reason: Exception) {
             problem = reason.explanation
             isTourRequested = false
@@ -65,11 +73,11 @@ class Session(private val context: Context) {
     }
 
     private suspend fun file(request: OpenRequest, folder: ModelFolder): OpenFile = when (request) {
-        is OpenRequest.Own -> OpenFile.open(request.file, scope)
+        is OpenRequest.Own -> OpenFile.open(request.file, folder.root, scope)
         OpenRequest.New -> added(folder, isNew = true) { ModelDocument.new() }
-        is OpenRequest.Sample -> OpenFile.open(inBackground { request.model.ownCopy(folder) }, scope, isNew = true)
+        is OpenRequest.Sample -> OpenFile.open(inBackground { request.model.ownCopy(folder) }, folder.root, scope, isNew = true)
         is OpenRequest.Chosen ->
-            if (request.file.type == OLD_FILE_TYPE) added(folder) { ModelDocument.imported(request.file) } else OpenFile.open(request.file, scope)
+            if (request.file.type == OLD_FILE_TYPE) added(folder) { ModelDocument.imported(request.file) } else OpenFile.open(request.file, folder.root, scope)
         is OpenRequest.Received -> {
             val received = inBackground { DocumentNode.received(context.contentResolver, request.uri) } ?: throw IOException("the file is gone")
             if (received.type == OLD_FILE_TYPE) {
@@ -85,14 +93,28 @@ class Session(private val context: Context) {
             val made = model()
             folder.add(made, name) to made.file.notes()
         }
-        return OpenFile.open(node, scope, isNew, notes)
+        return OpenFile.open(node, folder.root, scope, isNew, notes)
     }
 
     fun close() = whileBusy {
         val closed = file ?: return@whileBusy
-        file = null
-        closed.close()
+        if (closed.close()) {
+            show(null)
+            shelf.refresh()
+        } else {
+            isCloseBlocked = true
+        }
+    }
+
+    fun closeWithoutSaving() = whileBusy {
+        isCloseBlocked = false
+        show(null)
         shelf.refresh()
+    }
+
+    private fun show(next: OpenFile?) {
+        otherVersion = file?.otherVersion
+        file = next
     }
 
     /** Moves the models that the import wrote into a folder of the app. */

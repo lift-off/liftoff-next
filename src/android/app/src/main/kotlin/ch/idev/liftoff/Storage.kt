@@ -105,7 +105,7 @@ class Storage(private val context: Context, private val airfoilsAreReady: Deferr
 
     private fun airfoilFolder(folder: ModelFolder): File = when (val root = folder.root) {
         is DiskNode -> File(root.file, ModelFolder.AIRFOIL_FOLDER_NAME)
-        is DocumentNode -> File(context.noBackupFilesDir, "airfoils of ${Integer.toHexString(root.key.hashCode())}")
+        else -> File(context.noBackupFilesDir, "airfoils of ${Integer.toHexString(root.key.hashCode())}")
     }
 
     companion object {

@@ -1,11 +1,13 @@
 {
   "Choose the same folder in Liftoff on the computer, in the settings under “Storage”. Then both have the same models.": "Wähle in Liftoff auf dem Computer den gleichen Ordner, in den Einstellungen unter «Ablage». Dann haben beide die gleichen Modelle.",
   "Everything also works without the internet. Liftoff itself never sends your models anywhere. Not every storage app lets Liftoff choose a folder. Then it is missing in the selection.": "Alles geht auch ohne Internet. Liftoff selbst schickt deine Modelle nirgendwohin. Nicht jede Speicher-App lässt Liftoff einen Ordner wählen. Dann fehlt sie in der Auswahl.",
+  "Close Without Saving": "Ohne Sichern schliessen",
   "For example on a memory card or in a storage app": "Zum Beispiel auf einer Speicherkarte oder in einer Speicher-App",
   "In the Files app under “Liftoff”": "In der App «Dateien» unter «Liftoff»",
   "Liftoff cannot reach this file. Please check whether its storage is available.": "Liftoff kann diese Datei nicht erreichen. Bitte prüfe, ob ihre Ablage verfügbar ist.",
   "OK": "OK",
   "On the computer": "Auf dem Computer",
   "Save File": "Datei sichern",
+  "The last changes are not saved": "Die letzten Änderungen sind nicht gesichert",
   "“i” next to a number explains it. “?” at the top opens the help about what you see. You can start this tour again in the menu “⋮”.": "«i» neben einer Zahl erklärt sie kurz. «?» oben öffnet die Hilfe zur Ansicht. Im Menü «⋮» startest du diesen Rundgang wieder."
 }

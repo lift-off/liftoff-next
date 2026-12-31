@@ -333,7 +333,9 @@ Proposed, and in use:
 - **Android.** The user chooses only this device or another folder. On the device, the models are in the private folder of the app, and a `DocumentsProvider` shows them in the app "Files" as "Liftoff". Another folder comes from the file dialog of the system, and the app keeps the permission for it.
 - **Mac.** The desktop app is not in the App Store and has no container of its own. "Share Storage" sets its folders for models and own airfoils to `~/Library/Mobile Documents/iCloud~ch~idev~liftoff~mobile/Documents`. The button is only there if this folder exists.
 - **Changes from other devices.** The iOS app watches the folder. The Android app looks when it comes to the front and before it saves. The desktop app looks when its window comes to the front and every 15 seconds. It takes over a changed model only if there are no unsaved changes. Otherwise it asks before it overwrites, as before.
-- **Conflicts.** If two devices changed the same model, iCloud reports it, and the iOS app keeps each version as a model of its own. The Android app compares the content before it saves and keeps the other version as a model of its own. Other providers make a second file themselves.
+- **Conflicts.** If two devices changed the same model, iCloud reports it, and the iOS app keeps each version as a model of its own. The Android app compares the content before it saves and keeps the other version as a model of its own, also if it cannot read it. If it may not see the folder of the file, the other version goes to the other models. Other providers make a second file themselves.
+- **Airfoils on Android.** The Rust code cannot read the files of other apps, so the app has a copy of the folder `Liftoff airfoils` and compares both sides. If both changed an airfoil, it keeps both. If one side deleted an airfoil that the other one changed, the changed one stays.
+- **Problems on Android.** If the app cannot save a model, the model stays open, and the user decides whether to close it without the last changes.
 - A file that is only in the cloud appears in the list, and the app asks the system for it.
 
 Open:

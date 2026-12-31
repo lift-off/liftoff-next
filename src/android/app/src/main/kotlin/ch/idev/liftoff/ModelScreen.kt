@@ -16,11 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import ch.idev.liftoff.core.CalculationMode
 import ch.idev.liftoff.core.ImportNote
 
-/** The open model. */
 @Composable
 fun ModelScreen(session: Session, open: OpenFile) {
     val model = remember(open) { ModelEditor(open, session.settings) }
@@ -31,12 +31,18 @@ fun ModelScreen(session: Session, open: OpenFile) {
 
     LaunchedEffect(model) { model.calculate() }
     LaunchedEffect(open.isGone) { if (open.isGone) session.close() }
-    BackHandler(onBack = session::close)
+    val focusManager = LocalFocusManager.current
+    val leave = {
+        // A number counts when its field loses the focus.
+        focusManager.clearFocus()
+        session.close()
+    }
+    BackHandler(onBack = leave)
 
     if (model.firstResults == null) {
         Box(Modifier.fillMaxSize().background(palette.page), Alignment.Center) { CircularProgressIndicator() }
     } else {
-        ModelPages(model, tour, session::close, session::rename)
+        ModelPages(model, tour, leave, session::rename)
     }
     val close = {
         model.sheet = null
@@ -55,14 +61,28 @@ fun ModelScreen(session: Session, open: OpenFile) {
         ModelEditor.Sheet.HELP, null -> {}
     }
     if (notes.isNotEmpty()) Message(notes.joinToString("\n\n") { it.text }, t("Please check the imported model")) { notes = emptyList() }
-    open.problem?.let { Message(it) { open.problem = null } }
-    open.otherVersion?.let { name ->
+    if (session.isCloseBlocked) {
         Message(
-            t("Two devices changed the same model: %@. Both versions are in the list. The name of the second one also has the name of the device.", name),
-            t("Changed on two devices"),
-        ) { open.otherVersion = null }
+            open.problem.orEmpty(),
+            t("The last changes are not saved"),
+            Answer(t("Close Without Saving"), isDestructive = true, action = session::closeWithoutSaving),
+            refusal = t("Cancel"),
+        ) {
+            session.isCloseBlocked = false
+            open.problem = null
+        }
+    } else {
+        open.problem?.let { Message(it) { open.problem = null } }
     }
+    open.otherVersion?.let { OtherVersionMessage(it) { open.otherVersion = null } }
 }
+
+@Composable
+fun OtherVersionMessage(name: String, close: () -> Unit) = Message(
+    t("Two devices changed the same model: %@. Both versions are in the list. The name of the second one also has the name of the device.", name),
+    t("Changed on two devices"),
+    close = close,
+)
 
 @Composable
 fun ModelMenu(model: ModelEditor, hasSidebar: Boolean, startTour: () -> Unit) {

@@ -130,7 +130,6 @@ fun Message(text: String, title: String? = null, answer: Answer = Answer(t("OK")
     )
 }
 
-/** Asks for a name. */
 @Composable
 fun NameQuestion(title: String, name: String, close: () -> Unit, rename: (String) -> Unit) {
     var typed = name

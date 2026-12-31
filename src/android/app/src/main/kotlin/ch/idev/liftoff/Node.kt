@@ -10,7 +10,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 
 /** A file or folder, on this device or in another app. Every access can take a while. */
-sealed interface Node {
+interface Node {
     /** Different for every file. */
     val key: String
     val name: String
@@ -29,7 +29,7 @@ sealed interface Node {
     fun folder(name: String): Node
     fun rename(name: String): Node
     fun delete()
-    /** With the present name and time. `null` if it is gone. */
+    /** With the present name and time. `null` if it is gone. Fails if the storage cannot be reached. */
     fun again(): Node?
 }
 
@@ -86,9 +86,10 @@ class DocumentNode private constructor(
 
     override fun children(): List<Node> {
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
+        // Without an answer, it could look as if the user deleted everything.
         return query(resolver, children) { id, name, type, changed ->
             DocumentNode(resolver, DocumentsContract.buildDocumentUriUsingTree(uri, id), this, name, type == Document.MIME_TYPE_DIR, changed)
-        }
+        } ?: throw IOException("no answer")
     }
 
     override fun read(): ByteArray =
@@ -121,17 +122,26 @@ class DocumentNode private constructor(
         if (!reporting { DocumentsContract.deleteDocument(resolver, uri) }) throw IOException("cannot delete $name")
     }
 
-    override fun again(): Node? = of(resolver, uri, parent)
+    override fun again(): Node? = try {
+        find(resolver, uri, parent)
+    } catch (problem: IOException) {
+        // For a file in a chosen folder, the system also reports an error if the file is gone.
+        if (parent == null || parent.children().any { it.key == key }) throw problem
+        null
+    }
 
     companion object {
         /** `null` if it is gone or Liftoff may not see it. */
         fun of(resolver: ContentResolver, uri: Uri, parent: DocumentNode? = null): DocumentNode? = try {
-            query(resolver, uri) { _, name, type, changed ->
-                DocumentNode(resolver, uri, parent, name, type == Document.MIME_TYPE_DIR, changed)
-            }.firstOrNull()
+            find(resolver, uri, parent)
         } catch (_: IOException) {
             null
         }
+
+        private fun find(resolver: ContentResolver, uri: Uri, parent: DocumentNode?): DocumentNode? =
+            query(resolver, uri) { _, name, type, changed ->
+                DocumentNode(resolver, uri, parent, name, type == Document.MIME_TYPE_DIR, changed)
+            }?.firstOrNull()
 
         /** A file that another app gives to Liftoff. Such an app often knows only the name. */
         fun received(resolver: ContentResolver, uri: Uri): DocumentNode? {
@@ -146,14 +156,15 @@ class DocumentNode private constructor(
         fun ofTree(resolver: ContentResolver, tree: Uri): DocumentNode? =
             of(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)))
 
-        private fun <Value> query(resolver: ContentResolver, uri: Uri, read: (String, String, String?, Long) -> Value): List<Value> = reporting {
+        /** `null` without an answer. The system does this for a file that is gone. */
+        private fun <Value> query(resolver: ContentResolver, uri: Uri, read: (String, String, String?, Long) -> Value): List<Value>? = reporting {
             val columns = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_LAST_MODIFIED)
             resolver.query(uri, columns, null, null, null)?.use { rows ->
                 buildList {
                     while (rows.moveToNext()) add(read(rows.getString(0), rows.getString(1).orEmpty(), rows.getString(2), rows.getLong(3)))
                 }
             }
-        }.orEmpty()
+        }
 
         /** Other apps report problems with all kinds of exceptions. */
         private fun <Value> reporting(access: () -> Value): Value = try {

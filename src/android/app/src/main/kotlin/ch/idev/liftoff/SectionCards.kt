@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFocusManager
 import ch.idev.liftoff.core.HorizontalTail
 import ch.idev.liftoff.core.VTailFigures
 import ch.idev.liftoff.core.WingSection
@@ -28,6 +29,7 @@ fun SectionSheet(model: ModelEditor, index: Int, close: () -> Unit) {
 @Composable
 fun WingSectionCards(model: ModelEditor, index: Int, onRemove: () -> Unit) {
     var isChoosingAirfoil by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     val sections = model.variant.wing.sections
     val section = sections[index]
     val isBreak = model.variant.isPanelBreak(index)
@@ -71,6 +73,7 @@ fun WingSectionCards(model: ModelEditor, index: Int, onRemove: () -> Unit) {
     }
     if (isBreak) {
         WideButton(t("Remove Break"), isDestructive = true) {
+            focusManager.clearFocus()
             onRemove()
             model.variant = withoutPanelBreak(model.variant, index.toUInt())
         }
@@ -81,6 +84,7 @@ fun WingSectionCards(model: ModelEditor, index: Int, onRemove: () -> Unit) {
 /** The tail. The first change of its size turns the suggestion into a tail of the user. */
 @Composable
 fun TailCards(model: ModelEditor) {
+    val focusManager = LocalFocusManager.current
     val variant = model.variant
     val complete = model.results.complete.horizontalTail
     val tail = variant.horizontalTail ?: complete
@@ -92,8 +96,9 @@ fun TailCards(model: ModelEditor) {
 
     // All leading edges stay where they are, so the missing offsets become entered ones.
     fun change(apply: HorizontalTail.() -> HorizontalTail) {
-        val sections = tail.sections.mapIndexed { index, section -> section.copy(sweepOffsetMm = sweepOffsetMm(index)) }
-        model.variant = model.variant.copy(horizontalTail = tail.copy(sections = sections).apply())
+        val current = model.variant.horizontalTail ?: tail
+        val sections = current.sections.mapIndexed { index, section -> section.copy(sweepOffsetMm = section.sweepOffsetMm ?: sweepOffsetMm(index)) }
+        model.variant = model.variant.copy(horizontalTail = current.copy(sections = sections).apply())
     }
 
     Segments(t("Kind of tail"), variant.tailKind, listOf(Choice(TailKind.HORIZONTAL, t("Horizontal tail")), Choice(TailKind.V, t("V-tail")))) {
@@ -107,6 +112,7 @@ fun TailCards(model: ModelEditor) {
     }
     tail.sections.forEachIndexed { index, section ->
         TailSectionCard(index, tail.sections, sweepOffsetMm(index), { change { withSection(index, it) } }) {
+            focusManager.clearFocus()
             change { copy(sections = sections - sections[index]) }
         }
     }

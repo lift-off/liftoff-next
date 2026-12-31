@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -63,6 +64,7 @@ private class PlanDrag(val target: PlanShape.Target, val start: PlanShape, val v
 fun PlanDrawing(model: ModelEditor, content: PlanContent, modifier: Modifier = Modifier, selection: PlanSelection? = null, onSelect: (PlanSelection) -> Unit = {}) {
     var drag by remember { mutableStateOf<PlanDrag?>(null) }
     var zoom by remember { mutableStateOf(Zoom()) }
+    val focusManager = LocalFocusManager.current
     val isEditable = content is PlanContent.Shape
     val insertsBreaks = content == PlanContent.Shape(insertsBreaks = true) && drag == null
     val shape = PlanShape.of(model.variant, model.results.complete)
@@ -107,7 +109,9 @@ fun PlanDrawing(model: ModelEditor, content: PlanContent, modifier: Modifier = M
 
             override fun tap(touch: Offset) {
                 val place = insertPlace(touch) ?: return
-                val changed = shape.withBreak(place.surface, place.positionMm)
+                // A number that the user still types belongs to the section before the change.
+                focusManager.clearFocus()
+                val changed = PlanShape.of(model.variant, model.results.complete).withBreak(place.surface, place.positionMm)
                 model.variant = changed.appliedTo(model.variant, place.surface)
                 onSelect(PlanSelection(place.surface, changed.sections(place.surface).indexOfFirst { it.positionMm == place.positionMm }.coerceAtLeast(0)))
             }

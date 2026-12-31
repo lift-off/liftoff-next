@@ -25,7 +25,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** The spar. */
 @Composable
 fun SparPage(model: ModelEditor) {
     /** The station that the user looks at. */

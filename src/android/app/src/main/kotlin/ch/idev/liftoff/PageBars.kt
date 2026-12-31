@@ -300,8 +300,14 @@ private fun VariantRow(model: ModelEditor, editVariants: () -> Unit) {
 }
 
 @Composable
-fun VariantMenu(model: ModelEditor, isOpen: Boolean, close: () -> Unit) =
-    ChoiceMenu(isOpen, model.savedVariant.id, model.inputs.variants.map { Choice(it.id, model.inputs.label(it)) }, close) { model.variantId = it }
+fun VariantMenu(model: ModelEditor, isOpen: Boolean, close: () -> Unit) {
+    val focusManager = LocalFocusManager.current
+    ChoiceMenu(isOpen, model.savedVariant.id, model.inputs.variants.map { Choice(it.id, model.inputs.label(it)) }, close) {
+        // A number that the user still types belongs to the variant before.
+        focusManager.clearFocus()
+        model.variantId = it
+    }
+}
 
 @Composable
 private fun PageButton(shown: ModelPage, page: ModelPage, open: (ModelPage) -> Unit) {

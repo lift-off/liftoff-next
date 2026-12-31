@@ -21,6 +21,8 @@ import kotlin.time.Duration.Companion.seconds
 @Stable
 class OpenFile private constructor(
     private var node: Node,
+    /** For a new file if Liftoff may not see the folder of this one. */
+    private val modelFolder: Node,
     model: ModelDocument,
     private var saved: ByteArray,
     /** Nothing stays of a new model or a sample that the user only looked at. */
@@ -99,10 +101,19 @@ class OpenFile private constructor(
             withContext(Dispatchers.IO) {
                 val content = model.content(node.name)
                 val present = node.again()?.read()
-                if (present != null && !present.contentEquals(saved) && !present.contentEquals(content)) keep(present)
-                if (present == null) node = restored(content) else node.write(content)
-                saved = content
+                if (present != null && !present.contentEquals(saved) && !present.contentEquals(content)) {
+                    keep(present)
+                    saved = present
+                }
+                if (present == null) {
+                    node = restored(model)
+                    saved = node.read()
+                } else {
+                    node.write(content)
+                    saved = content
+                }
             }
+            this.model = this.model.named(node.stem)
         } catch (reason: Exception) {
             isChanged = true
             problem = reason.explanation
@@ -110,12 +121,17 @@ class OpenFile private constructor(
     }
 
     /** The user is still working on the model, so its changes must not get lost. */
-    private fun restored(content: ByteArray): Node = node.parent?.add(node.name, content) ?: throw IOException("the file is gone")
+    private fun restored(model: ModelDocument): Node =
+        node.parent?.add(node.name, model.content(node.name)) ?: ModelFolder.add(node.stem, modelFolder, model::content)
 
     private fun keep(other: ByteArray) {
-        val folder = node.parent ?: return
-        val copy = ModelDocument.read(other).duplicate()
-        otherVersion = ModelFolder.add("$name (${t("other device")})", folder, copy::content).stem
+        val content = try {
+            ModelDocument.read(other).duplicate()::content
+        } catch (_: UserProblem) {
+            // Damaged or from a newer Liftoff.
+            { _: String -> other }
+        }
+        otherVersion = ModelFolder.add("$name (${t("other device")})", node.parent ?: modelFolder, content).stem
     }
 
     /** When the app comes back to the front. The steps to undo belong to the old state. */
@@ -138,7 +154,8 @@ class OpenFile private constructor(
         }
     }
 
-    suspend fun close() {
+    /** False if the last changes are not saved. Then `problem` has the reason. */
+    suspend fun close(): Boolean {
         waiting?.cancel()
         if (isNew && done.isEmpty() && undone.isEmpty() && !isChanged) {
             access.withLock {
@@ -153,17 +170,17 @@ class OpenFile private constructor(
         } else {
             save()
         }
+        return !isChanged || isGone
     }
 
     companion object {
-        suspend fun open(node: Node, scope: CoroutineScope, isNew: Boolean = false, notes: List<ImportNote> = emptyList()): OpenFile =
+        suspend fun open(node: Node, modelFolder: Node, scope: CoroutineScope, isNew: Boolean = false, notes: List<ImportNote> = emptyList()): OpenFile =
             withContext(Dispatchers.IO) {
                 val content = node.read()
-                OpenFile(node, ModelDocument.read(content), content, isNew, notes, scope)
+                OpenFile(node, modelFolder, ModelDocument.read(content), content, isNew, notes, scope)
             }
     }
 }
 
-/** For the user. */
 val Exception.explanation: String
     get() = if (this is UserProblem) message else t("Liftoff cannot reach this file. Please check whether its storage is available.")
