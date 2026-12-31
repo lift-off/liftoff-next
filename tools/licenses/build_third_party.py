@@ -3,6 +3,8 @@
 Writes one THIRD-PARTY.txt per app. Run it after every change of the dependencies:
 
     python3 tools/licenses/build_third_party.py
+
+The list of the Android app also needs what its Gradle build needs, see README.md.
 """
 
 import json
@@ -16,15 +18,21 @@ APPS = [
     ("liftoff-desktop", ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"],
      ROOT / "src/desktop/src-tauri/THIRD-PARTY.txt"),
     ("liftoff-mobile", ["aarch64-apple-ios"], ROOT / "src/ios/Liftoff/THIRD-PARTY.txt"),
-    ("liftoff-mobile", ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"],
+    ("liftoff-mobile", ["aarch64-linux-android", "x86_64-linux-android"],
      ROOT / "src/android/THIRD-PARTY.txt"),
 ]
-# What the Android app has besides Rust. The version is in the Gradle files.
-ANDROID_LIBRARIES = [
-    ("androidx.compose", r"compose-bom:([\d.]+)", "Apache-2.0", "https://android.googlesource.com/platform/frameworks/support"),
-    ("jna", r"jna:([\d.]+)", "Apache-2.0 OR LGPL-2.1-or-later", "https://github.com/java-native-access/jna"),
-    ("kotlin", r'plugin.compose"\) version "([\d.]+)', "Apache-2.0", "https://github.com/JetBrains/kotlin"),
-]
+# What the Android app has besides Rust: the start of the Maven group, the license and the source.
+ANDROID_GROUPS = {
+    "androidx.": ("Apache-2.0", "https://android.googlesource.com/platform/frameworks/support"),
+    "com.google.guava": ("Apache-2.0", "https://github.com/google/guava"),
+    "net.java.dev.jna": ("Apache-2.0 OR LGPL-2.1-or-later", "https://github.com/java-native-access/jna"),
+    "org.jetbrains.kotlin:": ("Apache-2.0", "https://github.com/JetBrains/kotlin"),
+    "org.jetbrains.kotlinx:kotlinx-coroutines": ("Apache-2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
+    "org.jetbrains.kotlinx:kotlinx-serialization": ("Apache-2.0", "https://github.com/Kotlin/kotlinx.serialization"),
+    "org.jetbrains:annotations": ("Apache-2.0", "https://github.com/JetBrains/java-annotations"),
+    "org.jspecify": ("Apache-2.0", "https://github.com/jspecify/jspecify"),
+}
+LIBFFI_FILE = Path(__file__).with_name("libffi.txt")
 LICENSE_FILE = re.compile(r"(licen[sc]e|copying|copyright|unlicense)", re.IGNORECASE)
 MPL_FILE = Path(__file__).with_name("MPL-2.0.txt")
 RULE = "=" * 78
@@ -101,7 +109,9 @@ def write_licenses(metadata, app, platforms, target):
     title = "Rust libraries in Liftoff"
     if "android" in platforms[0]:
         title = "Libraries in Liftoff"
-        under_apache = sorted(under_apache + android_libraries())
+        libraries = android_libraries()
+        under_apache = sorted(under_apache + libraries)
+        by_text[text_of(LIBFFI_FILE)] = [entry for entry in libraries if entry.startswith("net.java.dev.jna:")]
     parts = [
         f"{title}\n\nLiftoff uses the libraries below. Their source code is available at the\n"
         "addresses given and at https://crates.io.",
@@ -122,8 +132,17 @@ def write_licenses(metadata, app, platforms, target):
 
 
 def android_libraries():
-    gradle = "".join((ROOT / "src/android" / name).read_text() for name in ("build.gradle.kts", "app/build.gradle.kts"))
-    return [f"{name} {re.search(version, gradle)[1]} ({license}), {link}" for name, version, license, link in ANDROID_LIBRARIES]
+    """Everything in the release build, also what the libraries bring themselves."""
+    tree = run("src/android/gradlew", "-p", "src/android", "-q", ":app:dependencies", "--configuration", "releaseRuntimeClasspath")
+    versions = dict(re.findall(r"--- ([\w.-]+:[\w.-]+)(?::[^\s:]+ ->|:| ->) ?([\w.-]+)", tree))
+    entries = []
+    for name, version in sorted(versions.items()):
+        # A list of versions is no library. The parts for one platform belong to the library with the plain name.
+        if name.endswith("-bom") or re.sub(r"-(android|jvm)$", "", name) in versions.keys() - {name}:
+            continue
+        license, link = next(value for group, value in ANDROID_GROUPS.items() if name.startswith(group))
+        entries.append(f"{name} {version} ({license}), {link}")
+    return entries
 
 
 def main():

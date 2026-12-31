@@ -415,7 +415,7 @@ The port uses the largest network (`xlarge`), the same as the JX polars. It leav
 
 NeuralFoil also says how sure it is, from 0 to 1. A polar stores the median of its points as `confidence`. Below 0.8 the app marks the polar as uncertain. This limit is proposed. The JX airfoils are at 0.96 or more at all Reynolds numbers. Of 742 old airfoils, 4 % are below 0.8 at Re 100,000. A polar is the longest range of angles where lift rises and the confidence is at least 0.5. It does not always contain zero lift, because the network is not sure there if the camber is large. A Reynolds number with fewer than 5 useful points gets no polar.
 
-The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `src/desktop/ui/texts.ts`. The iOS app shows the same page from `aboutview.ts`, with its own list of crates. After a change of the crates, `tools/licenses/build_third_party.py` writes the lists again. A test fails if a version no longer fits.
+The app shows the credits from `NOTICE`, the license of NeuralFoil and the licenses of all Rust crates in the about window. A change of `NOTICE` needs the same change in `about` of `src/desktop/ui/texts.ts`. The iOS app shows the same page from `aboutview.ts`, with its own list of crates. The list of the Android app also has the libraries from Gradle. After a change of the crates or libraries, `tools/licenses/build_third_party.py` writes the lists again. A test fails if a version no longer fits.
 
 Checked on 26 December 2026:
 
