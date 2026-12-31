@@ -82,7 +82,9 @@ fun PlanDrawing(model: ModelEditor, content: PlanContent, modifier: Modifier = M
             override fun begin(touch: Offset): Boolean {
                 if (!isEditable || insertPlace(touch) != null) return false
                 val target = placement.target(touch, shape) ?: return false
-                drag = PlanDrag(target, shape, model.variant, placement)
+                // A number that the user still types must be in the model before the drag starts.
+                focusManager.clearFocus()
+                drag = PlanDrag(target, PlanShape.of(model.variant, model.results.complete), model.variant, placement)
                 onSelect(PlanSelection(target.surface, target.index))
                 return true
             }

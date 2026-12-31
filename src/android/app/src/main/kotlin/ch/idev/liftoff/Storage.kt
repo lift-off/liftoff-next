@@ -9,15 +9,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
 /** Where the models and airfoils of the user are. */
 @Stable
-class Storage(private val context: Context, private val airfoilsAreReady: Deferred<Unit>) {
+class Storage(private val context: Context, private val airfoils: ShippedAirfoils) {
     enum class Place { DEVICE, FOLDER }
 
     var place by mutableStateOf(Place.DEVICE)
@@ -29,17 +30,22 @@ class Storage(private val context: Context, private val airfoilsAreReady: Deferr
     var isMissing by mutableStateOf(false)
         private set
 
+    /** Set when some of the shipped airfoils are missing. */
+    var problem by mutableStateOf<String?>(null)
+
+    private val access = Mutex()
     private val preferences = context.getSharedPreferences("storage", Context.MODE_PRIVATE)
     private val deviceFolder = ModelFolder(DiskNode(deviceFolder(context)))
 
-    suspend fun find() {
-        airfoilsAreReady.await()
+    suspend fun find() = access.withLock {
+        val isNewLibrary = withContext(Dispatchers.IO) { airfoils.prepare() }
+        if (!airfoils.areComplete) problem = t("Liftoff cannot set up all airfoils. Please check whether this device has free storage.")
         val chosen = preferences.getString(FOLDER_KEY, null)?.toUri()
         place = if (chosen == null) Place.DEVICE else Place.FOLDER
         val found = if (chosen == null) deviceFolder else withContext(Dispatchers.IO) { folder(chosen) }
         isMissing = found == null
         val next = found ?: deviceFolder
-        if (next.root.key != folder?.root?.key) withContext(Dispatchers.IO) { useAirfoils(next) }
+        if (isNewLibrary || next.root.key != folder?.root?.key) withContext(Dispatchers.IO) { useAirfoils(next) }
         folder = next
     }
 

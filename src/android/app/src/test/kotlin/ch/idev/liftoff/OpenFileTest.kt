@@ -57,6 +57,14 @@ class OpenFileTest {
     }
 
     @Test
+    fun aNewModelThatTheUserOnlyRenamedStays() = runBlocking {
+        val file = OpenFile.open(folder.add(ModelDocument.new(), "A"), folder.root, scope, isNew = true)
+        file.rename("B")
+        assertTrue(file.close())
+        assertEquals("B.liftoff", folder.files().single().name)
+    }
+
+    @Test
     fun aDamagedFileIsAProblemAndStaysAsItIs() {
         val node = folder.add(ModelDocument.new(), "A")
         node.write("?".toByteArray())

@@ -75,6 +75,7 @@ private fun Root(session: Session) {
             if (file == null) StartScreen(session) else ModelScreen(session, file)
         }
         session.problem?.let { Message(it) { session.problem = null } }
+        session.storage.problem?.let { Message(it) { session.storage.problem = null } }
         session.otherVersion?.let { OtherVersionMessage(it) { session.otherVersion = null } }
     }
 }

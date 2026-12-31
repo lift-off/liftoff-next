@@ -113,8 +113,13 @@ class AirfoilMirror(val folder: File) {
 
     private fun readState(): Map<String, State> {
         if (!stateFile.exists()) return emptyMap()
-        val state = JSONObject(stateFile.readText())
-        return state.keys().asSequence().associateWith { state.getJSONArray(it).run { State(getLong(0), getLong(1)) } }
+        return try {
+            val state = JSONObject(stateFile.readText())
+            state.keys().asSequence().associateWith { state.getJSONArray(it).run { State(getLong(0), getLong(1)) } }
+        } catch (_: JSONException) {
+            // Without a state, `sync` deletes nothing.
+            emptyMap()
+        }
     }
 
     private fun writeState(state: Map<String, State>) {

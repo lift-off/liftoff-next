@@ -6,11 +6,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import ch.idev.liftoff.core.Airfoils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
@@ -32,8 +30,12 @@ sealed interface OpenRequest {
 class Session(private val context: Context) {
     val settings = Settings(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val airfoilsAreReady = scope.async(Dispatchers.IO) { unpackAirfoils() }
-    val storage = Storage(context, airfoilsAreReady)
+    private val airfoils = ShippedAirfoils(
+        File(context.noBackupFilesDir, "airfoils"),
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString(),
+        File(Storage.deviceFolder(context), ModelFolder.AIRFOIL_FOLDER_NAME),
+    ) { unpack("airfoils", it) }
+    val storage = Storage(context, airfoils)
     val shelf = ModelShelf(storage)
 
     var file by mutableStateOf<OpenFile?>(null)
@@ -148,21 +150,6 @@ class Session(private val context: Context) {
                 isBusy = false
             }
         }
-    }
-
-    /** The Rust code reads the airfoils from a folder. Every update of the app brings its own. */
-    private fun unpackAirfoils() {
-        val shipped = File(context.noBackupFilesDir, "airfoils")
-        val mark = File(shipped, ".complete")
-        val update = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
-        if (!mark.exists() || mark.readText() != update) {
-            shipped.deleteRecursively()
-            unpack("airfoils", shipped)
-            mark.writeText(update)
-        }
-        val airfoils = Airfoils(shipped.path, File(Storage.deviceFolder(context), ModelFolder.AIRFOIL_FOLDER_NAME).path)
-        airfoils.load()
-        Library.airfoils = airfoils
     }
 
     private fun unpack(asset: String, target: File) {

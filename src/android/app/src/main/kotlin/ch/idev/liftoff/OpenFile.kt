@@ -44,6 +44,7 @@ class OpenFile private constructor(
     private val undone = mutableStateListOf<ModelDocument>()
     private val done = mutableStateListOf<ModelDocument>()
     private var isChanged = false
+    private var isRenamed = false
     private var waiting: Job? = null
     private val access = Mutex()
 
@@ -86,6 +87,7 @@ class OpenFile private constructor(
         try {
             access.withLock { node = withContext(Dispatchers.IO) { ModelFolder.rename(node, name) } }
             model = model.named(node.stem)
+            isRenamed = true
             isChanged = true
             save()
         } catch (reason: Exception) {
@@ -157,7 +159,7 @@ class OpenFile private constructor(
     /** False if the last changes are not saved. Then `problem` has the reason. */
     suspend fun close(): Boolean {
         waiting?.cancel()
-        if (isNew && done.isEmpty() && undone.isEmpty() && !isChanged) {
+        if (isNew && !isRenamed && done.isEmpty() && undone.isEmpty() && !isChanged) {
             access.withLock {
                 withContext(Dispatchers.IO) {
                     try {

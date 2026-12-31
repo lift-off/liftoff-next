@@ -140,6 +140,15 @@ class AirfoilMirrorTest {
     }
 
     @Test
+    fun aDamagedStateDeletesNothing() {
+        synced("A")
+        File(here.path + ".json").writeText("{")
+        File(here, "B").change("B")
+        sync()
+        assertBoth(mapOf("A" to "A", "B" to "B"))
+    }
+
+    @Test
     fun aMissingFolderDeletesNothing() {
         synced("A")
         there.deleteRecursively()
