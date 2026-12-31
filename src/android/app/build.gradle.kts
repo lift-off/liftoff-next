@@ -22,6 +22,8 @@ android {
     defaultConfig {
         applicationId = "ch.idev.liftoff.mobile"
         minSdk = 26
+        // JNA and Compose bring libraries for more devices, and Android would install the app there.
+        ndk { abiFilters += coreTargets.get() }
         targetSdk = 36
         versionName = appVersion
         versionCode = appVersion.split(".").fold(0) { code, part -> code * 100 + part.toInt() }
