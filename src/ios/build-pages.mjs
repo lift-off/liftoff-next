@@ -1,7 +1,7 @@
 // Builds the pages that the apps share with the desktop app. Xcode runs this in every build, and
 // `src/android/build-assets.mjs` uses it.
 // Node removes the types, so no package is needed. `tsc -p src/ios/Web` checks them.
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { LANGUAGES, helpPages } from "./help.mjs";
@@ -41,4 +41,4 @@ export function buildPages(output, { replaced = {}, changes = [join(root, "Help"
   }
 }
 
-if (import.meta.main) buildPages(resolve(process.argv[2]));
+if (realpathSync(process.argv[1]) === import.meta.filename) buildPages(resolve(process.argv[2]));
