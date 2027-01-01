@@ -58,7 +58,7 @@ It needs a Mac with Xcode 27, [Rust](https://rustup.rs) and [Node.js](https://no
 It needs [Android Studio](https://developer.android.com/studio) with the platform 37 and the NDK 30.0.16248370, Java 21, [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```sh
-rustup target add aarch64-linux-android x86_64-linux-android
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 ```
 
 Open `src/android` in Android Studio and run `app` in an emulator, or build it on the command line:

@@ -11,7 +11,7 @@ val appVersion = "0.13.0"
 val repository: File = rootDir.resolve("../..").canonicalFile
 
 /** `-PcoreTargets=arm64-v8a` builds the Rust code only for the emulator and saves time. */
-val coreTargets = providers.gradleProperty("coreTargets").orElse("arm64-v8a,x86_64").map { it.split(",") }
+val coreTargets = providers.gradleProperty("coreTargets").orElse("arm64-v8a,armeabi-v7a,x86_64").map { it.split(",") }
 
 android {
     namespace = "ch.idev.liftoff"

@@ -399,7 +399,7 @@ Proposed, and in use in `src/android`. It needs Android 8, API level 26. The cod
 - **Share.** The share dialog of Android has no entry for saving a file. `SaveActivity` adds "Save File" to it.
 - **Navigation.** A phone has the four tabs of the iPhone, a tablet the sidebar of the desktop app. The width of the window decides, not the device, so it also works beside another app.
 - **Back.** The back gesture closes a sheet first and then the model.
-- **Build.** Gradle runs `build-core.sh` and `build-assets.mjs`. The result is in the `build` folder, never in Git. The library is for `arm64-v8a` and `x86_64` and supports memory pages of 16 KB. 32-bit devices are left out.
+- **Build.** Gradle runs `build-core.sh` and `build-assets.mjs`. The result is in the `build` folder, never in Git. The library is for `arm64-v8a`, `armeabi-v7a` and `x86_64` and supports memory pages of 16 KB. `armeabi-v7a` is for old and cheap devices, some of which have a 32-bit Android on a 64-bit chip. It gives the same results up to the last digit. Google Play gives each device only its own library. 32-bit devices with an Intel chip are left out.
 
 What the iOS app has and the Android app does not:
 

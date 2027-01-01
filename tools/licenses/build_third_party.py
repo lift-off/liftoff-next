@@ -18,7 +18,7 @@ APPS = [
     ("liftoff-desktop", ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"],
      ROOT / "src/desktop/src-tauri/THIRD-PARTY.txt"),
     ("liftoff-mobile", ["aarch64-apple-ios"], ROOT / "src/ios/Liftoff/THIRD-PARTY.txt"),
-    ("liftoff-mobile", ["aarch64-linux-android", "x86_64-linux-android"],
+    ("liftoff-mobile", ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"],
      ROOT / "src/android/THIRD-PARTY.txt"),
 ]
 # What the Android app has besides Rust: the start of the Maven group, the license and the source.
