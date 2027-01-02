@@ -599,9 +599,8 @@ dialog {
 
 .context-menu {
   position: fixed;
-  inset: auto;
+  z-index: 10;
   min-width: 150px;
-  margin: 0;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -1297,8 +1296,7 @@ dialog p {
 
 #explanation {
   position: fixed;
-  inset: auto;
-  margin: 0;
+  z-index: 10;
   width: 270px;
   padding: 12px 14px;
   border: 1px solid var(--border);

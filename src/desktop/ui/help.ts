@@ -103,25 +103,47 @@ export function onOpenHelp(handler: (target: HelpTarget) => void): void {
 export function infoButton(t: Texts, term: Term): HTMLButtonElement {
   const [name, explanation] = t.terms[term] as [string, string];
   const button = element("button", { type: "button", className: "info", textContent: "i", ariaLabel: t.explain(name) });
-  button.addEventListener("click", () => {
-    const popover = byId("explanation");
-    const more = element("button", { type: "button", className: "link", textContent: t.help.more });
-    more.addEventListener("click", () => {
-      popover.hidePopover();
-      openHelp(TERM_HELP[term]);
-    });
-    popover.replaceChildren(element("b", { textContent: name }), element("p", { textContent: explanation }), more);
-    popover.showPopover();
-    const anchor = button.getBoundingClientRect();
-    const box = popover.getBoundingClientRect();
-    const left = Math.min(anchor.left, window.innerWidth - box.width - 12);
-    const below = anchor.bottom + 8;
-    const top = below + box.height > window.innerHeight - 12 ? anchor.top - box.height - 8 : below;
-    popover.style.left = `${Math.max(12, left)}px`;
-    popover.style.top = `${top}px`;
-    more.focus({ preventScroll: true });
-  });
+  button.addEventListener("click", () => showExplanation(t, term, name, explanation, button));
   return button;
+}
+
+let closeExplanation = () => {};
+
+/** Without the Popover API, which web views before Safari 17 do not have. */
+function showExplanation(t: Texts, term: Term, name: string, explanation: string, button: HTMLElement): void {
+  closeExplanation();
+  const bubble = byId("explanation");
+  const closing = new AbortController();
+  closeExplanation = () => {
+    closing.abort();
+    bubble.hidden = true;
+  };
+  const more = element("button", { type: "button", className: "link", textContent: t.help.more });
+  more.addEventListener("click", () => {
+    closeExplanation();
+    openHelp(TERM_HELP[term]);
+  });
+  bubble.replaceChildren(element("b", { textContent: name }), element("p", { textContent: explanation }), more);
+  bubble.hidden = false;
+  const anchor = button.getBoundingClientRect();
+  const box = bubble.getBoundingClientRect();
+  const left = Math.min(anchor.left, window.innerWidth - box.width - 12);
+  const below = anchor.bottom + 8;
+  const top = below + box.height > window.innerHeight - 12 ? anchor.top - box.height - 8 : below;
+  bubble.style.left = `${Math.max(12, left)}px`;
+  bubble.style.top = `${top}px`;
+  more.focus({ preventScroll: true });
+
+  const options = { signal: closing.signal, capture: true };
+  document.addEventListener("pointerdown", (e) => bubble.contains(e.target as Node) || closeExplanation(), options);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    // Otherwise Escape also closes the page behind it.
+    e.preventDefault();
+    e.stopPropagation();
+    closeExplanation();
+    button.focus({ preventScroll: true });
+  }, options);
 }
 
 /** Opens the help for the page that shows the button. */

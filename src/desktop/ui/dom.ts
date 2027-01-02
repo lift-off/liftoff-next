@@ -69,8 +69,7 @@ export interface MenuItem {
 
 /** Opens a small menu at a point of the window. A click elsewhere or Escape closes it. */
 export function showContextMenu(x: number, y: number, items: MenuItem[]): void {
-  // An automatic popover would close when the user releases the right button.
-  const menu = element("div", { className: "context-menu", popover: "manual", role: "menu" });
+  const menu = element("div", { className: "context-menu", role: "menu" });
   const closing = new AbortController();
   const close = () => {
     closing.abort();
@@ -97,7 +96,6 @@ export function showContextMenu(x: number, y: number, items: MenuItem[]): void {
   document.addEventListener("pointerdown", (e) => menu.contains(e.target as Node) || close(), { signal, capture: true });
   window.addEventListener("blur", close, { signal });
   document.body.append(menu);
-  menu.showPopover();
   menu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8))}px`;
   menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8))}px`;
   buttons[0]?.focus();

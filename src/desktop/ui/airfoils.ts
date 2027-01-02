@@ -264,8 +264,7 @@ export class AirfoilPage {
   }
 
   #onKey(e: KeyboardEvent): void {
-    // Escape closes an open explanation first.
-    if (e.key === "Escape" && !document.querySelector("#explanation:popover-open")) {
+    if (e.key === "Escape") {
       e.preventDefault();
       this.#events.close();
     }
