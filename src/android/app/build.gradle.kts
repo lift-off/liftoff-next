@@ -6,7 +6,7 @@ plugins {
 }
 
 /** Raise it before every upload to Google Play. */
-val appVersion = "0.13.0"
+val appVersion = "0.15.0"
 
 val repository: File = rootDir.resolve("../..").canonicalFile
 
