@@ -46,6 +46,23 @@ Mit «Dateien…» oder «Ordner…» importierst du Profile im Format .dat, .ai
 
 Eine .dat-Datei beginnt mit dem Namen. Danach folgen die Punkte der Kontur als x und y. Das alte Format .koo enthält nur die Kontur. Liegt eine .pef- oder .plr-Datei mit demselben Namen daneben, liest Liftoff daraus auch die Polaren.
 
+<a id="more"></a>
+## Weitere Profile finden
+
+Nicht jedes Profil darf Liftoff mitliefern. «Weitere Profile finden…» unten links führt dich zu den Seiten, auf denen du sie selbst herunterlädst.
+
+| Profile | Autor | Wofür |
+|---|---|---|
+| AG 34 bis AG 38 | Mark Drela | Leichte Segler mit Holzflügel, zum Beispiel RES und F3L |
+| HQ/DS, HQ/ACRO, HQ/Winglet | Helmut Quabeck | Schnelle und grosse Segler, Kunstflug, kleine Re-Zahlen |
+| UIUC-Profilsammlung | Michael Selig | Über 1700 Profile aus allen Bereichen |
+
+1. Lade die Profile herunter. Bei den HQ-Profilen steht der Link «Koordinaten» rechts unter «Update 2023». Ein ZIP-Archiv entpackst du zuerst, unter Windows mit Rechtsklick und «Alle extrahieren…», auf dem Mac mit Doppelklick.
+2. Klicke unter «Profile» auf «Dateien…». Nimm die .dat-Dateien, auch wenn dasselbe Profil noch in anderen Formaten dabei ist.
+3. Liftoff rechnet die Polaren selbst. Danach findest du das Profil in der Suche.
+
+Zeigt der Browser nur Zahlen, statt die Datei zu laden? Dann gehe zurück, klicke mit der rechten Maustaste auf den Link und sichere die verlinkte Datei. Auch eine Datei mit der Endung .dat.txt kannst du importieren.
+
 <a id="edit"></a>
 ## Profile zeichnen und bearbeiten
 

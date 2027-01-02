@@ -1240,6 +1240,13 @@ section {
   color: var(--muted);
 }
 
+.faq details ul {
+  max-width: 64ch;
+  margin: -8px 0 20px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
 /* The old Liftoff, on purpose less visible than the new one */
 
 .classic {

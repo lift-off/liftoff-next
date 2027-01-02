@@ -215,7 +215,8 @@ class AirfoilPlace private constructor(
 fun AirfoilsPage(modifier: Modifier, model: ModelEditor? = null, place: AirfoilPlace? = null, onChoose: () -> Unit = {}) {
     val picker = rememberFilePicker()
     val share = rememberShare()
-    val settings = LocalContext.current.session.settings
+    val context = LocalContext.current
+    val settings = context.session.settings
     var helpSubject by remember { mutableStateOf<String?>(null) }
 
     suspend fun ask(json: String): String {
@@ -228,6 +229,10 @@ fun AirfoilsPage(modifier: Modifier, model: ModelEditor? = null, place: AirfoilP
 
     suspend fun answer(question: PageQuestion): String {
         val files: List<File> = when (question.command) {
+            "open_link" -> {
+                context.openLink(question.text("url").toUri())
+                return PageQuestion.CANCELED
+            }
             "export_airfoil" -> {
                 val (name, type) = question.text("name") to question.text("extension")
                 val content = if (model == null) Library.airfoils.file(name, type) else model.file.airfoilFile(name, type)

@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use liftoff_adapters::airfoil_library::{
-    AirfoilLibrary, LoadError, import_folder, import_own_versions, own_airfoils,
+    AirfoilLibrary, LoadError, import_files, import_folder, import_own_versions, own_airfoils,
 };
 use liftoff_adapters::legacy::{AirfoilNameMatch, ImportNote, import_model};
 use liftoff_core::airfoil_characteristics::AirfoilCharacteristics;
@@ -245,6 +245,20 @@ fn dat_files_are_imported_and_get_polars_later() {
     let again = import_folder(&source, &library, &own).unwrap();
     assert_eq!(again.already_there, ["My airfoil"]);
     assert_eq!(again.imported, ["other"]);
+}
+
+#[test]
+fn a_dat_file_can_end_in_txt() {
+    let source = empty_folder("txt_source").join("own.dat.txt");
+    let own = empty_folder("txt_library");
+    fs::write(
+        &source,
+        "Own 1\n1 0\n.75 .04\n.5 .07\n.25 .08\n.05 .04\n0 0\n.05 -.02\n.25 -.03\n.5 -.02\n.75 -.01\n1 0\n",
+    )
+    .unwrap();
+
+    let report = import_files(&[source], &shipped(), &own).unwrap();
+    assert_eq!(report.imported, ["Own 1"]);
 }
 
 #[test]

@@ -1,14 +1,15 @@
 # Modern airfoils
 
-> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, kann der Nutzer selbst importieren.
+> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, kann der Nutzer selbst importieren. Die App verlinkt dazu die Seiten der Autoren.
 
-Status: 27 December 2026. The airfoils under [What ships today](#what-ships-today) are in the beta.
+Status: 2 January 2027. The airfoils under [What ships today](#what-ships-today) are in the beta.
 
 ## Decided
 
 - All airfoils of the old Liftoff ship again, in [`data/airfoils/old-liftoff`](../data/airfoils/old-liftoff/README.md). Marc decided this on 26 December 2026, because the old version has shipped them for many years without a complaint. This does not clear the rights. Each family has its own folder, so that it can be removed on request. Authors who want this can open an [issue](https://github.com/lift-off/liftoff-next/issues/new/choose) or write to liftoff@idev.ch.
 - The JX family ships too, with polars already computed.
 - Polars are computed with [NeuralFoil](https://pypi.org/project/NeuralFoil/) (MIT). XFOIL is GPL and is not integrated.
+- The page "Airfoils" of the app, the help and the website link to airfoils that we cannot ship, with a short guide for the import (Marc, 2 January 2027). They link to the page of the source, never to a single file. See [Links to other sources](#links-to-other-sources).
 - Code is Apache 2.0. Airfoil data keeps its own license.
 
 ## Proposed, not decided
@@ -46,6 +47,18 @@ Main sources:
 The 2242 airfoils of the old Liftoff, see above, and 62 JX airfoils in [`data/airfoils/jx`](../data/airfoils/jx/README.md). The README there covers license, polars and accuracy. They use the file format described in [architecture.md](architecture.md#files). [`tools/airfoils/build_jx_library.py`](../tools/airfoils/build_jx_library.py) rebuilds them if the format or the source changes.
 
 The JX data is CC BY-SA 4.0. The app must show the author and the license.
+
+## Links to other sources
+
+The links are in [`airfoilsources.ts`](../src/desktop/ui/airfoilsources.ts) and in the questions and answers of the website. The import was tested with the files of these pages on 2 January 2027.
+
+| Source | Result of the import |
+|---|---|
+| [Drela Airfoil Shop](https://charlesriverrc.org/articles/on-line-plans/mark-drela-designs/drela-airfoil-shop/) | AG 34 to AG 38 and the other tested `.dat` files work. The files for AG 31 to AG 33 are only placeholders there |
+| [HQ airfoils, update 2023](https://www.hq-modellflug.de/hq-profile.htm) | All 319 airfoils of the ZIP archive work as `.dat`. Each one also comes as two `.koo` files, so importing a whole folder creates duplicates |
+| [UIUC database](https://m-selig.ae.illinois.edu/ads/coord_database.html) | The seven tested `.dat` files work. SA7036 was not imported, because Liftoff already has an airfoil with this name |
+
+Not linked: [MH airfoils](https://www.mh-aerotools.de/airfoils/global_index.htm). Most are already included, and the page has the coordinates only as text or XML, not as a file that Liftoff reads.
 
 ## Adding an airfoil
 

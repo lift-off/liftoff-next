@@ -2063,9 +2063,69 @@ span.compared {
   text-align: right;
 }
 
+.airfoil-search > .more-airfoils {
+  flex: none;
+  padding: 10px 4px 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
 .airfoil-search > .buttons {
   padding: 10px 0 12px;
-  border-top: 1px solid var(--border);
+}
+
+.airfoil-sources {
+  width: min(480px, calc(100vw - 24px));
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.airfoil-sources :is(h2, h3, p, ul, ol) {
+  margin: 0 0 10px;
+}
+
+.airfoil-sources h2 {
+  outline: none;
+  font-size: 17px;
+}
+
+.airfoil-sources h3 {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.airfoil-sources ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.airfoil-sources ul li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.airfoil-sources ul .link {
+  justify-self: start;
+  font-weight: 600;
+}
+
+.airfoil-sources small {
+  color: var(--muted);
+}
+
+.airfoil-sources ol {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+}
+
+.airfoil-sources .buttons {
+  margin-top: 18px;
 }
 
 .progress {

@@ -1,3 +1,4 @@
+import { showAirfoilSources } from "./airfoilsources.ts";
 import { airfoilDetails, computePolars, searchAirfoils } from "./backend.ts";
 import type { AirfoilDetails, AirfoilHit, AirfoilSearch, PolarCurve } from "./backend.ts";
 import { nearestPolarPoint, polarChart } from "./charts.ts";
@@ -70,6 +71,7 @@ export class AirfoilPage {
   readonly #maxThickness = element("input", { type: "text", inputMode: "decimal", autocomplete: "off" });
   readonly #thickness = element("div", { className: "thickness" });
   readonly #imports = element("div", { className: "buttons" });
+  readonly #sources = element("button", { type: "button", className: "link more-airfoils" });
   readonly #progress = element("div", { className: "progress", role: "status", hidden: true });
   /** Airfoils that wait for their polars. */
   #waiting: string[] = [];
@@ -92,11 +94,12 @@ export class AirfoilPage {
     this.#root = root;
     this.#events = events;
     this.#toolbar.dataset["tauriDragRegion"] = "";
-    const side = element("div", { className: "airfoil-search" }, this.#input, this.#thickness, this.#count, this.#list, this.#progress, this.#imports);
+    const side = element("div", { className: "airfoil-search" }, this.#input, this.#thickness, this.#count, this.#list, this.#progress, this.#sources, this.#imports);
     root.append(this.#toolbar, element("div", { className: "workspace" }, side, this.#detail));
     for (const input of [this.#input, this.#minThickness, this.#maxThickness]) {
       input.addEventListener("input", () => void this.#search(false));
     }
+    this.#sources.addEventListener("click", () => showAirfoilSources(this.#state!.t, () => this.#events.importAirfoils(false)));
     root.addEventListener("keydown", (e) => this.#onKey(e));
   }
 
@@ -212,6 +215,7 @@ export class AirfoilPage {
     this.#minThickness.ariaLabel = t.minThickness;
     this.#maxThickness.ariaLabel = t.maxThickness;
     this.#thickness.replaceChildren(t.thicknessFrom, this.#minThickness, t.thicknessTo, this.#maxThickness, "%");
+    this.#sources.textContent = t.airfoilSources.open;
     const button = (textContent: string, title: string, fromFolder: boolean) => {
       const node = element("button", { type: "button", textContent, title });
       node.addEventListener("click", () => this.#events.importAirfoils(fromFolder));

@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::{fs, io};
 
 use liftoff_adapters::airfoil_library::{
-    IMPORT_EXTENSIONS, export_airfoil as airfoil_file_content, own_airfoils,
+    PICKED_EXTENSIONS, export_airfoil as airfoil_file_content, own_airfoils,
     read_airfoil_file as read_file_of_airfoil,
 };
 use liftoff_adapters::liftoff_file::{Airfoil, CalculationMode, Polar, Section, Variant};
@@ -263,7 +263,7 @@ pub fn read_airfoil_file(app: AppHandle, has_polars: bool) -> Result<Option<Airf
     let extensions: &[&str] = if has_polars {
         &["pef", "plr", "airfoil"]
     } else {
-        &IMPORT_EXTENSIONS
+        &PICKED_EXTENSIONS
     };
     let dialog = with_airfoil_filter(app.dialog().file(), extensions);
     let path = dialog.blocking_pick_file().and_then(to_path);
@@ -320,7 +320,7 @@ pub fn import_airfoils(
         let folder = dialog.blocking_pick_folder().and_then(to_path);
         folder.map(AirfoilSource::Folder)
     } else {
-        let paths = with_airfoil_filter(dialog, &IMPORT_EXTENSIONS).blocking_pick_files();
+        let paths = with_airfoil_filter(dialog, &PICKED_EXTENSIONS).blocking_pick_files();
         paths.map(|p| AirfoilSource::Files(p.into_iter().filter_map(to_path).collect()))
     };
     let Some(source) = source else {

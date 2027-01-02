@@ -139,6 +139,10 @@ body {
   height: 38px;
 }
 
+.airfoils :is(.more-airfoils, .airfoil-sources .link) {
+  min-height: 32px;
+}
+
 .airfoils .airfoil-detail .note {
   overflow-wrap: anywhere;
 }
@@ -171,6 +175,7 @@ body {
     }
 
     .airfoil-detail,
+    .airfoil-search > .more-airfoils,
     .airfoil-search > .buttons {
       display: none;
     }

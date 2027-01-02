@@ -46,6 +46,23 @@ If a polar says "uncertain", the calculation is not reliable for this airfoil at
 
 A .dat file starts with the name. The points of the outline follow as x and y. The old format .koo has only the outline. If a .pef or .plr file with the same name lies next to it, Liftoff also reads the polars from there.
 
+<a id="more"></a>
+## Find more airfoils
+
+Liftoff is not allowed to include every airfoil. "Find more airfoils…" at the bottom left leads you to the pages where you download them yourself.
+
+| Airfoils | Author | Used for |
+|---|---|---|
+| AG 34 to AG 38 | Mark Drela | Light gliders with wooden wings, for example RES and F3L |
+| HQ/DS, HQ/ACRO, HQ/Winglet | Helmut Quabeck | Fast and large gliders, aerobatics, low Reynolds numbers |
+| UIUC airfoil database | Michael Selig | More than 1700 airfoils of all kinds |
+
+1. Download the airfoils. For the HQ airfoils, the link "Koordinaten" is on the right, under "Update 2023". Unpack a ZIP archive first: on Windows with a right-click and "Extract All…", on a Mac with a double-click.
+2. Click "Files…" under "Airfoils". Take the .dat files, even if the same airfoil comes in other formats too.
+3. Liftoff computes the polars itself. Then you find the airfoil in the search.
+
+Does the browser only show numbers instead of downloading the file? Then go back, right-click the link and save the linked file. You can also import a file that ends in .dat.txt.
+
 <a id="edit"></a>
 ## Draw and edit airfoils
 

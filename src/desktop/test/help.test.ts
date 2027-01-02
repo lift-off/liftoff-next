@@ -36,7 +36,7 @@ for (const language of ["de", "en"]) {
   test(`every link in the help exists (${language})`, () => {
     assert.deepEqual(readdirSync(folder(language)).sort(), HELP_PAGES.map((page) => `${page}.md`).sort());
     const pages = pagesOf(language);
-    for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP)]) assertExists(pages, target, "app");
+    for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP), "airfoils#more"]) assertExists(pages, target, "app");
     for (const page of HELP_PAGES) {
       for (const [, link] of read(language, page).matchAll(/\]\(([^)]+)\)/g)) {
         assert.match(link!, /^[a-z-]+\.md(#[a-z-]+)?$/);
@@ -53,7 +53,7 @@ for (const language of LANGUAGES) {
   test(`every link in the help for iPhone and iPad exists (${language})`, () => {
     const texts = mobilePages(language);
     const pages = new Map([...texts].map(([name, text]) => [name.replace(".md", "") as HelpPageName, parseMarkdown(text)] as const));
-    for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP)]) assertExists(pages, target, "app");
+    for (const target of [...Object.values(TERM_HELP), ...Object.values(VIEW_HELP), "airfoils#more"]) assertExists(pages, target, "app");
     for (const [name, text] of texts) {
       for (const [, link] of text.matchAll(/\]\(([^)]+)\)/g)) assertExists(pages, link!.replace(".md", ""), name);
       assert.doesNotMatch(text, /klick|\bclick|Papierkorb|\btrash|Menü «Ablage»|menu "File"/i, name);

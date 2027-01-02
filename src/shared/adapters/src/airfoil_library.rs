@@ -25,6 +25,9 @@ use crate::liftoff_file::{
 /// What [`import_files`] reads. A `.koo` file brings the polars that lie next to it.
 pub const IMPORT_EXTENSIONS: [&str; 3] = ["airfoil", "dat", "koo"];
 
+/// For files that the user picks one by one. Safari saves a `.dat` file as `.dat.txt`.
+pub const PICKED_EXTENSIONS: [&str; 4] = ["airfoil", "dat", "koo", "txt"];
+
 /// A single letter in common says nothing.
 const MIN_SHARED_CHARACTERS: usize = 2;
 

@@ -47,6 +47,7 @@ struct AirfoilsView: View {
     private let use: Use?
 
     @AppStorage(CalculationMode.classicKey) private var isClassicMode = false
+    @Environment(\.openURL) private var openURL
     @State private var page = WebPage(.airfoils)
     @State private var picker = FilePicker()
     @State private var shared: SharedFile?
@@ -98,6 +99,9 @@ struct AirfoilsView: View {
         guard let question = PageQuestion(json) else { return PageQuestion.canceled }
         let files: [URL]
         switch question.command {
+        case "open_link":
+            if let link: String = question["url"], let url = URL(string: link) { openURL(url) }
+            return PageQuestion.canceled
         case "export_airfoil":
             guard let name: String = question["name"], let type: String = question["extension"], let content = airfoilFile(name, type)
             else { return #"{"problem":"inaccessible"}"# }
