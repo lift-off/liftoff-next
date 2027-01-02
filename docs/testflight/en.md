@@ -6,7 +6,9 @@ Liftoff designs model gliders: wing, airfoil, tail, center of gravity, performan
 
 ## What to test
 
-- New: V-tail. Open a sample, choose "V-tail" for the tail under Draft, Shape, and change the opening angle. Also put the model into the room in real size: does the tail look right? The calculation is not yet confirmed with real models.
+- Fixed, with changed values: changing the airfoil of a single section (Draft, Shape) now also takes over the thickness, and the spar is calculated with it. Saved models stay unchanged. Is the thickness right after the change?
+- New: "Find more airfoils…" under "Airfoils". Download an airfoil there and bring it into Liftoff with "Files…". Does this work on your device?
+- V-tail under Draft, Shape. Change the opening angle and put the model into the room in real size: does the tail look right? The calculation is not yet confirmed with real models.
 - "Build the spar" under Build, Spar. Count the rovings of the carbon spar, close the model and open it again. Is the progress still right?
 - Open a sample and change wingspan, weight and airfoil.
 - Look at all pages. The iPhone has four areas at the bottom and their pages at the top, the iPad has a sidebar. Do you find everything?

@@ -6,7 +6,9 @@ Liftoff legt Segelflugmodelle aus: Flügel, Profil, Leitwerk, Schwerpunkt, Leist
 
 ## Was du testen kannst
 
-- Neu: V-Leitwerk. Öffne ein Beispiel, wähle unter Entwurf, Form beim Leitwerk «V-Leitwerk» und ändere den Öffnungswinkel. Stelle das Modell auch in echter Grösse in den Raum: Stimmt das Leitwerk? Die Rechnung ist noch nicht an echten Modellen bestätigt.
+- Behoben, mit geänderten Werten: Beim Profilwechsel an einem einzelnen Schnitt (Entwurf, Form) wird jetzt auch die Dicke übernommen, und der Holm rechnet damit. Gespeicherte Modelle bleiben unverändert. Stimmt die Dicke nach dem Wechsel?
+- Neu: «Weitere Profile finden…» unter «Profile». Lade dort ein Profil herunter und hole es mit «Dateien…» in Liftoff. Klappt das auf deinem Gerät?
+- V-Leitwerk unter Entwurf, Form. Ändere den Öffnungswinkel und stelle das Modell in echter Grösse in den Raum: Stimmt das Leitwerk? Die Rechnung ist noch nicht an echten Modellen bestätigt.
 - «Holm bauen» unter Bau, Holm. Zähl beim CFK-Holm die Rovings ab, schliesse das Modell und öffne es wieder. Stimmt der Stand noch?
 - Öffne ein Beispiel und ändere Spannweite, Gewicht und Profil.
 - Schau dir alle Seiten an. Auf dem iPhone sind unten vier Bereiche und oben ihre Seiten, auf dem iPad gibt es eine Seitenleiste. Findest du alles?

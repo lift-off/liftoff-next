@@ -3,7 +3,7 @@ resolver = "3"
 members = ["src/core", "src/shared/airfoil-analysis", "src/shared/adapters", "src/shared/use-cases", "src/shared/mobile", "src/cli", "src/desktop/src-tauri"]
 
 [workspace.package]
-version = "0.13.0"
+version = "0.14.0"
 edition = "2024"
 license-file = "LICENSE"
 publish = false
