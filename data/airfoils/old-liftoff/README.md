@@ -17,7 +17,7 @@ Each family has its own folder. The names of the files decide the family, so a f
 
 | Folder | Airfoils | Origin, as far as the name tells |
 |---|---|---|
-| AG-HT-DAE | 40 | Mark Drela |
+| AG-HT-DAE | 40 | Mark Drela. More of his airfoils are in [`drela`](../drela/README.md) |
 | MH | 50 | Martin Hepperle |
 | HQ | 84 | Helmut Quabeck |
 | HN | 101 | Norbert Habbe |

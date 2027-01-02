@@ -5,7 +5,6 @@ import type { Texts } from "./texts.ts";
 
 /** Pages of the authors. Liftoff has no permission to ship these airfoils. */
 const SOURCES: Record<keyof Texts["airfoilSources"]["sources"], string> = {
-  drela: "https://charlesriverrc.org/articles/on-line-plans/mark-drela-designs/drela-airfoil-shop/",
   hq: "https://www.hq-modellflug.de/hq-profile.htm",
   uiuc: "https://m-selig.ae.illinois.edu/ads/coord_database.html",
 };

@@ -65,7 +65,7 @@ fn shipped_files_have_ascii_names() {
 fn all_shipped_airfoils_can_be_read() {
     let library = shipped();
     assert!(library.unreadable().is_empty());
-    assert_eq!(library.entries().len(), 62 + 2242);
+    assert_eq!(library.entries().len(), 62 + 10 + 2242);
     let unclear = library.entries().iter().filter(|e| e.outline_unclear);
     assert_eq!(unclear.count(), 38);
     let mut unusable = Vec::new();

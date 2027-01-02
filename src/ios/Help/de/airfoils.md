@@ -16,7 +16,6 @@ Nicht jedes Profil darf Liftoff mitliefern. «Weitere Profile finden…» unter 
 
 | Profile | Autor | Wofür |
 |---|---|---|
-| AG 34 bis AG 38 | Mark Drela | Leichte Segler mit Holzflügel, zum Beispiel RES und F3L |
 | HQ/DS, HQ/ACRO, HQ/Winglet | Helmut Quabeck | Schnelle und grosse Segler, Kunstflug, kleine Re-Zahlen |
 | UIUC-Profilsammlung | Michael Selig | Über 1700 Profile aus allen Bereichen |
 

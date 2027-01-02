@@ -106,6 +106,10 @@ function software(libraries: Library[], neuralFoilLicense: string, t: Texts): HT
       link("github.com/jxjo/Airfoils", "https://github.com/jxjo/Airfoils"),
       link("creativecommons.org/licenses/by-sa/4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
     ]),
+    card(cards.drelaName, cards.drela, cards.drelaLicense, () => [
+      paragraph(cards.drelaDetails),
+      link("charlesriverrc.org", "https://charlesriverrc.org/articles/on-line-plans/mark-drela-designs/drela-airfoil-shop/"),
+    ]),
     card(cards.oldName, cards.old, cards.oldLicense, () => [paragraph(cards.oldDetails)]),
     card(cards.librariesName(libraries.length), cards.libraries, cards.librariesLicense, () => libraryList(libraries, t)),
   );

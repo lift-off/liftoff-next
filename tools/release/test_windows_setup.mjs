@@ -15,7 +15,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const [setup, pictures] = process.argv.slice(2).map((path) => resolve(path));
 const PORT = 9222;
-const SHIPPED_AIRFOILS = 2304;
+const SHIPPED_AIRFOILS = 2314;
 const MAX_START_SECONDS = 20;
 const MAX_SEARCH_SECONDS = 20;
 const MAX_UPDATE_SECONDS = 180;

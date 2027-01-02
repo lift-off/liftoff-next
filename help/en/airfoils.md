@@ -53,7 +53,6 @@ Liftoff is not allowed to include every airfoil. "Find more airfoils…" at the 
 
 | Airfoils | Author | Used for |
 |---|---|---|
-| AG 34 to AG 38 | Mark Drela | Light gliders with wooden wings, for example RES and F3L |
 | HQ/DS, HQ/ACRO, HQ/Winglet | Helmut Quabeck | Fast and large gliders, aerobatics, low Reynolds numbers |
 | UIUC airfoil database | Michael Selig | More than 1700 airfoils of all kinds |
 
