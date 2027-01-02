@@ -1,6 +1,6 @@
 # Modern airfoils
 
-> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Was nicht mitgeliefert werden darf, kann der Nutzer selbst importieren. Die App verlinkt dazu die Seiten der Autoren.
+> **Kurzfassung (Deutsch):** Alle 2242 Profile der alten Version werden wieder mitgeliefert. Neuere Profile sind kaum darunter. Darum kommt die JX-Familie mit vorgerechneten Polaren dazu, weil sie frei lizenziert ist. Für alle anderen neuen Profile brauchen wir zuerst eine Erlaubnis. Marc hat am 2. Januar 2027 vier Autoren angefragt, die Antworten sind offen. Was nicht mitgeliefert werden darf, kann der Nutzer selbst importieren. Die App verlinkt dazu die Seiten der Autoren.
 
 Status: 2 January 2027. The airfoils under [What ships today](#what-ships-today) are in the beta.
 
@@ -22,24 +22,25 @@ The old Liftoff database has 2242 airfoils, with polars at up to 20 Reynolds num
 
 ## What is in demand
 
-There are no statistics. This ranking comes from about ten sources, mostly German-language and about gliders: forum threads from 2016 to 2026, kit descriptions and a wind tunnel study. Ranks 1 and 2 are well supported, from rank 4 on it is an estimate. Powered models were not looked at. "Ask" means that we need the permission of the author first.
+There are no statistics. This ranking comes from about ten sources, mostly German-language and about gliders: forum threads from 2016 to 2026, kit descriptions and a wind tunnel study. Ranks 1 and 2 are well supported, from rank 4 on it is an estimate. Powered models were not looked at. "Asked" means that Marc asked the author for permission on 2 January 2027. There is no answer yet, so none of these airfoils may ship.
 
 | Rank | Airfoils | Used for | In the old database | Can we ship it? |
 |---|---|---|---|---|
-| 1 | AG35 to AG38 (Mark Drela) | RES/F3L, wooden wings | no | No license stated, ask |
-| 2 | SA7036 i, m, a (Benjamin Rodax) | Scale and large gliders | only the base SA7036 | No license found, ask |
-| 3 | HQ/W, with HQ/ACRO at the tip (Helmut Quabeck) | Scale and large gliders | HQ/W yes, HQ/ACRO no | No permission yet, ask |
-| 4 | MHSD (Philip Kolb) | Slope and aerobatic gliders | no | Coordinates not found, ask |
+| 1 | AG35 to AG38 (Mark Drela) | RES/F3L, wooden wings | no | No license stated. Asked |
+| 2 | SA7036 i, m, a (Benjamin Rodax) | Scale and large gliders | only the base SA7036 | No license found. Asked |
+| 3 | HQ/W, with HQ/ACRO at the tip (Helmut Quabeck) | Scale and large gliders | HQ/W yes, HQ/ACRO no | No permission yet. Asked |
+| 4 | MHSD (Philip Kolb) | Slope and aerobatic gliders | no | Coordinates published by the author in 2014, without a license. Asked |
 | 5 | JX (Jochen Guenzel) | Slope, F3F/F3B, large gliders | no | Yes, CC BY-SA 4.0. Included |
 | 6 | PW75, PW2019, HS130 | Flying planks | no | Not checked. JX-RS covers this use |
 
-Also missing, without a rank: HQ/DS, HQ/Winglet, AG31 to AG34, AG44ct and TP29 (F5J).
+Also missing, without a rank: BRF3L (Benjamin Rodax, 2026) for RES/F3L. He published the coordinates and allows private use. For commercial use he wants to be contacted. Asked, together with SA7036. Others are HQ/DS, HQ/Winglet, AG31 to AG34, AG44ct and TP29 (F5J).
 
 Main sources:
 
 - [Wind tunnel study for the RES class](http://www.sanderbuitendijk.nl/Modelvliegen/SaBuRES-V1/Images/Windkanal_RES.pdf): calls AG35 the standard airfoil of the class
 - Kits with AG35 to AG38: [RESilience](https://www.heinemann-flugmodellbau.de/p/resilience-f3l-res-segelflugmodell-bausatz), [Purito](https://holzmodellbau-schweiger.de/Purito/Purito-Segler/)
 - RC-Network threads: [ASG 29 (2026)](https://www.rc-network.de/threads/asg-29-1-4-eigenbau.12081262/), [Which airfoil? (2025)](https://www.rc-network.de/threads/welches-profil.12087362/), [Tip airfoil for HQ/W (2024)](https://www.rc-network.de/threads/suche-empfehlung-f%C3%BCr-ein-au%C3%9Fenprofil-zu-hq-w-2-5-10.12035752/), [Flying planks (2024)](https://www.rc-network.de/threads/wie-flugverhalten-von-brettnurfl%C3%BCgler-stabilisieren.12028769/), [HQ laminar airfoils (2022)](https://www.rc-network.de/threads/frage-zu-hq-laminar-profilen.11904307/)
+- Coordinates from the authors: [MHSD (2014)](https://www.rc-network.de/threads/neuer-mhsd-profilstrak-f%C3%BCr-mittelgro%C3%9Fe-hang-und-kunstflugsegler-pr%C3%A4sentation.477203/), [BRF3L (2026)](https://www.rc-network.de/threads/resonate-und-ein-neuer-profilstrak-f%C3%BCr-f3l.12106438/)
 - Rights: [JX library](https://github.com/jxjo/Airfoils), [MH terms](https://www.mh-aerotools.de/airfoils/global_index.htm) ("personal use")
 
 ## What ships today
@@ -69,6 +70,7 @@ Not linked: [MH airfoils](https://www.mh-aerotools.de/airfoils/global_index.htm)
 
 ## Open
 
+- Do Mark Drela, Helmut Quabeck, Benjamin Rodax and Philip Kolb allow us to ship their airfoils? Until then, users import them.
 - The rights to the old database are unclear. Only HQ, MH and AG were looked at. One part of the data comes from the older programs AEROCALC and AERODESIGN, another part was recalculated for Liftoff with the program Profili.
 - Replace the old polars with our own from the wind tunnel? Then all polars would come from one known method. The classic mode would then give other results than the old Liftoff.
 - Check the 38 airfoils with a damaged outline.

@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Ein gemeinsamer Rust-Kern rechnet auf allen Plattformen gleich. Darum herum liegt pro Plattform ein passendes UI: SwiftUI für iOS, Compose für Android, ein Web-UI für alle Desktops. Der Kern kennt weder UI noch Dateien. Dateiformate, Ablage und Export sind austauschbare Adapter. Die Desktop-App gibt es als Beta, mit Tauri als Hülle. Die App für iPhone und iPad gibt es als Beta über TestFlight. Eine erste App für Handys und Tablets mit Android lässt sich bauen, ist aber noch nicht veröffentlicht.
 
-Status: 30 December 2026. The core, the airfoil analysis and the desktop app exist and are released as a beta. The app for iPhone and iPad is a beta on TestFlight. A first app for Android exists in the source, but is not released.
+Status: 2 January 2027. The core, the airfoil analysis and the desktop app exist and are released as a beta. The app for iPhone and iPad is a beta on TestFlight. A first app for Android exists in the source, but is not released.
 
 ## Decisions
 
@@ -266,6 +266,8 @@ Proposed. The code is in `src/shared/adapters/src/airfoil_library.rs`.
 - A `.koo` file brings the polars of the `.pef` or `.plr` file with the same name, like in the old Liftoff. The code is in `src/shared/adapters/src/legacy/text_files.rs`. There are no original files of these formats in the repositories, so it follows the old source code only. Real files would help to test it.
 - The name of a `.dat` airfoil is its first line. If that name is taken by a different outline, the file name is used.
 - After an import the app computes missing polars in the background, for 24 Reynolds numbers. The user can stop this and compute them later on the page of the airfoil.
+- An airfoil chosen for the wing or for one section also sets the thickness there. A blended panel break blends the thickness too.
+- Below the search, links lead to airfoils that Liftoff cannot ship, see [modern_airfoils.md](modern_airfoils.md#links-to-other-sources).
 - The search can be limited to a range of thickness.
 - The shipped airfoils take 31 MB, or about 6 to 8 MB compressed. An app should ship them as files next to the program, not inside it.
 - On the command line: `liftoff airfoils import` and `liftoff airfoils search`.

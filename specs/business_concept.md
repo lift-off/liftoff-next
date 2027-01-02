@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Liftoff wird neu gebaut, damit das Wissen aus dem alten Programm in sauberer Form erhalten bleibt und Modellbauer eine moderne Software bekommen. Gratis, Open Source, offline nutzbar, ohne Konto und ohne neue laufende Kosten. Die Desktop-App für macOS, Windows und Linux ist seit dem 27. Dezember 2026 als Beta öffentlich. Die App für iPhone und iPad gibt es als Beta über TestFlight. Android folgt. Alle Funktionen des alten Liftoff bleiben.
 
-Status: 30 December 2026. The desktop app is a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
+Status: 2 January 2027. The apps for the desktop, iPhone and iPad are a public beta. Points are **decided** unless they are listed under [Proposed](#proposed) or [Open](#open).
 
 ## Why
 
@@ -80,7 +80,7 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 
 ## Not in the beta yet
 
-- The apps for iOS and Android. Decided: they get the same features as the desktop app. Both already have them, see [iOS app](architecture.md#ios-app) and [Android app](architecture.md#android-app). The app for Android is not released.
+- The app for Android. It is in the source, but not released and not tested on a real device. Decided: the apps for iOS and Android get the same features as the desktop app. Both already have them, see [iOS app](architecture.md#ios-app) and [Android app](architecture.md#android-app).
 - Sync between devices over the user's own storage. It is in the source, but not tested on real devices, see [architecture.md](architecture.md#storage-and-sync).
 - The help pages on the web
 - Turns, wind and steering in the test flight, and an export for flight simulators
@@ -93,7 +93,13 @@ All functions of the old Liftoff stay. How they look and work may be completely 
 - Overlay variants in one drawing and in one polar chart.
 - Export STEP and 3MF later.
 - Help with the fuselage. A model builder asked for it: programs calculate the wing, but nobody helps with the proportions from nose to tail. Two ideas, not decided: guide values for nose length, tail arm and fuselage height, or draw the fuselage in the side view, together with the wing. Both need rules of thumb from model builders. Drawing it also needs the fields for the fuselage, see [Open](#open).
-- Confirm the calculation of V-tails with flown models, see [calculation.md](calculation.md#v-tail). Then remove the note in the app.
+- Confirm the calculation of V-tails with flown models, see [calculation.md](calculation.md#v-tail). Then remove the note in the app. The data of a first model is in [docs/help-review.md](../docs/help-review.md#erstes-geflogenes-modell), but it does not decide the question.
+
+Wishes of model builders, not decided:
+
+- Enter the flying weight directly. Today the user enters the weight without the wing, and Liftoff estimates the wing.
+- Read the planform of a wing from a PDF or DXF file. This is a lot of work, because such files do not say which line is which.
+- Say more clearly at the static margin that it only changes the size of the suggested tail, and not the center of gravity.
 
 ## Open
 

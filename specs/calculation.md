@@ -2,7 +2,7 @@
 
 > **Kurzfassung (Deutsch):** Standard ist der neue Rechenmodus. Wer will, stellt auf «Klassisch Liftoff, inkl. Fehler» um. Unter 0.2 mm Abweichung im Endresultat gilt als gleich, das ist genauer, als man bauen kann. Das alte Programm rechnet an mehreren Stellen falsch. Das betrifft vor allem Widerstand und Gleitzahl, kaum die Baumasse.
 
-Status: 28 December 2026. Both modes are in the beta. No experienced model builder has checked all results yet.
+Status: 2 January 2027. Both modes are in the beta. No experienced model builder has checked all results yet.
 
 ## Decided
 
@@ -92,6 +92,7 @@ Decided: Liftoff calculates V-tails, on every platform. The user enters the real
 - In the test flight each half meets the air at the smaller angle, so the tail stalls later, by `1 / cosΓ`.
 - An opening angle of 180° gives exactly the horizontal tail. Models with a horizontal tail do not change in either mode.
 - Compared with a second program, the spreadsheet *Sailplane Calc V-Tail* (metric, May 2016, by Curtis Suter), for two models and opening angles from 90° to 110°: the horizontal and vertical parts are the same. The neutral point differs by the assumed efficiency of the tail. With the 0.6 preset there, it lies 5 to 9 % of the mean aerodynamic chord ahead of ours. With 0.9, the value in our formula after Althaus, the difference is below 1 %. The center of gravity "safe" lies ahead of both neutral points. Only results were compared, nothing was taken over.
+- A first flown model with a V-tail was compared on 2 January 2027. Its center of gravity lies 22 mm ahead of our neutral point. This does not contradict the calculation, but does not confirm it either. The data is in [docs/help-review.md](../docs/help-review.md#erstes-geflogenes-modell).
 
 ## Test flight
 

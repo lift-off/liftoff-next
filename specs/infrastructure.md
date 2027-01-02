@@ -1,8 +1,8 @@
 # Infrastructure
 
-> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die App für iPhone und iPad gibt es als Beta über TestFlight. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
+> **Kurzfassung (Deutsch):** Liftoff braucht keinen Server. Alles rechnet auf dem Gerät. Gebaut und veröffentlicht wird über GitHub, die Webseite [idev.ch](https://www.idev.ch) liegt bei Hostpoint. Neue laufende Kosten entstehen keine. Seit dem 27. Dezember 2026 sind die Desktop-App als Beta und die neue Webseite öffentlich. Die App für iPhone und iPad gibt es als Beta über TestFlight, in den App Store kommt sie später. Die Desktop-App aktualisiert sich selbst über GitHub Releases. Benutzer des alten Liftoff werden noch nicht auf die neue Version hingewiesen.
 
-Status: 30 December 2026. The desktop app is public since version 0.9.0, and the website is online. The app for iPhone and iPad is a public beta on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). A first app for Android can be built from the source, but is not released.
+Status: 2 January 2027. The desktop app is public since version 0.9.0, and the website is online. The app for iPhone and iPad is a public beta on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). A first app for Android can be built from the source, but is not released.
 
 ## Decided
 
@@ -10,6 +10,8 @@ Status: 30 December 2026. The desktop app is public since version 0.9.0, and the
 - No new running costs.
 - The code is open source and the repository is public.
 - The desktop app comes first, as a public beta for macOS, Windows and Linux. The app for iPhone and iPad followed on TestFlight, the app for Android comes later.
+- The app for iPhone and iPad comes to the App Store later, as a normal 0.x version and without the word "Beta" (Marc, 30 December 2026). First, some model builders must confirm the center of gravity and the decalage on real models. Until then it stays on TestFlight with the public link.
+- The iOS app has the bundle id `ch.idev.liftoff.mobile` and the iCloud container `iCloud.ch.idev.liftoff.mobile`. Both are registered at Apple. The bundle id cannot change after the first release in the store.
 - As few forced updates and security releases as possible.
 - User documentation will also be on the web.
 - The desktop app updates itself from GitHub Releases.
@@ -22,7 +24,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 
 | Platform | Package | Channel |
 |---|---|---|
-| iOS, iPadOS | App Store build | TestFlight with a public link, App Store planned |
+| iOS, iPadOS | App Store build | TestFlight with a public link, App Store later, see [Decided](#decided) |
 | macOS | Signed and notarized app for Apple and Intel processors, as DMG | Download |
 | Windows | Installer | Download |
 | Linux | `.deb` and `.rpm`, for x86_64 | Download |
@@ -44,7 +46,7 @@ Proposed, and in use for the desktop app: GitHub Actions for tests and for the p
 
 Decided: the desktop app is public as a beta. Proposed is how:
 
-- Every version below 1.0 is a beta. It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
+- Every version below 1.0 is a beta, except later in the App Store, see [Decided](#decided). It has a plain number, such as 0.9.0, without `-beta`. So the step to 1.0 is a normal update.
 - On GitHub it is a normal release with "Beta" in the title, not a pre-release. GitHub leaves pre-releases out of `releases/latest`, where the app and the website look.
 - The about window, the title of the release and the volume name of the DMG follow the version by themselves. For 1.0, remove the title from `installer/windows-hooks.nsh`. A test checks this.
 - Decided: feedback comes as GitHub issues, with forms in German and English in `.github/ISSUE_TEMPLATE`. The menu Help opens them and fills in the version and the system. In the iOS app they are in the menus "…", in the Android app in the menus "⋮". Mail is the way for people without an account.
@@ -52,7 +54,7 @@ Decided: the desktop app is public as a beta. Proposed is how:
 
 ### TestFlight
 
-Proposed. The bundle id `ch.idev.liftoff.mobile` and the container `iCloud.ch.idev.liftoff.mobile` are decided and registered at Apple. The name in the store is "Liftoff Modellsegler" and "Liftoff Model Gliders". The first build for internal testers is from 29 December 2026.
+In use. The name in the store is "Liftoff Modellsegler" and "Liftoff Model Gliders". The first build for internal testers is from 29 December 2026.
 
 - Proposed: the iOS app has its own version, `MARKETING_VERSION` in the Xcode project, because not every release changes all apps. The desktop app keeps the version in `Cargo.toml`. Each has its own skill: `/deploy-release-desktop`, `/deploy-testflight` and `/deploy-release-ios`.
 - `tools/release/build_ios.sh` builds the app, signs it for the store and checks it, and sends no build. With `UPLOAD=1` it sends the build to App Store Connect. The build number is the version, as Marc prefers. So every upload needs a new version, and Apple reviews each one fully before external testers get it. Builds up to 0.11.1 have a date as the number, which is higher. iOS takes changes of the iCloud container settings in `Info.plist` only with a higher build number, so devices with such a build may miss them.
@@ -166,7 +168,6 @@ Signing keys and store credentials belong in GitHub secrets or in the keychain o
 ## Open
 
 - May the airfoils of the old Liftoff ship in an app of the App Store? Their rights are unclear.
-- Proposed: the iOS app has the bundle identifier `ch.idev.liftoff.mobile`. It cannot change after the first release. The same holds for its iCloud container `iCloud.ch.idev.liftoff.mobile`, which must exist in the developer account before a build for real devices. iOS reads changes to the container settings in `Info.plist` only with a higher build number.
 - How do we test on a real Android device? So far, the app ran only in emulators for a phone and a tablet with Android 17.
 - Does Marc agree with the application id `ch.idev.liftoff.mobile` for Android?
 - When does the update check of the old Liftoff point to the new version?

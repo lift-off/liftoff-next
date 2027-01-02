@@ -4,7 +4,7 @@
 
 Design software for model gliders. Enter the wing and a horizontal tail or V-tail, and Liftoff calculates the center of gravity, stability, performance, spar and wing joiner. In a test flight on the screen you see whether center of gravity and decalage fit. It saves the plan in full size: as PDF for a plotter, a copy shop or A4 sheets, as airfoil templates, and as DXF for CAD programs, laser cutters and mills.
 
-This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS, Linux, iPhone and iPad. The app for Android does not exist yet. It works offline, needs no account and is free.
+This is the new version of [Lift-Off for Windows](https://github.com/lift-off/liftoff), for Windows, macOS, Linux, iPhone and iPad. The app for Android is in the source, but it is not released and not tested on a real device yet. Liftoff works offline, needs no account and is free.
 
 **Status:** beta. The downloads for computers are under [Releases](https://github.com/lift-off/liftoff-next/releases). The beta for iPhone and iPad is on [TestFlight](https://testflight.apple.com/join/fAPm7CM5). The [old version](https://github.com/lift-off/liftoff) still works on Windows.
 
