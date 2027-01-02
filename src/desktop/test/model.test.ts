@@ -291,6 +291,15 @@ test("one airfoil for the whole wing replaces those of the breaks", () => {
   assert.deepEqual(sections.map((s) => [s.airfoil, s.thicknessPercent]), [["A", 9.5], [undefined, undefined], ["A", 9.5]]);
 });
 
+test("the airfoil of one section brings its thickness", () => {
+  const shape = (v: Variant) => v.wing.sections.map((s) => [s.airfoil, s.thicknessPercent]);
+  const before = shape(variant);
+  const chosen = withAirfoil(variant, 1, "B", 7.6);
+  assert.deepEqual(shape(chosen), [before[0], ["B", 7.6], before[2]]);
+  assert.deepEqual(shape(withAirfoil(chosen, 1, "C"))[1], ["C", 7.6]);
+  assert.deepEqual(shape(withAirfoil(chosen, 1, undefined))[1], [undefined, undefined]);
+});
+
 test("suggestions fill gaps and give way to decisions", () => {
   const filled = withSuggestions(rough, suggestions);
   assert.equal(filled.design.wingLoadingGPerDm2, 40);

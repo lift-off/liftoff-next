@@ -174,6 +174,12 @@ extension Variant {
         }
     }
 
+    /// Builds one section as thick as its airfoil. `nil` blends airfoil and thickness between the neighbors.
+    mutating func useAirfoil(_ name: String?, thicknessPercent: Double?, at index: Int) {
+        wing.sections[index].airfoil = name
+        wing.sections[index].thicknessPercent = name == nil ? nil : thicknessPercent ?? wing.sections[index].thicknessPercent
+    }
+
     func isPanelBreak(_ index: Int) -> Bool {
         index > 0 && index < wing.sections.count - 1
     }

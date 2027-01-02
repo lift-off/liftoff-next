@@ -421,12 +421,11 @@ export function withSectionField(
   return isShape ? withSections(variant, surface, sections) : withSectionList(variant, surface, sections);
 }
 
-/** `undefined` means blended between the neighbors. */
-export function withAirfoil(variant: Variant, index: number, airfoil: string | undefined): Variant {
+/** Builds the section as thick as its airfoil. `undefined` blends airfoil and thickness between the neighbors. */
+export function withAirfoil(variant: Variant, index: number, airfoil: string | undefined, thicknessPercent?: number): Variant {
   const sections = variant.wing.sections.map((section, i) => {
     if (i !== index) return section;
-    const { airfoil: _, ...rest } = section;
-    return airfoil === undefined ? rest : { ...rest, airfoil };
+    return airfoil === undefined ? blended(section) : withSectionAirfoil(section, airfoil, thicknessPercent);
   });
   return withSectionList(variant, "wing", sections);
 }
@@ -434,13 +433,19 @@ export function withAirfoil(variant: Variant, index: number, airfoil: string | u
 /** Uses one airfoil for the whole wing, built as thick as it is. */
 export function withWingAirfoil(variant: Variant, airfoil: string, thicknessPercent: number | undefined): Variant {
   const { sections } = variant.wing;
-  const changed = sections.map((section, i) => {
-    const { airfoil: _, thicknessPercent: before, ...rest } = section;
-    if (isPanelBreak(sections, i)) return rest;
-    const thickness = thicknessPercent ?? before;
-    return { ...rest, airfoil, ...(thickness === undefined ? {} : { thicknessPercent: thickness }) };
-  });
+  const changed = sections.map((section, i) =>
+    isPanelBreak(sections, i) ? blended(section) : withSectionAirfoil(section, airfoil, thicknessPercent),
+  );
   return withSectionList(variant, "wing", changed);
+}
+
+function blended({ airfoil, thicknessPercent, ...rest }: Section): Section {
+  return rest;
+}
+
+/** Keeps the thickness if the one of the airfoil is unknown. */
+function withSectionAirfoil(section: Section, airfoil: string, thicknessPercent: number | undefined): Section {
+  return { ...section, airfoil, ...(thicknessPercent === undefined ? {} : { thicknessPercent }) };
 }
 
 /** An empty description leaves no trace in the file. */

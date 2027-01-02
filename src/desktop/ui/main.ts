@@ -148,9 +148,10 @@ const testFlight = new TestFlightView(
 
 const airfoilPage = new AirfoilPage(byId("airfoils"), {
   choose(airfoil, { isWholeWing }) {
-    if (isWholeWing && airfoil !== undefined) void useForWholeWing(airfoil);
+    if (isWholeWing && airfoil !== undefined) void useAirfoil(airfoil);
     else if (missingToReplace !== undefined && airfoil !== undefined) replaceAirfoil(current, missingToReplace, airfoil);
-    else current.history.change(withAirfoil(current.history.variant, wingSection(), airfoil));
+    else if (airfoil !== undefined) void useAirfoil(airfoil, wingSection());
+    else current.history.change(withAirfoil(current.history.variant, wingSection(), undefined));
     closeAirfoils();
   },
   close: () => {
@@ -409,12 +410,18 @@ function wingSectionName(): string {
   return sectionName(texts[language], current.history.variant.wing.sections.length, wingSection());
 }
 
-async function useForWholeWing(airfoil: string): Promise<void> {
+/** Without an `index`, for the whole wing. */
+async function useAirfoil(airfoil: string, index?: number): Promise<void> {
   const target = current.history;
-  const details = await airfoilDetails(current.id, airfoil, target.variant.wing.sections[0]!.chordMm);
+  const details = await airfoilDetails(current.id, airfoil, target.variant.wing.sections[index ?? 0]!.chordMm);
   if (target !== current.history) return;
-  const thickness = details?.thicknessPercent;
-  change(withWingAirfoil(target.variant, airfoil, thickness === undefined ? undefined : Number(thickness.toFixed(1))));
+  const exact = details?.thicknessPercent;
+  const thickness = exact === undefined ? undefined : Number(exact.toFixed(1));
+  change(
+    index === undefined
+      ? withWingAirfoil(target.variant, airfoil, thickness)
+      : withAirfoil(target.variant, index, airfoil, thickness),
+  );
 }
 
 /** With a `missing` airfoil, the choice replaces it in the whole model. */

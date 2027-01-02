@@ -70,6 +70,16 @@ class VariantTest {
     }
 
     @Test
+    fun theAirfoilOfOneSectionBringsItsThickness() {
+        val before = withPanelBreak(sample)
+        val variant = before.withSectionAirfoil(1, "AG 24", 8.4)
+        assertEquals("AG 24", variant.wing.sections[1].airfoil)
+        assertEquals(8.4, variant.wing.sections[1].thicknessPercent)
+        assertEquals(before.wing.sections[0], variant.wing.sections[0])
+        assertNull(variant.withSectionAirfoil(1, null, null).wing.sections[1].thicknessPercent)
+    }
+
+    @Test
     fun aMissingAirfoilIsReplacedEverywhere() {
         val variant = sample.withSection(0) { copy(airfoil = "Missing") }
         val place = AirfoilPlace.missing("Missing", variant)

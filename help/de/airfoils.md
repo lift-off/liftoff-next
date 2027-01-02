@@ -9,6 +9,8 @@ Klicke rechts beim Profil auf den Namen. Die Suche achtet nicht auf Leerzeichen 
 
 Wurzel und Randbogen brauchen ein eigenes Profil. Bei einem Knick kannst du «Übergang» wählen, dann mischt Liftoff die beiden Nachbarn.
 
+Mit dem Profil übernimmt Liftoff auch seine [Dicke](shape.md#thickness). Baust du dicker oder dünner, trage den Wert danach selbst ein.
+
 <a id="library"></a>
 ## Ohne Modell nachschauen
 

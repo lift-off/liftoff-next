@@ -48,6 +48,17 @@ struct VariantTests {
         #expect(variant.wing.sections.last?.thicknessPercent == 8.7)
     }
 
+    @Test func theAirfoilOfOneSectionBringsItsThickness() {
+        var variant = withPanelBreak(variant: sample)
+        let root = variant.wing.sections[0]
+        variant.useAirfoil("AG 24", thicknessPercent: 8.4, at: 1)
+        #expect(variant.wing.sections[1].airfoil == "AG 24")
+        #expect(variant.wing.sections[1].thicknessPercent == 8.4)
+        #expect(variant.wing.sections[0] == root)
+        variant.useAirfoil(nil, thicknessPercent: nil, at: 1)
+        #expect(variant.wing.sections[1].thicknessPercent == nil)
+    }
+
     @Test func aVTailKeepsTheSizeOfTheTail() {
         var variant = sample
         variant.tailKind = .v

@@ -155,13 +155,13 @@ struct AirfoilSheet: View {
 extension ModelContext {
     /// `nil` blends the airfoil between the neighbors.
     func choose(_ airfoil: String?, for place: AirfoilPlace) {
+        let thickness = airfoil.flatMap { file.airfoilThicknessPercent(name: $0) }?.rounded(toDecimals: 1)
         if let missing = place.missing, let airfoil {
             inputs.variants = inputs.variants.map { $0.replacing(airfoil: missing, with: airfoil) }
         } else if place.isWholeWing, let airfoil {
-            let thickness = file.airfoilThicknessPercent(name: airfoil)
-            variant.useAirfoil(airfoil, thicknessPercent: thickness?.rounded(toDecimals: 1))
+            variant.useAirfoil(airfoil, thicknessPercent: thickness)
         } else if variant.wing.sections.indices.contains(place.index) {
-            variant.wing.sections[place.index].airfoil = airfoil
+            variant.useAirfoil(airfoil, thicknessPercent: thickness, at: place.index)
         }
     }
 }

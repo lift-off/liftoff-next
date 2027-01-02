@@ -263,12 +263,13 @@ fun AirfoilSheet(model: ModelEditor, place: AirfoilPlace, close: () -> Unit) =
 
 /** `null` blends the airfoil between the neighbors. */
 private fun ModelEditor.choose(airfoil: String?, place: AirfoilPlace) {
+    val thickness = airfoil?.let { file.airfoilThicknessPercent(it) }?.rounded(1)
     if (place.missing != null && airfoil != null) {
         inputs = inputs.copy(variants = inputs.variants.map { it.withReplacedAirfoil(place.missing, airfoil) })
     } else if (place.isWholeWing && airfoil != null) {
-        variant = variant.withAirfoil(airfoil, file.airfoilThicknessPercent(airfoil)?.rounded(1))
+        variant = variant.withAirfoil(airfoil, thickness)
     } else if (place.index in variant.wing.sections.indices) {
-        variant = variant.withSection(place.index) { copy(airfoil = airfoil) }
+        variant = variant.withSectionAirfoil(place.index, airfoil, thickness)
     }
 }
 

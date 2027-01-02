@@ -9,6 +9,8 @@ Click the name of the airfoil on the right. The search ignores spaces and dashes
 
 Root and tip need an airfoil of their own. At a panel break you can choose "Blended", then Liftoff mixes the two neighbors.
 
+With the airfoil, Liftoff also takes its [thickness](shape.md#thickness). If you build thicker or thinner, enter the value yourself afterwards.
+
 <a id="library"></a>
 ## Browse without a model
 

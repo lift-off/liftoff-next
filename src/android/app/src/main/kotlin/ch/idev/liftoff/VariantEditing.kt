@@ -130,6 +130,11 @@ fun Variant.withAirfoil(name: String, thicknessPercent: Double?): Variant {
     return copy(wing = wing.copy(sections = sections))
 }
 
+/** Builds one section as thick as its airfoil. `null` blends airfoil and thickness between the neighbors. */
+fun Variant.withSectionAirfoil(index: Int, name: String?, thicknessPercent: Double?): Variant = withSection(index) {
+    copy(airfoil = name, thicknessPercent = if (name == null) null else thicknessPercent ?: this.thicknessPercent)
+}
+
 fun Variant.withReplacedAirfoil(old: String, new: String): Variant =
     copy(wing = wing.copy(sections = wing.sections.map { if (it.airfoil == old) it.copy(airfoil = new) else it }))
 
