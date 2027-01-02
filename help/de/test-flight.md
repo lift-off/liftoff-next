@@ -38,7 +38,7 @@ Bei einem Absturz passiert noch etwas. Es ist nicht immer dasselbe.
 |---|---|
 | Gleitet ruhig, Fängt sich gut | Schwerpunkt und EWD passen zusammen |
 | Fliegt zu schnell, Unterschneidet | EWD vergrössern |
-| Fliegt zu langsam, Pumpt und reisst ab | EWD verkleinern. Passt sie schon, einen tieferen Ca wählen |
+| Fliegt zu langsam und pumpt, Pumpt und reisst ab | EWD verkleinern. Passt sie schon, einen tieferen Ca wählen |
 | Kaum stabil, Instabil | Schwerpunkt nach vorn, danach EWD passend setzen |
 | Findet kein Gleichgewicht | EWD passend setzen |
 

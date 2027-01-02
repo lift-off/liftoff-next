@@ -21,7 +21,7 @@ The rod lies between the spar caps. Liftoff leaves 3 mm in height and in width f
 - **Round:** you see the diameter you need.
 - **Rectangular:** the rod uses the whole height, you see the width you need.
 
-"Too big" means there is no room for the rod. A stronger material, a wider spar, a thicker airfoil or a split further out helps.
+If it says "too big" next to the rod, there is no room for it. A stronger material, a wider spar, a thicker airfoil or a split further out helps.
 
 <a id="materials"></a>
 ## Material

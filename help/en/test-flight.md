@@ -38,7 +38,7 @@ After a crash, something else happens. It is not always the same.
 |---|---|
 | Glides calmly, Recovers well | Center of gravity and decalage fit together |
 | Flies too fast, Dives into the ground | Increase the decalage |
-| Flies too slowly, Porpoises and stalls | Reduce the decalage. If it fits already, choose a lower CL |
+| Flies too slowly and porpoises, Porpoises and stalls | Reduce the decalage. If it fits already, choose a lower CL |
 | Barely stable, Unstable | Center of gravity forward, then set the fitting decalage |
 | Finds no equilibrium | Set the fitting decalage |
 

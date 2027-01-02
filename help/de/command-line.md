@@ -23,7 +23,7 @@ Das Programm spricht Englisch. Statt Modell.liftoff kannst du auch eine alte .md
 | `liftoff models create Name Modell.liftoff` | legt ein neues Modell an |
 | `liftoff models import Alt.mdl Modell.liftoff` | übernimmt ein Modell aus dem alten Liftoff |
 | `liftoff models check Modell.liftoff` | meldet fehlende Profile und unvollständige Angaben |
-| `liftoff models calculate Modell.liftoff` | berechnet Schwerpunkt, Leistung, Holm und Flächenverbinder, auch mit [V-Leitwerk](shape.md#v-tail) |
+| `liftoff models calculate Modell.liftoff` | berechnet Schwerpunkt, Leistung, Holm und Steckung, auch mit [V-Leitwerk](shape.md#v-tail) |
 | `liftoff models plan Modell.liftoff Plan.pdf --language de` | schreibt den Bauplan in Originalgrösse, mit der Endung .dxf für CAD |
 | `liftoff airfoils search MH32` | sucht Profile |
 | `liftoff airfoils analyze "MH 32" Eigenes.dat` | rechnet Profile im Windkanal und vergleicht sie |
@@ -116,4 +116,4 @@ Eigene Profile kommen mit `--airfoils` und dem Ordner nach `mcp` dazu.
 
 Liftoff selbst schickt nichts ins Internet. Der Assistent bekommt aber die Angaben und Ergebnisse der Modelle, mit denen er arbeitet.
 
-Ein Assistent kann sich irren. Prüfe seine Entwürfe in der App, bevor du baust. Die Werte für Holm und Flächenverbinder enthalten keine Sicherheitsreserve, siehe [Holm](spar.md).
+Ein Assistent kann sich irren. Prüfe seine Entwürfe in der App, bevor du baust. Die Werte für Holm und Steckung enthalten keine Sicherheitsreserve, siehe [Holm](spar.md).

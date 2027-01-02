@@ -21,7 +21,7 @@ Der Stab liegt zwischen den Holmgurten. Liftoff zieht in der Höhe und in der Br
 - **Rund:** gezeigt wird der nötige Durchmesser.
 - **Rechteckig:** der Stab nutzt die ganze Höhe, gezeigt wird die nötige Breite.
 
-«Zu gross» heisst, der Stab hat keinen Platz. Dann hilft ein festeres Material, ein breiterer Holm, ein dickeres Profil oder eine Teilung weiter aussen.
+Steht beim Stab «zu gross», hat er keinen Platz. Dann hilft ein festeres Material, ein breiterer Holm, ein dickeres Profil oder eine Teilung weiter aussen.
 
 <a id="materials"></a>
 ## Material

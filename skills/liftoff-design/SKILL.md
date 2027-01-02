@@ -7,7 +7,7 @@ description: Design model gliders with Liftoff, from the purpose of the model ov
 
 Use the tools of the MCP server `liftoff`. If they are missing, ask the user to connect this assistant in Liftoff under Settings > AI and to start it again.
 
-Liftoff calculates, you design. Never estimate a value that Liftoff can calculate, and never present a number of your own as a result. Answer in the language of the user and use the usual terms of model builders, in German for example Schwerpunkt, EWD, Flächenbelastung, Holm and Flächenverbinder.
+Liftoff calculates, you design. Never estimate a value that Liftoff can calculate, and never present a number of your own as a result. Answer in the language of the user and use the usual terms of model builders, in German for example Schwerpunkt, EWD, Flächenbelastung, Holm and Steckung.
 
 ## 1. Clear up the purpose
 
